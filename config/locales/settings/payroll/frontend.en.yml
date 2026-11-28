@@ -72,7 +72,8 @@ en:
           assignment_mode_shift_description: During payroll review, mark each shift that should count as IHSS. Those hours are counted against the client's authorized IHSS budget.
           assignment_mode_period: Assign by period
           assignment_mode_period_description: For each pay period, enter one IHSS hour total per employee and client. Payroll uses that total instead of marking individual shifts.
-          authorized_hours_note: Authorized hours stay on each client profile. Payroll shows IHSS hours used in the period next to that budget.
+          authorized_hours_note: Monthly authorized hours stay on each client profile. Payroll spends them down across pay periods in the same calendar month.
+
         overtime_exemptions:
           title: Overtime exemptions
           description: Shifts that match these rules are excluded from overtime calculation.

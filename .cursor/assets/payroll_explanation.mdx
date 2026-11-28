@@ -1,0 +1,67 @@
+# Payroll, overtime, and IHSS
+
+Client-facing talking points for how hours are calculated.
+
+## The big picture
+
+Payroll hours come from the calendar: scheduled shifts (including recurring occurrences) in a pay period. The system does not invent hours; it classifies time that was already worked into buckets: regular, overtime, double time, IHSS, and company.
+
+Everything flows through one pipeline: collect shifts -> apply IHSS rules -> apply overtime rules -> report what belongs in this pay period.
+
+## Pay periods vs workweeks
+
+Two clocks run at once:
+
+- **Pay period** - when you pay people (weekly, semi-monthly, etc.).
+- **Workweek** - when overtime resets (configured separately, e.g. Monday start).
+
+A shift near a period boundary can land partly in this period and partly in the next. Overtime is still computed on the full workweek so weekly totals stay honest; the report then attributes each day's premiums to the period that owns that day.
+
+## Overtime (Wage Order 15)
+
+Each employee has an **overtime policy**:
+
+- **Standard** - daily OT, weekly OT, double time, and 7th-day rules (thresholds live in Settings).
+- **Personal attendant** - daily/weekly OT only (LAB 1454 style); no DT / 7th-day track.
+
+Some service types can be marked as **criteria exemptions**: those hours stay straight-time regular (still paid, just not OT-eligible).
+
+Overnight / continuous-care style exemptions, if configured, are evaluated on the whole shift before it gets sliced for IHSS or period clipping.
+
+## IHSS
+
+**Authorization is monthly**, on the client: "this client may receive up to N IHSS hours this calendar month." Blank or zero means no IHSS for that client.
+
+There is one shared **ledger**: every IHSS-eligible hour for that client, across all caregivers, is spent in time order. First shift of the month uses the budget first; later shifts get what's left. A shift that crosses midnight into a new month draws from each month separately.
+
+Two operating modes (Settings):
+
+1. **Shift mode** - someone flags a specific occurrence as IHSS (optionally only the first N hours of that shift). The ledger applies as much as the month still allows; the rest of the shift becomes **company** time.
+2. **Period mode** - someone assigns "this employee / this client / this many hours" for the pay period. Actual delivery is the smaller of: assignment, hours actually worked with that client, and remaining monthly authorization. Assignments that would blow the month are rejected on save.
+
+Hours over the monthly cap are never deleted. They become company hours, and the UI shows the shortfall ("applied X of Y", remaining / over badges).
+
+## Co-employer
+
+If IHSS is treated as co-employer time (`ihss_co_employer` on), IHSS hours still count toward overtime math. If it is off, only company hours feed OT; IHSS hours are tracked and paid differently but do not push someone into OT.
+
+## Who does what
+
+- **Facilitators** review by client (caseload): stamp occurrences reviewed; in shift mode, mark IHSS.
+- **Directors** approve the employee timesheet, then close (finalize) the period.
+
+Closing locks the period; approval stays available until finalize. "Due date" is urgency, not a hard lock.
+
+## One story end-to-end
+
+Maria works an 8-hour shift for Client A. Client A has 10 monthly IHSS hours left. We mark 8 as IHSS. The ledger takes 8; Client A has 2 left for the rest of the month. Later that month Sam works 5 hours for the same client - only 2 can be IHSS; the other 3 are company. Separately, Maria's overtime is calculated on her company (and, if co-employer is on, IHSS) hours against daily and weekly thresholds for her overtime policy. Pay period totals only include the portion of each day that falls inside that period.
+
+## Phrases that land
+
+- "Authorization is monthly; pay periods spend against it."
+- "One chronological budget per client across all caregivers."
+- "Over the cap becomes company time; we don't reject worked hours."
+- "Overtime uses the workweek; payroll reporting uses the pay period."
+- "IHSS classification happens before overtime classification."
+
+That last one is the design order: decide what is IHSS vs company first, then run OT on the right set of hours.

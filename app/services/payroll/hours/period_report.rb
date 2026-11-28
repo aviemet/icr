@@ -17,6 +17,7 @@ module Payroll
         totals = Hash.new(0.0)
         shift_ot = Hash.new(0.0)
         shift_dt = Hash.new(0.0)
+        shift_ihss = Hash.new(0.0)
 
         work_segments = @segments.reject(&:leave?)
         work_segments.each do |segment|
@@ -24,6 +25,7 @@ module Payroll
 
           shift_ot[segment.interval_id] = 0.0
           shift_dt[segment.interval_id] = 0.0
+          shift_ihss[segment.interval_id] += segment.ihss? ? segment.hours : 0.0
         end
 
         @labels.each do |label|
@@ -49,6 +51,7 @@ module Payroll
           double_time_hours: round(totals[:double_time]),
           shift_ot_hours: shift_ot.transform_values { |hours| round(hours) },
           shift_double_time_hours: shift_dt.transform_values { |hours| round(hours) },
+          shift_ihss_hours: shift_ihss.transform_values { |hours| round(hours) },
           ihss_hours: round(work_segments.select(&:ihss?).sum(&:hours)),
           company_hours: round(work_segments.reject(&:ihss?).sum(&:hours)),
           pto_hours: round(totals[:pto]),

@@ -43,6 +43,8 @@ class TimesheetsController < ApplicationController
       unreviewed_shifts: -> {
         @review_timesheet.present? ? Payroll::UnreviewedShifts.call(@review_timesheet) : []
       },
+      ihss_month_usage: -> { employee_review_ihss[:month_usage] },
+      ihss_applied_hours_by_occurrence: -> { employee_review_ihss[:applied] },
       ihss_assignment_mode: -> { Setting.ihss_assignment_mode },
       can_edit_ihss: -> {
         !pay_period.finalized? && @review_timesheet.present? && policy(@review_timesheet).update?
@@ -200,5 +202,23 @@ class TimesheetsController < ApplicationController
   def employee_review_hours_data
     @employee_review_hours_data ||=
       Payroll::EmployeePeriodHours.call(pay_period, [employee.id])[employee.id.to_s] || {}
+  end
+
+  def employee_review_ihss
+    @employee_review_ihss ||= begin
+      client_ids = employee_review_shifts.flat_map { |row| row.calendar_event&.clients&.map(&:id) }.compact.uniq
+      window = Payroll::Hours::PeriodWindow.for(pay_period)
+      result = Payroll::ClientPeriodIhssHours.with_month_usage(pay_period: pay_period, client_ids: client_ids)
+      ledger = Payroll::IhssLedger.call(
+        client_ids: client_ids,
+        range_start: window.starts_at,
+        range_end: window.ends_at,
+      )
+      applied = ledger.allocations.each_with_object({}) do |(interval_id, allocations), hash|
+        hours = allocations.sum { |allocation| allocation.hours_within(window.starts_at, window.ends_at) }
+        hash[interval_id] = hours.round(2) if hours.positive?
+      end
+      { month_usage: result.month_usage, applied: applied }
+    end
   end
 end

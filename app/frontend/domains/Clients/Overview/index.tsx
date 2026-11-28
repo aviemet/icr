@@ -73,7 +73,7 @@ export function ClientOverview({
 					icon={ <HomeIcon size={ 16 } /> }
 				>
 					<MetricLine
-						label="Authorized hours"
+						label="IHSS Monthly Authorized Hours"
 						value={ <Presence>{ client.ihss_authorized_hours }</Presence> }
 					/>
 					<MetricLine

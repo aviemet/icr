@@ -27,6 +27,8 @@ interface ReviewTableProps extends TableProps {
 	canFacilitatorApprove?: boolean
 	showIhss?: boolean
 	canEditIhss?: boolean
+	ihssAppliedHoursByOccurrence?: Record<string, number>
+	ihssRemainingByClient?: Record<string, number>
 	onIhssToggle?: (delta: IhssToggleDelta) => void
 }
 
@@ -45,6 +47,8 @@ export function ReviewTable({
 	canFacilitatorApprove = false,
 	showIhss = false,
 	canEditIhss = false,
+	ihssAppliedHoursByOccurrence = {},
+	ihssRemainingByClient = {},
 	onIhssToggle,
 	...props
 }: ReviewTableProps) {
@@ -143,6 +147,10 @@ export function ReviewTable({
 								showIhss={ showIhss }
 								canEditIhss={ canEditIhss }
 								canEditShiftType={ canEditTimes }
+								ihssAppliedHours={ ihssAppliedHoursByOccurrence[shift.id] }
+								ihssRemaining={
+									ihssRemainingByClient[clientId ?? shift.client_id ?? ""] ?? 0
+								}
 								onIhssToggle={ onIhssToggle }
 							/>
 						) }

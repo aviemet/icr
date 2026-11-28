@@ -12,6 +12,7 @@ module Payroll
     :leave_kind,
     :consuming_client_id,
     :criteria_exempt,
+    :ihss_hours,
     keyword_init: true,
   ) do
     def start_time

@@ -61,17 +61,31 @@ class Payroll::ShiftsController < ApplicationController
       return render_ihss_failure(t("shifts.occurrence_required"), period)
     end
 
-    override = ShiftOccurrenceOverride.set_ihss!(
-      shift: shift,
-      occurrence_starts_at: occurrence_starts_at,
-      ihss: params.require(:ihss),
-    )
+    ihss = ActiveModel::Type::Boolean.new.cast(params.require(:ihss))
+    occurrence = occurrence_for(period, occurrence_starts_at)
+    if ihss && !ihss_eligible?(occurrence)
+      return render_ihss_failure(t("shifts.ihss_no_authorization"), period)
+    end
+
+    duration_hours = occurrence&.duration_hours
+    begin
+      override = ShiftOccurrenceOverride.set_ihss!(
+        shift: shift,
+        occurrence_starts_at: occurrence_starts_at,
+        ihss: ihss,
+        ihss_hours: params[:ihss_hours],
+        occurrence_duration_hours: duration_hours,
+      )
+    rescue ActiveRecord::RecordInvalid => e
+      return render_ihss_failure(e.record.errors.full_messages.to_sentence, period)
+    end
 
     delta = Payroll::IhssToggleRefresh.call(
       pay_period: period,
       shift: shift,
       occurrence_starts_at: occurrence_starts_at,
       ihss: override.ihss == true,
+      ihss_hours: override.ihss_hours,
       client_id: params[:client_id],
     )
     render json: delta
@@ -169,6 +183,20 @@ class Payroll::ShiftsController < ApplicationController
     return if shift.calendar_event&.recurring_patterns&.any?
 
     shift.calendar_event&.starts_at
+  end
+
+  def occurrence_for(period, occurrence_starts_at)
+    return if period.blank? || occurrence_starts_at.blank?
+
+    slot = ShiftOccurrenceApproval.normalize_occurrence_starts_at(occurrence_starts_at)
+    period.shift_occurrences([shift]).find { |row|
+      ShiftOccurrenceApproval.normalize_occurrence_starts_at(row.occurrence_starts_at) == slot
+    }
+  end
+
+  def ihss_eligible?(occurrence)
+    clients = occurrence&.calendar_event&.clients || shift.calendar_event&.clients || []
+    clients.any? { |client| client.ihss_authorized_hours.to_f.positive? }
   end
 
   def render_ihss_failure(message, period)

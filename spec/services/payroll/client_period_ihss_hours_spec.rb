@@ -8,7 +8,7 @@ RSpec.describe Payroll::ClientPeriodIhssHours do
     Setting.payroll_period_type = Setting::PAY_PERIOD_TYPES[:weekly]
     Setting.payroll_period_day = "monday"
     employee = create(:employee)
-    client = create(:client)
+    client = create(:client, ihss_authorized_hours: 80)
     pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
     timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
     event = create(

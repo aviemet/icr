@@ -82,7 +82,7 @@ export function ClientForm({
 							<TextInput name="client.medi_cal_number" label="Medi-Cal Number" />
 						</Grid.Col>
 						<Grid.Col span={ { xxs: 12, sm: 4 } }>
-							<NumberInput name="client.ihss_authorized_hours" label="IHSS Authorized Hours" decimalScale={ 2 } />
+							<NumberInput name="client.ihss_authorized_hours" label="IHSS Monthly Authorized Hours" decimalScale={ 2 } />
 						</Grid.Col>
 						<Grid.Col span={ { xxs: 12, sm: 4 } }>
 							<NumberInput name="client.ihss_share_of_cost" label="IHSS Share of Cost" decimalScale={ 2 } />

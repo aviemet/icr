@@ -54,9 +54,16 @@ module Payroll
 
       def classified_intervals(collected)
         clipped = @window.clip(collected.map { |interval| with_exemption(interval) })
-        lookback = IhssHourClassifier.call(pay_period: lookback_pay_period, intervals: clipped.before)
-        in_period = IhssHourClassifier.call(pay_period: @pay_period, intervals: clipped.within)
-        lookback + in_period
+        IhssHourClassifier.call(intervals: clipped.before + clipped.within, ledger: ledger_for(collected))
+      end
+
+      def ledger_for(collected)
+        IhssLedger.call(
+          client_ids: collected.flat_map(&:client_ids).uniq,
+          range_start: lookback_starts_at,
+          range_end: @window.ends_at,
+          collector: @collector,
+        )
       end
 
       def with_exemption(interval)
@@ -67,12 +74,6 @@ module Payroll
       def lookback_starts_at
         week_start = @period_start.beginning_of_week(@workweek_start)
         Time.zone.local(week_start.year, week_start.month, week_start.day).beginning_of_day
-      end
-
-      def lookback_pay_period
-        return if lookback_starts_at >= @window.starts_at
-
-        PayPeriod.where("starts_at <= :time AND ends_at >= :time", time: lookback_starts_at).first
       end
 
       def policies_by_employee_id

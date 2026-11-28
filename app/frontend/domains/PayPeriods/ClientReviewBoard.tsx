@@ -5,7 +5,6 @@ import {
 	Box,
 	Group,
 	Link,
-	Presence,
 	Section,
 	Title,
 } from "@/components"
@@ -14,8 +13,14 @@ import { Select } from "@/components/Inputs"
 import {
 	applyIhssToggleToShifts,
 	type IhssToggleDelta,
+	mergeAppliedHours,
 	mergeShiftOtHours,
 } from "@/domains/TimeSheets/ihssToggle"
+import {
+	budgetForClient,
+	IhssBudgetSummary,
+	type IhssMonthUsage,
+} from "@/features"
 import { formatter, Routes } from "@/lib"
 
 import * as classes from "./Board.css"
@@ -42,6 +47,8 @@ export interface ClientReviewBoardProps {
 	shiftOtHours: Record<string, number>
 	shiftDoubleTimeHours?: Record<string, number>
 	ihssHoursUsed?: number
+	ihssMonthUsage?: IhssMonthUsage
+	ihssAppliedHoursByOccurrence?: Record<string, number>
 	ihssAssignmentMode?: string
 	canEditIhss?: boolean
 }
@@ -60,6 +67,8 @@ export function ClientReviewBoard({
 	shiftOtHours,
 	shiftDoubleTimeHours = {},
 	ihssHoursUsed = 0,
+	ihssMonthUsage = {},
+	ihssAppliedHoursByOccurrence = {},
 	ihssAssignmentMode = "shift",
 	canEditIhss = false,
 }: ClientReviewBoardProps) {
@@ -75,25 +84,35 @@ export function ClientReviewBoard({
 	const [reviewShifts, setReviewShifts] = useState(shifts)
 	const [reviewShiftOtHours, setReviewShiftOtHours] = useState(shiftOtHours)
 	const [reviewIhssHoursUsed, setReviewIhssHoursUsed] = useState(ihssHoursUsed)
+	const [reviewMonthUsage, setReviewMonthUsage] = useState(ihssMonthUsage)
+	const [reviewAppliedHours, setReviewAppliedHours] = useState(ihssAppliedHoursByOccurrence)
 	const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(
 		() => defaultEmployeeId(shifts, employeeOptionsFromEmployees(periodEmployees)),
 	)
 	const [prevShifts, setPrevShifts] = useState(shifts)
 	const [prevShiftOtHours, setPrevShiftOtHours] = useState(shiftOtHours)
 	const [prevIhssHoursUsed, setPrevIhssHoursUsed] = useState(ihssHoursUsed)
+	const [prevMonthUsage, setPrevMonthUsage] = useState(ihssMonthUsage)
+	const [prevAppliedHours, setPrevAppliedHours] = useState(ihssAppliedHoursByOccurrence)
 	const [prevEmployeeOptions, setPrevEmployeeOptions] = useState(employeeOptions)
 
 	if(
 		shifts !== prevShifts ||
 		shiftOtHours !== prevShiftOtHours ||
-		ihssHoursUsed !== prevIhssHoursUsed
+		ihssHoursUsed !== prevIhssHoursUsed ||
+		ihssMonthUsage !== prevMonthUsage ||
+		ihssAppliedHoursByOccurrence !== prevAppliedHours
 	) {
 		setPrevShifts(shifts)
 		setPrevShiftOtHours(shiftOtHours)
 		setPrevIhssHoursUsed(ihssHoursUsed)
+		setPrevMonthUsage(ihssMonthUsage)
+		setPrevAppliedHours(ihssAppliedHoursByOccurrence)
 		setReviewShifts(shifts)
 		setReviewShiftOtHours(shiftOtHours)
 		setReviewIhssHoursUsed(ihssHoursUsed)
+		setReviewMonthUsage(ihssMonthUsage)
+		setReviewAppliedHours(ihssAppliedHoursByOccurrence)
 	}
 
 	const nextSelectedEmployeeId = resolveSelectedEmployeeId(
@@ -111,11 +130,16 @@ export function ClientReviewBoard({
 		}
 	}
 
+	const budget = budgetForClient(reviewMonthUsage, periodClient.id)
 	const handleIhssToggle = (delta: IhssToggleDelta) => {
 		setReviewShifts(current => applyIhssToggleToShifts(current, delta))
 		setReviewShiftOtHours(current => mergeShiftOtHours(current, delta.shift_ot_hours))
+		setReviewAppliedHours(current => mergeAppliedHours(current, delta.ihss_applied_hours_by_occurrence))
 		if(typeof delta.ihss_hours_used === "number") {
 			setReviewIhssHoursUsed(delta.ihss_hours_used)
+		}
+		if(delta.ihss_month_usage) {
+			setReviewMonthUsage(delta.ihss_month_usage)
 		}
 	}
 
@@ -125,7 +149,7 @@ export function ClientReviewBoard({
 				<Section variant="panel" className={ classes.chrome }>
 					<Box className={ classes.identity }>
 						<Title order={ 2 }>
-							<Presence>{ `${t("views.clients.show.title")}: ${clientName}` }</Presence>
+							{ `${t("views.clients.show.title")}: ${clientName}` }
 						</Title>
 						{ periodRange && (
 							<span className={ classes.subtitle }>{ periodRange }</span>
@@ -136,11 +160,7 @@ export function ClientReviewBoard({
 							</span>
 						) }
 						{ showIhss && (
-							<span className={ classes.subtitle }>
-								{ t("views.pay_periods.clients.columns.ihss_used") }: { reviewIhssHoursUsed }
-								{ " / " }
-								<Presence>{ periodClient.ihss_authorized_hours }</Presence>
-							</span>
+							<IhssBudgetSummary budget={ budget } periodUsed={ reviewIhssHoursUsed } />
 						) }
 						{ employeeOptions.length > 0
 							? (
@@ -178,6 +198,8 @@ export function ClientReviewBoard({
 					canEditTimes={ !finalized }
 					showIhss={ showIhss }
 					canEditIhss={ showIhss && canEditIhss && ihssAssignmentMode === "shift" }
+					ihssAppliedHoursByOccurrence={ reviewAppliedHours }
+					ihssRemaining={ budget?.remaining ?? 0 }
 					onIhssToggle={ handleIhssToggle }
 					panelClassName={ classes.panel }
 				/>

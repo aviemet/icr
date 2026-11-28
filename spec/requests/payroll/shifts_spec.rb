@@ -146,6 +146,7 @@ RSpec.describe "/payroll/shifts", type: :request do
     it "marks one occurrence as IHSS when assignment mode is shift" do
       Setting.ihss_assignment_mode = "shift"
       employee = create(:employee, :employed)
+      client = create(:client, ihss_authorized_hours: 40)
       pay_period = create(:pay_period, finalized_at: nil)
       timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
       event = create(
@@ -153,6 +154,7 @@ RSpec.describe "/payroll/shifts", type: :request do
         starts_at: pay_period.starts_at + 1.day,
         ends_at: pay_period.starts_at + 1.day + 8.hours,
       )
+      event.event_participants.create!(participant: client)
       shift = create(
         :shift,
         employee: employee,
@@ -172,10 +174,98 @@ RSpec.describe "/payroll/shifts", type: :request do
       body = response.parsed_body
       expect(body["id"]).to eq(occurrence.id.to_s)
       expect(body["ihss"]).to be(true)
+      expect(body["ihss_requested_hours"]).to eq(8.0)
+      expect(body["ihss_applied_hours"]).to eq(8.0)
+      expect(body["ihss_applied_hours_by_occurrence"]).to be_a(Hash)
+      expect(body["ihss_month_usage"]).to be_a(Hash)
       expect(body["shift_ot_hours"]).to be_a(Hash)
       expect(body["employee_hours"]).to be_a(Hash)
       expect(shift.reload.ihss).to be(false)
       expect(occurrence.ihss).to be(true)
+    end
+
+    it "accepts a partial ihss_hours request" do
+      Setting.ihss_assignment_mode = "shift"
+      employee = create(:employee, :employed)
+      client = create(:client, ihss_authorized_hours: 40)
+      pay_period = create(:pay_period, finalized_at: nil)
+      timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
+      event = create(
+        :calendar_event,
+        starts_at: pay_period.starts_at + 1.day,
+        ends_at: pay_period.starts_at + 1.day + 8.hours,
+      )
+      event.event_participants.create!(participant: client)
+      shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: event, ihss: false)
+
+      patch ihss_shift_url(shift), params: {
+        ihss: true,
+        ihss_hours: 3,
+        occurrence_starts_at: event.starts_at.iso8601,
+        pay_period_id: pay_period.id,
+      }, as: :json
+
+      expect(response).to have_http_status(:ok)
+      body = response.parsed_body
+      expect(body["ihss_hours"]).to eq(3.0)
+      expect(body["ihss_requested_hours"]).to eq(3.0)
+      expect(body["ihss_applied_hours"]).to eq(3.0)
+      expect(
+        ShiftOccurrenceOverride.find_by!(
+          shift_id: shift.id,
+          occurrence_starts_at: ShiftOccurrenceOverride.normalize_occurrence_starts_at(event.starts_at),
+        ).ihss_hours,
+      ).to eq(3)
+    end
+
+    it "rejects ihss_hours above the occurrence duration" do
+      Setting.ihss_assignment_mode = "shift"
+      employee = create(:employee, :employed)
+      client = create(:client, ihss_authorized_hours: 40)
+      pay_period = create(:pay_period, finalized_at: nil)
+      timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
+      event = create(
+        :calendar_event,
+        starts_at: pay_period.starts_at + 1.day,
+        ends_at: pay_period.starts_at + 1.day + 8.hours,
+      )
+      event.event_participants.create!(participant: client)
+      shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: event, ihss: false)
+
+      patch ihss_shift_url(shift), params: {
+        ihss: true,
+        ihss_hours: 12,
+        occurrence_starts_at: event.starts_at.iso8601,
+        pay_period_id: pay_period.id,
+      }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(ShiftOccurrenceOverride.where(shift_id: shift.id)).to be_empty
+    end
+
+    it "rejects IHSS when no client has monthly authorization" do
+      Setting.ihss_assignment_mode = "shift"
+      employee = create(:employee, :employed)
+      client = create(:client, ihss_authorized_hours: nil)
+      pay_period = create(:pay_period, finalized_at: nil)
+      timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
+      event = create(
+        :calendar_event,
+        starts_at: pay_period.starts_at + 1.day,
+        ends_at: pay_period.starts_at + 1.day + 8.hours,
+      )
+      event.event_participants.create!(participant: client)
+      shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: event, ihss: false)
+
+      patch ihss_shift_url(shift), params: {
+        ihss: true,
+        occurrence_starts_at: event.starts_at.iso8601,
+        pay_period_id: pay_period.id,
+      }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["error"]).to eq(I18n.t("shifts.ihss_no_authorization"))
+      expect(ShiftOccurrenceOverride.where(shift_id: shift.id)).to be_empty
     end
 
     it "marks only one occurrence of a recurring series as IHSS" do
@@ -185,12 +275,14 @@ RSpec.describe "/payroll/shifts", type: :request do
 
       travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
         employee = create(:employee, :employed)
+        client = create(:client, ihss_authorized_hours: 80)
         master_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
         event = create(
           :calendar_event,
           starts_at: master_starts,
           ends_at: master_starts + 8.hours,
         )
+        event.event_participants.create!(participant: client)
         create(
           :calendar_recurring_pattern,
           calendar_event: event,
@@ -257,6 +349,7 @@ RSpec.describe "/payroll/shifts", type: :request do
       Setting.payroll_period_type = Setting::PAY_PERIOD_TYPES[:weekly]
       Setting.payroll_period_day = "monday"
       employee = create(:employee, :employed)
+      client = create(:client, ihss_authorized_hours: 80)
       closed_starts = Time.zone.local(2024, 3, 4).beginning_of_day
       closed_ends = Time.zone.local(2024, 3, 10).end_of_day
       closed_period = PayPeriod.for_period_dates(closed_starts.to_date, closed_ends.to_date)
@@ -273,6 +366,7 @@ RSpec.describe "/payroll/shifts", type: :request do
         starts_at: Time.zone.local(2024, 3, 5, 9, 0, 0),
         ends_at: Time.zone.local(2024, 3, 5, 17, 0, 0),
       )
+      event.event_participants.create!(participant: client)
       shift = create(:shift, employee: employee, timesheet: closed_timesheet, calendar_event: event, ihss: false)
       shift.update_columns(timesheet_id: closed_timesheet.id) # rubocop:disable Rails/SkipsModelValidations
 

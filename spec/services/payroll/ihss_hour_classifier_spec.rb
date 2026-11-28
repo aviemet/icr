@@ -3,185 +3,52 @@
 require "rails_helper"
 
 RSpec.describe Payroll::IhssHourClassifier do
-  def interval(attrs)
+  def interval(starts_at:, ends_at:, **attrs)
     Payroll::WorkInterval.new(
-      id: attrs[:id] || SecureRandom.uuid,
-      employee_id: attrs[:employee_id],
-      starts_at: attrs[:starts_at],
-      ends_at: attrs[:ends_at],
-      category: attrs[:category],
-      ihss: attrs.fetch(:ihss, false),
-      client_ids: attrs[:client_ids] || [],
+      id: attrs[:id] || "shift-1",
+      employee_id: "employee-1",
+      starts_at: starts_at,
+      ends_at: ends_at,
+      ihss: attrs.fetch(:ihss, true),
+      client_ids: ["client-1"],
     )
   end
 
-  describe ".call" do
-    it "marks intervals from the shift ihss flag in shift mode" do
-      employee_id = SecureRandom.uuid
-      flagged = interval(
-        employee_id: employee_id,
-        starts_at: Time.zone.local(2024, 3, 11, 9, 0, 0),
-        ends_at: Time.zone.local(2024, 3, 11, 17, 0, 0),
-        ihss: true,
-      )
-      plain = interval(
-        employee_id: employee_id,
-        starts_at: Time.zone.local(2024, 3, 12, 9, 0, 0),
-        ends_at: Time.zone.local(2024, 3, 12, 17, 0, 0),
-        ihss: false,
-      )
-      pay_period = instance_double(PayPeriod, id: SecureRandom.uuid)
+  def ledger_with(allocations)
+    Payroll::IhssLedger::Result.new(allocations: allocations, requested_by_interval: {}, month_usage: {})
+  end
 
-      result = described_class.call(
-        pay_period: pay_period,
-        intervals: [flagged, plain],
-        assignment_mode: "shift",
-      )
+  def allocation(starts_at, ends_at)
+    Payroll::IhssLedger::Allocation.new(starts_at: starts_at, ends_at: ends_at, client_id: "client-1")
+  end
 
-      expect(result.map(&:ihss?)).to eq([true, false])
-    end
+  let(:shift_start) { Time.zone.local(2024, 3, 11, 9) }
 
-    it "consumes period assignment hours chronologically against matching client intervals" do
-      employee = create(:employee)
-      client = create(:client)
-      other_client = create(:client)
-      pay_period = create(:pay_period, starts_at: Date.new(2024, 3, 11), ends_at: Date.new(2024, 3, 17))
-      create(
-        :ihss_period_assignment,
-        pay_period: pay_period,
-        employee: employee,
-        client: client,
-        hours: 6.0,
-      )
+  it "splits an interval into IHSS and company pieces from ledger allocations" do
+    work = interval(starts_at: shift_start, ends_at: shift_start + 8.hours)
+    ledger = ledger_with("shift-1" => [allocation(shift_start, shift_start + 3.hours)])
 
-      first = interval(
-        employee_id: employee.id,
-        starts_at: Time.zone.local(2024, 3, 11, 9, 0, 0),
-        ends_at: Time.zone.local(2024, 3, 11, 17, 0, 0),
-        client_ids: [client.id],
-      )
-      second = interval(
-        employee_id: employee.id,
-        starts_at: Time.zone.local(2024, 3, 12, 9, 0, 0),
-        ends_at: Time.zone.local(2024, 3, 12, 17, 0, 0),
-        client_ids: [other_client.id],
-      )
+    result = described_class.call(intervals: [work], ledger: ledger)
 
-      result = described_class.call(
-        pay_period: pay_period,
-        intervals: [first, second],
-        assignment_mode: "period",
-      )
+    expect(result.map { |piece| [piece.ihss?, piece.duration_hours, piece.consuming_client_id] }).to eq(
+      [[true, 3.0, "client-1"], [false, 5.0, nil]],
+    )
+  end
 
-      expect(result.size).to eq(3)
-      expect(result[0].ihss?).to be(true)
-      expect(result[0].duration_hours).to eq(6.0)
-      expect(result[1].ihss?).to be(false)
-      expect(result[1].duration_hours).to eq(2.0)
-      expect(result[2].ihss?).to be(false)
-      expect(result[2].duration_hours).to eq(8.0)
-    end
+  it "applies only the allocation overlap for a clipped piece of the interval" do
+    piece = interval(starts_at: shift_start + 2.hours, ends_at: shift_start + 8.hours)
+    ledger = ledger_with("shift-1" => [allocation(shift_start, shift_start + 4.hours)])
 
-    it "does not consume assignment hours for a different client" do
-      employee = create(:employee)
-      client_a = create(:client)
-      client_b = create(:client)
-      pay_period = create(:pay_period, starts_at: Date.new(2024, 3, 11), ends_at: Date.new(2024, 3, 17))
-      create(
-        :ihss_period_assignment,
-        pay_period: pay_period,
-        employee: employee,
-        client: client_a,
-        hours: 20.0,
-      )
+    result = described_class.call(intervals: [piece], ledger: ledger)
 
-      only_b = interval(
-        employee_id: employee.id,
-        starts_at: Time.zone.local(2024, 3, 11, 9, 0, 0),
-        ends_at: Time.zone.local(2024, 3, 11, 17, 0, 0),
-        client_ids: [client_b.id],
-      )
+    expect(result.map { |row| [row.ihss?, row.duration_hours] }).to eq([[true, 2.0], [false, 4.0]])
+  end
 
-      result = described_class.call(
-        pay_period: pay_period,
-        intervals: [only_b],
-        assignment_mode: "period",
-      )
+  it "marks a flagged interval without allocations as company hours" do
+    work = interval(starts_at: shift_start, ends_at: shift_start + 8.hours)
 
-      expect(result.size).to eq(1)
-      expect(result.first.ihss?).to be(false)
-    end
+    result = described_class.call(intervals: [work], ledger: ledger_with({}))
 
-    it "caps IHSS hours at available matching shift capacity" do
-      employee = create(:employee)
-      client = create(:client)
-      pay_period = create(:pay_period, starts_at: Date.new(2024, 3, 11), ends_at: Date.new(2024, 3, 17))
-      create(
-        :ihss_period_assignment,
-        pay_period: pay_period,
-        employee: employee,
-        client: client,
-        hours: 40.0,
-      )
-
-      only = interval(
-        employee_id: employee.id,
-        starts_at: Time.zone.local(2024, 3, 11, 9, 0, 0),
-        ends_at: Time.zone.local(2024, 3, 11, 13, 0, 0),
-        client_ids: [client.id],
-      )
-
-      result = described_class.call(
-        pay_period: pay_period,
-        intervals: [only],
-        assignment_mode: "period",
-      )
-
-      expect(result.size).to eq(1)
-      expect(result.first.ihss?).to be(true)
-      expect(result.first.duration_hours).to eq(4.0)
-    end
-
-    it "consumes multi-client assignments in stable client id order and tags the consuming client" do
-      employee = create(:employee)
-      first_client = create(:client)
-      second_client = create(:client)
-      low_id, high_id = [first_client.id.to_s, second_client.id.to_s].minmax
-      pay_period = create(:pay_period, starts_at: Date.new(2024, 3, 11), ends_at: Date.new(2024, 3, 17))
-      create(
-        :ihss_period_assignment,
-        pay_period: pay_period,
-        employee: employee,
-        client_id: low_id,
-        hours: 3.0,
-      )
-      create(
-        :ihss_period_assignment,
-        pay_period: pay_period,
-        employee: employee,
-        client_id: high_id,
-        hours: 5.0,
-      )
-
-      multi = interval(
-        employee_id: employee.id,
-        starts_at: Time.zone.local(2024, 3, 11, 9, 0, 0),
-        ends_at: Time.zone.local(2024, 3, 11, 17, 0, 0),
-        client_ids: [high_id, low_id],
-      )
-
-      ledger = described_class.call_with_ledger(
-        pay_period: pay_period,
-        intervals: [multi],
-        assignment_mode: "period",
-      )
-
-      ihss_pieces = ledger.intervals.select(&:ihss?)
-      expect(ihss_pieces.map { |piece| [piece.consuming_client_id.to_s, piece.duration_hours] }).to eq(
-        [[low_id, 3.0], [high_id, 5.0]],
-      )
-      expect(ledger.client_hours[low_id]).to eq(3.0)
-      expect(ledger.client_hours[high_id]).to eq(5.0)
-    end
+    expect(result.map(&:ihss?)).to eq([false])
   end
 end

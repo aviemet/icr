@@ -454,6 +454,8 @@ RSpec.describe Payroll::EmployeePeriodHours do
     end
 
     context "with IHSS classification and co-employer settings" do
+      let(:ihss_client) { create(:client, ihss_authorized_hours: 300) }
+
       before do
         Setting.ihss_assignment_mode = "shift"
       end
@@ -463,10 +465,10 @@ RSpec.describe Payroll::EmployeePeriodHours do
         pay_period = pay_period_for(Date.new(2024, 3, 11))
         employee = create(:employee)
         intervals = [
-          work_interval(employee, Date.new(2024, 3, 11), 9, 17, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 12), 9, 17, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 13), 9, 17, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 14), 9, 15, ihss: true),
+          work_interval(employee, Date.new(2024, 3, 11), 9, 17, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 12), 9, 17, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 13), 9, 17, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 14), 9, 15, ihss: true, client_ids: [ihss_client.id]),
           work_interval(employee, Date.new(2024, 3, 15), 9, 14, ihss: false),
         ]
 
@@ -484,7 +486,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
         pay_period = pay_period_for(Date.new(2024, 3, 15))
         employee = create(:employee)
         intervals = [
-          work_interval(employee, Date.new(2024, 3, 15), 6, 12, ihss: true),
+          work_interval(employee, Date.new(2024, 3, 15), 6, 12, ihss: true, client_ids: [ihss_client.id]),
           work_interval(employee, Date.new(2024, 3, 15), 12, 22, ihss: false),
         ]
 
@@ -501,7 +503,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
         Setting.ihss_co_employer = false
         pay_period = pay_period_for(Date.new(2024, 3, 15))
         employee = create(:employee)
-        intervals = [work_interval(employee, Date.new(2024, 3, 15), 8, 18, ihss: true)]
+        intervals = [work_interval(employee, Date.new(2024, 3, 15), 8, 18, ihss: true, client_ids: [ihss_client.id])]
 
         result = described_class.call(pay_period, [employee.id], collector: stub_collector(intervals))
         hours = result[employee.id.to_s]
@@ -517,11 +519,11 @@ RSpec.describe Payroll::EmployeePeriodHours do
         pay_period = pay_period_for(Date.new(2024, 3, 11))
         employee = create(:employee)
         intervals = [
-          work_interval(employee, Date.new(2024, 3, 11), 9, 16, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 12), 9, 16, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 13), 9, 16, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 14), 9, 16, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 15), 9, 16, ihss: true),
+          work_interval(employee, Date.new(2024, 3, 11), 9, 16, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 12), 9, 16, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 13), 9, 16, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 14), 9, 16, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 15), 9, 16, ihss: true, client_ids: [ihss_client.id]),
           work_interval(employee, Date.new(2024, 3, 16), 9, 17, ihss: false),
           work_interval(employee, Date.new(2024, 3, 17), 9, 11, ihss: false),
         ]
@@ -540,11 +542,11 @@ RSpec.describe Payroll::EmployeePeriodHours do
         pay_period = pay_period_for(Date.new(2024, 3, 11))
         employee = create(:employee)
         intervals = [
-          work_interval(employee, Date.new(2024, 3, 11), 9, 16, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 12), 9, 16, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 13), 9, 16, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 14), 9, 16, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 15), 9, 16, ihss: true),
+          work_interval(employee, Date.new(2024, 3, 11), 9, 16, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 12), 9, 16, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 13), 9, 16, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 14), 9, 16, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 15), 9, 16, ihss: true, client_ids: [ihss_client.id]),
           work_interval(employee, Date.new(2024, 3, 16), 9, 17, ihss: false),
           work_interval(employee, Date.new(2024, 3, 17), 9, 11, ihss: false),
         ]
@@ -563,7 +565,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
         pay_period = pay_period_for(Date.new(2024, 3, 15))
         employee = create(:employee)
         intervals = [
-          work_interval(employee, Date.new(2024, 3, 15), 6, 12, ihss: true),
+          work_interval(employee, Date.new(2024, 3, 15), 6, 12, ihss: true, client_ids: [ihss_client.id]),
           work_interval(employee, Date.new(2024, 3, 15), 12, 18, ihss: false),
         ]
 
@@ -595,6 +597,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
             ends_at: Time.zone.local(2024, 3, 15, 21, 0, 0),
             category: service_type,
             ihss: true,
+            client_ids: [ihss_client.id],
           ),
         ]
 
@@ -644,10 +647,14 @@ RSpec.describe Payroll::EmployeePeriodHours do
       def intervals_for(pay_period:, employee_ids:, range_start: nil, range_end: nil) # rubocop:disable Lint/UnusedMethodArgument
         @intervals.select { |work_interval| employee_ids.include?(work_interval.employee_id) }
       end
+
+      def intervals_for_clients(client_ids:, range_start: nil, range_end: nil) # rubocop:disable Lint/UnusedMethodArgument
+        @intervals.select { |work_interval| work_interval.client_ids.intersect?(client_ids.map(&:to_s)) }
+      end
     end.new(intervals)
   end
 
-  def work_interval(employee, date, start_hour, end_hour, ihss:)
+  def work_interval(employee, date, start_hour, end_hour, ihss:, client_ids: [])
     Payroll::WorkInterval.new(
       id: SecureRandom.uuid,
       employee_id: employee.id,
@@ -655,6 +662,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
       ends_at: Time.zone.local(date.year, date.month, date.day, end_hour, 0, 0),
       category: nil,
       ihss: ihss,
+      client_ids: client_ids,
     )
   end
 end

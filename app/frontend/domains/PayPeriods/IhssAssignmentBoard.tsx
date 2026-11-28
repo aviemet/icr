@@ -1,5 +1,5 @@
 import { router } from "@inertiajs/react"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import {
@@ -15,6 +15,11 @@ import {
 } from "@/components"
 import { PreviousIcon } from "@/components/Icons"
 import { NumberInput } from "@/components/Inputs"
+import {
+	budgetForClient,
+	IhssBudgetSummary,
+	type IhssMonthUsage,
+} from "@/features"
 import { formatter, Routes } from "@/lib"
 
 import * as classes from "./Board.css"
@@ -26,6 +31,7 @@ export interface IhssAssignmentRow {
 	client_name: string
 	hours: number
 	authorized_hours?: number | null
+	worked_hours?: number
 }
 
 export interface IhssAssignmentBoardProps {
@@ -33,6 +39,9 @@ export interface IhssAssignmentBoardProps {
 	periodDates: [string, string]
 	finalized: boolean
 	assignmentRows: IhssAssignmentRow[]
+	monthUsage?: IhssMonthUsage
+	periodHoursByClient?: Record<string, number>
+	months?: string[]
 }
 
 export function IhssAssignmentBoard({
@@ -40,12 +49,49 @@ export function IhssAssignmentBoard({
 	periodDates,
 	finalized,
 	assignmentRows,
+	monthUsage = {},
+	periodHoursByClient = {},
+	months = [],
 }: IhssAssignmentBoardProps) {
 	const { t } = useTranslation()
 	const [periodStart, periodEnd] = periodDates
 	const periodRange = periodStart && periodEnd ? formatter.datetime.range(periodStart, periodEnd) : ""
 	const [rows, setRows] = useState(assignmentRows)
 	const [processing, setProcessing] = useState(false)
+	const monthKey = months[0] ?? Object.keys(Object.values(monthUsage)[0] ?? {})[0]
+
+	const assignedByClient = useMemo(() => {
+		const totals = new Map<string, number>()
+		for(const row of rows) {
+			totals.set(row.client_id, (totals.get(row.client_id) ?? 0) + row.hours)
+		}
+		return totals
+	}, [rows])
+
+	const clientSummaries = useMemo(() => {
+		const seen = new Map<string, { id: string, name: string, authorized: number | null | undefined }>()
+		for(const row of rows) {
+			if(seen.has(row.client_id)) continue
+			seen.set(row.client_id, {
+				id: row.client_id,
+				name: row.client_name,
+				authorized: row.authorized_hours,
+			})
+		}
+		return [...seen.values()]
+	}, [rows])
+
+	const usedOutsidePeriod = (clientId: string) => {
+		const budget = budgetForClient(monthUsage, clientId, monthKey)
+		return Math.max((budget?.used ?? 0) - (periodHoursByClient[clientId] ?? 0), 0)
+	}
+
+	const overAuthorizedClients = clientSummaries.filter(client => {
+		const authorized = client.authorized ?? 0
+		const remaining = Math.max(authorized - usedOutsidePeriod(client.id), 0)
+		const assigned = assignedByClient.get(client.id) ?? 0
+		return authorized <= 0 ? assigned > 0 : assigned > remaining
+	})
 
 	const updateHours = (index: number, hours: number | string) => {
 		const next = [...rows]
@@ -58,23 +104,6 @@ export function IhssAssignmentBoard({
 		}
 		setRows(next)
 	}
-
-	const overAuthorizedClients = (() => {
-		const assignedByClient = new Map<string, { name: string, authorized: number | null | undefined, hours: number }>()
-		for(const row of rows) {
-			const current = assignedByClient.get(row.client_id) ?? {
-				name: row.client_name,
-				authorized: row.authorized_hours,
-				hours: 0,
-			}
-			current.hours += row.hours
-			assignedByClient.set(row.client_id, current)
-		}
-
-		return [...assignedByClient.values()].filter(entry =>
-			typeof entry.authorized === "number" && entry.hours > entry.authorized,
-		)
-	})()
 
 	const handleSave = () => {
 		if(overAuthorizedClients.length > 0) return
@@ -119,6 +148,30 @@ export function IhssAssignmentBoard({
 					</Box>
 				</Section>
 
+				{ clientSummaries.length > 0 && (
+					<Box className={ classes.tileRow }>
+						{ clientSummaries.map(client => {
+							const assigned = assignedByClient.get(client.id) ?? 0
+							const outside = usedOutsidePeriod(client.id)
+							const liveRemaining = Math.max((client.authorized ?? 0) - outside - assigned, 0)
+
+							return (
+								<Box key={ client.id }>
+									<IhssBudgetSummary
+										label={ client.name }
+										budget={ {
+											authorized: client.authorized,
+											used: outside + assigned,
+											remaining: liveRemaining,
+										} }
+										periodUsed={ assigned }
+									/>
+								</Box>
+							)
+						}) }
+					</Box>
+				) }
+
 				<Section variant="panel" className={ classes.panel }>
 					<Table
 						data={ rows }
@@ -130,46 +183,71 @@ export function IhssAssignmentBoard({
 							<Table.Row>
 								<Table.HeadCell>{ t("views.pay_periods.ihss.employee") }</Table.HeadCell>
 								<Table.HeadCell>{ t("views.pay_periods.ihss.client") }</Table.HeadCell>
+								<Table.HeadCell>{ t("views.pay_periods.ihss.worked") }</Table.HeadCell>
 								<Table.HeadCell>{ t("views.pay_periods.ihss.authorized") }</Table.HeadCell>
 								<Table.HeadCell>{ t("views.pay_periods.ihss.hours") }</Table.HeadCell>
 							</Table.Row>
 						</Table.Head>
 						<Table.Body>
 							<Table.RowIterator>
-								{ (row: IhssAssignmentRow, index) => (
-									<Table.Row key={ `${row.employee_id}:${row.client_id}` }>
+								{ (row: IhssAssignmentRow, index) => {
+									const authorized = row.authorized_hours ?? 0
+									const noAuth = authorized <= 0
+									const worked = row.worked_hours ?? 0
+									const overWorked = row.hours > worked && worked > 0
+									const maxHours = noAuth
+										? 0
+										: Math.max(authorized - usedOutsidePeriod(row.client_id), 0)
 
-										<Table.Cell>
-											<Text size="sm">{ row.employee_name }</Text>
-										</Table.Cell>
+									return (
+										<Table.Row key={ `${row.employee_id}:${row.client_id}` }>
 
-										<Table.Cell>
-											<Text size="sm">{ row.client_name }</Text>
-										</Table.Cell>
+											<Table.Cell>
+												<Text size="sm">{ row.employee_name }</Text>
+											</Table.Cell>
 
-										<Table.Cell>
-											<Text size="sm"><Presence>{ row.authorized_hours }</Presence></Text>
-										</Table.Cell>
+											<Table.Cell>
+												<Text size="sm">{ row.client_name }</Text>
+											</Table.Cell>
 
-										<Table.Cell>
-											{ finalized
-												? (
-													<Text size="sm">{ formatter.number.decimal(row.hours, 2) }</Text>
-												)
-												: (
-													<NumberInput
-														name={ `ihss_hours_${row.employee_id}_${row.client_id}` }
-														label=""
-														value={ row.hours }
-														onChange={ (value) => updateHours(index, value ?? 0) }
-														decimalScale={ 2 }
-														min={ 0 }
-													/>
-												) }
-										</Table.Cell>
+											<Table.Cell>
+												<Text size="sm" c={ overWorked ? "red" : undefined }>
+													{ formatter.number.decimal(worked, 2) }
+													{ overWorked && (
+														<>
+															{ " " }
+															{ t("views.pay_periods.ihss.above_worked") }
+														</>
+													) }
+												</Text>
+											</Table.Cell>
 
-									</Table.Row>
-								) }
+											<Table.Cell>
+												<Text size="sm"><Presence>{ row.authorized_hours }</Presence></Text>
+											</Table.Cell>
+
+											<Table.Cell>
+												{ finalized
+													? (
+														<Text size="sm">{ formatter.number.decimal(row.hours, 2) }</Text>
+													)
+													: (
+														<NumberInput
+															name={ `ihss_hours_${row.employee_id}_${row.client_id}` }
+															label=""
+															value={ row.hours }
+															onChange={ (value) => updateHours(index, value ?? 0) }
+															decimalScale={ 2 }
+															min={ 0 }
+															max={ maxHours }
+															disabled={ noAuth }
+														/>
+													) }
+											</Table.Cell>
+
+										</Table.Row>
+									)
+								} }
 							</Table.RowIterator>
 						</Table.Body>
 					</Table>

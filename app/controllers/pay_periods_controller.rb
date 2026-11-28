@@ -86,7 +86,7 @@ class PayPeriodsController < ApplicationController
     summary_service = Payroll::PeriodSummary.new(pay_period, employee_ids: period_employee_ids(pay_period))
     summary = summary_service.call
     queue = Payroll::ClientPeriodQueue.call(period: pay_period, client_ids: client_ids)
-    ihss_hours_by_client = Payroll::ClientPeriodIhssHours.call(pay_period: pay_period, client_ids: client_ids)
+    ihss = Payroll::ClientPeriodIhssHours.with_month_usage(pay_period: pay_period, client_ids: client_ids)
 
     render inertia: "PayPeriods/Clients", props: {
       pay_period: -> { pay_period.render },
@@ -100,7 +100,8 @@ class PayPeriodsController < ApplicationController
       pending_shift_count_by_client: -> { queue[:pending_shift_count_by_client] },
       reviewed_shift_count_by_client: -> { queue[:reviewed_shift_count_by_client] },
       total_shift_count_by_client: -> { queue[:total_shift_count_by_client] },
-      ihss_hours_by_client: -> { ihss_hours_by_client },
+      ihss_hours_by_client: -> { ihss.hours_by_client },
+      ihss_month_usage: -> { ihss.month_usage },
       ihss_assignment_mode: -> { Setting.ihss_assignment_mode },
     }
   end
@@ -124,12 +125,9 @@ class PayPeriodsController < ApplicationController
       },
       shift_ot_hours: -> { client_review_shift_maps[:ot] },
       shift_double_time_hours: -> { client_review_shift_maps[:double_time] },
-      ihss_hours_used: -> {
-        Payroll::ClientPeriodIhssHours.call(
-          pay_period: pay_period,
-          client_ids: [client_review_client.id],
-        )[client_review_client.id.to_s] || 0.0
-      },
+      ihss_hours_used: -> { client_review_ihss[:hours_by_client][client_review_client.id.to_s] || 0.0 },
+      ihss_month_usage: -> { client_review_ihss[:month_usage] },
+      ihss_applied_hours_by_occurrence: -> { client_review_ihss_applied },
       ihss_assignment_mode: -> { Setting.ihss_assignment_mode },
       can_edit_ihss: -> { !pay_period.finalized? && employee_combined_access? },
     }
@@ -151,6 +149,9 @@ class PayPeriodsController < ApplicationController
       period_dates: -> { [pay_period.starts_at, pay_period.ends_at].map { |date| date.strftime("%FT%T%:z") } },
       finalized: -> { pay_period.finalized? },
       assignment_rows: -> { board[:assignment_rows] },
+      month_usage: -> { board[:month_usage] },
+      period_hours_by_client: -> { board[:period_hours_by_client] },
+      months: -> { board[:months] },
     }
   end
 
@@ -177,6 +178,9 @@ class PayPeriodsController < ApplicationController
       "pay_periods.ihss_authorization_exceeded",
       authorized: e.authorized_hours,
       assigned: e.assigned_hours,
+      remaining: e.remaining_hours,
+      client: e.client_name,
+      month: e.month,
     )
   end
 
@@ -296,6 +300,29 @@ class PayPeriodsController < ApplicationController
         ot: ot.transform_keys(&:to_s),
         double_time: double_time.transform_keys(&:to_s),
       }
+    end
+  end
+
+  def client_review_ihss
+    @client_review_ihss ||= begin
+      result = Payroll::ClientPeriodIhssHours.with_month_usage(
+        pay_period: pay_period,
+        client_ids: [client_review_client.id],
+      )
+      { hours_by_client: result.hours_by_client, month_usage: result.month_usage }
+    end
+  end
+
+  def client_review_ihss_applied
+    window = Payroll::Hours::PeriodWindow.for(pay_period)
+    ledger = Payroll::IhssLedger.call(
+      client_ids: [client_review_client.id],
+      range_start: window.starts_at,
+      range_end: window.ends_at,
+    )
+    ledger.allocations.each_with_object({}) do |(interval_id, allocations), hash|
+      hours = allocations.sum { |allocation| allocation.hours_within(window.starts_at, window.ends_at) }
+      hash[interval_id] = hours.round(2) if hours.positive?
     end
   end
 

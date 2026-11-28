@@ -10,7 +10,15 @@ import {
 	Title,
 } from "@/components"
 import { ClientIcon, ClockIcon, CoinsIcon, PreviousIcon } from "@/components/Icons"
-import { CountChip, MetricLine, MetricTile, MetricValue } from "@/features"
+import {
+	countOverAuthorized,
+	CountChip,
+	MetricLine,
+	MetricTile,
+	MetricValue,
+	sumRemaining,
+	type IhssMonthUsage,
+} from "@/features"
 import { formatter, Routes } from "@/lib"
 
 import * as classes from "./Board.css"
@@ -33,6 +41,7 @@ export interface ClientsBoardProps {
 	reviewedShiftCountByClient: Record<string, number>
 	totalShiftCountByClient: Record<string, number>
 	ihssHoursByClient?: Record<string, number>
+	ihssMonthUsage?: IhssMonthUsage
 }
 
 export function ClientsBoard({
@@ -46,6 +55,7 @@ export function ClientsBoard({
 	reviewedShiftCountByClient,
 	totalShiftCountByClient,
 	ihssHoursByClient = {},
+	ihssMonthUsage = {},
 }: ClientsBoardProps) {
 	const { t } = useTranslation()
 	const [periodStart, periodEnd] = periodDates
@@ -58,7 +68,11 @@ export function ClientsBoard({
 		const totalShifts = sumRecordValues(totalShiftCountByClient)
 		const ihssUsed = sumRecordValues(ihssHoursByClient)
 		const authorizedHours = sumAuthorizedHours(periodClients)
-		const remainingHours = Math.max(authorizedHours - ihssUsed, 0)
+		const monthKeys = [...new Set(
+			Object.values(ihssMonthUsage).flatMap(months => Object.keys(months)),
+		)]
+		const remainingHours = sumRemaining(ihssMonthUsage, monthKeys)
+		const overAuthorized = countOverAuthorized(ihssMonthUsage, monthKeys)
 
 		return {
 			clientsNeedingReview: countClientsWithPending(periodClients, pendingShiftCountByClient),
@@ -72,9 +86,11 @@ export function ClientsBoard({
 			ihssUsed,
 			authorizedHours,
 			remainingHours,
+			overAuthorized,
 		}
 	}, [
 		ihssHoursByClient,
+		ihssMonthUsage,
 		pendingShiftCountByClient,
 		periodClients,
 		reviewedShiftCountByClient,
@@ -168,6 +184,15 @@ export function ClientsBoard({
 							label={ t("views.pay_periods.clients.tiles.ihss_remaining") }
 							value={ formatter.number.decimal(metrics.remainingHours, 2) }
 						/>
+						<MetricLine
+							label={ t("views.pay_periods.clients.tiles.over_authorized") }
+							value={ (
+								<CountChip
+									value={ metrics.overAuthorized }
+									alert={ metrics.overAuthorized > 0 }
+								/>
+							) }
+						/>
 					</MetricTile>
 				</Box>
 
@@ -179,6 +204,7 @@ export function ClientsBoard({
 						reviewedShiftCountByClient={ reviewedShiftCountByClient }
 						totalShiftCountByClient={ totalShiftCountByClient }
 						ihssHoursByClient={ ihssHoursByClient }
+						ihssMonthUsage={ ihssMonthUsage }
 					/>
 				</Section>
 

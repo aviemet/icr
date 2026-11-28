@@ -83,6 +83,7 @@ function reviewShift(overrides: Partial<Schema.ShiftsReview> = {}): Schema.Shift
 function renderRow(
 	shift: Schema.ShiftsReview,
 	onIhssToggle: (delta: { ihss: boolean }) => void = () => {},
+	ihssRemaining = 40,
 ) {
 	return render(
 		<MantineProvider theme={ theme }>
@@ -104,6 +105,7 @@ function renderRow(
 						showIhss
 						canEditIhss
 						canEditShiftType={ false }
+						ihssRemaining={ ihssRemaining }
 						onIhssToggle={ onIhssToggle }
 					/>
 				</Table.Body>
@@ -164,6 +166,7 @@ describe("ReviewRow IHSS column", () => {
 				expect.stringContaining("/payroll/shifts/shift-1/ihss"),
 				expect.objectContaining({
 					ihss: true,
+					ihss_hours: null,
 					pay_period_id: "period-1",
 					client_id: "client-1",
 				}),

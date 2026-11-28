@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { Page } from "@/components"
 import { EmployeeReviewBoard } from "@/domains/TimeSheets/EmployeeReviewBoard"
+import { type IhssMonthUsage } from "@/features"
 import { Routes } from "@/lib"
 
 interface EmployeeHoursMap {
@@ -31,6 +32,8 @@ interface TimesheetsEmployeeReviewProps {
 	shift_ot_hours: Record<string, number>
 	employee_hours: EmployeeHoursMap
 	unreviewed_shifts?: UnreviewedShiftRow[]
+	ihss_month_usage?: IhssMonthUsage
+	ihss_applied_hours_by_occurrence?: Record<string, number>
 	ihss_assignment_mode?: string
 	can_edit_ihss?: boolean
 }
@@ -48,6 +51,8 @@ export default function TimesheetsEmployeeReview({
 	shift_ot_hours = {},
 	employee_hours,
 	unreviewed_shifts = [],
+	ihss_month_usage = {},
+	ihss_applied_hours_by_occurrence = {},
 	ihss_assignment_mode = "shift",
 	can_edit_ihss = false,
 }: TimesheetsEmployeeReviewProps) {
@@ -75,6 +80,8 @@ export default function TimesheetsEmployeeReview({
 				shiftOtHours={ shift_ot_hours }
 				employeeHours={ employee_hours }
 				unreviewedShifts={ unreviewed_shifts }
+				ihssMonthUsage={ ihss_month_usage }
+				ihssAppliedHoursByOccurrence={ ihss_applied_hours_by_occurrence }
 				ihssAssignmentMode={ ihss_assignment_mode }
 				canEditIhss={ can_edit_ihss }
 			/>

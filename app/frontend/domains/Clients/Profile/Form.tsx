@@ -122,7 +122,7 @@ export function ClientProfileForm({
 								<FormBand title={ t("views.clients.show.profile.ihss") }>
 									<Grid>
 										<Grid.Col span={ { xxs: 12, sm: 4 } }>
-											<NumberInput name="client.ihss_authorized_hours" label="Authorized Hours" decimalScale={ 2 } />
+											<NumberInput name="client.ihss_authorized_hours" label="IHSS Monthly Authorized Hours" decimalScale={ 2 } />
 										</Grid.Col>
 										<Grid.Col span={ { xxs: 12, sm: 4 } }>
 											<NumberInput name="client.ihss_share_of_cost" label="Share of Cost" decimalScale={ 2 } />
@@ -219,7 +219,7 @@ export function ClientProfileForm({
 
 							<FormBand title={ t("views.clients.show.profile.ihss") }>
 								<DefinitionList>
-									<DefinitionItem label="Authorized Hours" value={ client.ihss_authorized_hours } />
+									<DefinitionItem label="IHSS Monthly Authorized Hours" value={ client.ihss_authorized_hours } />
 									<DefinitionItem label="Share of Cost" value={ client.ihss_share_of_cost } />
 									<DefinitionItem label="IHSS Notes" value={ client.ihss_notes } fullWidth />
 								</DefinitionList>

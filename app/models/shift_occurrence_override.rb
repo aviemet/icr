@@ -6,6 +6,7 @@
 #
 #  id                   :uuid             not null, primary key
 #  ihss                 :boolean
+#  ihss_hours           :decimal(6, 2)
 #  occurrence_starts_at :datetime         not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
@@ -27,8 +28,12 @@ class ShiftOccurrenceOverride < ApplicationRecord
   belongs_to :shift
   belongs_to :service_type, optional: true
 
+  attr_accessor :occurrence_duration_hours
+
   validates :occurrence_starts_at, presence: true
   validates :occurrence_starts_at, uniqueness: { scope: :shift_id }
+  validates :ihss_hours, numericality: { greater_than: 0 }, allow_nil: true
+  validate :ihss_hours_within_occurrence
 
   def self.normalize_occurrence_starts_at(value)
     ShiftOccurrenceApproval.normalize_occurrence_starts_at(value)
@@ -41,10 +46,12 @@ class ShiftOccurrenceOverride < ApplicationRecord
     ]
   end
 
-  def self.set_ihss!(shift:, occurrence_starts_at:, ihss:)
+  def self.set_ihss!(shift:, occurrence_starts_at:, ihss:, ihss_hours: nil, occurrence_duration_hours: nil)
     slot = normalize_occurrence_starts_at(occurrence_starts_at)
     row = find_or_initialize_by(shift_id: shift.id, occurrence_starts_at: slot)
     row.ihss = ActiveModel::Type::Boolean.new.cast(ihss)
+    row.ihss_hours = row.ihss == true ? ihss_hours.presence : nil
+    row.occurrence_duration_hours = occurrence_duration_hours
     prune_or_save!(row)
   end
 
@@ -71,4 +78,13 @@ class ShiftOccurrenceOverride < ApplicationRecord
     row
   end
   private_class_method :prune_or_save!
+
+  private
+
+  def ihss_hours_within_occurrence
+    return if ihss_hours.blank? || occurrence_duration_hours.blank?
+    return if ihss_hours.to_f <= occurrence_duration_hours.to_f.round(2)
+
+    errors.add(:ihss_hours, :less_than_or_equal_to, count: occurrence_duration_hours.to_f.round(2))
+  end
 end

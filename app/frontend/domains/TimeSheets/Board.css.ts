@@ -5,6 +5,7 @@ import {
 	metricStrip,
 	panel,
 	subtitle,
+	tileRow,
 	viewport,
 } from "@/features/RecordShow/BoardPrimitives.css"
 
@@ -15,5 +16,6 @@ export {
 	metricStrip,
 	panel,
 	subtitle,
+	tileRow,
 	viewport,
 }

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Page } from "@/components"
 import { ClientReviewBoard } from "@/domains/PayPeriods/ClientReviewBoard"
 import { type ClientPeriodEmployee } from "@/domains/PayPeriods/clientShiftEmployees"
+import { type IhssMonthUsage } from "@/features"
 import { formatter, Routes } from "@/lib"
 
 interface PayPeriodsClientProps {
@@ -18,6 +19,8 @@ interface PayPeriodsClientProps {
 	shift_ot_hours: Record<string, number>
 	shift_double_time_hours?: Record<string, number>
 	ihss_hours_used?: number
+	ihss_month_usage?: IhssMonthUsage
+	ihss_applied_hours_by_occurrence?: Record<string, number>
 	ihss_assignment_mode?: string
 	can_edit_ihss?: boolean
 }
@@ -35,6 +38,8 @@ export default function PayPeriodsClient({
 	shift_ot_hours = {},
 	shift_double_time_hours = {},
 	ihss_hours_used = 0,
+	ihss_month_usage = {},
+	ihss_applied_hours_by_occurrence = {},
 	ihss_assignment_mode = "shift",
 	can_edit_ihss = false,
 }: PayPeriodsClientProps) {
@@ -67,6 +72,8 @@ export default function PayPeriodsClient({
 				shiftOtHours={ shift_ot_hours }
 				shiftDoubleTimeHours={ shift_double_time_hours }
 				ihssHoursUsed={ ihss_hours_used }
+				ihssMonthUsage={ ihss_month_usage }
+				ihssAppliedHoursByOccurrence={ ihss_applied_hours_by_occurrence }
 				ihssAssignmentMode={ ihss_assignment_mode }
 				canEditIhss={ can_edit_ihss }
 			/>

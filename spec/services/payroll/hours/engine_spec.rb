@@ -30,6 +30,10 @@ RSpec.describe Payroll::Hours::Engine do
       def intervals_for(pay_period:, employee_ids:, range_start: nil, range_end: nil) # rubocop:disable Lint/UnusedMethodArgument
         @intervals.select { |work_interval| employee_ids.include?(work_interval.employee_id) }
       end
+
+      def intervals_for_clients(client_ids:, range_start: nil, range_end: nil) # rubocop:disable Lint/UnusedMethodArgument
+        @intervals.select { |work_interval| work_interval.client_ids.intersect?(client_ids.map(&:to_s)) }
+      end
     end.new(intervals)
   end
 
@@ -205,7 +209,7 @@ RSpec.describe Payroll::Hours::Engine do
       prior_period = PayPeriod.for_period_dates(Date.new(2024, 3, 1), Date.new(2024, 3, 15))
       pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 16), Date.new(2024, 3, 31))
       employee = create(:employee)
-      client = create(:client)
+      client = create(:client, ihss_authorized_hours: 80)
       Payroll::IhssPeriodAssignment.create!(pay_period: pay_period, employee: employee, client: client, hours: 12)
       prior_timesheet = create(:timesheet, pay_period: prior_period, employee: employee)
       timesheet = create(:timesheet, pay_period: pay_period, employee: employee)

@@ -2,59 +2,34 @@
 
 module Payroll
   class ClientPeriodIhssHours
+    Result = Data.define(:hours_by_client, :month_usage)
+
     def self.call(pay_period:, client_ids:)
+      new(pay_period: pay_period, client_ids: client_ids).call.hours_by_client
+    end
+
+    def self.with_month_usage(pay_period:, client_ids:)
       new(pay_period: pay_period, client_ids: client_ids).call
+    end
+
+    def self.months_for(pay_period)
+      window = Hours::PeriodWindow.for(pay_period)
+      IhssLedger.months_between(window.starts_at, window.ends_at)
     end
 
     def initialize(pay_period:, client_ids:)
       @pay_period = pay_period
-      @client_ids = Array(client_ids).map(&:to_s)
+      @client_ids = Array(client_ids).map(&:to_s).uniq
     end
 
     def call
-      empty = @client_ids.index_with { 0.0 }
-      return empty if @client_ids.empty?
+      window = Hours::PeriodWindow.for(@pay_period)
+      ledger = IhssLedger.call(client_ids: @client_ids, range_start: window.starts_at, range_end: window.ends_at)
+      within = ledger.client_hours_within(window.starts_at, window.ends_at)
 
-      shifts = shifts_for_clients
-      return empty if shifts.empty?
-
-      employee_ids = shifts.map(&:employee_id).compact.uniq
-      collected = WorkIntervalCollectors::ScheduledShifts.new.intervals_for(
-        pay_period: @pay_period,
-        employee_ids: employee_ids,
-      )
-      relevant = collected.select { |interval| interval.client_ids.intersect?(@client_ids) }
-      within = Hours::PeriodWindow.for(@pay_period).clip(relevant).within
-      ledger = IhssHourClassifier.call_with_ledger(pay_period: @pay_period, intervals: within)
-
-      totals = empty.dup
-      ledger.client_hours.each do |client_id, hours|
-        next unless totals.key?(client_id)
-
-        totals[client_id] += hours
-      end
-
-      totals.transform_values { |hours| hours.round(2) }
-    end
-
-    private
-
-    def shifts_for_clients
-      shift_ids = PayPeriod.shifts_overlapping_period(@pay_period)
-        .assigned
-        .joins(calendar_event: :event_participants)
-        .where(
-          event_participants: {
-            participant_type: "Client",
-            participant_id: @client_ids,
-          },
-        )
-        .distinct
-        .pluck(:id)
-
-      Shift.where(id: shift_ids).includes(
-        :service_type,
-        calendar_event: [:clients, :recurring_patterns, :event_exceptions],
+      Result.new(
+        hours_by_client: @client_ids.index_with { |client_id| within[client_id].round(2) },
+        month_usage: ledger.month_usage_for(@client_ids, self.class.months_for(@pay_period)),
       )
     end
   end

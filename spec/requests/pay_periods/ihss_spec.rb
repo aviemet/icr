@@ -38,6 +38,9 @@ RSpec.describe "PayPeriods IHSS assignments", type: :request do
       row = inertia.props[:assignment_rows].first
       expect(row[:employee_id]).to eq(employee.id.to_s)
       expect(row[:client_id]).to eq(client.id.to_s)
+      expect(row[:worked_hours]).to eq(8.0)
+      expect(inertia.props[:month_usage].keys).to include(client.id.to_s)
+      expect(inertia.props[:period_hours_by_client].keys).to include(client.id.to_s)
     end
 
     it "redirects when mode is shift" do

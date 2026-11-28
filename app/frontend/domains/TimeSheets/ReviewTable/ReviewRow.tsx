@@ -7,10 +7,10 @@ import { useTranslation } from "react-i18next"
 
 import { Group, Presence, Table, Text, Tooltip } from "@/components"
 import { CalendarIcon, TrashIcon } from "@/components/Icons"
-import { Checkbox } from "@/components/Inputs"
 import { ServiceTypesDropdown } from "@/components/Inputs/Dropdowns"
 import { type IhssToggleDelta } from "@/domains/TimeSheets/ihssToggle"
 import { LastEditorAvatar } from "@/domains/TimeSheets/LastEditorAvatar"
+import { IhssShiftCell } from "@/features"
 import { formatter, Routes } from "@/lib"
 import { parseTimeString } from "@/lib/dates"
 import { useUpdateCalendarEvent } from "@/queries/calendarEvents/mutations"
@@ -49,6 +49,8 @@ interface ReviewRowProps {
 	showIhss: boolean
 	canEditIhss: boolean
 	canEditShiftType: boolean
+	ihssAppliedHours?: number
+	ihssRemaining?: number
 	onIhssToggle?: (delta: IhssToggleDelta) => void
 }
 
@@ -68,6 +70,8 @@ export function ReviewRow({
 	showIhss,
 	canEditIhss,
 	canEditShiftType,
+	ihssAppliedHours,
+	ihssRemaining = 0,
 	onIhssToggle,
 }: ReviewRowProps) {
 	const { t } = useTranslation()
@@ -132,17 +136,19 @@ export function ReviewRow({
 		setEndTime(dayjs(String(shift.ends_at)).format("HH:mm"))
 	}, [shift.ends_at, shift.starts_at])
 
-	const toggleIhss = useCallback(async (nextIhss: boolean) => {
-		if(nextIhss === shift.ihss || ihssSaving) return
+	const toggleIhss = useCallback(async (next: { ihss: boolean, ihssHours?: number | null }) => {
+		if(ihssSaving) return
+		if(next.ihss === shift.ihss && (next.ihssHours ?? null) === (shift.ihss_hours ?? null)) return
 
 		setIhssSaving(true)
 		try {
 			const response = await axios.patch<IhssToggleDelta>(
 				Routes.ihssShift(shift.shift_id),
 				{
-					ihss: nextIhss,
+					ihss: next.ihss,
+					ihss_hours: next.ihssHours,
 					pay_period_id: payPeriodId,
-					client_id: clientId,
+					client_id: clientId ?? shift.client_id,
 					occurrence_starts_at: shift.occurrence_starts_at
 						? new Date(String(shift.occurrence_starts_at)).toISOString()
 						: new Date(String(shift.starts_at)).toISOString(),
@@ -157,7 +163,9 @@ export function ReviewRow({
 		ihssSaving,
 		onIhssToggle,
 		payPeriodId,
+		shift.client_id,
 		shift.ihss,
+		shift.ihss_hours,
 		shift.occurrence_starts_at,
 		shift.shift_id,
 		shift.starts_at,
@@ -173,7 +181,8 @@ export function ReviewRow({
 	const clientCalendarLabel = t("views.timesheets.employee_review.client_calendar")
 	const employeeCalendarLabel = t("views.timesheets.employee_review.employee_calendar")
 	const deleteShiftLabel = t("views.timesheets.employee_review.delete_shift")
-	const ihssLabel = t("views.timesheets.employee_review.ihss")
+	const durationHours = shiftRowHours(startDate, endDate)
+	const ihssDisabled = !canEditIhss || (!shift.ihss && ihssRemaining <= 0)
 
 	return (
 		<Table.Row key={ shift.id }>
@@ -247,12 +256,15 @@ export function ReviewRow({
 
 			{ showIhss && (
 				<Table.Cell>
-					<Checkbox
-						aria-label={ ihssLabel }
+					<IhssShiftCell
 						checked={ shift.ihss }
-						disabled={ !canEditIhss || ihssSaving }
-						onChange={ event => {
-							void toggleIhss(event.currentTarget.checked)
+						requestedHours={ shift.ihss_hours }
+						appliedHours={ ihssAppliedHours }
+						durationHours={ durationHours }
+						disabled={ ihssDisabled }
+						saving={ ihssSaving }
+						onToggle={ next => {
+							void toggleIhss(next)
 						} }
 					/>
 				</Table.Cell>

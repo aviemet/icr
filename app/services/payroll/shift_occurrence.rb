@@ -119,6 +119,18 @@ module Payroll
       __getobj__.ihss
     end
 
+    def ihss_hours
+      return unless ihss == true
+
+      override_record&.ihss_hours&.to_f
+    end
+
+    def duration_hours
+      return 0.0 if starts_at.blank? || ends_at.blank?
+
+      (ends_at - starts_at) / 1.hour.to_f
+    end
+
     def service_type_id
       record = override_record
       return record.service_type_id if record&.service_type_id.present?

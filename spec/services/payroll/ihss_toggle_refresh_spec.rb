@@ -12,7 +12,7 @@ RSpec.describe Payroll::IhssToggleRefresh do
 
   let(:pay_period) { PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17)) }
   let(:employee) { create(:employee, :employed) }
-  let(:client) { create(:client) }
+  let(:client) { create(:client, ihss_authorized_hours: 80) }
   let(:timesheet) { create(:timesheet, pay_period: pay_period, employee: employee) }
 
   def shift_for(participant, starts_at:, hours:, shift_employee: employee, recurring: false)
@@ -95,5 +95,9 @@ RSpec.describe Payroll::IhssToggleRefresh do
     expect(delta[:ihss_hours_used]).to eq(
       Payroll::ClientPeriodIhssHours.call(pay_period: pay_period, client_ids: [client.id])[client.id.to_s],
     )
+    expect(delta[:ihss_requested_hours]).to eq(4.0)
+    expect(delta[:ihss_applied_hours]).to eq(4.0)
+    expect(delta[:ihss_applied_hours_by_occurrence][shift.id.to_s]).to eq(4.0)
+    expect(delta[:ihss_month_usage][client.id.to_s].values.first).to include(used: 4.0, authorized: 80.0)
   end
 end

@@ -18,7 +18,13 @@ import {
 } from "@/components"
 import { ClockIcon, PlusIcon, PreviousIcon } from "@/components/Icons"
 import { finalApproveWithWarning } from "@/domains/PayPeriods/finalApproveWithWarning"
-import { MetricTile, MetricValue } from "@/features"
+import {
+	budgetForClient,
+	IhssBudgetSummary,
+	type IhssMonthUsage,
+	MetricTile,
+	MetricValue,
+} from "@/features"
 import { formatter, Routes } from "@/lib"
 
 import { AddShiftForm } from "./AddShiftForm"
@@ -26,6 +32,7 @@ import * as classes from "./Board.css"
 import {
 	applyIhssToggleToShifts,
 	type IhssToggleDelta,
+	mergeAppliedHours,
 	mergeShiftOtHours,
 } from "./ihssToggle"
 import { ReviewTable } from "./ReviewTable"
@@ -60,6 +67,8 @@ export interface EmployeeReviewBoardProps {
 	shiftOtHours: Record<string, number>
 	employeeHours: EmployeeHoursMap
 	unreviewedShifts?: UnreviewedShiftRow[]
+	ihssMonthUsage?: IhssMonthUsage
+	ihssAppliedHoursByOccurrence?: Record<string, number>
 	ihssAssignmentMode?: string
 	canEditIhss?: boolean
 }
@@ -77,6 +86,8 @@ export function EmployeeReviewBoard({
 	shiftOtHours,
 	employeeHours,
 	unreviewedShifts = [],
+	ihssMonthUsage = {},
+	ihssAppliedHoursByOccurrence = {},
 	ihssAssignmentMode = "shift",
 	canEditIhss = false,
 }: EmployeeReviewBoardProps) {
@@ -87,21 +98,31 @@ export function EmployeeReviewBoard({
 	const [reviewShifts, setReviewShifts] = useState(shifts)
 	const [reviewShiftOtHours, setReviewShiftOtHours] = useState(shiftOtHours)
 	const [reviewEmployeeHours, setReviewEmployeeHours] = useState(employeeHours)
+	const [reviewMonthUsage, setReviewMonthUsage] = useState(ihssMonthUsage)
+	const [reviewAppliedHours, setReviewAppliedHours] = useState(ihssAppliedHoursByOccurrence)
 	const [prevShifts, setPrevShifts] = useState(shifts)
 	const [prevShiftOtHours, setPrevShiftOtHours] = useState(shiftOtHours)
 	const [prevEmployeeHours, setPrevEmployeeHours] = useState(employeeHours)
+	const [prevMonthUsage, setPrevMonthUsage] = useState(ihssMonthUsage)
+	const [prevAppliedHours, setPrevAppliedHours] = useState(ihssAppliedHoursByOccurrence)
 
 	if(
 		shifts !== prevShifts ||
 		shiftOtHours !== prevShiftOtHours ||
-		employeeHours !== prevEmployeeHours
+		employeeHours !== prevEmployeeHours ||
+		ihssMonthUsage !== prevMonthUsage ||
+		ihssAppliedHoursByOccurrence !== prevAppliedHours
 	) {
 		setPrevShifts(shifts)
 		setPrevShiftOtHours(shiftOtHours)
 		setPrevEmployeeHours(employeeHours)
+		setPrevMonthUsage(ihssMonthUsage)
+		setPrevAppliedHours(ihssAppliedHoursByOccurrence)
 		setReviewShifts(shifts)
 		setReviewShiftOtHours(shiftOtHours)
 		setReviewEmployeeHours(employeeHours)
+		setReviewMonthUsage(ihssMonthUsage)
+		setReviewAppliedHours(ihssAppliedHoursByOccurrence)
 	}
 
 	const regularHours = reviewEmployeeHours.regular_hours ?? 0
@@ -118,11 +139,20 @@ export function EmployeeReviewBoard({
 	const noValue = t("views.timesheets.index.no_value")
 	const employeeName = employee.full_name ?? employee.name ?? "-"
 
+	const ihssClientIds = Object.keys(reviewMonthUsage)
+	const ihssRemainingByClient = Object.fromEntries(
+		ihssClientIds.map(clientId => [clientId, budgetForClient(reviewMonthUsage, clientId)?.remaining ?? 0]),
+	)
+
 	const handleIhssToggle = (delta: IhssToggleDelta) => {
 		setReviewShifts(current => applyIhssToggleToShifts(current, delta))
 		setReviewShiftOtHours(current => mergeShiftOtHours(current, delta.shift_ot_hours))
+		setReviewAppliedHours(current => mergeAppliedHours(current, delta.ihss_applied_hours_by_occurrence))
 		if(delta.employee_hours) {
 			setReviewEmployeeHours(current => ({ ...current, ...delta.employee_hours }))
+		}
+		if(delta.ihss_month_usage) {
+			setReviewMonthUsage(delta.ihss_month_usage)
 		}
 	}
 
@@ -302,6 +332,16 @@ export function EmployeeReviewBoard({
 					</MetricTile>
 				</Box>
 
+				{ ihssClientIds.length > 0 && (
+					<Box className={ classes.tileRow }>
+						{ ihssClientIds.map(clientId => (
+							<MetricTile key={ clientId } title={ t("views.pay_periods.ihss.budget.title") }>
+								<IhssBudgetSummary budget={ budgetForClient(reviewMonthUsage, clientId) } />
+							</MetricTile>
+						)) }
+					</Box>
+				) }
+
 				<Section variant="panel" className={ classes.panel }>
 					<ReviewTable
 						shifts={ reviewShifts }
@@ -314,6 +354,8 @@ export function EmployeeReviewBoard({
 						payPeriodSlug={ payPeriodSlug }
 						showIhss={ showIhssToggle }
 						canEditIhss={ showIhssToggle }
+						ihssAppliedHoursByOccurrence={ reviewAppliedHours }
+						ihssRemainingByClient={ ihssRemainingByClient }
 						onIhssToggle={ handleIhssToggle }
 					/>
 				</Section>

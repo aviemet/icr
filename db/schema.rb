@@ -1113,6 +1113,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
     t.uuid "service_type_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "ihss_hours", precision: 6, scale: 2
     t.index ["service_type_id"], name: "index_shift_occurrence_overrides_on_service_type_id"
     t.index ["shift_id", "occurrence_starts_at"], name: "index_shift_occurrence_overrides_uniqueness", unique: true
     t.index ["shift_id"], name: "index_shift_occurrence_overrides_on_shift_id"

@@ -265,7 +265,11 @@ RSpec.describe "pay period clients views", type: :request do
       client = create(:client, ihss_authorized_hours: 40)
       employee = create(:employee, :employed)
       pay_period, shift = create_period_with_client_shift(client: client, employee: employee)
-      shift.update!(ihss: true)
+      ShiftOccurrenceOverride.set_ihss!(
+        shift: shift,
+        occurrence_starts_at: shift.starts_at,
+        ihss: true,
+      )
 
       get clients_period_path(pay_period)
 
@@ -273,6 +277,11 @@ RSpec.describe "pay period clients views", type: :request do
       client_ids = inertia.props[:period_clients].pluck(:id)
       expect(inertia.props[:ihss_hours_by_client].keys).to match_array(client_ids)
       expect(inertia.props[:ihss_hours_by_client][client.id.to_s]).to eq(8.0)
+      expect(inertia.props[:ihss_month_usage].keys).to match_array(client_ids)
+      expect(inertia.props[:ihss_month_usage][client.id.to_s].values.first).to include(
+        used: 8.0,
+        authorized: 40.0,
+      )
     end
   end
 end

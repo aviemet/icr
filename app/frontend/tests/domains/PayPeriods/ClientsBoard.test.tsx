@@ -24,8 +24,10 @@ vi.mock("react-i18next", () => ({
 				"views.pay_periods.clients.tiles.fully_reviewed": "Fully reviewed",
 				"views.pay_periods.clients.tiles.still_pending": "Still pending",
 				"views.pay_periods.clients.tiles.ihss_remaining": "Remaining",
+				"views.pay_periods.clients.tiles.over_authorized": "Over authorization",
 				"views.pay_periods.clients.columns.ihss_used": "IHSS used",
 				"views.pay_periods.clients.columns.authorized": "Authorized",
+				"views.pay_periods.clients.columns.month_used": "Month used / authorized",
 				"views.pay_periods.clients.columns.client": "Client",
 				"views.pay_periods.clients.columns.pending": "Pending",
 				"views.pay_periods.clients.columns.reviewed": "Reviewed",
@@ -35,6 +37,7 @@ vi.mock("react-i18next", () => ({
 				"views.pay_periods.clients.status_reviewed": "Reviewed",
 				"views.pay_periods.clients.review": "Review",
 				"views.pay_periods.clients.reviewed_of_total": "%{reviewed} / %{total}",
+				"views.pay_periods.clients.over_authorized": "Over",
 				"views.pay_periods.clients.view_employees": "Employee payroll",
 				"views.pay_periods.show.back_to_payroll": "Back to Payroll",
 			}
@@ -112,6 +115,10 @@ describe("ClientsBoard", () => {
 					reviewedShiftCountByClient={ { "1": 0, "2": 4 } }
 					totalShiftCountByClient={ { "1": 5, "2": 4 } }
 					ihssHoursByClient={ { "1": 6, "2": 0 } }
+					ihssMonthUsage={ {
+						"1": { "2024-03": { authorized: 80, used: 6, remaining: 74 } },
+						"2": { "2024-03": { authorized: 40, used: 0, remaining: 40 } },
+					} }
 				/>
 			</MantineProvider>,
 		)
@@ -131,6 +138,7 @@ describe("ClientsBoard", () => {
 		expect(screen.getByText("IHSS used")).toBeInTheDocument()
 		expect(screen.getByText("Authorized")).toBeInTheDocument()
 		expect(screen.getByText("Remaining")).toBeInTheDocument()
+		expect(screen.getByText("Over authorization")).toBeInTheDocument()
 		expect(screen.getByText("6.00")).toBeInTheDocument()
 		expect(screen.getByText("120.00")).toBeInTheDocument()
 		expect(screen.getByText("114.00")).toBeInTheDocument()

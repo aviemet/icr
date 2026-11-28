@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next"
 
 import { Badge, Group, Link, Presence, DataTable, type TableColumn, Text } from "@/components"
-import { Routes } from "@/lib"
+import { budgetForClient, type IhssMonthUsage } from "@/features"
+import { formatter, Routes } from "@/lib"
 
 interface ClientsTableProps {
 	payPeriodSlug: string
@@ -10,6 +11,7 @@ interface ClientsTableProps {
 	reviewedShiftCountByClient: Record<string, number>
 	totalShiftCountByClient: Record<string, number>
 	ihssHoursByClient?: Record<string, number>
+	ihssMonthUsage?: IhssMonthUsage
 }
 
 export function ClientsTable({
@@ -19,6 +21,7 @@ export function ClientsTable({
 	reviewedShiftCountByClient,
 	totalShiftCountByClient,
 	ihssHoursByClient = {},
+	ihssMonthUsage = {},
 }: ClientsTableProps) {
 	const { t } = useTranslation()
 
@@ -59,16 +62,32 @@ export function ClientsTable({
 			title: t("views.pay_periods.clients.columns.ihss_used"),
 			sortable: false,
 			render: (client) => (
-				<Text size="sm">{ ihssHoursByClient[client.id] ?? 0 }</Text>
+				<Text size="sm">{ formatter.number.decimal(ihssHoursByClient[client.id] ?? 0, 2) }</Text>
 			),
 		},
 		{
-			accessor: "authorized",
-			title: t("views.pay_periods.clients.columns.authorized"),
+			accessor: "month_used",
+			title: t("views.pay_periods.clients.columns.month_used"),
 			sortable: false,
-			render: (client) => (
-				<Text size="sm"><Presence>{ client.ihss_authorized_hours }</Presence></Text>
-			),
+			render: (client) => {
+				const budget = budgetForClient(ihssMonthUsage, client.id)
+				const over = (budget?.unmet ?? 0) > 0
+
+				return (
+					<Group gap={ 6 } wrap="nowrap">
+						<Text size="sm" c={ over ? "red" : undefined }>
+							{ formatter.number.decimal(budget?.used ?? 0, 2) }
+							{ " / " }
+							<Presence>{ client.ihss_authorized_hours }</Presence>
+						</Text>
+						{ over && (
+							<Badge variant="light" color="red" size="sm">
+								{ t("views.pay_periods.clients.over_authorized") }
+							</Badge>
+						) }
+					</Group>
+				)
+			},
 		},
 		{
 			accessor: "status",

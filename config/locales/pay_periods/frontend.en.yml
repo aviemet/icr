@@ -49,25 +49,38 @@ en:
           fully_reviewed: Fully reviewed
           still_pending: Still pending
           ihss_remaining: Remaining
+          over_authorized: Over authorization
         columns:
           client: Client
           pending: Pending
           reviewed: Reviewed
-          ihss_used: IHSS used
+          ihss_used: IHSS used this period
+          month_used: Month used / authorized
           authorized: Authorized
           status: Status
           actions: Action
+        over_authorized: Over
       ihss:
         title: IHSS assignments
-        help: Enter IHSS hours for each employee and client for this pay period.
-        save: Save IHSS assignments
+        help: Enter IHSS hours for each employee and client for this pay period. Authorized hours are a monthly budget shared across pay periods.
+        save: Save IHSS Assignments
         hours: IHSS hours
-        authorized: Authorized
-        over_authorized: Assigned IHSS hours exceed authorized hours for one or more clients.
+        worked: Hours worked
+        above_worked: (above hours worked)
+        authorized: Monthly authorized
+        over_authorized: Assigned IHSS hours exceed the monthly authorized budget for one or more clients.
         employee: Employee
         client: Client
         empty: No employee and client pairs with shifts in this period.
-        back: Back to period
+        back: Back to Period
+        applied_of_requested: "Applied %{applied} of %{requested}"
+        budget:
+          title: IHSS budget
+          authorized: Monthly authorized
+          month_used: Used this month
+          period_used: Used this period
+          remaining: Remaining
+
       client_show:
         help: Choose an employee to review their shifts for this client.
         employee_label: Employee

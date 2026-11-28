@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Shifts::ReviewSerializer do
   it "includes client name and slug from the calendar event" do
-    client = instance_double(Client, full_name: "Ada Lovelace", slug: "ada-lovelace")
+    client = instance_double(Client, id: SecureRandom.uuid, full_name: "Ada Lovelace", slug: "ada-lovelace")
     event = instance_double(Calendar::Event, clients: [client])
     shift = build_shift(calendar_event: event)
 
@@ -10,6 +10,7 @@ RSpec.describe Shifts::ReviewSerializer do
 
     expect(payload[:client_name]).to eq(client.full_name)
     expect(payload[:client_slug]).to eq(client.slug)
+    expect(payload[:client_id]).to eq(client.id.to_s)
   end
 
   it "includes last_editor when set on the shift" do

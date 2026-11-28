@@ -93,7 +93,8 @@ RSpec.describe ShiftOccurrenceOverride do
       travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
         employee = create(:employee, :employed)
         master_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
-        _event, shift = create_daily_series(employee: employee, master_starts: master_starts)
+        event, shift = create_daily_series(employee: employee, master_starts: master_starts)
+        event.event_participants.create!(participant: create(:client, ihss_authorized_hours: 80))
         pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
         create(:timesheet, pay_period: pay_period, employee: employee)
         first = pay_period.shift_occurrences([shift.reload]).first

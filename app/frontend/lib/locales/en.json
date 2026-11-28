@@ -473,7 +473,7 @@
       "finalized": "Pay period closed.",
       "finalized_locked": "This pay period is finalized. Record an adjustment to change values.",
       "ihss_assignments_updated": "IHSS period assignments saved.",
-      "ihss_authorization_exceeded": "IHSS assignments (%{assigned}h) exceed authorized hours (%{authorized}h) for a client.",
+      "ihss_authorization_exceeded": "IHSS assignments (%{assigned}h) exceed monthly authorized hours (%{authorized}h remaining %{remaining}h) for %{client} in %{month}.",
       "ihss_period_mode_required": "Period IHSS assignment is only available when assignment mode is Assign by period."
     },
     "payroll": {
@@ -532,6 +532,7 @@
       "category_updated": "Shift type updated.",
       "facilitator_approved": "Shift reviewed.",
       "facilitator_unapproved": "Shift review removed.",
+      "ihss_no_authorization": "This shift has no client with monthly IHSS authorized hours.",
       "ihss_shift_mode_required": "Shift IHSS flags are only available when assignment mode is Assign by shift.",
       "ihss_updated": "IHSS shift flag updated.",
       "occurrence_required": "Choose a specific shift occurrence.",
@@ -1282,12 +1283,14 @@
             "actions": "Action",
             "authorized": "Authorized",
             "client": "Client",
-            "ihss_used": "IHSS used",
+            "ihss_used": "IHSS used this period",
+            "month_used": "Month used / authorized",
             "pending": "Pending",
             "reviewed": "Reviewed",
             "status": "Status"
           },
           "help": "Review shifts by client. Facilitators sign off hours for their caseload clients.",
+          "over_authorized": "Over",
           "pending_shifts": "%{count} shifts awaiting facilitator review",
           "review": "Review",
           "reviewed_of_total": "%{reviewed} / %{total}",
@@ -1300,6 +1303,7 @@
             "ihss_remaining": "Remaining",
             "in_caseload": "In caseload",
             "needs_review": "Needs review",
+            "over_authorized": "Over authorization",
             "pending_shifts": "Pending shifts",
             "reviewed_shifts": "Reviewed shifts",
             "still_pending": "Still pending",
@@ -1310,16 +1314,26 @@
           "view_employees": "Employee payroll"
         },
         "ihss": {
-          "authorized": "Authorized",
-          "back": "Back to period",
+          "above_worked": "(above hours worked)",
+          "applied_of_requested": "Applied %{applied} of %{requested}",
+          "authorized": "Monthly authorized",
+          "back": "Back to Period",
+          "budget": {
+            "authorized": "Monthly authorized",
+            "month_used": "Used this month",
+            "period_used": "Used this period",
+            "remaining": "Remaining",
+            "title": "IHSS budget"
+          },
           "client": "Client",
           "employee": "Employee",
           "empty": "No employee and client pairs with shifts in this period.",
-          "help": "Enter IHSS hours for each employee and client for this pay period.",
+          "help": "Enter IHSS hours for each employee and client for this pay period. Authorized hours are a monthly budget shared across pay periods.",
           "hours": "IHSS hours",
-          "over_authorized": "Assigned IHSS hours exceed authorized hours for one or more clients.",
-          "save": "Save IHSS assignments",
-          "title": "IHSS assignments"
+          "over_authorized": "Assigned IHSS hours exceed the monthly authorized budget for one or more clients.",
+          "save": "Save IHSS Assignments",
+          "title": "IHSS assignments",
+          "worked": "Hours worked"
         },
         "index": {
           "columns": {
@@ -1608,7 +1622,7 @@
             "assignment_mode_period_description": "For each pay period, enter one IHSS hour total per employee and client. Payroll uses that total instead of marking individual shifts.",
             "assignment_mode_shift": "Assign by shift",
             "assignment_mode_shift_description": "During payroll review, mark each shift that should count as IHSS. Those hours are counted against the client's authorized IHSS budget.",
-            "authorized_hours_note": "Authorized hours stay on each client profile. Payroll shows IHSS hours used in the period next to that budget.",
+            "authorized_hours_note": "Monthly authorized hours stay on each client profile. Payroll spends them down across pay periods in the same calendar month.",
             "band_description": "These settings change how payroll classifies IHSS hours and calculates overtime.",
             "band_title": "Co-employment and assignment",
             "co_employer_description": "When on, all hours count toward overtime. When off, only non-IHSS hours count toward overtime.",

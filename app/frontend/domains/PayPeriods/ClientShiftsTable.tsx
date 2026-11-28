@@ -29,6 +29,8 @@ interface ClientShiftsTableProps {
 	canEditTimes: boolean
 	showIhss?: boolean
 	canEditIhss?: boolean
+	ihssAppliedHoursByOccurrence?: Record<string, number>
+	ihssRemaining?: number
 	onIhssToggle?: (delta: IhssToggleDelta) => void
 	panelClassName?: string
 }
@@ -48,6 +50,8 @@ export function ClientShiftsTable({
 	canEditTimes,
 	showIhss = false,
 	canEditIhss = false,
+	ihssAppliedHoursByOccurrence = {},
+	ihssRemaining = 0,
 	onIhssToggle,
 	panelClassName,
 }: ClientShiftsTableProps) {
@@ -165,6 +169,8 @@ export function ClientShiftsTable({
 						canFacilitatorApprove={ canFacilitatorApprove }
 						showIhss={ showIhss }
 						canEditIhss={ canEditIhss }
+						ihssAppliedHoursByOccurrence={ ihssAppliedHoursByOccurrence }
+						ihssRemainingByClient={ { [clientId]: ihssRemaining } }
 						onIhssToggle={ onIhssToggle }
 					/>
 				</Stack>
