@@ -53,4 +53,39 @@ describe("RadioGroup", () => {
 		await user.click(screen.getByRole("radio", { name: "Salary" }))
 		expect(screen.getByRole("radio", { name: "Salary" })).toBeChecked()
 	})
+
+	it("renders option descriptions under each choice", async () => {
+		render(
+			<MantineProvider theme={ theme }>
+				<Form
+					action="/test"
+					method="post"
+					initialData={ { mode: "shift" } }
+				>
+					<RadioGroup
+						name="mode"
+						label="Assignment"
+						options={ [
+							{
+								value: "shift",
+								label: "Assign by shift",
+								description: "Mark each shift during review.",
+							},
+							{
+								value: "period",
+								label: "Assign by period",
+								description: "Enter one total per pay period.",
+							},
+						] }
+					/>
+				</Form>
+			</MantineProvider>,
+		)
+
+		await waitFor(() => {
+			expect(screen.getByRole("radio", { name: /Assign by shift/i })).toBeChecked()
+		})
+		expect(screen.getByText("Mark each shift during review.")).toBeInTheDocument()
+		expect(screen.getByText("Enter one total per pay period.")).toBeInTheDocument()
+	})
 })

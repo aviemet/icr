@@ -1,14 +1,22 @@
 import { useTranslation } from "react-i18next"
 
 import { Grid, Text } from "@/components"
-import { Select, Switch } from "@/components/Inputs"
+import { RadioGroup, Switch } from "@/components/Inputs"
 
 export function Ihss() {
 	const { t } = useTranslation()
 
 	const assignmentModeOptions = [
-		{ value: "shift", label: t("views.settings.payroll.ihss.assignment_mode_shift") },
-		{ value: "period", label: t("views.settings.payroll.ihss.assignment_mode_period") },
+		{
+			value: "shift",
+			label: t("views.settings.payroll.ihss.assignment_mode_shift"),
+			description: t("views.settings.payroll.ihss.assignment_mode_shift_description"),
+		},
+		{
+			value: "period",
+			label: t("views.settings.payroll.ihss.assignment_mode_period"),
+			description: t("views.settings.payroll.ihss.assignment_mode_period_description"),
+		},
 	]
 
 	return (
@@ -20,14 +28,11 @@ export function Ihss() {
 					description={ t("views.settings.payroll.ihss.co_employer_description") }
 				/>
 			</Grid.Col>
-			<Grid.Col span={ { xs: 12, sm: 8 } }>
-				<Select
+			<Grid.Col span={ 12 } mt="lg">
+				<RadioGroup
 					name="settings.ihss_assignment_mode"
 					label={ t("views.settings.payroll.ihss.assignment_mode_label") }
-					description={ t("views.settings.payroll.ihss.assignment_mode_description") }
 					options={ assignmentModeOptions }
-					searchable={ false }
-					clearable={ false }
 				/>
 			</Grid.Col>
 			<Grid.Col span={ 12 }>
