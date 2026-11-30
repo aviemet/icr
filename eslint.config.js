@@ -25,6 +25,7 @@ const ignores = [
 	"public/**/*",
 	".vscode/**/*",
 	".yarn/**/*",
+	"vendor/**/*",
 ]
 
 export default [
