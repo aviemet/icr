@@ -8,7 +8,8 @@ import {
 	Modal,
 	Text,
 	type TableColumn,
-	Table, DataTable,
+	Table,
+	DataTable,
 } from "@/components"
 import { DeleteButton, EditButton } from "@/components/Button"
 import { Routes } from "@/lib"
