@@ -22,16 +22,22 @@
 require "rails_helper"
 
 RSpec.describe PayPeriod, type: :model do
+  def orphan_shift!(shift)
+    auto_period = shift.reload.timesheet&.pay_period
+    auto_period&.destroy!
+    shift.reload
+  end
+
   describe "after_create :sync_shifts!" do
     it "creates one timesheet per employee with shifts overlapping the period and associates those shifts" do
-      period_start = 1.day.from_now.beginning_of_day
-      period_end = 14.days.from_now.end_of_day
+      period_start = Time.zone.local(2024, 5, 1).beginning_of_day
+      period_end = Time.zone.local(2024, 5, 14).end_of_day
       employee_a = create(:employee)
       employee_b = create(:employee)
       event_a = create(:calendar_event, starts_at: period_start + 1.day, ends_at: period_start + 1.day + 2.hours)
       event_b = create(:calendar_event, starts_at: period_start + 2.days, ends_at: period_start + 2.days + 2.hours)
-      shift_a = create(:shift, employee: employee_a, calendar_event: event_a)
-      shift_b = create(:shift, employee: employee_b, calendar_event: event_b)
+      shift_a = orphan_shift!(create(:shift, employee: employee_a, calendar_event: event_a))
+      shift_b = orphan_shift!(create(:shift, employee: employee_b, calendar_event: event_b))
 
       pay_period = described_class.create!(starts_at: period_start, ends_at: period_end)
 
@@ -45,13 +51,13 @@ RSpec.describe PayPeriod, type: :model do
     end
 
     it "creates one timesheet per employee when one employee has multiple shifts in the period" do
-      period_start = 1.day.from_now.beginning_of_day
-      period_end = 14.days.from_now.end_of_day
+      period_start = Time.zone.local(2024, 5, 1).beginning_of_day
+      period_end = Time.zone.local(2024, 5, 14).end_of_day
       employee = create(:employee)
       event1 = create(:calendar_event, starts_at: period_start + 1.day, ends_at: period_start + 1.day + 2.hours)
       event2 = create(:calendar_event, starts_at: period_start + 3.days, ends_at: period_start + 3.days + 2.hours)
-      shift1 = create(:shift, employee: employee, calendar_event: event1)
-      shift2 = create(:shift, employee: employee, calendar_event: event2)
+      shift1 = orphan_shift!(create(:shift, employee: employee, calendar_event: event1))
+      shift2 = orphan_shift!(create(:shift, employee: employee, calendar_event: event2))
 
       pay_period = described_class.create!(starts_at: period_start, ends_at: period_end)
 
@@ -63,8 +69,8 @@ RSpec.describe PayPeriod, type: :model do
     end
 
     it "creates no timesheets when no shifts overlap the period" do
-      period_start = 1.day.from_now.beginning_of_day
-      period_end = 14.days.from_now.end_of_day
+      period_start = Time.zone.local(2024, 5, 1).beginning_of_day
+      period_end = Time.zone.local(2024, 5, 14).end_of_day
 
       pay_period = described_class.create!(starts_at: period_start, ends_at: period_end)
 
@@ -72,11 +78,11 @@ RSpec.describe PayPeriod, type: :model do
     end
 
     it "includes shifts whose event starts before the period and ends within it" do
-      period_start = 1.day.from_now.beginning_of_day
-      period_end = 14.days.from_now.end_of_day
+      period_start = Time.zone.local(2024, 5, 1).beginning_of_day
+      period_end = Time.zone.local(2024, 5, 14).end_of_day
       employee = create(:employee)
       event = create(:calendar_event, starts_at: period_start - 2.hours, ends_at: period_start + 1.hour)
-      shift = create(:shift, employee: employee, calendar_event: event)
+      shift = orphan_shift!(create(:shift, employee: employee, calendar_event: event))
 
       pay_period = described_class.create!(starts_at: period_start, ends_at: period_end)
 
@@ -85,11 +91,11 @@ RSpec.describe PayPeriod, type: :model do
     end
 
     it "includes shifts whose event starts within the period and ends after it" do
-      period_start = 1.day.from_now.beginning_of_day
-      period_end = 14.days.from_now.end_of_day
+      period_start = Time.zone.local(2024, 5, 1).beginning_of_day
+      period_end = Time.zone.local(2024, 5, 14).end_of_day
       employee = create(:employee)
       event = create(:calendar_event, starts_at: period_end - 2.hours, ends_at: period_end + 1.hour)
-      shift = create(:shift, employee: employee, calendar_event: event)
+      shift = orphan_shift!(create(:shift, employee: employee, calendar_event: event))
 
       pay_period = described_class.create!(starts_at: period_start, ends_at: period_end)
 

@@ -88,8 +88,11 @@ describe("ClientForm", () => {
 					regionalCenterOptions={ [{
 						id: "rc-1",
 						name: "North Regional Center",
+						code: "NRC",
 						street: "100 Main Street",
 						city: "Oakland",
+						created_at: new Date("2024-01-01"),
+						updated_at: new Date("2024-01-01"),
 					}] }
 				/>
 			</MantineProvider>,

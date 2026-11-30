@@ -21,6 +21,8 @@ export interface LanguageInputProps extends BaseInputProps {
 	name?: string
 	allowOther?: boolean
 	clearable?: boolean
+	id?: string
+	wrapperProps?: Record<string, unknown>
 }
 
 export function LanguageInput({
