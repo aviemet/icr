@@ -5,7 +5,8 @@ import {
 	Button,
 	Modal,
 	Text,
-	Table, DataTable,
+	Table,
+	DataTable,
 	type TableColumn,
 } from "@/components"
 

@@ -8,7 +8,8 @@ import {
 	Group,
 	Text,
 	type TableColumn,
-	Table, DataTable,
+	Table,
+	DataTable,
 } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { PlusIcon } from "@/components/Icons"
