@@ -544,9 +544,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
     t.text "hiring_notes"
     t.uuid "desired_job_title_id"
     t.string "slug", null: false
+    t.string "overtime_policy", default: "standard", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "overtime_policy", default: "standard", null: false
     t.index ["desired_job_title_id"], name: "index_employees_on_desired_job_title_id"
     t.index ["person_id"], name: "index_employees_on_person_id"
     t.index ["slug"], name: "index_employees_on_slug", unique: true
@@ -1072,6 +1072,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
     t.string "slug", null: false
     t.boolean "active", default: true, null: false
     t.boolean "system", default: false, null: false
+    t.boolean "assignable", default: true, null: false
     t.integer "position", default: 0, null: false
     t.boolean "billable", default: true, null: false
     t.boolean "payable", default: true, null: false
@@ -1081,7 +1082,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
     t.string "color", default: "#2F6FED", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.boolean "assignable", default: true, null: false
     t.index ["active"], name: "index_service_types_on_active"
     t.index ["name"], name: "index_service_types_on_name", unique: true
     t.index ["position"], name: "index_service_types_on_position"
@@ -1110,10 +1110,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
     t.uuid "shift_id", null: false
     t.datetime "occurrence_starts_at", null: false
     t.boolean "ihss"
+    t.decimal "ihss_hours", precision: 6, scale: 2
     t.uuid "service_type_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.decimal "ihss_hours", precision: 6, scale: 2
     t.index ["service_type_id"], name: "index_shift_occurrence_overrides_on_service_type_id"
     t.index ["shift_id", "occurrence_starts_at"], name: "index_shift_occurrence_overrides_uniqueness", unique: true
     t.index ["shift_id"], name: "index_shift_occurrence_overrides_on_shift_id"
