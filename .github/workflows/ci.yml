@@ -17,14 +17,9 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - name: Check out
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -44,50 +39,11 @@ jobs:
       - name: Install JavaScript dependencies
         run: yarn install --immutable
 
-      - name: Autofix ESLint
-        run: yarn lint:fix
+      - name: ESLint
+        run: yarn lint
 
-      - name: Autofix RuboCop
-        run: bundle exec rubocop -A
-
-      - name: Commit autofixes
-        if: github.event_name == 'pull_request'
-        uses: stefanzweifel/git-auto-commit-action@v5
-        with:
-          commit_message: "chore: apply linter autofixes"
-          commit_user_name: github-actions[bot]
-          commit_user_email: github-actions[bot]@users.noreply.github.com
-          file_pattern: |
-            app/**
-            config/**
-            db/**
-            lib/**
-            spec/**
-            *.js
-            *.mjs
-            *.cjs
-            *.ts
-            *.tsx
-            *.jsx
-            *.rb
-            *.rake
-            *.yml
-            *.yaml
-            *.json
-            package.json
-            eslint.config.js
-            .rubocop.yml
-            .rubocop_todo.yml
-
-      - name: Reject uncommitted autofixes
-        if: github.event_name == 'push'
-        run: |
-          if ! git diff --quiet || ! git diff --cached --quiet; then
-            echo "Autofixable lint issues are present. Run yarn fix and commit the result."
-            git status --short
-            git diff
-            exit 1
-          fi
+      - name: RuboCop
+        run: bundle exec rubocop
 
       - name: Typecheck
         run: yarn tsc
