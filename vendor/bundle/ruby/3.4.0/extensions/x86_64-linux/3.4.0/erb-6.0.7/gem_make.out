@@ -1,0 +1,19 @@
+current directory: /home/runner/work/icr/icr/vendor/bundle/ruby/3.4.0/gems/erb-6.0.7/ext/erb/escape
+/opt/hostedtoolcache/Ruby/3.4.12/x64/bin/ruby extconf.rb
+checking for rb_ext_ractor_safe() in ruby.h... yes
+creating Makefile
+
+current directory: /home/runner/work/icr/icr/vendor/bundle/ruby/3.4.0/gems/erb-6.0.7/ext/erb/escape
+make DESTDIR\= sitearchdir\=./.gem.20261130-2443-hcbrdf sitelibdir\=./.gem.20261130-2443-hcbrdf clean
+
+current directory: /home/runner/work/icr/icr/vendor/bundle/ruby/3.4.0/gems/erb-6.0.7/ext/erb/escape
+make DESTDIR\= sitearchdir\=./.gem.20261130-2443-hcbrdf sitelibdir\=./.gem.20261130-2443-hcbrdf
+compiling escape.c
+linking shared-object erb/escape.so
+
+current directory: /home/runner/work/icr/icr/vendor/bundle/ruby/3.4.0/gems/erb-6.0.7/ext/erb/escape
+make DESTDIR\= sitearchdir\=./.gem.20261130-2443-hcbrdf sitelibdir\=./.gem.20261130-2443-hcbrdf install
+/usr/bin/install -c -m 0755 escape.so ./.gem.20261130-2443-hcbrdf/erb
+
+current directory: /home/runner/work/icr/icr/vendor/bundle/ruby/3.4.0/gems/erb-6.0.7/ext/erb/escape
+make DESTDIR\= sitearchdir\=./.gem.20261130-2443-hcbrdf sitelibdir\=./.gem.20261130-2443-hcbrdf clean

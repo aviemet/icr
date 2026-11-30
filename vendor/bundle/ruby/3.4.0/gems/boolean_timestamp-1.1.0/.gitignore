@@ -1,0 +1,14 @@
+/*.gem
+/.bundle/
+/.yardoc
+/_yardoc/
+/coverage/
+/doc/
+/pkg/
+/spec/reports/
+/tmp/
+/gemfiles/*.lock
+/gemfiles/.bundle/
+
+# rspec failure tracking
+.rspec_status
