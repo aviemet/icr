@@ -1,5 +1,5 @@
 import { MantineProvider } from "@mantine/core"
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -13,6 +13,12 @@ vi.mock("@inertiajs/react", () => ({
 		visit: vi.fn(),
 		reload: vi.fn(),
 	},
+}))
+
+vi.mock("react-i18next", () => ({
+	useTranslation: () => ({
+		t: (key: string) => key,
+	}),
 }))
 
 function buildClient(overrides: Partial<Schema.ClientsFormData> = {}): Schema.ClientsFormData {
@@ -34,6 +40,29 @@ function buildClient(overrides: Partial<Schema.ClientsFormData> = {}): Schema.Cl
 	}
 }
 
+const regionalCenterOptions = [{
+	id: "rc-1",
+	name: "North Regional Center",
+	code: "NRC",
+	street: "100 Main Street",
+	city: "Oakland",
+	created_at: new Date("2024-01-01"),
+	updated_at: new Date("2024-01-01"),
+}]
+
+function emptyCombobox() {
+	return screen.getAllByRole("combobox").find((element) => {
+		return element instanceof HTMLInputElement && element.value === ""
+	})
+}
+
+function optionWithValue(value: string) {
+	return screen.findByRole("option", {
+		name: (_label, element) => element.getAttribute("value") === value,
+		hidden: true,
+	})
+}
+
 describe("ClientForm", () => {
 	beforeEach(() => {
 		cleanup()
@@ -52,32 +81,19 @@ describe("ClientForm", () => {
 		})
 	})
 
-	it("marks first and last name as required", () => {
+	it("defaults preferred language to English", async () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<ClientForm to="/clients" client={ buildClient() } />
 			</MantineProvider>,
 		)
 
-		expect(screen.getByRole("textbox", { name: /First Name/ })).toBeRequired()
-		expect(screen.getByRole("textbox", { name: /Last Name/ })).toBeRequired()
-		expect(screen.getByRole("textbox", { name: /Middle Name/ })).not.toBeRequired()
-		expect(screen.getByRole("textbox", { name: /Client #/ })).not.toBeRequired()
+		await waitFor(() => {
+			expect(screen.getByDisplayValue("English")).toBeTruthy()
+		})
 	})
 
-	it("omits preferred hospital and share of cost", () => {
-		render(
-			<MantineProvider theme={ theme }>
-				<ClientForm to="/clients" client={ buildClient() } />
-			</MantineProvider>,
-		)
-
-		expect(screen.queryByRole("textbox", { name: /Preferred Hospital/ })).toBeNull()
-		expect(screen.queryByLabelText(/Share of Cost/i)).toBeNull()
-		expect(screen.getByLabelText("Preferred Language")).toBeTruthy()
-	})
-
-	it("puts referral source first and shows UCI only for regional center", async () => {
+	it("reveals regional center fields when referral source is regional center", async () => {
 		const user = userEvent.setup()
 
 		render(
@@ -85,30 +101,37 @@ describe("ClientForm", () => {
 				<ClientForm
 					to="/clients"
 					client={ buildClient() }
-					regionalCenterOptions={ [{
-						id: "rc-1",
-						name: "North Regional Center",
-						code: "NRC",
-						street: "100 Main Street",
-						city: "Oakland",
-						created_at: new Date("2024-01-01"),
-						updated_at: new Date("2024-01-01"),
-					}] }
+					regionalCenterOptions={ regionalCenterOptions }
 				/>
 			</MantineProvider>,
 		)
 
-		expect(screen.getByLabelText("Referral source")).toBeTruthy()
-		expect(screen.queryByLabelText("UCI Number")).toBeNull()
-		expect(screen.queryByLabelText("Regional Center")).toBeNull()
+		expect(screen.queryByDisplayValue("North Regional Center")).toBeNull()
 
-		await user.click(screen.getByLabelText("Referral source"))
-		await user.click(await screen.findByRole("option", { name: "Regional center", hidden: true }))
+		const referralSource = emptyCombobox()
+		expect(referralSource).toBeTruthy()
+		await user.click(referralSource!)
+		await user.click(await optionWithValue("regional_center"))
 
-		expect(screen.getByLabelText("UCI Number")).toBeTruthy()
-		expect(screen.getByLabelText("Regional Center")).toBeTruthy()
-
-		await user.click(screen.getByLabelText("Regional Center"))
+		const regionalCenter = emptyCombobox()
+		expect(regionalCenter).toBeTruthy()
+		await user.click(regionalCenter!)
 		expect(await screen.findByText("100 Main Street, Oakland")).toBeTruthy()
+	})
+
+	it("defaults referral source from regional_center_id", async () => {
+		render(
+			<MantineProvider theme={ theme }>
+				<ClientForm
+					to="/clients"
+					client={ buildClient({ regional_center_id: "rc-1" }) }
+					regionalCenterOptions={ regionalCenterOptions }
+				/>
+			</MantineProvider>,
+		)
+
+		await waitFor(() => {
+			expect(screen.getByDisplayValue("North Regional Center")).toBeTruthy()
+		})
 	})
 })

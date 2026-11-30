@@ -6,8 +6,8 @@ RSpec.describe Employees::ShowSerializer do
     period_start_date, period_end_date = Payroll::Period.period_dates
     pay_period = create(
       :pay_period,
-      starts_at: period_start_date.to_time.beginning_of_day,
-      ends_at: period_end_date.to_time.end_of_day,
+      starts_at: period_start_date.in_time_zone.beginning_of_day,
+      ends_at: period_end_date.in_time_zone.end_of_day,
       approved_at: nil,
       finalized_at: nil,
     )

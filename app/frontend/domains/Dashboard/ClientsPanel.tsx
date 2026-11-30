@@ -51,21 +51,21 @@ export function ClientsPanel({ dashboard }: ClientsPanelProps) {
 					<BoardActionTile
 						href={ Routes.clients() }
 						title={ t("views.dashboard.clients.view_all") }
-						hint="Open client list"
+						hint={ t("views.dashboard.clients.view_all_hint") }
 					/>
 				) }
 				{ canCreateClients && (
 					<BoardActionTile
 						href={ Routes.newClient() }
 						title={ t("views.dashboard.clients.add_new") }
-						hint="Create a client"
+						hint={ t("views.dashboard.clients.add_new_hint") }
 					/>
 				) }
 				{ ownClientHref && (
 					<BoardActionTile
 						href={ ownClientHref }
-						title="My profile"
-						hint="Open your client record"
+						title={ t("views.dashboard.time.view_profile") }
+						hint={ t("views.dashboard.clients.my_profile_hint") }
 					/>
 				) }
 			</BoardActionGrid>

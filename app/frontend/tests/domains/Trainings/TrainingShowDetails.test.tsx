@@ -55,7 +55,6 @@ describe("TrainingShowDetails", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("Details")).toBeInTheDocument()
 		expect(screen.getByText("60 min")).toBeInTheDocument()
 		expect(screen.getByText("Welcome")).toBeInTheDocument()
 	})

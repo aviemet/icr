@@ -42,12 +42,12 @@ export function HouseholdContactForm({ household }: HouseholdContactFormProps) {
 				>
 					{ (_index, namePrefix) => (
 						<Stack gap="xs">
-							<TextInput name={ `${namePrefix}.number` } label="Number" />
-							<TextInput name={ `${namePrefix}.name` } label="Label" />
+							<TextInput name={ `${namePrefix}.number` } label={ t("views.common.contact.number") } />
+							<TextInput name={ `${namePrefix}.name` } label={ t("views.common.contact.label") } />
 							<CategoriesDropdown
 								name={ `${namePrefix}.category_id` }
 								categoryType="Contact::Phone"
-								label="Category"
+								label={ t("views.common.contact.category") }
 							/>
 						</Stack>
 					) }
@@ -61,12 +61,12 @@ export function HouseholdContactForm({ household }: HouseholdContactFormProps) {
 				>
 					{ (_index, namePrefix) => (
 						<Stack gap="xs">
-							<TextInput name={ `${namePrefix}.email` } label="Email" />
-							<TextInput name={ `${namePrefix}.name` } label="Label" />
+							<TextInput name={ `${namePrefix}.email` } label={ t("views.common.contact.email") } />
+							<TextInput name={ `${namePrefix}.name` } label={ t("views.common.contact.label") } />
 							<CategoriesDropdown
 								name={ `${namePrefix}.category_id` }
 								categoryType="Contact::Email"
-								label="Category"
+								label={ t("views.common.contact.category") }
 							/>
 						</Stack>
 					) }
@@ -90,15 +90,15 @@ export function HouseholdContactForm({ household }: HouseholdContactFormProps) {
 				>
 					{ (_index, namePrefix) => (
 						<Stack gap="xs">
-							<TextInput name={ `${namePrefix}.address` } label="Address" />
-							<TextInput name={ `${namePrefix}.address_2` } label="Address line 2" />
-							<TextInput name={ `${namePrefix}.city` } label="City" />
-							<TextInput name={ `${namePrefix}.region` } label="State / Region" />
-							<TextInput name={ `${namePrefix}.postal` } label="Postal code" />
+							<TextInput name={ `${namePrefix}.address` } label={ t("views.common.contact.address") } />
+							<TextInput name={ `${namePrefix}.address_2` } label={ t("views.common.contact.address_2") } />
+							<TextInput name={ `${namePrefix}.city` } label={ t("views.common.contact.city") } />
+							<TextInput name={ `${namePrefix}.region` } label={ t("views.common.contact.region") } />
+							<TextInput name={ `${namePrefix}.postal` } label={ t("views.common.contact.postal") } />
 							<CategoriesDropdown
 								name={ `${namePrefix}.category_id` }
 								categoryType="Contact::Address"
-								label="Category"
+								label={ t("views.common.contact.category") }
 							/>
 						</Stack>
 					) }

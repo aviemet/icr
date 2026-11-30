@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { DateTimeInput, TextInput, Textarea } from "@/components/Inputs"
@@ -17,6 +19,8 @@ export interface IncidentReportFormProps {
 }
 
 export function IncidentReportForm({ method = "post", to, incident_report, ...props }: IncidentReportFormProps) {
+	const { t } = useTranslation()
+
 	return (
 		<Form<TIncidentReportFormData>
 			action={ to }
@@ -32,22 +36,26 @@ export function IncidentReportForm({ method = "post", to, incident_report, ...pr
 					<DoctorsDropdown name="incident_report.doctor_id" />
 				</Grid.Col>
 				<Grid.Col span={ { base: 12, sm: 6 } }>
-					<DateTimeInput name="incident_report.occurred_at" label="Occurred At" />
+					<DateTimeInput name="incident_report.occurred_at" label={ t("views.incident_reports.form.occurred_at") } />
 				</Grid.Col>
 				<Grid.Col span={ { base: 12, sm: 6 } }>
-					<DateTimeInput name="incident_report.reported_at" label="Reported At" />
+					<DateTimeInput name="incident_report.reported_at" label={ t("views.incident_reports.form.reported_at") } />
 				</Grid.Col>
 				<Grid.Col span={ { base: 12, sm: 6 } }>
-					<DateTimeInput name="incident_report.agency_notified_at" label="Agency Notified At" />
+					<DateTimeInput name="incident_report.agency_notified_at" label={ t("views.incident_reports.form.agency_notified_at") } />
 				</Grid.Col>
 				<Grid.Col span={ { base: 12, sm: 6 } }>
-					<TextInput name="incident_report.location" label="Location" />
+					<TextInput name="incident_report.location" label={ t("views.incident_reports.form.location") } />
 				</Grid.Col>
 				<Grid.Col>
-					<Textarea name="incident_report.description" label="Description" minRows={ 3 } />
+					<Textarea name="incident_report.description" label={ t("views.incident_reports.form.description") } minRows={ 3 } />
 				</Grid.Col>
 				<Grid.Col>
-					<Submit>{ incident_report.id ? "Update" : "Create" } Incident Report</Submit>
+					<Submit>
+						{ incident_report.id
+							? t("views.incident_reports.form.update")
+							: t("views.incident_reports.form.create") }
+					</Submit>
 				</Grid.Col>
 			</Grid>
 		</Form>

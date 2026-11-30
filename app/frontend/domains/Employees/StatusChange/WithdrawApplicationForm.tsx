@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { Textarea } from "@/components/Inputs"
@@ -8,6 +10,8 @@ export interface WithdrawApplicationFormProps {
 }
 
 export function WithdrawApplicationForm({ employee }: WithdrawApplicationFormProps) {
+	const { t } = useTranslation()
+
 	return (
 		<Form
 			action={ Routes.statusEmployee(employee.slug) }
@@ -22,14 +26,14 @@ export function WithdrawApplicationForm({ employee }: WithdrawApplicationFormPro
 				<Grid.Col span={ { xxs: 12 } }>
 					<Textarea
 						name="employee.ineligibility_reason"
-						label="Reason"
-						placeholder="Enter reason for withdrawing application"
+						label={ t("views.employees.status.reason") }
+						placeholder={ t("views.employees.status.withdraw_placeholder") }
 						required
 					/>
 				</Grid.Col>
 
 				<Grid.Col>
-					<Submit>Withdraw Application</Submit>
+					<Submit>{ t("views.employees.status.transitions.withdraw_application") }</Submit>
 				</Grid.Col>
 			</Grid>
 		</Form>

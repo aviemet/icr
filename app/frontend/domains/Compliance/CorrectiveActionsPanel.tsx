@@ -1,4 +1,5 @@
 import { router } from "@inertiajs/react"
+import { useTranslation } from "react-i18next"
 
 import { Button, Stack } from "@/components"
 import { Form, Submit } from "@/components/Form"
@@ -12,14 +13,16 @@ interface CorrectiveActionsPanelProps {
 }
 
 export function CorrectiveActionsPanel({ formSubmission, canEdit }: CorrectiveActionsPanelProps) {
+	const { t } = useTranslation()
+
 	return (
 		<CollectionPanel
-			title="Corrective actions"
+			title={ t("views.compliance.corrective_actions.title") }
 			count={ formSubmission.corrective_actions.length }
-			emptyLabel="No corrective actions recorded."
+			emptyLabel={ t("views.compliance.corrective_actions.empty") }
 			actions={ canEdit
 				? (
-					<CollectionAddModal canUpdate={ canEdit } label="Add corrective action">
+					<CollectionAddModal canUpdate={ canEdit } label={ t("views.compliance.corrective_actions.add") }>
 						<Form
 							action={ Routes.complianceFormSubmissionCorrectiveActions(formSubmission.id) }
 							method="post"
@@ -34,12 +37,12 @@ export function CorrectiveActionsPanel({ formSubmission, canEdit }: CorrectiveAc
 							} }
 						>
 							<Stack gap="sm">
-								<Textarea name="corrective_action.description" label="Unsafe condition / work practice" required minRows={ 2 } />
-								<Textarea name="corrective_action.root_cause" label="Root cause" minRows={ 2 } />
-								<Textarea name="corrective_action.remedy" label="Corrective action taken" minRows={ 2 } />
-								<DateInput name="corrective_action.due_on" label="Due" />
-								<TextInput name="corrective_action.incident_report_id" label="Incident report ID (optional)" />
-								<Submit>Add corrective action</Submit>
+								<Textarea name="corrective_action.description" label={ t("views.compliance.corrective_actions.description") } required minRows={ 2 } />
+								<Textarea name="corrective_action.root_cause" label={ t("views.compliance.corrective_actions.root_cause") } minRows={ 2 } />
+								<Textarea name="corrective_action.remedy" label={ t("views.compliance.corrective_actions.remedy") } minRows={ 2 } />
+								<DateInput name="corrective_action.due_on" label={ t("views.compliance.corrective_actions.due") } />
+								<TextInput name="corrective_action.incident_report_id" label={ t("views.compliance.corrective_actions.incident_report_id") } />
+								<Submit>{ t("views.compliance.corrective_actions.add") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>
@@ -50,7 +53,11 @@ export function CorrectiveActionsPanel({ formSubmission, canEdit }: CorrectiveAc
 				<RecordRow
 					key={ action.id }
 					title={ action.description }
-					meta={ action.closed_at ? "Closed" : (action.due_on ? `Due ${String(action.due_on)}` : "Open") }
+					meta={ action.closed_at
+						? t("views.compliance.corrective_actions.closed")
+						: (action.due_on
+							? t("views.compliance.corrective_actions.due_on", { date: String(action.due_on) })
+							: t("views.compliance.corrective_actions.open")) }
 					actions={ canEdit && !action.closed_at
 						? (
 							<Button
@@ -58,7 +65,7 @@ export function CorrectiveActionsPanel({ formSubmission, canEdit }: CorrectiveAc
 								variant="light"
 								onClick={ () => router.post(Routes.closeComplianceFormSubmissionCorrectiveAction(formSubmission.id, action.id)) }
 							>
-								Close
+								{ t("views.compliance.corrective_actions.close") }
 							</Button>
 						)
 						: undefined }

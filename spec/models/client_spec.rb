@@ -42,7 +42,7 @@ require "models/shared/participantable"
 RSpec.describe Client do
   describe "Validations" do
     it "is valid with valid attributes" do
-      expect(build(:client)).to be_valid
+      expect(build(:client, regional_center: create(:regional_center))).to be_valid
     end
 
     it "is invalid with missing attributes" do
@@ -60,6 +60,27 @@ RSpec.describe Client do
 
       expect(client).not_to be_valid
       expect(client.errors[:base]).to be_present
+    end
+
+    it "requires a referral source" do
+      client = build(:client, regional_center: nil, referred_by_other: nil)
+
+      expect(client).not_to be_valid
+      expect(client.errors[:base]).to include("Referral source is required")
+    end
+
+    it "requires preferred language" do
+      client = build(:client, preferred_language: nil)
+
+      expect(client).not_to be_valid
+      expect(client.errors[:preferred_language]).to be_present
+    end
+
+    it "requires person date of birth" do
+      client = build(:client, person: build(:person, dob: nil))
+
+      expect(client).not_to be_valid
+      expect(client.person.errors[:dob]).to be_present
     end
   end
 

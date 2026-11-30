@@ -39,6 +39,8 @@ en:
         phones_empty: No phone numbers yet.
         add_entry: Add
         logos:
+          band_title: Logos
+          band_description: Brand marks used in the app and on documents.
           square_title: Square logo
           square_description: Used in the navbar brand mark.
           square_upload: Upload square logo
@@ -129,3 +131,57 @@ en:
         service_types_save_create: Create service type
         service_types_save_update: Update service type
         service_types_cancel: Cancel
+      departments:
+        title: Departments
+        description: Groups for organizing job titles and employees.
+        new: New Department
+        create: Create Department
+        update: Update Department
+      job_titles:
+        title: Job Titles
+        description: Roles used when assigning employees and permissions.
+        new: New Job Title
+        create: Create JobTitle
+        update: Update JobTitle
+        title_label: Title
+        department: Department
+        permissions:
+          title: Permissions
+          intro: Select what %{article} %{name} has access to do in the application. Relationship limits (attended clients, managed employees) still apply in policies.
+          all: All
+          record_type: Record Type
+          list: List
+          view: View
+          complete: Complete
+          approve: Approve
+          grant_all: Grant all listed actions
+      compliance_form_templates:
+        title: Compliance forms
+        description: Seeded inspection templates used for hazard assessments and related compliance capture.
+        empty: No compliance form templates.
+        cadence: Cadence
+        subject: Subject
+        cadence_quarterly: Quarterly
+        cadence_ad_hoc: Ad hoc
+        subject_household: Household
+        subject_client: Client
+        save: Save template
+        "yes": "Yes"
+        "no": "No"
+      people:
+        title: People
+        description: Person records linked to clients, employees, and login accounts.
+        new: New Person
+        new_description: Create a person record.
+        edit_title: Edit %{name}
+        edit_description: Update name details for this person.
+        show_description: Person record in settings.
+        back: Back to People
+        identity_title: Identity
+        identity_description: Legal and preferred names.
+        details_title: Details
+        details_description: Role and identity for this person.
+        role: Role
+        create: Create Person
+        update: Update Person
+        person: Person

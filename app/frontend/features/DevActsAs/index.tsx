@@ -2,6 +2,7 @@ import { router } from "@inertiajs/react"
 import { Drawer, Stack, Text, Button, Group, UnstyledButton, ActionIcon } from "@mantine/core"
 import { useDisclosure } from "@mantine/hooks"
 import clsx from "clsx"
+import { useTranslation } from "react-i18next"
 
 import { UserSettingsIcon } from "@/components/Icons"
 import { Routes } from "@/lib"
@@ -17,18 +18,20 @@ type ActsAsCandidate = {
 	job_title: string | null
 }
 
-function candidateLabel(candidate: ActsAsCandidate) {
+function candidateLabel(candidate: ActsAsCandidate, userFallback: string) {
 	const roleParts = [candidate.agency_role, candidate.job_title].filter(Boolean)
-	return roleParts.length > 0 ? roleParts.join(" / ") : "User"
+	return roleParts.length > 0 ? roleParts.join(" / ") : userFallback
 }
 
 export function DevActsAsBanner() {
+	const { t } = useTranslation()
 	const { auth } = usePageProps()
 	const actsAs = auth.acts_as
 
 	if(!actsAs?.active || !actsAs.acting_user) return null
 
 	const actingUser = actsAs.acting_user
+	const displayName = actingUser.name || actingUser.email
 
 	const stopActsAs = () => {
 		router.delete(Routes.devActsAs(), {
@@ -39,17 +42,18 @@ export function DevActsAsBanner() {
 	return (
 		<div className={ classes.banner }>
 			<Text size="sm">
-				Acting as { actingUser.name || actingUser.email }
-				{ actingUser.agency_role ? ` (${candidateLabel(actingUser)})` : "" }
+				{ t("views.common.dev_acts_as.acting_as", { name: displayName }) }
+				{ actingUser.agency_role ? ` (${candidateLabel(actingUser, t("views.common.dev_acts_as.user"))})` : "" }
 			</Text>
 			<Button size="compact-sm" variant="light" color="yellow" onClick={ stopActsAs }>
-				Stop
+				{ t("views.common.dev_acts_as.stop") }
 			</Button>
 		</div>
 	)
 }
 
 export function DevActsAsButton() {
+	const { t } = useTranslation()
 	const { auth } = usePageProps()
 	const actsAs = auth.acts_as
 	const [opened, { open, close }] = useDisclosure(false)
@@ -58,6 +62,7 @@ export function DevActsAsButton() {
 
 	const actingUser = actsAs.acting_user
 	const activeCandidateId = actingUser?.id
+	const userFallback = t("views.common.dev_acts_as.user")
 
 	const startActsAs = (userId: string) => {
 		router.post(Routes.devActsAs(), { user_id: userId }, {
@@ -80,8 +85,8 @@ export function DevActsAsButton() {
 				variant={ actsAs.active ? "light" : "default" }
 				color={ actsAs.active ? "yellow" : "gray" }
 				onClick={ open }
-				aria-label="Dev acts as"
-				title="Act as user"
+				aria-label={ t("views.common.dev_acts_as.aria_label") }
+				title={ t("views.common.dev_acts_as.title") }
 			>
 				<UserSettingsIcon size={ 18 } />
 			</ActionIcon>
@@ -90,17 +95,19 @@ export function DevActsAsButton() {
 				opened={ opened }
 				onClose={ close }
 				position="right"
-				title="Act as user"
+				title={ t("views.common.dev_acts_as.title") }
 				padding="md"
 			>
 				<Stack gap="sm">
 					{ actsAs.active && (
 						<Group justify="space-between">
 							<Text size="sm" c="dimmed">
-								Signed in as { actsAs.true_user.name || actsAs.true_user.email }
+								{ t("views.common.dev_acts_as.signed_in_as", {
+									name: actsAs.true_user.name || actsAs.true_user.email,
+								}) }
 							</Text>
 							<Button size="compact-sm" variant="default" onClick={ stopActsAs }>
-								Stop acting as
+								{ t("views.common.dev_acts_as.stop_acting_as") }
 							</Button>
 						</Group>
 					) }
@@ -128,11 +135,13 @@ export function DevActsAsButton() {
 									{ candidate.email }
 								</Text>
 								<Text size="xs" c="dimmed">
-									{ candidateLabel(candidate) }
+									{ candidateLabel(candidate, userFallback) }
 								</Text>
 							</div>
 							<Text size="xs" c="dimmed">
-								{ candidate.id === activeCandidateId ? "Active" : "Act as" }
+								{ candidate.id === activeCandidateId
+									? t("views.common.status.active")
+									: t("views.common.dev_acts_as.act_as") }
 							</Text>
 						</UnstyledButton>
 					)) }

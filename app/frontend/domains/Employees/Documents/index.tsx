@@ -54,7 +54,7 @@ export function EmployeeDocuments({ employee }: EmployeeDocumentsProps) {
 					>
 						<DropzoneField
 							label={ t("views.employees.show.documents.upload_document") }
-							hint="PDF or Word document"
+							hint={ t("views.employees.show.documents.hint_document") }
 							accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 							onSelect={ uploadDocument }
 						/>
@@ -90,7 +90,7 @@ export function EmployeeDocuments({ employee }: EmployeeDocumentsProps) {
 					>
 						<DropzoneField
 							label={ t("views.employees.show.documents.upload_image") }
-							hint="PNG or JPEG"
+							hint={ t("views.employees.show.documents.hint_image") }
 							accept="image/png,image/jpeg"
 							onSelect={ uploadImage }
 						/>

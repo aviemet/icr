@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { RichText, TextInput } from "@/components/Inputs"
@@ -10,6 +12,8 @@ export interface DepartmentFormProps {
 }
 
 export function DepartmentForm({ method = "post", department, to, ...props }: DepartmentFormProps) {
+	const { t } = useTranslation()
+
 	return (
 		<Form
 			action={ to }
@@ -19,15 +23,19 @@ export function DepartmentForm({ method = "post", department, to, ...props }: De
 		>
 			<Grid>
 				<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
-					<TextInput name="department.name" label="Name" required />
+					<TextInput name="department.name" label={ t("views.common.status.name") } required />
 				</Grid.Col>
 
 				<Grid.Col span={ 12 }>
-					<RichText name="department.description" label="Description" />
+					<RichText name="department.description" label={ t("views.common.status.description") } />
 				</Grid.Col>
 
 				<Grid.Col span={ 12 }>
-					<Submit>{ department.id ? "Update" : "Create" } Department</Submit>
+					<Submit>
+						{ department.id
+							? t("views.settings.departments.update")
+							: t("views.settings.departments.create") }
+					</Submit>
 				</Grid.Col>
 			</Grid>
 		</Form>

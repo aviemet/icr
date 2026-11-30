@@ -8,8 +8,12 @@ import { theme } from "@/lib/theme"
 
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
-		t: (key: string) => key,
+		t: (key: string, options?: Record<string, string | number>) => {
+			if(key === "views.clients.show.overview.last_day") return `Last day ${options?.date ?? ""}`
+			return key
+		},
 	}),
+	initReactI18next: { type: "3rdParty", init: () => {} },
 }))
 
 vi.mock("@inertiajs/react", () => ({
@@ -145,15 +149,16 @@ describe("ClientOverview", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("Care Portal")).toBeInTheDocument()
-		expect(screen.getByText("https://example.com/care")).toBeInTheDocument()
-		expect(screen.queryByText("views.clients.show.overview.edit_link")).not.toBeInTheDocument()
+		expect(screen.getByRole("link", { name: "Care Portal" })).toHaveAttribute(
+			"href",
+			"https://example.com/care",
+		)
+		expect(screen.queryByRole("button", { name: "views.clients.show.overview.edit_link" })).not.toBeInTheDocument()
 
 		fireEvent.click(screen.getByRole("button", { name: "views.clients.show.overview.modify_links" }))
-		expect(screen.getByText("views.clients.show.overview.edit_link")).toBeInTheDocument()
+		expect(screen.getByRole("button", { name: "views.clients.show.overview.edit_link" })).toBeInTheDocument()
 		expect(screen.getByRole("button", { name: "views.clients.show.overview.done_links" })).toBeInTheDocument()
 	})
-
 
 	it("hides household when the client has none", () => {
 		render(
@@ -166,7 +171,7 @@ describe("ClientOverview", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.queryByText("views.clients.show.overview.household")).not.toBeInTheDocument()
+		expect(screen.queryByRole("link", { name: "Santos Home" })).not.toBeInTheDocument()
 	})
 
 	it("shows a last-day badge for pending-termination care team members", () => {
@@ -198,26 +203,25 @@ describe("ClientOverview", () => {
 				<ClientOverview
 					client={ buildClient({ active_allergies_count: 0 }) }
 					canViewOpenShifts
-					openShiftsCount={ 3 }
+					openShiftsCount={ 7 }
 				/>
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("views.clients.show.overview.open_shifts")).toBeInTheDocument()
-		expect(screen.getByText("3")).toBeInTheDocument()
+		expect(screen.getByText("7")).toBeInTheDocument()
 	})
 
 	it("hides open shifts when the viewer cannot see them", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<ClientOverview
-					client={ buildClient() }
+					client={ buildClient({ active_allergies_count: 0 }) }
 					canViewOpenShifts={ false }
-					openShiftsCount={ 2 }
+					openShiftsCount={ 7 }
 				/>
 			</MantineProvider>,
 		)
 
-		expect(screen.queryByText("views.clients.show.overview.open_shifts")).not.toBeInTheDocument()
+		expect(screen.queryByText("7")).not.toBeInTheDocument()
 	})
 })

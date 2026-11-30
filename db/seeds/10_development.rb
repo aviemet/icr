@@ -10,6 +10,9 @@ if Rails.env.development?
 
   company = Company.instance
   company.update!(name: Setting.company_name) if company.name != Setting.company_name
+  if company.regional_center.blank?
+    company.update!(regional_center: RegionalCenter.find_by(code: "rceb") || RegionalCenter.first!)
+  end
   Rails.logger.info "[seeds] company"
 
   dev_password = "Complex1!"

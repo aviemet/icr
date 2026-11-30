@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { Routes } from "@/lib"
@@ -7,6 +9,8 @@ export interface RejectOfferFormProps {
 }
 
 export function RejectOfferForm({ employee }: RejectOfferFormProps) {
+	const { t } = useTranslation()
+
 	return (
 		<Form
 			action={ Routes.statusEmployee(employee.slug) }
@@ -19,7 +23,7 @@ export function RejectOfferForm({ employee }: RejectOfferFormProps) {
 		>
 			<Grid>
 				<Grid.Col>
-					<Submit>Reject Offer</Submit>
+					<Submit>{ t("views.employees.status.reject_offer") }</Submit>
 				</Grid.Col>
 			</Grid>
 		</Form>

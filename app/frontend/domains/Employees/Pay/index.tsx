@@ -5,6 +5,7 @@ import { DeleteButton } from "@/components/Button"
 import { Form, Submit } from "@/components/Form"
 import { CurrencyFormatter, DateTimeFormatter } from "@/components/Formatters"
 import { CurrencyInput, DateInput, Select, Textarea } from "@/components/Inputs"
+import { OFFER_PERIOD_VALUES } from "@/domains/Employees/Hiring/offerOptions"
 import {
 	CollectionAddModal,
 	CollectionPanel,
@@ -17,11 +18,6 @@ import { usePermissions, useRecordCanUpdate } from "@/lib/hooks"
 interface EmployeePayProps {
 	employee: Schema.EmployeesShow
 }
-
-const PERIOD_OPTIONS = [
-	{ value: "hourly", label: "Hourly" },
-	{ value: "salary", label: "Salary" },
-]
 
 export function EmployeePay({ employee }: EmployeePayProps) {
 	const { t } = useTranslation()
@@ -47,6 +43,11 @@ export function EmployeePay({ employee }: EmployeePayProps) {
 			label: t("views.employees.show.pay.overtime_policy_personal_attendant"),
 		},
 	]
+
+	const periodOptions = OFFER_PERIOD_VALUES.map(value => ({
+		value,
+		label: t(`views.employees.periods.${value}`),
+	}))
 
 	return (
 		<Stack gap="lg">
@@ -93,7 +94,7 @@ export function EmployeePay({ employee }: EmployeePayProps) {
 			<CollectionPanel
 				title={ t("views.employees.show.pay.rates") }
 				count={ rates.length }
-				emptyLabel="No pay rates."
+				emptyLabel={ t("views.employees.show.pay.empty") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -113,12 +114,12 @@ export function EmployeePay({ employee }: EmployeePayProps) {
 							} }
 						>
 							<Stack gap="sm">
-								<CurrencyInput name="pay_rate.rate" label="Rate" decimalScale={ 2 } required />
-								<Select name="pay_rate.period" label="Period" options={ PERIOD_OPTIONS } />
-								<DateInput name="pay_rate.starts_at" label="Starts" />
-								<DateInput name="pay_rate.ends_at" label="Ends" />
-								<Textarea name="pay_rate.notes" label="Notes" minRows={ 2 } />
-								<Submit>Add Pay Rate</Submit>
+								<CurrencyInput name="pay_rate.rate" label={ t("views.employees.show.pay.fields.rate") } decimalScale={ 2 } required />
+								<Select name="pay_rate.period" label={ t("views.employees.show.pay.fields.period") } options={ periodOptions } />
+								<DateInput name="pay_rate.starts_at" label={ t("views.common.dates.starts") } />
+								<DateInput name="pay_rate.ends_at" label={ t("views.common.dates.ends") } />
+								<Textarea name="pay_rate.notes" label={ t("views.employees.show.pay.fields.notes") } minRows={ 2 } />
+								<Submit>{ t("views.employees.show.pay.add_rate") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>
@@ -141,7 +142,7 @@ export function EmployeePay({ employee }: EmployeePayProps) {
 								{ " - " }
 								{ payRate.ends_at
 									? <DateTimeFormatter>{ payRate.ends_at }</DateTimeFormatter>
-									: "Current" }
+									: t("views.common.dates.current") }
 							</span>
 						) }
 						actions={ canUpdate

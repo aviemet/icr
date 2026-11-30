@@ -5,6 +5,10 @@ en:
       index:
         title: Households
         new: New Household
+        columns:
+          name: Household Name
+          clients: Clients
+          actions: Actions
       new:
         title: New Household
         description: Name the household. Add address and members after create.
@@ -53,6 +57,8 @@ en:
           ends_on: Ends on
           starts: Starts
           schedule: Schedule
+          client: Client
+          current_membership: Current
 
       schedule:
         title: "%{name}'s Schedule"

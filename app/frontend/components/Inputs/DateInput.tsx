@@ -112,6 +112,7 @@ export function DateInput({
 				leftSection={ <CalendarIcon /> }
 				leftSectionPointerEvents="none"
 				clearable
+				required={ required }
 				error={ error ?? fieldError }
 				{ ...props }
 			/>

@@ -1,5 +1,6 @@
 import { Group, Select as MantineSelect } from "@mantine/core"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import "mantine-flagpack/styles.css"
 
 import { useFormField, useFormFieldError } from "@/components/Form"
@@ -36,6 +37,7 @@ export function LanguageInput({
 	wrapperProps,
 	disableAutofill = true,
 }: LanguageInputProps) {
+	const { t } = useTranslation()
 	const fieldError = useFormFieldError(name)
 	const [fieldValue, setFieldValue] = useFormField(name)
 	const inputId = id || name
@@ -105,7 +107,7 @@ export function LanguageInput({
 			{ otherMode && (
 				<TextInput
 					name={ name }
-					label="Other Language"
+					label={ t("views.common.language.other") }
 					required={ required }
 				/>
 			) }

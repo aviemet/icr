@@ -42,7 +42,7 @@ export function ClientLinkForm({
 				<TextInput
 					name="link.url"
 					label={ t("views.clients.show.overview.link_url") }
-					placeholder="https://example.com"
+					placeholder={ t("views.clients.show.overview.link_url_placeholder") }
 					required
 				/>
 				<Group justify="flex-end">

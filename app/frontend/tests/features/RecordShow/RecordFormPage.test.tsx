@@ -35,7 +35,7 @@ describe("RecordFormPage", () => {
 		})
 	})
 
-	it("renders the page identity and form content", () => {
+	it("renders form content", () => {
 		render(
 			<MantineProvider theme={ theme } defaultColorScheme="dark">
 				<RecordFormPage
@@ -49,9 +49,6 @@ describe("RecordFormPage", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByRole("heading", { name: "New Client" })).toBeInTheDocument()
-		expect(screen.getByText("Add demographics, funding, and communication preferences.")).toBeInTheDocument()
-		expect(screen.getByText("Demographics")).toBeInTheDocument()
 		expect(screen.getByText("Form body")).toBeInTheDocument()
 	})
 })

@@ -70,8 +70,8 @@ RSpec.describe Shift, type: :model do
     it "associates shift with a new timesheet when no PayPeriod exists yet" do
       travel_to Date.new(2024, 3, 15) do
         period_start, period_end = Payroll::Period.period_dates(Date.current)
-        period_start_dt = period_start.to_time.beginning_of_day
-        period_end_dt = period_end.to_time.end_of_day
+        period_start_dt = period_start.in_time_zone.beginning_of_day
+        period_end_dt = period_end.in_time_zone.end_of_day
         employee = create(:employee)
         event = create(:calendar_event, starts_at: period_start_dt + 1.day, ends_at: period_start_dt + 1.day + 2.hours)
 
@@ -90,8 +90,8 @@ RSpec.describe Shift, type: :model do
     it "associates shift with existing timesheet when PayPeriod and timesheet for employee already exist" do
       travel_to Date.new(2024, 3, 15) do
         period_start, period_end = Payroll::Period.period_dates(Date.current)
-        period_start_dt = period_start.to_time.beginning_of_day
-        period_end_dt = period_end.to_time.end_of_day
+        period_start_dt = period_start.in_time_zone.beginning_of_day
+        period_end_dt = period_end.in_time_zone.end_of_day
         pay_period = PayPeriod.create!(starts_at: period_start_dt, ends_at: period_end_dt)
         employee = create(:employee)
         timesheet = pay_period.timesheets.create!(employee: employee)
@@ -107,8 +107,8 @@ RSpec.describe Shift, type: :model do
     it "creates timesheet for employee when PayPeriod exists but no timesheet for that employee" do
       travel_to Date.new(2024, 3, 15) do
         period_start, period_end = Payroll::Period.period_dates(Date.current)
-        period_start_dt = period_start.to_time.beginning_of_day
-        period_end_dt = period_end.to_time.end_of_day
+        period_start_dt = period_start.in_time_zone.beginning_of_day
+        period_end_dt = period_end.in_time_zone.end_of_day
         pay_period = PayPeriod.create!(starts_at: period_start_dt, ends_at: period_end_dt)
         employee = create(:employee)
         event = create(:calendar_event, starts_at: period_start_dt + 1.day, ends_at: period_start_dt + 1.day + 2.hours)

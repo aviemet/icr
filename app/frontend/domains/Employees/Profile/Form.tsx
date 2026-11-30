@@ -64,28 +64,28 @@ export function EmployeeProfileForm({ employee }: EmployeeProfileFormProps) {
 					<FormBandStack>
 						<FormBand title={ t("views.employees.show.profile.demographics") } actions={ controls }>
 							<DefinitionList>
-								<DefinitionItem label="First Name" value={ employee.person.first_name } />
-								<DefinitionItem label="Middle Name" value={ employee.person.middle_name } />
-								<DefinitionItem label="Last Name" value={ employee.person.last_name } />
-								<DefinitionItem label="Nickname" value={ employee.person.nick_name } />
+								<DefinitionItem label={ t("views.common.person.first_name") } value={ employee.person.first_name } />
+								<DefinitionItem label={ t("views.common.person.middle_name") } value={ employee.person.middle_name } />
+								<DefinitionItem label={ t("views.common.person.last_name") } value={ employee.person.last_name } />
+								<DefinitionItem label={ t("views.common.person.nick_name") } value={ employee.person.nick_name } />
 								<DefinitionItem
-									label="Date of Birth"
+									label={ t("views.common.person.dob") }
 									value={ employee.person.dob
 										? <DateTimeFormatter>{ employee.person.dob }</DateTimeFormatter>
 										: null }
 								/>
-								<DefinitionItem label="Employee #" value={ employee.number } />
+								<DefinitionItem label={ t("views.employees.show.profile.fields.employee_number") } value={ employee.number } />
 							</DefinitionList>
 						</FormBand>
 
 						<FormBand title={ t("views.employees.show.profile.employment") }>
 							<DefinitionList>
 								<DefinitionItem
-									label="Job Title"
+									label={ t("views.employees.show.profile.fields.job_title") }
 									value={ employee.job_title ? String(employee.job_title.name) : null }
 								/>
 								<DefinitionItem
-									label="Default Calendar Color"
+									label={ t("views.employees.show.profile.fields.calendar_color") }
 									value={ employee.color
 										? (
 											<Group gap="xs">
@@ -103,13 +103,13 @@ export function EmployeeProfileForm({ employee }: EmployeeProfileFormProps) {
 										: null }
 								/>
 								<DefinitionItem
-									label="Hire Date"
+									label={ t("views.employees.show.profile.fields.hire_date") }
 									value={ employee.active_at
 										? <DateTimeFormatter>{ employee.active_at }</DateTimeFormatter>
 										: null }
 								/>
 								<DefinitionItem
-									label="End Date"
+									label={ t("views.employees.show.profile.fields.end_date") }
 									value={ employee.inactive_at
 										? <DateTimeFormatter>{ employee.inactive_at }</DateTimeFormatter>
 										: null }
@@ -119,8 +119,8 @@ export function EmployeeProfileForm({ employee }: EmployeeProfileFormProps) {
 
 						<FormBand title={ t("views.employees.show.profile.communication") }>
 							<DefinitionList>
-								<DefinitionItem label="Preferred Language" value={ languageLabel(employee.preferred_language) } />
-								<DefinitionItem label="Communication Notes" value={ employee.communication_notes } fullWidth />
+								<DefinitionItem label={ t("views.common.language.preferred") } value={ languageLabel(employee.preferred_language) } />
+								<DefinitionItem label={ t("views.common.language.communication_notes") } value={ employee.communication_notes } fullWidth />
 							</DefinitionList>
 						</FormBand>
 					</FormBandStack>
@@ -142,22 +142,22 @@ function ProfileFields({ actions }: ProfileFieldsProps) {
 			<FormBand title={ t("views.employees.show.profile.demographics") } actions={ actions }>
 				<Grid>
 					<Grid.Col span={ { xxs: 12, sm: 4 } }>
-						<TextInput name="employee.person.first_name" label="First Name" />
+						<TextInput name="employee.person.first_name" label={ t("views.common.person.first_name") } />
 					</Grid.Col>
 					<Grid.Col span={ { xxs: 12, sm: 4 } }>
-						<TextInput name="employee.person.middle_name" label="Middle Name" />
+						<TextInput name="employee.person.middle_name" label={ t("views.common.person.middle_name") } />
 					</Grid.Col>
 					<Grid.Col span={ { xxs: 12, sm: 4 } }>
-						<TextInput name="employee.person.last_name" label="Last Name" />
+						<TextInput name="employee.person.last_name" label={ t("views.common.person.last_name") } />
 					</Grid.Col>
 					<Grid.Col span={ { xxs: 12, sm: 4 } }>
-						<TextInput name="employee.person.nick_name" label="Nickname" />
+						<TextInput name="employee.person.nick_name" label={ t("views.common.person.nick_name") } />
 					</Grid.Col>
 					<Grid.Col span={ { xxs: 12, sm: 4 } }>
-						<DateInput name="employee.person.dob" label="Date of Birth" />
+						<DateInput name="employee.person.dob" label={ t("views.common.person.dob") } />
 					</Grid.Col>
 					<Grid.Col span={ { xxs: 12, sm: 4 } }>
-						<TextInput name="employee.number" label="Employee #" />
+						<TextInput name="employee.number" label={ t("views.employees.show.profile.fields.employee_number") } />
 					</Grid.Col>
 				</Grid>
 			</FormBand>
@@ -170,11 +170,11 @@ function ProfileFields({ actions }: ProfileFieldsProps) {
 					<Grid.Col span={ { xxs: 12, sm: 6 } }>
 						<ColorPickerInput
 							name="employee.color"
-							label="Default Calendar Color"
+							label={ t("views.employees.show.profile.fields.calendar_color") }
 							value={ typeof color === "string" ? color : undefined }
 							onChange={ (value: string) => setColor(value) }
 						>
-							<Tooltip label="Random" position="right-end">
+							<Tooltip label={ t("views.common.actions.random") } position="right-end">
 								<Button variant="transparent" mx={ 0 } px="xxs" onClick={ () => setColor(generateRandomColor()) }>
 									<RandomizeIcon />
 								</Button>
@@ -182,10 +182,10 @@ function ProfileFields({ actions }: ProfileFieldsProps) {
 						</ColorPickerInput>
 					</Grid.Col>
 					<Grid.Col span={ { xxs: 12, sm: 6 } }>
-						<DateInput name="employee.active_at" label="Hire Date" />
+						<DateInput name="employee.active_at" label={ t("views.employees.show.profile.fields.hire_date") } />
 					</Grid.Col>
 					<Grid.Col span={ { xxs: 12, sm: 6 } }>
-						<DateInput name="employee.inactive_at" label="End Date" />
+						<DateInput name="employee.inactive_at" label={ t("views.employees.show.profile.fields.end_date") } />
 					</Grid.Col>
 				</Grid>
 			</FormBand>
@@ -193,10 +193,10 @@ function ProfileFields({ actions }: ProfileFieldsProps) {
 			<FormBand title={ t("views.employees.show.profile.communication") }>
 				<Grid>
 					<Grid.Col span={ { xxs: 12, sm: 6 } }>
-						<LanguageInput name="employee.preferred_language" label="Preferred Language" />
+						<LanguageInput name="employee.preferred_language" label={ t("views.common.language.preferred") } />
 					</Grid.Col>
 					<Grid.Col span={ 12 }>
-						<Textarea name="employee.communication_notes" label="Communication Notes" minRows={ 2 } />
+						<Textarea name="employee.communication_notes" label={ t("views.common.language.communication_notes") } minRows={ 2 } />
 					</Grid.Col>
 				</Grid>
 			</FormBand>

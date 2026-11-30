@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next"
 import {
 	Group,
 	AppShell,
-	Box,
 	Flex,
 	Text,
 	Divider,
@@ -45,8 +44,8 @@ export function Sidebar() {
 								<Group gap="sm" wrap="nowrap" justify="center" align="center">
 									<UserMenu />
 									<Flex direction="column" wrap="nowrap" className="hidden-when-closed">
-										<Box><Text size="xl" fw={ 700 }>{ siteTitle }</Text></Box>
-										<Box><Text size="sm">{ user?.person?.name }</Text></Box>
+										<Text size="xl" fw={ 700 }>{ siteTitle }</Text>
+										<Text size="sm">{ user?.person?.name }</Text>
 									</Flex>
 								</Group>
 							</>
@@ -70,14 +69,14 @@ export function Sidebar() {
 				>
 					<ul>
 						<MenuLink
-							label="Dashboard"
+							label={ t("views.common.sidebar.dashboard") }
 							href={ Routes.root() }
 							leftSection={ <DashboardIcon /> }
 							active={ matchesAtPosition(paths, [0, ""]) }
 						/>
 						{ can("clients", "index") && (
 							<MenuLink
-								label="Clients"
+								label={ t("views.common.sidebar.clients") }
 								href={ Routes.clients() }
 								leftSection={ <ClientIcon /> }
 								menuKey="clients"
@@ -85,7 +84,7 @@ export function Sidebar() {
 							>
 								{ can("households", "index") && (
 									<MenuLink
-										label="Households"
+										label={ t("views.common.sidebar.households") }
 										href={ Routes.households() }
 										active={ matchesAtPosition(paths, [0, "households"]) }
 									/>
@@ -94,7 +93,7 @@ export function Sidebar() {
 						) }
 						{ can("employees", "index") && (
 							<MenuLink
-								label="Employees"
+								label={ t("views.common.sidebar.employees") }
 								href={ Routes.employees() }
 								leftSection={ <EmployeeIcon /> }
 								menuKey="employees"
@@ -105,13 +104,13 @@ export function Sidebar() {
 								}
 							>
 								<MenuLink
-									label="Applicants"
+									label={ t("views.common.sidebar.applicants") }
 									href={ Routes.applicants() }
 									active={ matchesAtPosition(paths, [1, "applicants"]) }
 								/>
 								{ can("employee/trainings", "index") && (
 									<MenuLink
-										label="Training"
+										label={ t("views.common.sidebar.training") }
 										href={ Routes.trainings() }
 										active={ matchesAtPosition(paths, [1, "trainings"]) }
 									/>
@@ -120,7 +119,7 @@ export function Sidebar() {
 						) }
 						{ can("clients_managers", "index") && (
 							<MenuLink
-								label="Caseloads"
+								label={ t("views.common.sidebar.caseloads") }
 								href={ Routes.caseloads() }
 								leftSection={ <PeopleIcon /> }
 								active={ matchesAtPosition(paths, [0, "caseloads"]) }
@@ -128,7 +127,7 @@ export function Sidebar() {
 						) }
 						{ can("timesheets", "index") && (
 							<MenuLink
-								label="Payroll"
+								label={ t("views.common.sidebar.payroll") }
 								href={ Routes.payrollPeriods() }
 								leftSection={ <ClockIcon /> }
 								active={ matchesAtPosition(paths, [0, "payroll"]) }
@@ -144,7 +143,7 @@ export function Sidebar() {
 						) }
 						{ can("report_definitions", "index") && (
 							<MenuLink
-								label="Reports"
+								label={ t("views.common.sidebar.reports") }
 								href={ Routes.reportDefinitions() }
 								leftSection={ <ColumnsIcon /> }
 								menuKey="reports"
@@ -155,7 +154,7 @@ export function Sidebar() {
 							>
 								{ can("report_requests", "index") && (
 									<MenuLink
-										label="Report queue"
+										label={ t("views.common.sidebar.report_queue") }
 										href={ Routes.reportRequests() }
 										active={ matchesAtPosition(paths, [0, "report_requests"]) }
 									/>
@@ -164,7 +163,7 @@ export function Sidebar() {
 						) }
 						{ enabled("vendors") && can("vendors", "index") && (
 							<MenuLink
-								label="Vendors"
+								label={ t("views.common.sidebar.vendors") }
 								href={ Routes.vendors() }
 								leftSection={ <HelpingIcon /> }
 								active={ matchesAtPosition(paths, [0, "vendors"]) }
@@ -172,7 +171,7 @@ export function Sidebar() {
 						) }
 						{ can("doctors", "index") && (
 							<MenuLink
-								label="Doctors"
+								label={ t("views.common.sidebar.doctors") }
 								href={ Routes.doctors() }
 								leftSection={ <DoctorIcon /> }
 								active={ matchesAtPosition(paths, [0, "doctors"]) }
@@ -184,7 +183,7 @@ export function Sidebar() {
 					<AppShell.Section p={ 0 } className={ clsx(classes.nav, "nav-section") }>
 						<ul>
 							<MenuLink
-								label="Settings"
+								label={ t("views.common.sidebar.settings") }
 								href={ Routes.settings() }
 								leftSection={ <SettingsIcon /> }
 								active={ matchesAtPosition(paths, [0, "settings"]) }

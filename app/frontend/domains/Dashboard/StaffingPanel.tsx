@@ -55,14 +55,14 @@ export function StaffingPanel({ dashboard }: StaffingPanelProps) {
 					<BoardActionTile
 						href={ Routes.caseloads() }
 						title={ t("views.dashboard.staffing.view_caseloads") }
-						hint="Open caseloads"
+						hint={ t("views.dashboard.staffing.open_caseloads_hint") }
 					/>
 				) }
 				{ openShiftHref && (
 					<BoardActionTile
 						href={ openShiftHref }
 						title={ t("views.dashboard.staffing.open_shifts") }
-						hint="Open schedule"
+						hint={ t("views.dashboard.staffing.open_schedule_hint") }
 					/>
 				) }
 			</BoardActionGrid>

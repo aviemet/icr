@@ -1,4 +1,5 @@
 import { router } from "@inertiajs/react"
+import { useTranslation } from "react-i18next"
 
 import { Button, Group, Link, Stack, Text, Title } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
@@ -17,18 +18,19 @@ function answerLookup(formSubmission: Schema.ComplianceFormSubmissionsShow) {
 	return new Map(formSubmission.form_answers.map(answer => [answer.form_item_id, answer]))
 }
 
-function formatAnswer(answer: Schema.ComplianceFormAnswersPersisted | undefined, kind: string) {
-	if(!answer) return "-"
-	if(kind === "text") return answer.text_value || "-"
-	if(kind === "date") return answer.date_value ? String(answer.date_value) : "-"
-	if(answer.check_value === "pass") return kind === "gate" ? "Yes" : "Pass"
-	if(answer.check_value === "fail") return kind === "gate" ? "No" : "Fail"
-	if(answer.check_value === "na") return "N/A"
-	return "-"
-}
-
 export function SubmissionShow({ formSubmission, canEdit, canClose }: SubmissionShowProps) {
+	const { t } = useTranslation()
 	const answers = answerLookup(formSubmission)
+
+	const formatAnswer = (answer: Schema.ComplianceFormAnswersPersisted | undefined, kind: string) => {
+		if(!answer) return "-"
+		if(kind === "text") return answer.text_value || "-"
+		if(kind === "date") return answer.date_value ? String(answer.date_value) : "-"
+		if(answer.check_value === "pass") return kind === "gate" ? t("views.compliance.answers.yes") : t("views.compliance.answers.pass")
+		if(answer.check_value === "fail") return kind === "gate" ? t("views.compliance.answers.no") : t("views.compliance.answers.fail")
+		if(answer.check_value === "na") return t("views.compliance.answers.na")
+		return "-"
+	}
 
 	return (
 		<Stack gap="lg">
@@ -37,7 +39,7 @@ export function SubmissionShow({ formSubmission, canEdit, canClose }: Submission
 				<Group gap="xs">
 					{ canEdit && formSubmission.status === "draft" && (
 						<Link as="button" href={ Routes.editComplianceFormSubmission(formSubmission.id) } buttonProps={ { variant: "light" } }>
-							Continue
+							{ t("views.compliance.show.continue") }
 						</Link>
 					) }
 					{ canClose && formSubmission.status === "submitted" && (
@@ -45,29 +47,29 @@ export function SubmissionShow({ formSubmission, canEdit, canClose }: Submission
 							variant="filled"
 							onClick={ () => router.post(Routes.closeComplianceFormSubmission(formSubmission.id)) }
 						>
-							Close inspection
+							{ t("views.compliance.show.close") }
 						</Button>
 					) }
 				</Group>
 			</Group>
 
-			<MetricTile title="Inspection">
-				<MetricLine label="Subject" value={ formSubmission.subject_label } />
-				<MetricLine label="Status" value={ formSubmission.status } />
+			<MetricTile title={ t("views.compliance.show.inspection") }>
+				<MetricLine label={ t("views.compliance.show.subject") } value={ formSubmission.subject_label } />
+				<MetricLine label={ t("views.compliance.show.status") } value={ formSubmission.status } />
 				<MetricLine
-					label="Inspected"
+					label={ t("views.compliance.show.inspected") }
 					value={ formSubmission.inspected_on
 						? <DateTimeFormatter>{ formSubmission.inspected_on }</DateTimeFormatter>
 						: "-" }
 				/>
 				<MetricLine
-					label="Due"
+					label={ t("views.compliance.show.due") }
 					value={ formSubmission.due_on
 						? <DateTimeFormatter>{ formSubmission.due_on }</DateTimeFormatter>
 						: "-" }
 				/>
 				<MetricLine
-					label="Conducted by"
+					label={ t("views.compliance.show.conducted_by") }
 					value={ formSubmission.conducted_by?.person?.name || "-" }
 				/>
 			</MetricTile>
@@ -93,7 +95,7 @@ export function SubmissionShow({ formSubmission, canEdit, canClose }: Submission
 			{ formSubmission.client?.slug && (
 				<Text size="sm">
 					<Link href={ Routes.client(formSubmission.client.slug, { tab: "compliance" }) }>
-						Back to client compliance
+						{ t("views.compliance.show.back_to_client") }
 					</Link>
 				</Text>
 			) }

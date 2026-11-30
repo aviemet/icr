@@ -1,5 +1,6 @@
 import { Flex, type ButtonProps } from "@mantine/core"
 import React from "react"
+import { useTranslation } from "react-i18next"
 
 import { Button, Link } from "@/components"
 
@@ -18,6 +19,7 @@ export function Submit({
 	ref,
 	...props
 }: SubmitProps) {
+	const { t } = useTranslation()
 	const slotProps = useSlotProps()
 
 	return (
@@ -29,10 +31,10 @@ export function Submit({
 				ref={ ref }
 				{ ...props }
 			>
-				{ slotProps?.processing ? "Saving..." : children }
+				{ slotProps?.processing ? t("views.common.actions.saving") : children }
 			</Button>
 			{ cancelRoute && (
-				<Link mt={ 10 } href={ cancelRoute } as="button">Cancel</Link>
+				<Link mt={ 10 } href={ cancelRoute } as="button">{ t("views.common.actions.cancel") }</Link>
 			) }
 		</Flex>
 	)

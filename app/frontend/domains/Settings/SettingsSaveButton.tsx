@@ -49,6 +49,20 @@ export function SettingsSaveButton({
 	}, [captureBaseline])
 
 	useEffect(() => {
+		if(!slotProps?.wasSuccessful && !slotProps?.recentlySuccessful) return
+
+		let innerFrame = 0
+		const outerFrame = requestAnimationFrame(() => {
+			innerFrame = requestAnimationFrame(captureBaseline)
+		})
+
+		return () => {
+			cancelAnimationFrame(outerFrame)
+			cancelAnimationFrame(innerFrame)
+		}
+	}, [slotProps?.wasSuccessful, slotProps?.recentlySuccessful, captureBaseline])
+
+	useEffect(() => {
 		return subscribeFormData(() => {
 			recomputeDirty()
 		})

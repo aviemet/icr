@@ -32,8 +32,8 @@ RSpec.describe Dashboard::Stats do
       employed = create(:employee, :employed)
 
       period_start, period_end = Payroll::Period.period_dates
-      period_starts_at = period_start.to_time.beginning_of_day
-      period_ends_at = period_end.to_time.end_of_day
+      period_starts_at = period_start.in_time_zone.beginning_of_day
+      period_ends_at = period_end.in_time_zone.end_of_day
       PayPeriod.find_by(starts_at: period_starts_at, ends_at: period_ends_at) ||
         PayPeriod.create!(starts_at: period_starts_at, ends_at: period_ends_at)
 

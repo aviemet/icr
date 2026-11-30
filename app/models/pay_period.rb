@@ -95,8 +95,8 @@ class PayPeriod < ApplicationRecord
   end
 
   def self.for_period_dates(period_start_date, period_end_date)
-    start_t = period_start_date.to_time.beginning_of_day
-    end_t = period_end_date.to_time.end_of_day
+    start_t = period_start_date.in_time_zone.beginning_of_day
+    end_t = period_end_date.in_time_zone.end_of_day
 
     existing = where(starts_at: start_t.all_day).order(:created_at, :starts_at).first
     return existing if existing

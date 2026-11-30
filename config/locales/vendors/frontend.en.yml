@@ -11,3 +11,8 @@ en:
         title: Edit Vendor
       show:
         title: Vendor
+      form:
+        name: Name
+        notes: Notes
+        create: Create Vendor
+        update: Update Vendor

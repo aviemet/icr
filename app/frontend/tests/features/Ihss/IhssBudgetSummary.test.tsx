@@ -7,15 +7,7 @@ import { theme } from "@/lib/theme"
 
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
-		t: (key: string) => {
-			const labels: Record<string, string> = {
-				"views.pay_periods.ihss.budget.authorized": "Monthly authorized",
-				"views.pay_periods.ihss.budget.month_used": "Used this month",
-				"views.pay_periods.ihss.budget.period_used": "Used this period",
-				"views.pay_periods.ihss.budget.remaining": "Remaining",
-			}
-			return labels[key] ?? key
-		},
+		t: (key: string) => key,
 	}),
 }))
 
@@ -40,7 +32,7 @@ describe("IhssBudgetSummary", () => {
 		cleanup()
 	})
 
-	it("renders authorized, used, period used, and remaining", () => {
+	it("renders budget figures for a labeled client", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<IhssBudgetSummary
@@ -52,24 +44,19 @@ describe("IhssBudgetSummary", () => {
 		)
 
 		expect(screen.getByText("Roscoe")).toBeInTheDocument()
-		expect(screen.getByText("Monthly authorized")).toBeInTheDocument()
 		expect(screen.getByText("40.00")).toBeInTheDocument()
-		expect(screen.getByText("Used this month")).toBeInTheDocument()
 		expect(screen.getByText("12.00")).toBeInTheDocument()
-		expect(screen.getByText("Used this period")).toBeInTheDocument()
 		expect(screen.getByText("6.00")).toBeInTheDocument()
-		expect(screen.getByText("Remaining")).toBeInTheDocument()
 		expect(screen.getByText("28.00")).toBeInTheDocument()
 	})
 
 	it("renders nothing without a budget", () => {
 		render(
 			<MantineProvider theme={ theme }>
-				<IhssBudgetSummary budget={ null } />
+				<IhssBudgetSummary label="Roscoe" budget={ null } />
 			</MantineProvider>,
 		)
 
-		expect(screen.queryByText("Monthly authorized")).not.toBeInTheDocument()
-		expect(screen.queryByText("Remaining")).not.toBeInTheDocument()
+		expect(screen.queryByText("Roscoe")).not.toBeInTheDocument()
 	})
 })

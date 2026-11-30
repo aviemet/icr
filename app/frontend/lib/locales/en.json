@@ -642,14 +642,39 @@
       "clients": {
         "edit": {
           "action": "Edit",
+          "description": "Update demographics, funding, and communication preferences.",
           "title": "Edit %{name}"
+        },
+        "form": {
+          "client_number": "Client #",
+          "communication": "Communication",
+          "communication_description": "Language and care notes.",
+          "create": "Create Client",
+          "demographics": "Demographics",
+          "demographics_description": "Legal name, client number, and date of birth.",
+          "funding": "Funding",
+          "funding_description": "Referral source and IHSS funding details.",
+          "has_ihss": "Client has IHSS",
+          "ihss_authorized_hours": "IHSS Monthly Authorized Hours",
+          "ihss_notes": "IHSS Notes",
+          "medi_cal_number": "Medi-Cal Number",
+          "update": "Update Client"
         },
         "index": {
           "new": "New Client",
           "title": "Clients"
         },
         "new": {
+          "breadcrumb": "New",
+          "description": "Add demographics, funding, and communication preferences.",
           "title": "New Client"
+        },
+        "referral": {
+          "other": "Other / privately funded",
+          "regional_center": "Regional Center",
+          "regional_center_option": "Regional center",
+          "source": "Referral source",
+          "uci_number": "UCI Number"
         },
         "schedule": {
           "event_form": {
@@ -658,6 +683,9 @@
             "delete_recurring_title": "Delete repeating event",
             "delete_this_and_future": "This and all future events",
             "delete_this_occurrence": "This occurrence",
+            "duration": "Duration",
+            "duration_end_after_start": "End must be after start",
+            "duration_hours": "%{hours} hours",
             "edit_all_events": "All events",
             "edit_recurring_body": "Apply these changes to which events?",
             "edit_recurring_title": "Edit repeating event",
@@ -668,6 +696,8 @@
             "ends_after": "After",
             "ends_never": "Never",
             "ends_on_date": "On date",
+            "event_title": "Event Title",
+            "event_type": "Event Type",
             "frequency": "Frequency",
             "frequency_daily": "Daily",
             "frequency_monthly": "Monthly",
@@ -686,6 +716,7 @@
             "occurrences": "Occurrences",
             "occurrences_hint": "Including the first event",
             "repeats": "Repeats",
+            "save_shift": "Save Shift",
             "shift_type": "Service Type",
             "until": "End date",
             "weekday_fri": "Fri",
@@ -698,6 +729,14 @@
             "weekdays": "Repeat on"
           },
           "new_shift": "New Shift",
+          "popover": {
+            "all_day": "All day event",
+            "end": "End",
+            "hours": "Hours",
+            "open_shift": "Open shift",
+            "shift": "shift",
+            "start": "Start"
+          },
           "title": "%{name}'s Schedule"
         },
         "show": {
@@ -705,22 +744,59 @@
             "add_attendant": "Assign Attendant",
             "add_enrollment": "Add Enrollment",
             "add_manager": "Assign Manager",
+            "attendant_employee_id": "Attendant Employee ID",
             "attendants": "Attendants",
+            "current": "Current",
+            "empty_attendants": "No attendants assigned.",
+            "empty_enrollments": "No enrollments.",
+            "empty_managers": "No managers assigned.",
             "enrollments": "Day Programs / Services",
             "household": "Household",
-            "managers": "Managers"
+            "manager_employee_id": "Manager Employee ID",
+            "managers": "Managers",
+            "vendor_id": "Vendor ID"
+          },
+          "compliance": {
+            "continue": "Continue",
+            "due": "Due",
+            "empty": "No hazard assessments yet.",
+            "no_date": "No date",
+            "start": "Start inspection",
+            "title": "Hazard assessments",
+            "view": "View"
           },
           "contacts": {
             "add_support_contact": "Add Support Contact",
+            "add_support_contact_submit": "Add Support Contact",
             "addresses": "Addresses",
             "client_contact": "Client Contact",
             "emails": "Emails",
             "emergency": "Emergency",
+            "emergency_contact": "Emergency contact",
+            "empty_support": "No support contacts.",
+            "notes": "Notes",
+            "phone": "Phone",
             "phones": "Phone Numbers",
+            "priority": "Priority",
+            "priority_meta": "%{relationship} - priority %{priority}",
+            "relationship": "Relationship",
+            "relationships": {
+              "authorized_rep": "Authorized Rep",
+              "conservator": "Conservator",
+              "emergency": "Emergency",
+              "family": "Family",
+              "guardian": "Guardian",
+              "other": "Other"
+            },
+            "save_contact": "Save Contact Details",
             "support_network": "Support Network"
           },
           "documents": {
+            "empty_files": "No documents uploaded.",
+            "empty_images": "No images uploaded.",
             "files": "Files",
+            "hint_document": "PDF or Word document",
+            "hint_image": "PNG or JPEG",
             "images": "Images",
             "title": "Documents",
             "upload_document": "Upload Document",
@@ -738,18 +814,76 @@
             "add_diagnosis": "Add Diagnosis",
             "add_hospital_visit": "Add Hospital Visit",
             "add_prescription": "Add Prescription",
+            "admin_methods": {
+              "inhaled": "Inhaled",
+              "injection": "Injection",
+              "oral": "Oral",
+              "other": "Other",
+              "rectal": "Rectal",
+              "sublingual": "Sublingual",
+              "topical": "Topical"
+            },
+            "administration_method": "Administration Method",
+            "admitted": "Admitted",
             "allergies": "Allergies",
+            "amount": "Amount",
+            "amount_units": {
+              "capsule": "Capsule",
+              "mg": "mg",
+              "ml": "ml",
+              "other": "Other",
+              "tablet": "Tablet",
+              "unit": "Unit"
+            },
+            "code": "Code",
+            "diagnosed_on": "Diagnosed On",
             "diagnoses": "Diagnoses",
+            "discharged": "Discharged",
+            "doctor": "Doctor",
             "doctors": "Doctors",
+            "empty_active_prescriptions": "No active prescriptions.",
+            "empty_allergies": "No allergies recorded.",
+            "empty_diagnoses": "No diagnoses recorded.",
+            "empty_doctors": "No doctors linked.",
+            "empty_historical_prescriptions": "No historical prescriptions.",
+            "empty_hospital_visits": "No hospital visits recorded.",
+            "every": "every %{frequency}",
+            "freq_periods": {
+              "as_needed": "As Needed",
+              "day": "Day",
+              "hour": "Hour",
+              "month": "Month",
+              "week": "Week"
+            },
+            "frequency_amount": "Frequency Amount",
+            "frequency_period": "Frequency Period",
+            "generic_name": "Generic Name",
             "historical_prescriptions": "Historical Prescriptions",
+            "hospital": "Hospital",
             "hospital_visits": "Hospital Visits",
+            "incident": "Incident",
             "link_doctor": "Link Doctor",
+            "medication": "Medication",
+            "name": "Name",
+            "notes": "Notes",
+            "ongoing": "Ongoing",
             "preferred_hospital": "Preferred Hospital",
+            "reaction": "Reaction",
+            "reason": "Reason",
+            "related_incident": "Related Incident",
             "sections": {
               "hospital_visits": "Hospital Visits",
               "medications": "Medications",
               "overview": "Overview"
-            }
+            },
+            "severities": {
+              "life_threatening": "Life Threatening",
+              "mild": "Mild",
+              "moderate": "Moderate",
+              "severe": "Severe"
+            },
+            "severity": "Severity",
+            "unit": "Unit"
           },
           "overview": {
             "active_meds": "Active medications",
@@ -758,7 +892,7 @@
             "attendants": "Attendant",
             "cancel_link": "Cancel",
             "care_team": "Care Team",
-            "client_number": "Client",
+            "client_number": "Client #",
             "custom_links": "Custom links",
             "custom_links_empty": "No custom links yet.",
             "done_links": "Done",
@@ -771,10 +905,14 @@
             "household": "Household",
             "identity": "Identity",
             "ihss": "IHSS",
+            "ihss_authorized_hours": "IHSS Monthly Authorized Hours",
             "incidents": "Incidents",
             "ipp_review": "IPP Review",
+            "last_day": "Last day %{date}",
+            "lead": "Lead",
             "link_title": "Title",
             "link_url": "URL",
+            "link_url_placeholder": "https://example.com",
             "manager": "Manager",
             "modify_links": "Modify",
             "none": "None assigned",
@@ -790,11 +928,29 @@
             "california": "California / Regional Center",
             "communication": "Communication",
             "demographics": "Demographics",
+            "fields": {
+              "adaptive_supports": "Adaptive Supports",
+              "adls": "ADLs",
+              "behavior_supports": "Behavior Supports",
+              "client_number": "Client #",
+              "ihss_authorized_hours": "IHSS Monthly Authorized Hours",
+              "ihss_notes": "IHSS Notes",
+              "ipp_end": "IPP End",
+              "ipp_review": "IPP Review",
+              "ipp_start": "IPP Start",
+              "medi_cal_number": "Medi-Cal Number",
+              "preferred_hospital": "Preferred Hospital",
+              "referral": "Referral",
+              "risk_flags": "Risk Flags",
+              "routines": "Routines",
+              "uci_number": "UCI Number"
+            },
             "ihss": "IHSS Profile",
             "life_details": "Life Details",
             "portrait": "Portrait",
             "portrait_current": "Current portrait",
             "portrait_empty": "No portrait uploaded yet",
+            "portrait_hint": "PNG or JPEG",
             "portrait_remove": "Remove portrait",
             "portrait_upload": "Upload portrait",
             "save": "Save Profile"
@@ -831,7 +987,185 @@
             "save": "Save",
             "title": "Trainings"
           }
+        },
+        "table": {
+          "actions": "Actions",
+          "client_since": "Client Since",
+          "first_name": "First Name",
+          "last_name": "Last Name",
+          "number": "Client #",
+          "uci": "UCI"
         }
+      },
+      "common": {
+        "actions": {
+          "add": "Add",
+          "cancel": "Cancel",
+          "clear": "Clear",
+          "columns": "Columns",
+          "create": "Create",
+          "delete": "Delete",
+          "edit": "Edit",
+          "random": "Random",
+          "reset": "Reset",
+          "save": "Save",
+          "saving": "Saving...",
+          "search": "Search",
+          "update": "Update"
+        },
+        "contact": {
+          "address": "Address",
+          "address_2": "Address line 2",
+          "addresses": "Addresses",
+          "category": "Category",
+          "city": "City",
+          "email": "Email",
+          "emails": "Emails",
+          "label": "Label",
+          "notes": "Notes",
+          "number": "Number",
+          "phone": "Phone",
+          "phones": "Phone Numbers",
+          "postal": "Postal code",
+          "region": "State / Region"
+        },
+        "dates": {
+          "current": "Current",
+          "end_date": "End Date",
+          "end_time": "End time",
+          "ends": "Ends",
+          "start_date": "Start Date",
+          "start_time": "Start time",
+          "starts": "Starts"
+        },
+        "dev_acts_as": {
+          "act_as": "Act as",
+          "acting_as": "Acting as %{name}",
+          "aria_label": "Dev acts as",
+          "signed_in_as": "Signed in as %{name}",
+          "stop": "Stop",
+          "stop_acting_as": "Stop acting as",
+          "title": "Act as user",
+          "user": "User"
+        },
+        "language": {
+          "communication_notes": "Communication Notes",
+          "other": "Other Language",
+          "preferred": "Preferred Language"
+        },
+        "layout": {
+          "section": "Section",
+          "sign_in": "Sign In",
+          "toggle_color_scheme": "Toggle color scheme",
+          "user_menu": "User Menu"
+        },
+        "person": {
+          "dob": "Date of Birth",
+          "first_name": "First Name",
+          "last_name": "Last Name",
+          "middle_name": "Middle Name",
+          "nick_name": "Nickname"
+        },
+        "sidebar": {
+          "applicants": "Applicants",
+          "caseloads": "Caseloads",
+          "clients": "Clients",
+          "dashboard": "Dashboard",
+          "doctors": "Doctors",
+          "employees": "Employees",
+          "households": "Households",
+          "payroll": "Payroll",
+          "report_queue": "Report queue",
+          "reports": "Reports",
+          "settings": "Settings",
+          "training": "Training",
+          "vendors": "Vendors"
+        },
+        "status": {
+          "active": "Active",
+          "description": "Description",
+          "inactive": "Inactive",
+          "name": "Name",
+          "notes": "Notes",
+          "priority": "Priority",
+          "relationship": "Relationship",
+          "status": "Status",
+          "type": "Type"
+        },
+        "table": {
+          "add_item": "Add item",
+          "clear_date_range": "Clear date range",
+          "rows_per_page": "rows per page",
+          "toggle_columns": "Toggle columns"
+        }
+      },
+      "compliance": {
+        "answers": {
+          "fail": "Fail",
+          "na": "N/A",
+          "no": "No",
+          "pass": "Pass",
+          "yes": "Yes"
+        },
+        "corrective_actions": {
+          "add": "Add corrective action",
+          "close": "Close",
+          "closed": "Closed",
+          "description": "Unsafe condition / work practice",
+          "due": "Due",
+          "due_on": "Due %{date}",
+          "empty": "No corrective actions recorded.",
+          "incident_report_id": "Incident report ID (optional)",
+          "open": "Open",
+          "remedy": "Corrective action taken",
+          "root_cause": "Root cause",
+          "title": "Corrective actions"
+        },
+        "edit": {
+          "breadcrumb": "Edit",
+          "title": "Edit %{name}"
+        },
+        "form": {
+          "conducted_by": "Conducted by (employee ID)",
+          "fail_hint": "Failed checks should include a corrective action before closing the inspection.",
+          "inspected_on": "Date of inspection",
+          "save_draft": "Save draft",
+          "submit": "Submit inspection"
+        },
+        "queue": {
+          "columns": {
+            "due": "Due",
+            "form": "Form",
+            "open_actions": "Open actions",
+            "overdue": "Overdue",
+            "status": "Status",
+            "subject": "Subject"
+          },
+          "continue": "Continue",
+          "empty": "No inspections in this queue.",
+          "form_templates": "Form templates",
+          "tabs": {
+            "all": "All",
+            "due": "Due",
+            "open_actions": "Open actions",
+            "overdue": "Overdue",
+            "submitted": "Submitted"
+          },
+          "title": "Compliance queue",
+          "view": "View"
+        },
+        "show": {
+          "back_to_client": "Back to client compliance",
+          "close": "Close inspection",
+          "conducted_by": "Conducted by",
+          "continue": "Continue",
+          "due": "Due",
+          "inspected": "Inspected",
+          "inspection": "Inspection",
+          "status": "Status",
+          "subject": "Subject"
+        },
+        "title": "Compliance"
       },
       "dashboard": {
         "actions": {
@@ -849,19 +1183,25 @@
         "clients": {
           "active_count": "Active clients",
           "add_new": "Add New Client",
+          "add_new_hint": "Create a client",
           "inactive_count": "Inactive",
+          "my_profile_hint": "Open your client record",
           "title": "Clients Overview",
-          "view_all": "View All Clients"
+          "view_all": "View All Clients",
+          "view_all_hint": "Open client list"
         },
         "command_center": "%{company} Command Center",
         "my_schedule": {
           "empty": "No upcoming shifts on your schedule.",
           "title": "My Schedule",
           "untitled": "Shift",
-          "view": "View my schedule"
+          "view": "View my schedule",
+          "view_hint": "Open your schedule"
         },
         "staffing": {
           "empty": "No open shifts to fill.",
+          "open_caseloads_hint": "Open caseloads",
+          "open_schedule_hint": "Open schedule",
           "open_shift": "Open shift",
           "open_shifts": "Open shifts to fill",
           "title": "Staffing",
@@ -869,10 +1209,13 @@
         },
         "team": {
           "add_new": "Add New Employee",
+          "add_new_hint": "Start onboarding",
           "hiring_pipeline": "In hiring pipeline",
           "member_count": "Team members",
+          "my_profile_hint": "Open your employee record",
           "title": "Team Overview",
-          "view_all": "View All Employees"
+          "view_all": "View All Employees",
+          "view_all_hint": "Open employee list"
         },
         "time": {
           "my_hours_week": "Your hours this week",
@@ -881,8 +1224,11 @@
           "total_hours": "%{hours} Hours",
           "total_hours_week": "Total hours tracked this week",
           "view": "View Timesheets",
-          "view_profile": "My profile"
+          "view_hint": "Payroll periods",
+          "view_profile": "My profile",
+          "view_profile_hint": "Open your employee record"
         },
+        "title": "Dashboard",
         "welcome": "Welcome back, %{name}"
       },
       "devise": {
@@ -926,6 +1272,13 @@
       "doctors": {
         "edit": {
           "title": "Edit Doctor"
+        },
+        "form": {
+          "create": "Create Doctor",
+          "npi": "NPI",
+          "practice": "Practice",
+          "specialty": "Specialty",
+          "update": "Update Doctor"
         },
         "index": {
           "new": "New Doctor",
@@ -976,7 +1329,22 @@
       },
       "employees": {
         "edit": {
+          "description": "Update personal details for this employee.",
           "title": "Edit Employee"
+        },
+        "form": {
+          "application": "Application",
+          "create": "Create Employee",
+          "employment_details": "Employment Details",
+          "employment_status": "Employment Status",
+          "frequency": "Frequency",
+          "personal_information": "Personal Information",
+          "status": "Status",
+          "status_options": {
+            "applicant": "Applicant",
+            "employed": "Employee"
+          },
+          "update": "Update Employee"
         },
         "index": {
           "employed": "Employed",
@@ -988,7 +1356,22 @@
           "title": "Employees"
         },
         "new": {
+          "description": "Add personal details to start employee onboarding.",
           "title": "New Employee"
+        },
+        "pending_termination": {
+          "cancel": "Cancel",
+          "cancel_modal_body": "Cancel the scheduled termination for %{name}?",
+          "cancel_modal_title": "Cancel pending termination",
+          "confirm_cancel": "Cancel termination",
+          "keep_scheduled": "Keep scheduled",
+          "list_title": "Pending terminations",
+          "scheduled": "Scheduled for %{datetime}.",
+          "title": "Pending termination"
+        },
+        "periods": {
+          "hourly": "Hourly",
+          "salary": "Salary"
         },
         "schedule": {
           "title": "%{name}'s Schedule"
@@ -998,9 +1381,16 @@
             "add_attended_client": "Assign Attended Client",
             "add_managed_client": "Assign Managed Client",
             "add_manager": "Assign Manager",
+            "assign_client": "Assign Client",
             "attended_clients": "Attended Clients",
+            "empty_attended": "No attended clients.",
+            "empty_managed": "No managed clients.",
+            "empty_managers": "No managers assigned.",
             "managed_clients": "Managed Clients",
-            "managers": "Reporting Managers"
+            "manager": "Manager",
+            "managers": "Reporting Managers",
+            "primary": "Primary",
+            "primary_manager": "Primary manager"
           },
           "change_status": "Change Status",
           "contacts": {
@@ -1008,22 +1398,70 @@
             "addresses": "Addresses",
             "emails": "Emails",
             "emergency": "Emergency",
+            "emergency_contact": "Emergency contact",
             "employee_contact": "Employee Contact",
+            "empty_support": "No support contacts.",
             "phones": "Phone Numbers",
+            "priority_meta": "%{relationship} - priority %{priority}",
+            "relationships": {
+              "emergency": "Emergency",
+              "family": "Family",
+              "other": "Other"
+            },
+            "save": "Save Contact Details",
             "support_network": "Support Network"
           },
           "credentials": {
             "add_clearance": "Add Clearance",
             "add_credential": "Add Credential",
             "add_identification": "Add Identification",
+            "clearance_statuses": {
+              "cleared": "Cleared",
+              "expired": "Expired",
+              "pending": "Pending"
+            },
+            "clearance_types": {
+              "other": "Other",
+              "physical": "Physical",
+              "tb": "TB"
+            },
             "clearances": "Clearances",
+            "credential_types": {
+              "cpr": "CPR",
+              "drivers_license": "Driver's License",
+              "first_aid": "First Aid",
+              "other": "Other",
+              "professional_license": "Professional License"
+            },
             "credentials": "Credentials",
+            "empty_clearances": "No clearances.",
+            "empty_credentials": "No credentials.",
+            "empty_identifications": "No identifications.",
+            "fields": {
+              "cleared_on": "Cleared On",
+              "expires": "Expires",
+              "issued": "Issued",
+              "name": "Name",
+              "number": "Number",
+              "status": "Status",
+              "type": "Type"
+            },
+            "id_types": {
+              "drivers_license": "Driver's License",
+              "employee_id": "Employee ID",
+              "military_id": "Military ID",
+              "other": "Other",
+              "passport": "Passport",
+              "state_id": "State ID"
+            },
             "identifications": "Identifications"
           },
           "documents": {
             "empty_files": "No documents uploaded.",
             "empty_images": "No images uploaded.",
             "files": "Documents",
+            "hint_document": "PDF or Word document",
+            "hint_image": "PNG or JPEG",
             "images": "Images",
             "title": "Documents",
             "upload_document": "Upload Document",
@@ -1038,6 +1476,13 @@
             "details": "Application",
             "empty_interviews": "No interviews.",
             "empty_offers": "No offers.",
+            "fields": {
+              "employee_number": "Employee Number",
+              "notes": "Notes",
+              "period": "Period",
+              "rate": "Rate",
+              "status": "Status"
+            },
             "interviews": "Interviews",
             "notes": "Hiring Notes",
             "offer_statuses": {
@@ -1059,9 +1504,18 @@
             "assigned_clients": "Assigned Clients",
             "assignments": "Assignments",
             "emergency_contacts": "Emergency Contacts",
-            "employee_number": "Employee",
+            "employee_number": "Employee #",
             "expiring_clearances": "Expiring Clearances",
             "expiring_credentials": "Expiring Credentials",
+            "hints": {
+              "change_status": "Employment transitions",
+              "credentials": "IDs and clearances",
+              "payroll_review": "Current period",
+              "profile": "Demographics and employment",
+              "requirements": "Fulfillment status",
+              "schedule": "Open calendar",
+              "trainings": "Completion status"
+            },
             "hire_date": "Hire Date",
             "incomplete_trainings": "Incomplete Trainings",
             "job_title": "Job Title",
@@ -1070,11 +1524,18 @@
             "payroll_review": "Current Payroll Review",
             "quick_links": "Quick Links",
             "recent_interviews": "Recent Interviews",
+            "schedule": "Schedule",
             "unmet_requirements": "Unmet Requirements",
             "view_interview": "View"
           },
           "pay": {
             "add_rate": "Add Pay Rate",
+            "empty": "No pay rates.",
+            "fields": {
+              "notes": "Notes",
+              "period": "Period",
+              "rate": "Rate"
+            },
             "manage_time_off": "Manage time off",
             "overtime_policy": "Overtime policy",
             "overtime_policy_help": "Standard uses Wage Order 15 daily, weekly, double-time, and seventh-day rules. Personal attendant uses Wage Order 15 / LAB 1454 daily and weekly thresholds from settings.",
@@ -1090,6 +1551,13 @@
             "communication": "Communication",
             "demographics": "Demographics",
             "employment": "Employment",
+            "fields": {
+              "calendar_color": "Default Calendar Color",
+              "employee_number": "Employee #",
+              "end_date": "End Date",
+              "hire_date": "Hire Date",
+              "job_title": "Job Title"
+            },
             "save": "Save Profile"
           },
           "requirements": {
@@ -1131,8 +1599,40 @@
           }
         },
         "status": {
+          "begin_employment": "Begin Employment",
           "change_for": "Change Status for %{name}",
+          "decline_placeholder": "Enter reason for not hiring",
           "label": "Status Change",
+          "make_offer": "Make Offer",
+          "offboarding": {
+            "eligible_for_rehire": "Eligible for rehire",
+            "last_day": "Last Day",
+            "process_termination": "Process Termination",
+            "process_today_body": "Last day is today. Terminate the employee now, or schedule for the specified time?",
+            "process_today_title": "Process today?",
+            "record_resignation": "Record Resignation",
+            "resignation_notes": "Notes Regarding Resignation",
+            "resignation_placeholder": "Enter resignation details",
+            "resignation_scheduled": "Resignation will be processed at",
+            "resignation_title": "Processing Resignation",
+            "schedule_instead": "Schedule instead",
+            "schedule_resignation": "Schedule Resignation",
+            "schedule_termination": "Schedule Termination",
+            "terminate_now": "Terminate now",
+            "termination_notes": "Notes Regarding Termination",
+            "termination_placeholder": "Enter termination details",
+            "termination_scheduled": "Termination will be processed at",
+            "termination_title": "Processing Termination",
+            "time": "Time"
+          },
+          "offer_terms": {
+            "effective_date": "Effective Date",
+            "employee_number": "Employee Number",
+            "job_title": "Job Title",
+            "notes": "Notes",
+            "period": "Period",
+            "rate": "Rate"
+          },
           "process_offer": {
             "accept": "Accept Offer",
             "effective": "Effective",
@@ -1148,7 +1648,11 @@
             "submit_apply": "Apply Position Change",
             "submit_offer": "Create Position Change Offer"
           },
+          "reason": "Reason",
+          "reconsider_application": "Reconsider Application",
+          "reject_offer": "Reject Offer",
           "select_action": "Select an action",
+          "start_date": "Start Date",
           "title": "Change Employee Status",
           "transitions": {
             "accept_offer": "Accept Offer",
@@ -1162,7 +1666,8 @@
             "record_resignation": "Record Resignation",
             "reject_offer": "Decline Offer",
             "withdraw_application": "Withdraw Application"
-          }
+          },
+          "withdraw_placeholder": "Enter reason for withdrawing application"
         },
         "table": {
           "actions": "Actions",
@@ -1171,7 +1676,7 @@
           "job_title": "Job Title",
           "job_title_select_all": "Select All",
           "last_name": "Last Name",
-          "number": "Employee",
+          "number": "Employee #",
           "status": "Status",
           "status_select_all": "Select All",
           "statuses": {
@@ -1183,6 +1688,9 @@
             "withdrawn": "Withdrawn"
           }
         }
+      },
+      "home": {
+        "title": "Home"
       },
       "households": {
         "edit": {
@@ -1197,6 +1705,11 @@
           "update": "Update Household"
         },
         "index": {
+          "columns": {
+            "actions": "Actions",
+            "clients": "Clients",
+            "name": "Household Name"
+          },
           "new": "New Household",
           "title": "Households"
         },
@@ -1210,7 +1723,9 @@
         "show": {
           "clients": {
             "add": "Add client",
+            "client": "Client",
             "current": "Current members",
+            "current_membership": "Current",
             "done": "Done",
             "edit": "Edit membership",
             "empty_current": "No clients in this household yet.",
@@ -1250,10 +1765,93 @@
           "title": "Household"
         }
       },
+      "incident_reports": {
+        "edit": {
+          "title": "Edit Incident Report"
+        },
+        "form": {
+          "agency_notified_at": "Agency Notified At",
+          "create": "Create Incident Report",
+          "description": "Description",
+          "location": "Location",
+          "occurred_at": "Occurred At",
+          "reported_at": "Reported At",
+          "update": "Update Incident Report"
+        },
+        "index": {
+          "columns": {
+            "actions": "Actions",
+            "agency_notified_at": "Agency Notified At",
+            "location": "Location",
+            "occurred_at": "Occurred At",
+            "reported_at": "Reported At"
+          },
+          "new": "New Incident Report",
+          "title": "Incident Reports"
+        },
+        "new": {
+          "title": "New Incident Report"
+        },
+        "show": {
+          "client": "Client",
+          "description": "Description",
+          "details": "Details",
+          "doctor": "Doctor",
+          "hospital_visits": "Hospital Visits",
+          "hospital_visits_empty": "No linked hospital visits.",
+          "location": "Location",
+          "occurred": "Occurred",
+          "ongoing": "Ongoing",
+          "reported": "Reported",
+          "title": "Incident Report"
+        }
+      },
       "index_template": {
         "clear_selection": "Clear",
         "delete_selected": "Delete",
         "selected_count": "%{count} selected"
+      },
+      "interviews": {
+        "edit": {
+          "title": "Edit Interview"
+        },
+        "form": {
+          "create": "Create Interview",
+          "interview_type": "Interview Type",
+          "location": "Location",
+          "notes": "Notes",
+          "scheduled_at": "Scheduled At",
+          "update": "Update Interview"
+        },
+        "index": {
+          "columns": {
+            "actions": "Actions",
+            "notes": "Notes",
+            "scheduled_at": "Scheduled At"
+          },
+          "new": "New Interview",
+          "title": "Interviews"
+        },
+        "new": {
+          "title": "New Interview"
+        },
+        "notes": {
+          "add": "Add Note",
+          "empty": "No notes.",
+          "note": "Note",
+          "recommendation": "Recommendation",
+          "recommendations": {
+            "neutral": "Neutral",
+            "no": "No",
+            "strong_no": "Strong No",
+            "strong_yes": "Strong Yes",
+            "yes": "Yes"
+          },
+          "title": "Notes"
+        },
+        "show": {
+          "title": "Interview"
+        }
       },
       "pagination": {
         "first": "&laquo; First",
@@ -1431,10 +2029,12 @@
             "description": "Description",
             "name": "Name"
           },
+          "description": "Categories used when defining employee requirements.",
           "new": "New Requirement Type",
           "title": "Requirement Types"
         },
         "new": {
+          "description": "Add a category for grouping requirements.",
           "title": "New Requirement Type"
         },
         "show": {
@@ -1479,11 +2079,13 @@
             "trainings": "Trainings",
             "type": "Type"
           },
+          "description": "Define training requirements by company or job title.",
           "new": "New Requirement",
           "title": "Requirements",
           "types": "Requirement Types"
         },
         "new": {
+          "description": "Create a requirement and choose which trainings or credentials fulfill it.",
           "title": "New Requirement"
         },
         "show": {
@@ -1584,6 +2186,8 @@
             "region": "State / Region"
           },
           "logos": {
+            "band_description": "Brand marks used in the app and on documents.",
+            "band_title": "Logos",
             "banner_description": "Wide mark for letterheads and report headers.",
             "banner_placeholder": "Banner",
             "banner_remove": "banner logo",
@@ -1607,6 +2211,27 @@
           "save": "Update company",
           "title": "Company Details"
         },
+        "compliance_form_templates": {
+          "cadence": "Cadence",
+          "cadence_ad_hoc": "Ad hoc",
+          "cadence_quarterly": "Quarterly",
+          "description": "Seeded inspection templates used for hazard assessments and related compliance capture.",
+          "empty": "No compliance form templates.",
+          "no": "No",
+          "save": "Save template",
+          "subject": "Subject",
+          "subject_client": "Client",
+          "subject_household": "Household",
+          "title": "Compliance forms",
+          "yes": "Yes"
+        },
+        "departments": {
+          "create": "Create Department",
+          "description": "Groups for organizing job titles and employees.",
+          "new": "New Department",
+          "title": "Departments",
+          "update": "Update Department"
+        },
         "general": {
           "brand_band_description": "Primary accent used in navigation and panels.",
           "brand_band_title": "Brand",
@@ -1618,6 +2243,26 @@
           "locale_band_title": "Locale",
           "primary_color": "Primary color",
           "title": "General"
+        },
+        "job_titles": {
+          "create": "Create JobTitle",
+          "department": "Department",
+          "description": "Roles used when assigning employees and permissions.",
+          "new": "New Job Title",
+          "permissions": {
+            "all": "All",
+            "approve": "Approve",
+            "complete": "Complete",
+            "grant_all": "Grant all listed actions",
+            "intro": "Select what %{article} %{name} has access to do in the application. Relationship limits (attended clients, managed employees) still apply in policies.",
+            "list": "List",
+            "record_type": "Record Type",
+            "title": "Permissions",
+            "view": "View"
+          },
+          "title": "Job Titles",
+          "title_label": "Title",
+          "update": "Update JobTitle"
         },
         "notifications": {
           "description": "Choose which email notifications the system sends.",
@@ -1753,6 +2398,24 @@
             "title": "Pay Schedule"
           }
         },
+        "people": {
+          "back": "Back to People",
+          "create": "Create Person",
+          "description": "Person records linked to clients, employees, and login accounts.",
+          "details_description": "Role and identity for this person.",
+          "details_title": "Details",
+          "edit_description": "Update name details for this person.",
+          "edit_title": "Edit %{name}",
+          "identity_description": "Legal and preferred names.",
+          "identity_title": "Identity",
+          "new": "New Person",
+          "new_description": "Create a person record.",
+          "person": "Person",
+          "role": "Role",
+          "show_description": "Person record in settings.",
+          "title": "People",
+          "update": "Update Person"
+        },
         "save": "Update settings",
         "saving": "Saving...",
         "user": {
@@ -1777,6 +2440,27 @@
           "thursday": "Thursday",
           "tuesday": "Tuesday",
           "wednesday": "Wednesday"
+        }
+      },
+      "shift_templates": {
+        "edit": {
+          "title": "Edit Shift Template"
+        },
+        "form": {
+          "client": "Client",
+          "create": "Create Shift Template",
+          "name": "Name",
+          "update": "Update Shift Template"
+        },
+        "index": {
+          "new": "New Shift Template",
+          "title": "Shift Templates"
+        },
+        "new": {
+          "title": "New Shift Template"
+        },
+        "show": {
+          "title": "Shift Template"
         }
       },
       "table": {
@@ -1816,6 +2500,9 @@
         }
       },
       "timesheets": {
+        "edit": {
+          "title": "Edit Timesheet"
+        },
         "employee_review": {
           "actions": "Actions",
           "add_shift": "Add shift",
@@ -1934,6 +2621,7 @@
           },
           "title": "Payroll Approval"
         },
+        "payroll": "Payroll",
         "show": {
           "approve": "Approve",
           "companion": "Companion",
@@ -1963,12 +2651,18 @@
           "inactive": "Inactive"
         },
         "edit": {
+          "breadcrumb": "Edit",
+          "description": "Update the catalog entry and client links.",
           "title": "Edit Training"
         },
         "form": {
           "client_ids": "Is this training for a specific client?",
+          "clients": "Clients",
+          "clients_description": "Link this training to one or more clients when it is client-specific.",
           "create": "Create Training",
           "description": "Description",
+          "details": "Details",
+          "details_description": "Name, description, and expected duration.",
           "estimated_minutes": "Expected Duration (minutes)",
           "name": "Name",
           "update": "Update Training"
@@ -1988,12 +2682,15 @@
           "title": "Trainings"
         },
         "new": {
+          "breadcrumb": "New",
+          "description": "Define the catalog entry and any client links.",
           "title": "New Training"
         },
         "show": {
           "assignments": "Assignments",
           "delete": "Delete",
           "description": "Description",
+          "details": "Details",
           "duration": "Duration",
           "edit": "Edit",
           "linked_clients": "Linked Clients",
@@ -2012,6 +2709,12 @@
       "vendors": {
         "edit": {
           "title": "Edit Vendor"
+        },
+        "form": {
+          "create": "Create Vendor",
+          "name": "Name",
+          "notes": "Notes",
+          "update": "Update Vendor"
         },
         "index": {
           "new": "New Vendor",

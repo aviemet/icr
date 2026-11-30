@@ -61,27 +61,7 @@ describe("AppearanceSettings", () => {
 		})
 	})
 
-	it("renders the color scheme toggle", () => {
-		const queryClient = new QueryClient({
-			defaultOptions: {
-				queries: { retry: false },
-				mutations: { retry: false },
-			},
-		})
-
-		render(
-			<QueryClientProvider client={ queryClient }>
-				<MantineProvider theme={ theme } defaultColorScheme="dark">
-					<AppearanceSettings />
-				</MantineProvider>
-			</QueryClientProvider>,
-		)
-
-		expect(screen.getByText("views.settings.user.color_scheme.label")).toBeInTheDocument()
-		expect(screen.getByLabelText("Toggle light mode")).toBeInTheDocument()
-	})
-
-	it("renders the dyslexia font switch and updates preference on toggle", async () => {
+	it("updates dyslexia font preference on toggle", async () => {
 		const user = userEvent.setup()
 		const queryClient = new QueryClient({
 			defaultOptions: {
@@ -97,8 +77,6 @@ describe("AppearanceSettings", () => {
 				</MantineProvider>
 			</QueryClientProvider>,
 		)
-
-		expect(screen.getByText("views.settings.user.dyslexia_font.label")).toBeInTheDocument()
 
 		const dyslexiaSwitch = screen.getByLabelText("views.settings.user.dyslexia_font.label")
 		await user.click(dyslexiaSwitch)

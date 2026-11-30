@@ -10,7 +10,7 @@ RSpec.describe CalendarCustomizable do
       end
 
       it "returns the color mappings from the associated customization" do
-        record = build(customizable)
+        record = create(customizable)
         record.set_color("employees", 1, "#FF0000")
         expect(record.color_mappings).to eq({ "employees" => { "1" => "#FF0000" } })
       end
@@ -27,7 +27,7 @@ RSpec.describe CalendarCustomizable do
       end
 
       it "updates the color for an existing entity type and ID" do
-        record = build(customizable)
+        record = create(customizable)
         record.set_color("employees", 1, "#00FF00")
         record.set_color("employees", 1, "#FF0000")
 
@@ -37,7 +37,7 @@ RSpec.describe CalendarCustomizable do
 
     describe "#color_for" do
       it "retrieves the color for a given entity type and ID" do
-        record = build(customizable)
+        record = create(customizable)
         record.set_color("employees", 1, "#123456")
         expect(record.color_for("employees", 1)).to eq("#123456")
       end

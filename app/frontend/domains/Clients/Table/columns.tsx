@@ -1,4 +1,5 @@
 import { TextInput } from "@mantine/core"
+import { useTranslation } from "react-i18next"
 
 import { Group, Link, Presence, type TableColumn } from "@/components"
 import { EditButton, ScheduleButton } from "@/components/Button"
@@ -42,17 +43,19 @@ export function useClientTableColumns({
 	filters: ClientColumnFilters
 	setText: (param: string, value: string) => void
 }) {
+	const { t } = useTranslation()
+
 	const columns: TableColumn<Schema.ClientsIndex>[] = [
 		{
 			accessor: "people.first_name",
-			title: "First Name",
+			title: t("views.clients.table.first_name"),
 			sortable: true,
 			...(serverFiltered
 				? {
 					filtering: filters.firstName !== "",
 					filter: (
 						<ColumnTextFilter
-							label="First Name"
+							label={ t("views.clients.table.first_name") }
 							value={ filters.firstName }
 							onChange={ value => setText("first_name", value) }
 						/>
@@ -63,14 +66,14 @@ export function useClientTableColumns({
 		},
 		{
 			accessor: "people.last_name",
-			title: "Last Name",
+			title: t("views.clients.table.last_name"),
 			sortable: true,
 			...(serverFiltered
 				? {
 					filtering: filters.lastName !== "",
 					filter: (
 						<ColumnTextFilter
-							label="Last Name"
+							label={ t("views.clients.table.last_name") }
 							value={ filters.lastName }
 							onChange={ value => setText("last_name", value) }
 						/>
@@ -81,14 +84,14 @@ export function useClientTableColumns({
 		},
 		{
 			accessor: "number",
-			title: "Client #",
+			title: t("views.clients.table.number"),
 			sortable: true,
 			...(serverFiltered
 				? {
 					filtering: filters.number !== "",
 					filter: (
 						<ColumnTextFilter
-							label="Client #"
+							label={ t("views.clients.table.number") }
 							value={ filters.number }
 							onChange={ value => setText("number", value) }
 						/>
@@ -99,14 +102,14 @@ export function useClientTableColumns({
 		},
 		{
 			accessor: "uci_number",
-			title: "UCI",
+			title: t("views.clients.table.uci"),
 			sortable: false,
 			...(serverFiltered
 				? {
 					filtering: filters.uciNumber !== "",
 					filter: (
 						<ColumnTextFilter
-							label="UCI"
+							label={ t("views.clients.table.uci") }
 							value={ filters.uciNumber }
 							onChange={ value => setText("uci_number", value) }
 						/>
@@ -117,13 +120,13 @@ export function useClientTableColumns({
 		},
 		{
 			accessor: "active_at",
-			title: "Client Since",
+			title: t("views.clients.table.client_since"),
 			sortable: true,
 			render: (client) => <DateTimeFormatter tooltipFormats={ ["fromNow"] }>{ client.active_at }</DateTimeFormatter>,
 		},
 		{
 			accessor: "actions",
-			title: "Actions",
+			title: t("views.clients.table.actions"),
 			titleClassName: "actionsCell",
 			cellsClassName: "actionsCell",
 			sortable: false,

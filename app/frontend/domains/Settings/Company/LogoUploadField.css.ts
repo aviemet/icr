@@ -2,6 +2,16 @@ import { css } from "@linaria/core"
 
 import { vars } from "@/lib/theme"
 
+export const body = css`
+	flex: 1;
+	min-height: 0;
+	height: 100%;
+`
+
+export const dropzone = css`
+	margin-top: auto;
+`
+
 export const bannerPreview = css`
 	width: 240px;
 	max-width: 100%;

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Stack } from "@/components"
 import { DynamicFields, Form, Submit } from "@/components/Form"
 import { TextInput } from "@/components/Inputs"
@@ -9,6 +11,7 @@ interface ClientContactFormProps {
 }
 
 export function ClientContactForm({ client }: ClientContactFormProps) {
+	const { t } = useTranslation()
 	const contact = client.person.contact
 	const phones = contact?.phones ?? []
 	const emails = contact?.emails ?? []
@@ -37,17 +40,23 @@ export function ClientContactForm({ client }: ClientContactFormProps) {
 				<DynamicFields
 					basePath="client.person.contact.phones"
 					initialCount={ phones.length }
-					label="Phone Numbers"
+					label={ t("views.common.contact.phones") }
 					emptyData={ { name: "", number: "", extension: "", notes: "", category_id: "" } }
 				>
 					{ (_index, namePrefix) => (
 						<Stack gap="xs">
-							<TextInput name={ `${namePrefix}.number` } label="Number" />
-							<TextInput name={ `${namePrefix}.name` } label="Label" />
+							<TextInput
+								name={ `${namePrefix}.number` }
+								label={ t("views.common.contact.number") }
+							/>
+							<TextInput
+								name={ `${namePrefix}.name` }
+								label={ t("views.common.contact.label") }
+							/>
 							<CategoriesDropdown
 								name={ `${namePrefix}.category_id` }
 								categoryType="Contact::Phone"
-								label="Category"
+								label={ t("views.common.contact.category") }
 							/>
 						</Stack>
 					) }
@@ -56,17 +65,23 @@ export function ClientContactForm({ client }: ClientContactFormProps) {
 				<DynamicFields
 					basePath="client.person.contact.emails"
 					initialCount={ emails.length }
-					label="Emails"
+					label={ t("views.common.contact.emails") }
 					emptyData={ { name: "", email: "", notes: "", category_id: "" } }
 				>
 					{ (_index, namePrefix) => (
 						<Stack gap="xs">
-							<TextInput name={ `${namePrefix}.email` } label="Email" />
-							<TextInput name={ `${namePrefix}.name` } label="Label" />
+							<TextInput
+								name={ `${namePrefix}.email` }
+								label={ t("views.common.contact.email") }
+							/>
+							<TextInput
+								name={ `${namePrefix}.name` }
+								label={ t("views.common.contact.label") }
+							/>
 							<CategoriesDropdown
 								name={ `${namePrefix}.category_id` }
 								categoryType="Contact::Email"
-								label="Category"
+								label={ t("views.common.contact.category") }
 							/>
 						</Stack>
 					) }
@@ -75,7 +90,7 @@ export function ClientContactForm({ client }: ClientContactFormProps) {
 				<DynamicFields
 					basePath="client.person.contact.addresses"
 					initialCount={ addresses.length }
-					label="Addresses"
+					label={ t("views.common.contact.addresses") }
 					emptyData={ {
 						name: "",
 						address: "",
@@ -90,21 +105,36 @@ export function ClientContactForm({ client }: ClientContactFormProps) {
 				>
 					{ (_index, namePrefix) => (
 						<Stack gap="xs">
-							<TextInput name={ `${namePrefix}.address` } label="Address" />
-							<TextInput name={ `${namePrefix}.address_2` } label="Address line 2" />
-							<TextInput name={ `${namePrefix}.city` } label="City" />
-							<TextInput name={ `${namePrefix}.region` } label="State / Region" />
-							<TextInput name={ `${namePrefix}.postal` } label="Postal code" />
+							<TextInput
+								name={ `${namePrefix}.address` }
+								label={ t("views.common.contact.address") }
+							/>
+							<TextInput
+								name={ `${namePrefix}.address_2` }
+								label={ t("views.common.contact.address_2") }
+							/>
+							<TextInput
+								name={ `${namePrefix}.city` }
+								label={ t("views.common.contact.city") }
+							/>
+							<TextInput
+								name={ `${namePrefix}.region` }
+								label={ t("views.common.contact.region") }
+							/>
+							<TextInput
+								name={ `${namePrefix}.postal` }
+								label={ t("views.common.contact.postal") }
+							/>
 							<CategoriesDropdown
 								name={ `${namePrefix}.category_id` }
 								categoryType="Contact::Address"
-								label="Category"
+								label={ t("views.common.contact.category") }
 							/>
 						</Stack>
 					) }
 				</DynamicFields>
 
-				<Submit>Save Contact Details</Submit>
+				<Submit>{ t("views.clients.show.contacts.save_contact") }</Submit>
 			</Stack>
 		</Form>
 	)

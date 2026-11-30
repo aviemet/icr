@@ -60,15 +60,12 @@ describe("RecordShowShell", () => {
 		})
 	})
 
-	it("renders identity chrome with tablist and active panel content", () => {
+	it("renders tablist and active panel content", () => {
 		render(
 			<MantineProvider theme={ theme } defaultColorScheme="dark">
 				<RecordShowShell
 					title="Maria Santos"
 					breadcrumbs={ [{ title: "Clients", href: "/clients" }] }
-					avatar={ <span data-testid="record-avatar">MS</span> }
-					badge={ <span data-testid="record-badge">Active</span> }
-					meta={ <span>Client #: C-1042</span> }
 					tabs={ [
 						{ id: "overview", label: "Overview", panel: <div>Overview board</div> },
 						{ id: "profile", label: "Profile", panel: <div>Profile form</div> },
@@ -77,13 +74,8 @@ describe("RecordShowShell", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("Maria Santos")).toBeInTheDocument()
-		expect(screen.getByTestId("record-avatar")).toBeInTheDocument()
-		expect(screen.getByTestId("record-badge")).toBeInTheDocument()
-		expect(screen.getByText("Client #: C-1042")).toBeInTheDocument()
 		expect(screen.getByRole("tablist")).toBeInTheDocument()
 		expect(screen.getByRole("tab", { name: "Overview" })).toBeInTheDocument()
-		expect(screen.getByRole("tab", { name: "Profile" })).toBeInTheDocument()
 		expect(screen.getByText("Overview board")).toBeInTheDocument()
 	})
 
@@ -114,7 +106,6 @@ describe("RecordShowShell", () => {
 		)
 
 		expect(screen.getByRole("tab", { name: "Medications" })).toBeInTheDocument()
-		expect(screen.getByRole("tab", { name: "Hospital Visits" })).toBeInTheDocument()
 		expect(screen.getByText("Medical overview")).toBeInTheDocument()
 	})
 

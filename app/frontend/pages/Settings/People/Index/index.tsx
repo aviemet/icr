@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Box, Button, Link } from "@/components"
 import { PlusIcon } from "@/components/Icons"
 import { PersonTable } from "@/domains/Settings/People/Table"
@@ -11,18 +13,20 @@ interface PersonIndexProps {
 }
 
 const PeopleIndex = ({ people, pagination }: PersonIndexProps) => {
+	const { t } = useTranslation()
+
 	return (
 		<Box>
 			<SettingsPageHeader
-				title="People"
-				description="Person records linked to clients, employees, and login accounts."
+				title={ t("views.settings.people.title") }
+				description={ t("views.settings.people.description") }
 				actions={ (
 					<Button
 						component={ Link }
 						href={ Routes.newSettingsPerson() }
 						leftSection={ <PlusIcon size={ 16 } /> }
 					>
-						New Person
+						{ t("views.settings.people.new") }
 					</Button>
 				) }
 			/>

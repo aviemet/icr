@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Title, Page, Section } from "@/components"
 import { DoctorForm } from "@/domains/Doctors/Form"
 import { Routes } from "@/lib"
@@ -7,7 +9,8 @@ interface INewDoctorProps {
 }
 
 const NewDoctor = ({ ...data }: INewDoctorProps) => {
-	const title = "New Doctor"
+	const { t } = useTranslation()
+	const title = t("views.doctors.new.title")
 
 	return (
 		<Page title={ title }>

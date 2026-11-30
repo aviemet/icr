@@ -1,5 +1,6 @@
 import { AppShell, Burger, Skeleton } from "@mantine/core"
 import { useDisclosure } from "@mantine/hooks"
+import { useTranslation } from "react-i18next"
 
 import { Group, Link, Box } from "@/components"
 import { CircleDotIcon } from "@/components/Icons"
@@ -8,6 +9,7 @@ import { Routes } from "@/lib"
 import { type LayoutProps } from ".."
 
 export function PublicLayout({ children }: LayoutProps) {
+	const { t } = useTranslation()
 	const [opened, { toggle }] = useDisclosure()
 
 	return (
@@ -27,7 +29,7 @@ export function PublicLayout({ children }: LayoutProps) {
 						<CircleDotIcon size={ 30 } />
 					</Box>
 					<Box>
-						<Link href={ Routes.newUserSession() }>Sign In</Link>
+						<Link href={ Routes.newUserSession() }>{ t("views.common.layout.sign_in") }</Link>
 					</Box>
 				</Group>
 			</AppShell.Header>

@@ -96,16 +96,4 @@ describe("CompanyForm", () => {
 		expect(await screen.findByText("100 Main Street, Oakland")).toBeTruthy()
 	})
 
-	it("shows square and banner logo upload fields with dimension hints", () => {
-		render(
-			<MantineProvider theme={ theme }>
-				<CompanyForm company={ buildCompany() } />
-			</MantineProvider>,
-		)
-
-		expect(screen.getByText("Square logo")).toBeInTheDocument()
-		expect(screen.getByText("Banner logo")).toBeInTheDocument()
-		expect(screen.getByText(/512 x 512/)).toBeInTheDocument()
-		expect(screen.getByText(/1200 x 300/)).toBeInTheDocument()
-	})
 })

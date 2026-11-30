@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Group, Link, Page, Section, Stack, Title } from "@/components"
 import { RunReportForm, type ReportDefinitionShow } from "@/domains/Reports"
 import { Routes } from "@/lib"
@@ -7,11 +9,13 @@ interface ReportsDefinitionShowProps {
 }
 
 export default function ReportsDefinitionShow({ report_definition }: ReportsDefinitionShowProps) {
+	const { t } = useTranslation()
+
 	return (
 		<Page
 			title={ report_definition.name }
 			breadcrumbs={ [
-				{ title: "Reports", href: Routes.reportDefinitions() },
+				{ title: t("views.reports.definitions.title"), href: Routes.reportDefinitions() },
 				{ title: report_definition.name },
 			] }
 		>
@@ -19,7 +23,7 @@ export default function ReportsDefinitionShow({ report_definition }: ReportsDefi
 				<Group justify="space-between" align="center">
 					<Title order={ 2 }>{ report_definition.name }</Title>
 					<Link as="button" href={ Routes.reportRequests() } buttonProps={ { variant: "light" } }>
-						{ "Report queue" }
+						{ t("views.reports.definitions.queue") }
 					</Link>
 				</Group>
 				<Section variant="panel">

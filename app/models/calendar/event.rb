@@ -225,7 +225,7 @@ class Calendar::Event < ApplicationRecord
 
   def mutation_period_finalized?(at)
     period_start_date, = Payroll::Period.period_dates(at.to_date)
-    period = PayPeriod.where(starts_at: period_start_date.to_time.beginning_of_day.all_day).first
+    period = PayPeriod.where(starts_at: period_start_date.in_time_zone.beginning_of_day.all_day).first
     period&.finalized? || false
   end
 

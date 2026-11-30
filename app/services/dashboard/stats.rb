@@ -238,8 +238,8 @@ class Dashboard::Stats
   def pending_timesheet_count
     period_start_date, period_end_date = Payroll::Period.period_dates
     pay_period = PayPeriod.find_by(
-      starts_at: period_start_date.to_time.beginning_of_day,
-      ends_at: period_end_date.to_time.end_of_day,
+      starts_at: period_start_date.in_time_zone.beginning_of_day,
+      ends_at: period_end_date.in_time_zone.end_of_day,
     )
     return 0 unless pay_period
 

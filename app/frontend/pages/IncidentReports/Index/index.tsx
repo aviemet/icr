@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { NewIcon } from "@/components/Icons"
 import { IncidentReportTable } from "@/domains/IncidentReports/Table"
 import { IndexPageTemplate } from "@/features"
@@ -9,14 +11,16 @@ interface IncidentReportIndexProps {
 }
 
 const IncidentReportsIndex = ({ incident_reports, pagination }: IncidentReportIndexProps) => {
+	const { t } = useTranslation()
+
 	return (
 		<IndexPageTemplate
-			title="IncidentReports"
+			title={ t("views.incident_reports.index.title") }
 			model="incident_reports"
 			pagination={ pagination }
 			deleteRoute={ Routes.incidentReports() }
 			actions={ [
-				{ label: "New Incident Report", href: Routes.newIncidentReport(), icon: <NewIcon /> },
+				{ label: t("views.incident_reports.index.new"), href: Routes.newIncidentReport(), icon: <NewIcon /> },
 			] }
 		>
 			<IncidentReportTable records={ incident_reports } model="incident_reports" />

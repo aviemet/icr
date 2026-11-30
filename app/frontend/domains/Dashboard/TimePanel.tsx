@@ -66,14 +66,14 @@ export function TimePanel({ dashboard }: TimePanelProps) {
 					<BoardActionTile
 						href={ Routes.payrollPeriods() }
 						title={ t("views.dashboard.time.view") }
-						hint="Payroll periods"
+						hint={ t("views.dashboard.time.view_hint") }
 					/>
 				) }
 				{ !canViewPayrollIndex && ownEmployeeHref && (
 					<BoardActionTile
 						href={ ownEmployeeHref }
 						title={ t("views.dashboard.time.view_profile") }
-						hint="Open your employee record"
+						hint={ t("views.dashboard.time.view_profile_hint") }
 					/>
 				) }
 			</BoardActionGrid>

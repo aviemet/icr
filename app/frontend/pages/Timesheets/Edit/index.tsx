@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Title, Page, Section } from "@/components"
 import { TimesheetForm } from "@/domains/TimeSheets/Form"
 import { Routes } from "@/lib"
@@ -8,12 +10,13 @@ interface EditTimesheetProps {
 }
 
 const EditTimesheet = ({ timesheet }: EditTimesheetProps) => {
-	const title = "Edit Timesheet"
+	const { t } = useTranslation()
+	const title = t("views.timesheets.edit.title")
 
 	return (
 		<Page title={ title } breadcrumbs={ [
-			{ title: "Payroll", href: Routes.payrollPeriods() },
-			{ title: "Timesheet", href: Routes.timesheet(timesheet.id) },
+			{ title: t("views.timesheets.payroll"), href: Routes.payrollPeriods() },
+			{ title: t("views.timesheets.show.title"), href: Routes.timesheet(timesheet.id) },
 			{ title, href: window.location.href },
 		] }>
 			<Section>

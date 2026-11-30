@@ -1,5 +1,6 @@
 import { router } from "@inertiajs/react"
 import { type FormEvent, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Button, Stack, Text } from "@/components"
 import { NumberInput, Switch } from "@/components/Inputs"
@@ -28,6 +29,7 @@ interface RunReportFormProps {
 }
 
 export function RunReportForm({ reportDefinition }: RunReportFormProps) {
+	const { t } = useTranslation()
 	const defaults = reportDefinition.default_filters
 	const [withinDays, setWithinDays] = useState(Number(defaults.within_days ?? 30))
 	const [includeExpired, setIncludeExpired] = useState(Boolean(defaults.include_expired ?? true))
@@ -73,7 +75,7 @@ export function RunReportForm({ reportDefinition }: RunReportFormProps) {
 					/>
 				) }
 
-				<Button type="submit">{ "Run report" }</Button>
+				<Button type="submit">{ t("views.reports.definitions.run") }</Button>
 			</Stack>
 		</form>
 	)

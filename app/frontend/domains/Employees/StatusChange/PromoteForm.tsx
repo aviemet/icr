@@ -12,10 +12,7 @@ export interface PromoteFormProps {
 	employee: Schema.EmployeesShow
 }
 
-const COMMIT_OPTIONS = [
-	{ value: "apply", label: "Apply now" },
-	{ value: "offer", label: "Create offer" },
-]
+const COMMIT_VALUES = ["apply", "offer"] as const
 
 function currentPayRate(payRates: Schema.EmployeePayRatesPersisted[]) {
 	const now = Date.now()
@@ -70,9 +67,9 @@ export function PromoteForm({ employee }: PromoteFormProps) {
 					<Select
 						name="offer.commit"
 						label={ t("views.employees.status.promotion.commit_label") }
-						options={ COMMIT_OPTIONS.map(option => ({
-							value: option.value,
-							label: t(`views.employees.status.promotion.commit_${option.value}`),
+						options={ COMMIT_VALUES.map(value => ({
+							value,
+							label: t(`views.employees.status.promotion.commit_${value}`),
 						})) }
 						value={ commit }
 						onChange={ value => {

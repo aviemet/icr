@@ -40,7 +40,7 @@ export function MySchedulePanel({ dashboard }: MySchedulePanelProps) {
 					<BoardActionTile
 						href={ ownScheduleHref }
 						title={ t("views.dashboard.my_schedule.view") }
-						hint="Open your schedule"
+						hint={ t("views.dashboard.my_schedule.view_hint") }
 					/>
 				</BoardActionGrid>
 			) }

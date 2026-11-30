@@ -35,7 +35,7 @@ const NewRequirement = ({
 		<Box>
 			<SettingsPageHeader
 				title={ title }
-				description="Create a requirement and choose which trainings or credentials fulfill it."
+				description={ t("views.requirements.new.description") }
 			/>
 			<RequirementForm
 				to={ Routes.settingsRequirements() }

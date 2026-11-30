@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { DataTable, Link, type TableColumn } from "@/components"
 import { EditButton } from "@/components/Button"
 import { DateTimeFormatter } from "@/components/Formatters"
@@ -9,10 +11,12 @@ interface IncidentReportTableProps {
 }
 
 export function IncidentReportTable({ records, model }: IncidentReportTableProps) {
+	const { t } = useTranslation()
+
 	const columns: TableColumn<Schema.IncidentReportsIndex>[] = [
 		{
 			accessor: "occurred_at",
-			title: "Occurred_at",
+			title: t("views.incident_reports.index.columns.occurred_at"),
 			sortable: true,
 			render: (incidentReport) => (
 				<Link href={ Routes.incidentReport(incidentReport.id) }>
@@ -22,7 +26,7 @@ export function IncidentReportTable({ records, model }: IncidentReportTableProps
 		},
 		{
 			accessor: "reported_at",
-			title: "Reported_at",
+			title: t("views.incident_reports.index.columns.reported_at"),
 			sortable: true,
 			render: (incidentReport) => (
 				<Link href={ Routes.incidentReport(incidentReport.id) }>
@@ -32,7 +36,7 @@ export function IncidentReportTable({ records, model }: IncidentReportTableProps
 		},
 		{
 			accessor: "agency_notified_at",
-			title: "Agency_notified_at",
+			title: t("views.incident_reports.index.columns.agency_notified_at"),
 			sortable: true,
 			render: (incidentReport) => (
 				<Link href={ Routes.incidentReport(incidentReport.id) }>
@@ -42,7 +46,7 @@ export function IncidentReportTable({ records, model }: IncidentReportTableProps
 		},
 		{
 			accessor: "location",
-			title: "Location",
+			title: t("views.incident_reports.index.columns.location"),
 			sortable: true,
 			render: (incidentReport) => (
 				<Link href={ Routes.incidentReport(incidentReport.id) }>
@@ -52,7 +56,7 @@ export function IncidentReportTable({ records, model }: IncidentReportTableProps
 		},
 		{
 			accessor: "actions",
-			title: "Actions",
+			title: t("views.incident_reports.index.columns.actions"),
 			titleClassName: "actionsCell",
 			cellsClassName: "actionsCell",
 			sortable: false,

@@ -56,18 +56,17 @@ describe("HouseholdForm", () => {
 		})
 	})
 
-	it("requires the household name", () => {
+	it("uses create submit for a new household", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<HouseholdForm to="/households" household={ buildHousehold() } />
 			</MantineProvider>,
 		)
 
-		expect(screen.getByRole("textbox", { name: "views.households.form.name" })).toBeRequired()
 		expect(screen.getByRole("button", { name: "views.households.form.create" })).toBeTruthy()
 	})
 
-	it("shows update label for a persisted household", () => {
+	it("uses update submit for a persisted household", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<HouseholdForm

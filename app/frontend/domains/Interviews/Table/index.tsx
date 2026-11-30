@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { DataTable, Link, type TableColumn } from "@/components"
 import { EditButton } from "@/components/Button"
 import { Routes } from "@/lib"
@@ -14,10 +16,12 @@ interface EmployeeInterviewTableProps {
 }
 
 export function EmployeeInterviewTable({ records, model }: EmployeeInterviewTableProps) {
+	const { t } = useTranslation()
+
 	const columns: TableColumn<EmployeeInterviewTableRecord>[] = [
 		{
 			accessor: "scheduled_at",
-			title: "Scheduled_at",
+			title: t("views.interviews.index.columns.scheduled_at"),
 			sortable: true,
 			render: (employeeInterview) => (
 				<Link href={ Routes.interview(employeeInterview.id) }>
@@ -27,7 +31,7 @@ export function EmployeeInterviewTable({ records, model }: EmployeeInterviewTabl
 		},
 		{
 			accessor: "notes",
-			title: "Notes",
+			title: t("views.interviews.index.columns.notes"),
 			sortable: true,
 			render: (employeeInterview) => (
 				<Link href={ Routes.interview(employeeInterview.id) }>
@@ -37,7 +41,7 @@ export function EmployeeInterviewTable({ records, model }: EmployeeInterviewTabl
 		},
 		{
 			accessor: "actions",
-			title: "Actions",
+			title: t("views.interviews.index.columns.actions"),
 			titleClassName: "actionsCell",
 			cellsClassName: "actionsCell",
 			sortable: false,

@@ -27,21 +27,26 @@ const ConfirmationsNew = ({ user }: IConfirmationsNew) => {
 
 					<Grid.Col>
 						<Box>
-							<Title order={ 3 }>Please check your email</Title>
-							<p>An email has been sent to the address provided. Please follow the link to confirm your account.</p>
-							<p>If you don&apos;t receive an email, use the form below to resend it.</p>
+							<Title order={ 3 }>{ t("views.devise.confirmations.new.title") }</Title>
+							<p>{ t("views.devise.confirmations.new.body_sent") }</p>
+							<p>{ t("views.devise.confirmations.new.body_resend") }</p>
 						</Box>
 					</Grid.Col>
 
 					<Grid.Col>
 						<Box>
-							<TextInput name="user.email" placeholder="Email" autoComplete="Email" required />
+							<TextInput
+								name="user.email"
+								placeholder={ t("views.devise.shared.email") }
+								autoComplete="Email"
+								required
+							/>
 						</Box>
 					</Grid.Col>
 
 					<Grid.Col>
 						<Box>
-							<Submit className="large">Resend confirmation instructions</Submit>
+							<Submit className="large">{ t("views.devise.confirmations.new.submit") }</Submit>
 						</Box>
 					</Grid.Col>
 

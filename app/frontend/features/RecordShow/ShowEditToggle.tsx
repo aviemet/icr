@@ -1,6 +1,7 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
-import { Button, Group } from "@/components"
+import { Box, Button, Group } from "@/components"
 
 import * as classes from "./ShowEditToggle.css"
 
@@ -23,11 +24,14 @@ export interface ShowEditToggleProps {
 export function ShowEditToggle({
 	title,
 	canUpdate,
-	editLabel = "Edit",
-	cancelLabel = "Cancel",
+	editLabel,
+	cancelLabel,
 	defaultMode = "show",
 	children,
 }: ShowEditToggleProps) {
+	const { t } = useTranslation()
+	const resolvedEditLabel = editLabel ?? t("views.common.actions.edit")
+	const resolvedCancelLabel = cancelLabel ?? t("views.common.actions.cancel")
 	const [mode, setMode] = useState<ShowEditMode>(defaultMode)
 	const editing = mode === "edit" && canUpdate
 
@@ -37,12 +41,12 @@ export function ShowEditToggle({
 				{ editing
 					? (
 						<Button size="xs" variant="default" onClick={ () => setMode("show") }>
-							{ cancelLabel }
+							{ resolvedCancelLabel }
 						</Button>
 					)
 					: (
 						<Button size="xs" variant="light" onClick={ () => setMode("edit") }>
-							{ editLabel }
+							{ resolvedEditLabel }
 						</Button>
 					) }
 			</Group>
@@ -50,17 +54,17 @@ export function ShowEditToggle({
 		: null
 
 	return (
-		<div>
+		<Box>
 			{ title && (
-				<div className={ classes.header }>
-					<div className={ classes.title }>{ title }</div>
+				<Box className={ classes.header }>
+					<Box className={ classes.title }>{ title }</Box>
 					{ controls }
-				</div>
+				</Box>
 			) }
 			{ children({
 				editing,
 				controls: title ? null : controls,
 			}) }
-		</div>
+		</Box>
 	)
 }

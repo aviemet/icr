@@ -4,8 +4,8 @@ import { Grid, Group, Stack } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { DateInput, LanguageInput, NumberInput, Textarea, TextInput } from "@/components/Inputs"
+import { ReferralFields } from "@/domains/Clients/Form/ReferralFields"
 import { ClientPortrait } from "@/domains/Clients/Portrait"
-import { ReferralFields } from "@/domains/Clients/ReferralFields"
 import {
 	DefinitionItem,
 	DefinitionList,
@@ -78,22 +78,40 @@ export function ClientProfileForm({
 								<FormBand title={ t("views.clients.show.profile.demographics") } actions={ controls }>
 									<Grid>
 										<Grid.Col span={ { xxs: 12, sm: 4 } }>
-											<TextInput name="client.person.first_name" label="First Name" />
+											<TextInput
+												name="client.person.first_name"
+												label={ t("views.common.person.first_name") }
+											/>
 										</Grid.Col>
 										<Grid.Col span={ { xxs: 12, sm: 4 } }>
-											<TextInput name="client.person.middle_name" label="Middle Name" />
+											<TextInput
+												name="client.person.middle_name"
+												label={ t("views.common.person.middle_name") }
+											/>
 										</Grid.Col>
 										<Grid.Col span={ { xxs: 12, sm: 4 } }>
-											<TextInput name="client.person.last_name" label="Last Name" />
+											<TextInput
+												name="client.person.last_name"
+												label={ t("views.common.person.last_name") }
+											/>
 										</Grid.Col>
 										<Grid.Col span={ { xxs: 12, sm: 4 } }>
-											<TextInput name="client.person.nick_name" label="Nickname" />
+											<TextInput
+												name="client.person.nick_name"
+												label={ t("views.common.person.nick_name") }
+											/>
 										</Grid.Col>
 										<Grid.Col span={ { xxs: 12, sm: 4 } }>
-											<DateInput name="client.person.dob" label="Date of Birth" />
+											<DateInput
+												name="client.person.dob"
+												label={ t("views.common.person.dob") }
+											/>
 										</Grid.Col>
 										<Grid.Col span={ { xxs: 12, sm: 4 } }>
-											<TextInput name="client.number" label="Client #" />
+											<TextInput
+												name="client.number"
+												label={ t("views.clients.show.profile.fields.client_number") }
+											/>
 										</Grid.Col>
 									</Grid>
 								</FormBand>
@@ -102,16 +120,28 @@ export function ClientProfileForm({
 									<Grid>
 										<ReferralFields regionalCenterOptions={ regionalCenterOptions } />
 										<Grid.Col span={ { xxs: 12, sm: 4 } }>
-											<TextInput name="client.medi_cal_number" label="Medi-Cal Number" />
+											<TextInput
+												name="client.medi_cal_number"
+												label={ t("views.clients.show.profile.fields.medi_cal_number") }
+											/>
 										</Grid.Col>
 										<Grid.Col span={ { xxs: 12, sm: 4 } }>
-											<DateInput name="client.ipp_starts_on" label="IPP Start" />
+											<DateInput
+												name="client.ipp_starts_on"
+												label={ t("views.clients.show.profile.fields.ipp_start") }
+											/>
 										</Grid.Col>
 										<Grid.Col span={ { xxs: 12, sm: 4 } }>
-											<DateInput name="client.ipp_ends_on" label="IPP End" />
+											<DateInput
+												name="client.ipp_ends_on"
+												label={ t("views.clients.show.profile.fields.ipp_end") }
+											/>
 										</Grid.Col>
 										<Grid.Col span={ { xxs: 12, sm: 4 } }>
-											<DateInput name="client.ipp_review_on" label="IPP Review" />
+											<DateInput
+												name="client.ipp_review_on"
+												label={ t("views.clients.show.profile.fields.ipp_review") }
+											/>
 										</Grid.Col>
 									</Grid>
 								</FormBand>
@@ -119,10 +149,18 @@ export function ClientProfileForm({
 								<FormBand title={ t("views.clients.show.profile.ihss") }>
 									<Grid>
 										<Grid.Col span={ { xxs: 12, sm: 4 } }>
-											<NumberInput name="client.ihss_authorized_hours" label="IHSS Monthly Authorized Hours" decimalScale={ 2 } />
+											<NumberInput
+												name="client.ihss_authorized_hours"
+												label={ t("views.clients.show.profile.fields.ihss_authorized_hours") }
+												decimalScale={ 2 }
+											/>
 										</Grid.Col>
 										<Grid.Col span={ 12 }>
-											<Textarea name="client.ihss_notes" label="IHSS Notes" minRows={ 2 } />
+											<Textarea
+												name="client.ihss_notes"
+												label={ t("views.clients.show.profile.fields.ihss_notes") }
+												minRows={ 2 }
+											/>
 										</Grid.Col>
 									</Grid>
 								</FormBand>
@@ -130,13 +168,23 @@ export function ClientProfileForm({
 								<FormBand title={ t("views.clients.show.profile.communication") }>
 									<Grid>
 										<Grid.Col span={ { xxs: 12, sm: 6 } }>
-											<LanguageInput name="client.preferred_language" label="Preferred Language" />
+											<LanguageInput
+												name="client.preferred_language"
+												label={ t("views.common.language.preferred") }
+											/>
 										</Grid.Col>
 										<Grid.Col span={ { xxs: 12, sm: 6 } }>
-											<TextInput name="client.preferred_hospital" label="Preferred Hospital" />
+											<TextInput
+												name="client.preferred_hospital"
+												label={ t("views.clients.show.profile.fields.preferred_hospital") }
+											/>
 										</Grid.Col>
 										<Grid.Col span={ 12 }>
-											<Textarea name="client.communication_notes" label="Communication Notes" minRows={ 2 } />
+											<Textarea
+												name="client.communication_notes"
+												label={ t("views.common.language.communication_notes") }
+												minRows={ 2 }
+											/>
 										</Grid.Col>
 									</Grid>
 								</FormBand>
@@ -144,19 +192,39 @@ export function ClientProfileForm({
 								<FormBand title={ t("views.clients.show.profile.life_details") }>
 									<Grid>
 										<Grid.Col span={ 12 }>
-											<Textarea name="client.life_detail.adls" label="ADLs" minRows={ 2 } />
+											<Textarea
+												name="client.life_detail.adls"
+												label={ t("views.clients.show.profile.fields.adls") }
+												minRows={ 2 }
+											/>
 										</Grid.Col>
 										<Grid.Col span={ 12 }>
-											<Textarea name="client.life_detail.adaptive_supports" label="Adaptive Supports" minRows={ 2 } />
+											<Textarea
+												name="client.life_detail.adaptive_supports"
+												label={ t("views.clients.show.profile.fields.adaptive_supports") }
+												minRows={ 2 }
+											/>
 										</Grid.Col>
 										<Grid.Col span={ 12 }>
-											<Textarea name="client.life_detail.behavior_supports" label="Behavior Supports" minRows={ 2 } />
+											<Textarea
+												name="client.life_detail.behavior_supports"
+												label={ t("views.clients.show.profile.fields.behavior_supports") }
+												minRows={ 2 }
+											/>
 										</Grid.Col>
 										<Grid.Col span={ 12 }>
-											<Textarea name="client.life_detail.routines" label="Routines" minRows={ 2 } />
+											<Textarea
+												name="client.life_detail.routines"
+												label={ t("views.clients.show.profile.fields.routines") }
+												minRows={ 2 }
+											/>
 										</Grid.Col>
 										<Grid.Col span={ 12 }>
-											<Textarea name="client.life_detail.risk_flags" label="Risk Flags" minRows={ 2 } />
+											<Textarea
+												name="client.life_detail.risk_flags"
+												label={ t("views.clients.show.profile.fields.risk_flags") }
+												minRows={ 2 }
+											/>
 										</Grid.Col>
 									</Grid>
 								</FormBand>
@@ -171,39 +239,63 @@ export function ClientProfileForm({
 						<FormBandStack>
 							<FormBand title={ t("views.clients.show.profile.demographics") } actions={ controls }>
 								<DefinitionList>
-									<DefinitionItem label="First Name" value={ client.person.first_name } />
-									<DefinitionItem label="Middle Name" value={ client.person.middle_name } />
-									<DefinitionItem label="Last Name" value={ client.person.last_name } />
-									<DefinitionItem label="Nickname" value={ client.person.nick_name } />
 									<DefinitionItem
-										label="Date of Birth"
+										label={ t("views.common.person.first_name") }
+										value={ client.person.first_name }
+									/>
+									<DefinitionItem
+										label={ t("views.common.person.middle_name") }
+										value={ client.person.middle_name }
+									/>
+									<DefinitionItem
+										label={ t("views.common.person.last_name") }
+										value={ client.person.last_name }
+									/>
+									<DefinitionItem
+										label={ t("views.common.person.nick_name") }
+										value={ client.person.nick_name }
+									/>
+									<DefinitionItem
+										label={ t("views.common.person.dob") }
 										value={ client.person.dob
 											? <DateTimeFormatter>{ client.person.dob }</DateTimeFormatter>
 											: null }
 									/>
-									<DefinitionItem label="Client #" value={ client.number } />
+									<DefinitionItem
+										label={ t("views.clients.show.profile.fields.client_number") }
+										value={ client.number }
+									/>
 								</DefinitionList>
 							</FormBand>
 
 							<FormBand title={ t("views.clients.show.profile.california") }>
 								<DefinitionList>
-									<DefinitionItem label="UCI Number" value={ client.uci_number } />
-									<DefinitionItem label="Referral" value={ client.referral_label } />
-									<DefinitionItem label="Medi-Cal Number" value={ client.medi_cal_number } />
 									<DefinitionItem
-										label="IPP Start"
+										label={ t("views.clients.show.profile.fields.uci_number") }
+										value={ client.uci_number }
+									/>
+									<DefinitionItem
+										label={ t("views.clients.show.profile.fields.referral") }
+										value={ client.referral_label }
+									/>
+									<DefinitionItem
+										label={ t("views.clients.show.profile.fields.medi_cal_number") }
+										value={ client.medi_cal_number }
+									/>
+									<DefinitionItem
+										label={ t("views.clients.show.profile.fields.ipp_start") }
 										value={ client.ipp_starts_on
 											? <DateTimeFormatter>{ client.ipp_starts_on }</DateTimeFormatter>
 											: null }
 									/>
 									<DefinitionItem
-										label="IPP End"
+										label={ t("views.clients.show.profile.fields.ipp_end") }
 										value={ client.ipp_ends_on
 											? <DateTimeFormatter>{ client.ipp_ends_on }</DateTimeFormatter>
 											: null }
 									/>
 									<DefinitionItem
-										label="IPP Review"
+										label={ t("views.clients.show.profile.fields.ipp_review") }
 										value={ client.ipp_review_on
 											? <DateTimeFormatter>{ client.ipp_review_on }</DateTimeFormatter>
 											: null }
@@ -213,26 +305,63 @@ export function ClientProfileForm({
 
 							<FormBand title={ t("views.clients.show.profile.ihss") }>
 								<DefinitionList>
-									<DefinitionItem label="IHSS Monthly Authorized Hours" value={ client.ihss_authorized_hours } />
-									<DefinitionItem label="IHSS Notes" value={ client.ihss_notes } fullWidth />
+									<DefinitionItem
+										label={ t("views.clients.show.profile.fields.ihss_authorized_hours") }
+										value={ client.ihss_authorized_hours }
+									/>
+									<DefinitionItem
+										label={ t("views.clients.show.profile.fields.ihss_notes") }
+										value={ client.ihss_notes }
+										fullWidth
+									/>
 								</DefinitionList>
 							</FormBand>
 
 							<FormBand title={ t("views.clients.show.profile.communication") }>
 								<DefinitionList>
-									<DefinitionItem label="Preferred Language" value={ languageLabel(client.preferred_language) } />
-									<DefinitionItem label="Preferred Hospital" value={ client.preferred_hospital } />
-									<DefinitionItem label="Communication Notes" value={ client.communication_notes } fullWidth />
+									<DefinitionItem
+										label={ t("views.common.language.preferred") }
+										value={ languageLabel(client.preferred_language) }
+									/>
+									<DefinitionItem
+										label={ t("views.clients.show.profile.fields.preferred_hospital") }
+										value={ client.preferred_hospital }
+									/>
+									<DefinitionItem
+										label={ t("views.common.language.communication_notes") }
+										value={ client.communication_notes }
+										fullWidth
+									/>
 								</DefinitionList>
 							</FormBand>
 
 							<FormBand title={ t("views.clients.show.profile.life_details") }>
 								<DefinitionList>
-									<DefinitionItem label="ADLs" value={ lifeDetail?.adls } fullWidth />
-									<DefinitionItem label="Adaptive Supports" value={ lifeDetail?.adaptive_supports } fullWidth />
-									<DefinitionItem label="Behavior Supports" value={ lifeDetail?.behavior_supports } fullWidth />
-									<DefinitionItem label="Routines" value={ lifeDetail?.routines } fullWidth />
-									<DefinitionItem label="Risk Flags" value={ lifeDetail?.risk_flags } fullWidth />
+									<DefinitionItem
+										label={ t("views.clients.show.profile.fields.adls") }
+										value={ lifeDetail?.adls }
+										fullWidth
+									/>
+									<DefinitionItem
+										label={ t("views.clients.show.profile.fields.adaptive_supports") }
+										value={ lifeDetail?.adaptive_supports }
+										fullWidth
+									/>
+									<DefinitionItem
+										label={ t("views.clients.show.profile.fields.behavior_supports") }
+										value={ lifeDetail?.behavior_supports }
+										fullWidth
+									/>
+									<DefinitionItem
+										label={ t("views.clients.show.profile.fields.routines") }
+										value={ lifeDetail?.routines }
+										fullWidth
+									/>
+									<DefinitionItem
+										label={ t("views.clients.show.profile.fields.risk_flags") }
+										value={ lifeDetail?.risk_flags }
+										fullWidth
+									/>
 								</DefinitionList>
 							</FormBand>
 						</FormBandStack>

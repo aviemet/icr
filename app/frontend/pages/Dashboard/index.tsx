@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Page } from "@/components"
 import { DashboardBoard } from "@/domains/Dashboard"
 
@@ -6,8 +8,10 @@ interface DashboardPageProps {
 }
 
 export default function Dashboard({ dashboard }: DashboardPageProps) {
+	const { t } = useTranslation()
+
 	return (
-		<Page title="Dashboard">
+		<Page title={ t("views.dashboard.title") }>
 			<DashboardBoard dashboard={ dashboard } />
 		</Page>
 	)

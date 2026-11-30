@@ -324,7 +324,7 @@ export function EventForm({
 
 						<Grid.Col>
 							<CategoriesDropdown
-								label="Event Type"
+								label={ t("views.clients.schedule.event_form.event_type") }
 								name="calendar_event.category_slug"
 								categoryType="Calendar::Event"
 								valueKey="slug"
@@ -370,25 +370,28 @@ export function EventForm({
 
 						{ eventType === CALENDAR_EVENT_OTHER &&
 							<Grid.Col>
-								<TextInput label="Event Title" name="calendar_event.name" />
+								<TextInput
+									label={ t("views.clients.schedule.event_form.event_title") }
+									name="calendar_event.name"
+								/>
 							</Grid.Col>
 						}
 
 						<SplitDateTimeInput name="calendar_event.starts_at">
 							<Grid.Col span={ 6 }>
-								<SplitDateTimeInput.Date label="Start date" />
+								<SplitDateTimeInput.Date label={ t("views.common.dates.start_date") } />
 							</Grid.Col>
 							<Grid.Col span={ 6 }>
-								<SplitDateTimeInput.Time label="Start time" />
+								<SplitDateTimeInput.Time label={ t("views.common.dates.start_time") } />
 							</Grid.Col>
 						</SplitDateTimeInput>
 
 						<SplitDateTimeInput name="calendar_event.ends_at">
 							<Grid.Col span={ 6 }>
-								<SplitDateTimeInput.Date label="End date" />
+								<SplitDateTimeInput.Date label={ t("views.common.dates.end_date") } />
 							</Grid.Col>
 							<Grid.Col span={ 6 }>
-								<SplitDateTimeInput.Time label="End time" />
+								<SplitDateTimeInput.Time label={ t("views.common.dates.end_time") } />
 							</Grid.Col>
 						</SplitDateTimeInput>
 
@@ -403,11 +406,11 @@ export function EventForm({
 						<Grid.Col>
 							<Group style={ { width: "100%" } }>
 								<Box style={ { flex: 1, minWidth: 0 } }>
-									<Submit>Save Shift</Submit>
+									<Submit>{ t("views.clients.schedule.event_form.save_shift") }</Submit>
 								</Box>
 								{ isEdit && onCancel && (
 									<Button variant="default" onClick={ onCancel } type="button">
-										Cancel
+										{ t("views.common.actions.cancel") }
 									</Button>
 								) }
 							</Group>

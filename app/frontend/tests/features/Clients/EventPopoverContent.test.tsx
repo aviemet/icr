@@ -76,7 +76,10 @@ function TestWrapper({ children }: TestWrapperProps) {
 
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
-		t: (key: string) => key,
+		t: (key: string) => {
+			if(key === "views.clients.schedule.event_form.save_shift") return "Save Shift"
+			return key
+		},
 	}),
 }))
 

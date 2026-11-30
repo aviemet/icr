@@ -72,7 +72,10 @@ class Client < ApplicationRecord
 
   belongs_to :regional_center, optional: true
 
+  validates :preferred_language, presence: true
+  validate :referral_source_presence
   validate :referral_source_mutual_exclusion
+  validate :person_dob_presence
 
   has_many :doctors_clients, dependent: :nullify
   has_many :doctors, through: :doctors_clients
@@ -214,10 +217,23 @@ class Client < ApplicationRecord
 
   private
 
+  def referral_source_presence
+    return if regional_center.present? || referred_by_other.present?
+
+    errors.add(:base, "Referral source is required")
+  end
+
   def referral_source_mutual_exclusion
     return if regional_center_id.blank? || referred_by_other.blank?
 
     errors.add(:base, "Choose a regional center or other referral, not both")
+  end
+
+  def person_dob_presence
+    return if person.blank? || person.dob.present?
+
+    person.errors.add(:dob, :blank)
+    errors.add(:person, :invalid)
   end
 
   def slug_candidates

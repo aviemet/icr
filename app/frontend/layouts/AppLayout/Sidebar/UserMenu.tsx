@@ -17,8 +17,16 @@ export function UserMenu() {
 	return (
 		<Menu withArrow arrowPosition="center" position="bottom-start">
 			<Menu.Target>
-				<ActionIcon variant="transparent" p={ 0 } className="user-menu-trigger">
-					<SiteLogo size="md" />
+				<ActionIcon
+					variant="transparent"
+					p={ 0 }
+					w="auto"
+					h="auto"
+					miw={ 0 }
+					mih={ 0 }
+					className="user-menu-trigger"
+				>
+					<SiteLogo size={ 54 } />
 				</ActionIcon>
 			</Menu.Target>
 

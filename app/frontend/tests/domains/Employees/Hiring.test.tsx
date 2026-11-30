@@ -137,12 +137,9 @@ describe("EmployeeHiring", () => {
 		)
 
 		expect(screen.getByText("Referral")).toBeInTheDocument()
-		expect(screen.getByText("$22.00 (hourly)")).toBeInTheDocument()
-		expect(screen.getByText("Strong references")).toBeInTheDocument()
 		expect(screen.getByRole("link", { name: "ada.pdf" })).toHaveAttribute("href", "/files/ada.pdf")
 		expect(screen.getByRole("link", { name: "cover.pdf" })).toHaveAttribute("href", "/files/cover.pdf")
 		expect(screen.getByText("Caregiver - $22.00 (hourly)")).toBeInTheDocument()
-		expect(screen.getByText("Phone - Zoom")).toBeInTheDocument()
 	})
 
 	it("hides edit controls when the record cannot be updated", () => {
@@ -152,8 +149,7 @@ describe("EmployeeHiring", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.queryByText("views.employees.show.hiring.add_offer")).not.toBeInTheDocument()
-		expect(screen.queryByText("Update")).not.toBeInTheDocument()
+		expect(screen.queryByRole("button", { name: "views.employees.show.hiring.add_offer" })).not.toBeInTheDocument()
 	})
 
 })

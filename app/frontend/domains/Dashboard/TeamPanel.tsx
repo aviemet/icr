@@ -59,21 +59,21 @@ export function TeamPanel({ dashboard }: TeamPanelProps) {
 					<BoardActionTile
 						href={ Routes.employees() }
 						title={ t("views.dashboard.team.view_all") }
-						hint="Open employee list"
+						hint={ t("views.dashboard.team.view_all_hint") }
 					/>
 				) }
 				{ canCreateEmployees && (
 					<BoardActionTile
 						href={ Routes.newEmployee() }
 						title={ t("views.dashboard.team.add_new") }
-						hint="Start onboarding"
+						hint={ t("views.dashboard.team.add_new_hint") }
 					/>
 				) }
 				{ ownEmployeeHref && (
 					<BoardActionTile
 						href={ ownEmployeeHref }
-						title="My profile"
-						hint="Open your employee record"
+						title={ t("views.dashboard.time.view_profile") }
+						hint={ t("views.dashboard.team.my_profile_hint") }
 					/>
 				) }
 			</BoardActionGrid>

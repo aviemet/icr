@@ -124,6 +124,9 @@ en:
         title: Timesheet
         week_one: Week 1
         week_two: Week 2
+      edit:
+        title: Edit Timesheet
+      payroll: Payroll
       weekly:
         date: Date
         hours: Hours

@@ -16,12 +16,15 @@ import { formatter, initials, Routes } from "@/lib"
 import { CustomLinks } from "./CustomLinks"
 import * as classes from "./Overview.css"
 
-function lastDayBadge(employee: { status?: string, inactive_at?: Date | string | null }) {
+function lastDayBadge(
+	employee: { status?: string, inactive_at?: Date | string | null },
+	formatLastDay: (date: string) => string,
+) {
 	if(!isPendingTermination(employee) || employee.inactive_at === undefined || employee.inactive_at === null) {
 		return undefined
 	}
 
-	return `Last day ${formatter.datetime.dateEnglish(employee.inactive_at)}`
+	return formatLastDay(formatter.datetime.dateEnglish(employee.inactive_at))
 }
 
 interface ClientOverviewProps {
@@ -36,6 +39,7 @@ export function ClientOverview({
 	openShiftsCount = 0,
 }: ClientOverviewProps) {
 	const { t } = useTranslation()
+	const formatLastDay = (date: string) => t("views.clients.show.overview.last_day", { date })
 	const healthTone = client.active_allergies_count > 0 || client.incident_reports_count > 0
 		? "alert"
 		: "default"
@@ -73,7 +77,7 @@ export function ClientOverview({
 					icon={ <HomeIcon size={ 16 } /> }
 				>
 					<MetricLine
-						label="IHSS Monthly Authorized Hours"
+						label={ t("views.clients.show.overview.ihss_authorized_hours") }
 						value={ <Presence>{ client.ihss_authorized_hours }</Presence> }
 					/>
 				</MetricTile>
@@ -113,7 +117,10 @@ export function ClientOverview({
 									<Box className={ classes.teamMeta }>
 										<GroupLabel
 											name={ client.current_manager.person.name }
-											badges={ ["Lead", lastDayBadge(client.current_manager)].filter(
+											badges={ [
+												t("views.clients.show.overview.lead"),
+												lastDayBadge(client.current_manager, formatLastDay),
+											].filter(
 												(badge): badge is string => badge !== undefined,
 											) }
 										/>
@@ -135,7 +142,9 @@ export function ClientOverview({
 								<Box className={ classes.teamMeta }>
 									<GroupLabel
 										name={ attendant.person.name }
-										badges={ [lastDayBadge(attendant)].filter(
+										badges={ [
+											lastDayBadge(attendant, formatLastDay),
+										].filter(
 											(badge): badge is string => badge !== undefined,
 										) }
 									/>

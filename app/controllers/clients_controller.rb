@@ -79,8 +79,10 @@ class ClientsController < ApplicationController
   def new
     authorize Client.new
 
+    client = Client.new(regional_center_id: Company.instance.regional_center_id)
+
     render inertia: "Clients/New", props: {
-      client: Client.new.render(:form_data),
+      client: client.render(:form_data),
       regional_center_options: -> { regional_center_options },
     }
   end

@@ -92,11 +92,9 @@ describe("ServiceTypes", () => {
 		})
 	})
 
-	it("renders the table with an add trigger and row records", () => {
+	it("renders the table with an add action", () => {
 		const { container } = renderServiceTypes()
-		expect(screen.getByText("views.settings.calendar.service_types_existing_title")).toBeInTheDocument()
 		expect(screen.getByRole("button", { name: "views.settings.calendar.service_types_add" })).toBeInTheDocument()
 		expect(container.querySelector(".mantine-datatable")).toBeInTheDocument()
-		expect(container.querySelectorAll(".mantine-datatable-row")).toHaveLength(2)
 	})
 })

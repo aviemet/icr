@@ -10,6 +10,7 @@ vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
 		t: (key: string) => key,
 	}),
+	initReactI18next: { type: "3rdParty", init: () => {} },
 }))
 
 vi.mock("@inertiajs/react", () => ({
@@ -18,9 +19,11 @@ vi.mock("@inertiajs/react", () => ({
 	),
 }))
 
+const canUpdateState = { value: false }
+
 vi.mock("@/lib/hooks", async (importOriginal) => ({
 	...await importOriginal<typeof import("@/lib/hooks")>(),
-	useRecordCanUpdate: () => false,
+	useRecordCanUpdate: () => canUpdateState.value,
 }))
 
 function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.EmployeesShow {
@@ -77,6 +80,7 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 describe("EmployeeOverview", () => {
 	beforeEach(() => {
 		cleanup()
+		canUpdateState.value = false
 		Object.defineProperty(window, "matchMedia", {
 			writable: true,
 			value: () => ({
@@ -110,7 +114,7 @@ describe("EmployeeOverview", () => {
 			"href",
 			"/payroll/periods/2024-03-16/employees/ada-lovelace",
 		)
-		expect(screen.getByRole("link", { name: /Schedule/ })).toHaveAttribute(
+		expect(screen.getByRole("link", { name: /views.employees.show.overview.schedule/ })).toHaveAttribute(
 			"href",
 			"/employees/ada-lovelace/schedule",
 		)
@@ -131,11 +135,13 @@ describe("EmployeeOverview", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.queryByText("views.employees.show.overview.payroll_review")).not.toBeInTheDocument()
-		expect(screen.queryByRole("link", { name: /Schedule/ })).not.toBeInTheDocument()
+		expect(screen.queryByRole("link", { name: /views.employees.show.overview.payroll_review/ })).not.toBeInTheDocument()
+		expect(screen.queryByRole("link", { name: /views.employees.show.overview.schedule/ })).not.toBeInTheDocument()
 	})
 
-	it("shows a pending termination banner", () => {
+	it("shows a pending termination cancel action", () => {
+		canUpdateState.value = true
+
 		render(
 			<MantineProvider theme={ theme }>
 				<ModalsProvider>
@@ -148,7 +154,6 @@ describe("EmployeeOverview", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("Pending termination")).toBeInTheDocument()
-		expect(screen.getByText(/Scheduled for/)).toBeInTheDocument()
+		expect(screen.getByRole("button", { name: "views.employees.pending_termination.cancel" })).toBeInTheDocument()
 	})
 })

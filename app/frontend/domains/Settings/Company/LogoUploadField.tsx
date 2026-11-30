@@ -1,7 +1,7 @@
 import { router } from "@inertiajs/react"
 import { useTranslation } from "react-i18next"
 
-import { Avatar, Group, Image, Stack, Text } from "@/components"
+import { Avatar, Box, Group, Image, Stack, Text } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { DropzoneField, FormBand } from "@/features"
 import { resizeImageToExact } from "@/lib/images/resizeImageToExact"
@@ -20,6 +20,7 @@ interface LogoUploadFieldProps {
 	paramName: string
 	removeLabel: string
 	preview: "square" | "banner"
+	className?: string
 }
 
 export function LogoUploadField({
@@ -34,6 +35,7 @@ export function LogoUploadField({
 	paramName,
 	removeLabel,
 	preview,
+	className,
 }: LogoUploadFieldProps) {
 	const { t } = useTranslation()
 	const hasLogo = Boolean(url)
@@ -51,8 +53,8 @@ export function LogoUploadField({
 	}
 
 	return (
-		<FormBand title={ title } description={ description }>
-			<Stack gap="sm">
+		<FormBand title={ title } description={ description } className={ className }>
+			<Stack gap="sm" className={ classes.body }>
 				<Group gap="md" align="center">
 					{ preview === "square"
 						? (
@@ -61,19 +63,19 @@ export function LogoUploadField({
 							</Avatar>
 						)
 						: (
-							<div className={ classes.bannerPreview }>
+							<Box className={ classes.bannerPreview }>
 								{ url
 									? (
 										<Image src={ url } alt={ title } radius="md" />
 									)
 									: (
-										<div className={ classes.bannerEmpty }>
+										<Box className={ classes.bannerEmpty }>
 											<Text size="sm" c="dimmed">
 												{ t("views.settings.company.logos.banner_placeholder") }
 											</Text>
-										</div>
+										</Box>
 									) }
-							</div>
+							</Box>
 						) }
 					<Stack gap={ 4 }>
 						<Text size="sm" c="dimmed">
@@ -90,12 +92,14 @@ export function LogoUploadField({
 						) }
 					</Stack>
 				</Group>
-				<DropzoneField
-					label={ label }
-					hint={ hint }
-					accept="image/png,image/jpeg"
-					onSelect={ uploadLogo }
-				/>
+				<Box className={ classes.dropzone }>
+					<DropzoneField
+						label={ label }
+						hint={ hint }
+						accept="image/png,image/jpeg"
+						onSelect={ uploadLogo }
+					/>
+				</Box>
 			</Stack>
 		</FormBand>
 	)

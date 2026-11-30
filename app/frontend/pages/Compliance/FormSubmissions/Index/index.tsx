@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Group, Link, Page, Section, Stack, Title } from "@/components"
 import { WorkQueue, type ComplianceQueueCounts, type ComplianceQueueTab } from "@/domains/Compliance"
 import { Routes } from "@/lib"
@@ -14,13 +16,15 @@ export default function ComplianceFormSubmissionsIndex({
 	tab,
 	counts,
 }: ComplianceFormSubmissionsIndexProps) {
+	const { t } = useTranslation()
+
 	return (
-		<Page title="Compliance">
+		<Page title={ t("views.compliance.title") }>
 			<Stack gap="md">
 				<Group justify="space-between" align="center">
-					<Title order={ 2 }>{ "Compliance queue" }</Title>
+					<Title order={ 2 }>{ t("views.compliance.queue.title") }</Title>
 					<Link as="button" href={ Routes.settingsComplianceFormTemplates() } buttonProps={ { variant: "light" } }>
-						{ "Form templates" }
+						{ t("views.compliance.queue.form_templates") }
 					</Link>
 				</Group>
 				<Section variant="panel">

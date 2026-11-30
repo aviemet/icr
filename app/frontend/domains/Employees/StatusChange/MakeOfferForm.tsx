@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { Routes } from "@/lib"
@@ -9,6 +11,8 @@ export interface MakeOfferFormProps {
 }
 
 export function MakeOfferForm({ employee }: MakeOfferFormProps) {
+	const { t } = useTranslation()
+
 	return (
 		<Form
 			action={ Routes.employeeOffers(employee.slug) }
@@ -30,7 +34,7 @@ export function MakeOfferForm({ employee }: MakeOfferFormProps) {
 			<Grid>
 				<OfferTermsFields />
 				<Grid.Col>
-					<Submit>Make Offer</Submit>
+					<Submit>{ t("views.employees.status.make_offer") }</Submit>
 				</Grid.Col>
 			</Grid>
 		</Form>

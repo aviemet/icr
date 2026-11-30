@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Group, Stack, Text, Title, Link } from "@/components"
 import { Routes } from "@/lib"
 
@@ -14,8 +16,10 @@ interface DefinitionsListProps {
 }
 
 export function DefinitionsList({ reportDefinitions }: DefinitionsListProps) {
+	const { t } = useTranslation()
+
 	if(reportDefinitions.length === 0) {
-		return <Text>{ "No reports available" }</Text>
+		return <Text>{ t("views.reports.definitions.empty") }</Text>
 	}
 
 	return (
@@ -35,7 +39,7 @@ export function DefinitionsList({ reportDefinitions }: DefinitionsListProps) {
 						href={ Routes.reportDefinition(definition.id) }
 						buttonProps={ { variant: "filled" } }
 					>
-						{ "Run" }
+						{ t("views.reports.definitions.run") }
 					</Link>
 				</Group>
 			)) }

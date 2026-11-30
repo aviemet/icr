@@ -1,4 +1,5 @@
 import clsx from "clsx"
+import { useTranslation } from "react-i18next"
 
 import { Box } from "@/components"
 
@@ -16,8 +17,10 @@ export interface RecordShowSubNavProps {
 }
 
 export function RecordShowSubNav({ items, value, onChange }: RecordShowSubNavProps) {
+	const { t } = useTranslation()
+
 	return (
-		<Box className={ classes.row } role="tablist" aria-label="Section">
+		<Box className={ classes.row } role="tablist" aria-label={ t("views.common.layout.section") }>
 			{ items.map(item => {
 				const active = item.id === value
 

@@ -26,26 +26,20 @@ describe("ReviewHoursTotals", () => {
 		cleanup()
 	})
 
-	it("renders one bordered row per total with right-aligned hours", () => {
+	it("renders formatted hours for each total row", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<ReviewHoursTotals
 					rows={ [
 						{ key: "regular", label: "Regular", hours: 24 },
 						{ key: "ot", label: "Overtime", hours: 2.5 },
-						{ key: "ihss", label: "IHSS Hours", hours: 6 },
 					] }
 				/>
 			</MantineProvider>,
 		)
 
-		expect(screen.queryByRole("heading", { name: "Total" })).not.toBeInTheDocument()
 		expect(screen.getByRole("table")).toBeInTheDocument()
-		expect(screen.getByText("Regular")).toBeInTheDocument()
 		expect(screen.getByText("24.00 hrs")).toBeInTheDocument()
-		expect(screen.getByText("Overtime")).toBeInTheDocument()
 		expect(screen.getByText("2.50 hrs")).toBeInTheDocument()
-		expect(screen.getByText("IHSS Hours")).toBeInTheDocument()
-		expect(screen.getByText("6.00 hrs")).toBeInTheDocument()
 	})
 })

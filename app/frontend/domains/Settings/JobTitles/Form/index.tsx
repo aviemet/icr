@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { RichText, TextInput } from "@/components/Inputs"
@@ -21,6 +23,8 @@ export function JobTitleForm({
 	to,
 	...props
 }: JobTitleFormProps) {
+	const { t } = useTranslation()
+
 	return (
 		<Form
 			action={ to }
@@ -33,24 +37,28 @@ export function JobTitleForm({
 		>
 			<Grid>
 				<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
-					<TextInput name="job_title.name" label="Title" />
+					<TextInput name="job_title.name" label={ t("views.settings.job_titles.title_label") } />
 				</Grid.Col>
 
 				<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 					<DepartmentsDropdown
 						name="job_title.department_id"
-						label="Department"
+						label={ t("views.settings.job_titles.department") }
 					/>
 				</Grid.Col>
 
 				<Grid.Col span={ 12 }>
-					<RichText name="job_title.description" label="Description" />
+					<RichText name="job_title.description" label={ t("views.common.status.description") } />
 				</Grid.Col>
 
 				<PermissionsSection />
 
 				<Grid.Col span={ 12 }>
-					<Submit>{ job_title.id ? "Update" : "Create" } JobTitle</Submit>
+					<Submit>
+						{ job_title.id
+							? t("views.settings.job_titles.update")
+							: t("views.settings.job_titles.create") }
+					</Submit>
 				</Grid.Col>
 			</Grid>
 		</Form>

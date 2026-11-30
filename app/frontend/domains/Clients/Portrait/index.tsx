@@ -57,7 +57,7 @@ export function ClientPortrait({ client }: ClientPortraitProps) {
 				{ canUpdate && (
 					<DropzoneField
 						label={ t("views.clients.show.profile.portrait_upload") }
-						hint="PNG or JPEG"
+						hint={ t("views.clients.show.profile.portrait_hint") }
 						accept="image/png,image/jpeg"
 						onSelect={ uploadPortrait }
 					/>

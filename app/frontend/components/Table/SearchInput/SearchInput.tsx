@@ -5,6 +5,7 @@ import { useSessionStorage } from "@mantine/hooks"
 import clsx from "clsx"
 import { debounce } from "es-toolkit"
 import React, { useMemo, useEffect, useCallback } from "react"
+import { useTranslation } from "react-i18next"
 
 import { SearchIcon, CrossIcon } from "@/components/Icons"
 import { TextInput } from "@/components/Inputs"
@@ -31,6 +32,7 @@ export function SearchInput({
 	debounceMs = 500,
 	className,
 }: SearchInputProps) {
+	const { t } = useTranslation()
 	const context = useTableContext(false)
 	const model = modelProp ?? context?.model
 	const setSearchingFromContext = context?.setSearching
@@ -137,7 +139,7 @@ export function SearchInput({
 				leftSectionPointerEvents="none"
 				className={ classes.searchInput }
 				wrapper={ false }
-				aria-label="Search"
+				aria-label={ t("views.common.actions.search") }
 			/>
 			<ColumnPicker />
 		</Box>

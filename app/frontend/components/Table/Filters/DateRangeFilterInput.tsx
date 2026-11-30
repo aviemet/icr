@@ -1,6 +1,7 @@
 import { ActionIcon, Group, Stack, Text } from "@mantine/core"
 import { DatePicker, type DatesRangeValue } from "@mantine/dates"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { CrossIcon } from "@/components/Icons"
 import { formatter } from "@/lib"
@@ -74,6 +75,7 @@ export function DateRangeFilterInput({
 	onChange: (value: DateRangeFilterValue) => void
 	close?: () => void
 }) {
+	const { t } = useTranslation()
 	const [localValue, setLocalValue] = useState<DatesRangeValue>(() => toPickerValue(value))
 	const [trackedValue, setTrackedValue] = useState(value)
 
@@ -119,7 +121,7 @@ export function DateRangeFilterInput({
 							<ActionIcon
 								size="sm"
 								variant="transparent"
-								aria-label="Clear date range"
+								aria-label={ t("views.common.table.clear_date_range") }
 								onClick={ handleClear }
 							>
 								<CrossIcon size={ 14 } />

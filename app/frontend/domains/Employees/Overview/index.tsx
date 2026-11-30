@@ -125,42 +125,42 @@ export function EmployeeOverview({
 						<BoardActionTile
 							href={ `${Routes.employee(employee.slug)}?tab=profile` }
 							title={ t("views.employees.show.tabs.profile") }
-							hint="Demographics and employment"
+							hint={ t("views.employees.show.overview.hints.profile") }
 						/>
 						<BoardActionTile
 							href={ `${Routes.employee(employee.slug)}?tab=credentials` }
 							title={ t("views.employees.show.tabs.credentials") }
-							hint="IDs and clearances"
+							hint={ t("views.employees.show.overview.hints.credentials") }
 						/>
 						<BoardActionTile
 							href={ `${Routes.employee(employee.slug)}?tab=trainings` }
 							title={ t("views.employees.show.tabs.trainings") }
-							hint="Completion status"
+							hint={ t("views.employees.show.overview.hints.trainings") }
 						/>
 						<BoardActionTile
 							href={ `${Routes.employee(employee.slug)}?tab=requirements` }
 							title={ t("views.employees.show.tabs.requirements") }
-							hint="Fulfillment status"
+							hint={ t("views.employees.show.overview.hints.requirements") }
 						/>
 						{ employee.status === "employed" && employee.current_pay_period_slug && (
 							<BoardActionTile
 								href={ Routes.periodEmployeeReview(employee.current_pay_period_slug, employee.slug) }
 								title={ t("views.employees.show.overview.payroll_review") }
-								hint="Current period"
+								hint={ t("views.employees.show.overview.hints.payroll_review") }
 							/>
 						) }
 						{ canUpdate && (
 							<BoardActionTile
 								href={ Routes.statusEmployee(employee.slug) }
 								title={ t("views.employees.show.change_status") }
-								hint="Employment transitions"
+								hint={ t("views.employees.show.overview.hints.change_status") }
 							/>
 						) }
 						{ employee.status !== "applicant" && employee.status !== "offered" && (
 							<BoardActionTile
 								href={ Routes.scheduleEmployee(employee.slug) }
-								title="Schedule"
-								hint="Open calendar"
+								title={ t("views.employees.show.overview.schedule") }
+								hint={ t("views.employees.show.overview.hints.schedule") }
 							/>
 						) }
 

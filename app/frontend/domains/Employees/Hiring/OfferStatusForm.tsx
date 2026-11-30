@@ -1,9 +1,11 @@
+import { useTranslation } from "react-i18next"
+
 import { Group } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { Select } from "@/components/Inputs"
 import { Routes } from "@/lib"
 
-import { OFFER_STATUS_OPTIONS } from "./offerOptions"
+import { OFFER_STATUS_VALUES } from "./offerOptions"
 
 export interface OfferStatusFormProps {
 	employee: Schema.EmployeesShow
@@ -11,6 +13,13 @@ export interface OfferStatusFormProps {
 }
 
 export function OfferStatusForm({ employee, offer }: OfferStatusFormProps) {
+	const { t } = useTranslation()
+
+	const statusOptions = OFFER_STATUS_VALUES.map(value => ({
+		value,
+		label: t(`views.employees.show.hiring.offer_statuses.${value}`),
+	}))
+
 	return (
 		<Form
 			action={ Routes.employeeOffer(employee.slug, offer.id) }
@@ -18,8 +27,8 @@ export function OfferStatusForm({ employee, offer }: OfferStatusFormProps) {
 			initialData={ { offer: { status: offer.status } } }
 		>
 			<Group wrap="nowrap" gap="xs" align="flex-end">
-				<Select name="offer.status" options={ OFFER_STATUS_OPTIONS } size="xs" />
-				<Submit size="xs">Update</Submit>
+				<Select name="offer.status" options={ statusOptions } size="xs" />
+				<Submit size="xs">{ t("views.common.actions.update") }</Submit>
 			</Group>
 		</Form>
 	)

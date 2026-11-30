@@ -25,6 +25,7 @@ vi.mock("react-i18next", () => ({
 			return key
 		},
 	}),
+	initReactI18next: { type: "3rdParty", init: () => {} },
 }))
 
 vi.mock("@inertiajs/react", () => ({
@@ -190,8 +191,7 @@ describe("DashboardBoard", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("Pending terminations")).toBeInTheDocument()
 		expect(screen.getByText("Waldo Heathcote")).toBeInTheDocument()
-		expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument()
+		expect(screen.getByRole("button", { name: "views.employees.pending_termination.cancel" })).toBeInTheDocument()
 	})
 })

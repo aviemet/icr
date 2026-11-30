@@ -14,12 +14,20 @@ interface EmployeeAssignmentsProps {
 	employee: Schema.EmployeesShow
 }
 
-function dateRange(starts: string | Date | null | undefined, ends: string | Date | null | undefined) {
+function DateRangeMeta({
+	starts,
+	ends,
+	currentLabel,
+}: {
+	starts: string | Date | null | undefined
+	ends: string | Date | null | undefined
+	currentLabel: string
+}) {
 	return (
 		<span>
 			{ starts ? <DateTimeFormatter>{ starts }</DateTimeFormatter> : "-" }
 			{ " - " }
-			{ ends ? <DateTimeFormatter>{ ends }</DateTimeFormatter> : "Current" }
+			{ ends ? <DateTimeFormatter>{ ends }</DateTimeFormatter> : currentLabel }
 		</span>
 	)
 }
@@ -32,13 +40,14 @@ function startsAtMeta(starts: string | Date | null | undefined) {
 export function EmployeeAssignments({ employee }: EmployeeAssignmentsProps) {
 	const { t } = useTranslation()
 	const canUpdate = useRecordCanUpdate()
+	const currentLabel = t("views.common.dates.current")
 
 	return (
 		<Stack gap="lg">
 			<CollectionPanel
 				title={ t("views.employees.show.assignments.managers") }
 				count={ employee.managers_employees_managers.length }
-				emptyLabel="No managers assigned."
+				emptyLabel={ t("views.employees.show.assignments.empty_managers") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -57,11 +66,11 @@ export function EmployeeAssignments({ employee }: EmployeeAssignmentsProps) {
 							} }
 						>
 							<Stack gap="sm">
-								<EmployeesDropdown name="employees_manager.manager_id" label="Manager" />
-								<DateInput name="employees_manager.starts_at" label="Starts" />
-								<DateInput name="employees_manager.ends_at" label="Ends" />
-								<Checkbox name="employees_manager.primary" label="Primary manager" />
-								<Submit>Assign Manager</Submit>
+								<EmployeesDropdown name="employees_manager.manager_id" label={ t("views.employees.show.assignments.manager") } />
+								<DateInput name="employees_manager.starts_at" label={ t("views.common.dates.starts") } />
+								<DateInput name="employees_manager.ends_at" label={ t("views.common.dates.ends") } />
+								<Checkbox name="employees_manager.primary" label={ t("views.employees.show.assignments.primary_manager") } />
+								<Submit>{ t("views.employees.show.assignments.add_manager") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>
@@ -71,9 +80,15 @@ export function EmployeeAssignments({ employee }: EmployeeAssignmentsProps) {
 					<RecordRow
 						key={ assignment.id }
 						title={ assignment.primary
-							? `${assignment.manager.person.name} (Primary)`
+							? `${assignment.manager.person.name} (${t("views.employees.show.assignments.primary")})`
 							: assignment.manager.person.name }
-						meta={ dateRange(assignment.starts_at, assignment.ends_at) }
+						meta={ (
+							<DateRangeMeta
+								starts={ assignment.starts_at }
+								ends={ assignment.ends_at }
+								currentLabel={ currentLabel }
+							/>
+						) }
 						actions={ canUpdate
 							? (
 								<DeleteButton
@@ -89,7 +104,7 @@ export function EmployeeAssignments({ employee }: EmployeeAssignmentsProps) {
 			<CollectionPanel
 				title={ t("views.employees.show.assignments.attended_clients") }
 				count={ employee.clients_attendants.length }
-				emptyLabel="No attended clients."
+				emptyLabel={ t("views.employees.show.assignments.empty_attended") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -107,8 +122,8 @@ export function EmployeeAssignments({ employee }: EmployeeAssignmentsProps) {
 						>
 							<Stack gap="sm">
 								<ClientsDropdown name="clients_attendant.client_id" />
-								<DateInput name="clients_attendant.starts_at" label="Starts" />
-								<Submit>Assign Client</Submit>
+								<DateInput name="clients_attendant.starts_at" label={ t("views.common.dates.starts") } />
+								<Submit>{ t("views.employees.show.assignments.assign_client") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>
@@ -134,7 +149,7 @@ export function EmployeeAssignments({ employee }: EmployeeAssignmentsProps) {
 			<CollectionPanel
 				title={ t("views.employees.show.assignments.managed_clients") }
 				count={ employee.clients_managers.length }
-				emptyLabel="No managed clients."
+				emptyLabel={ t("views.employees.show.assignments.empty_managed") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -153,9 +168,9 @@ export function EmployeeAssignments({ employee }: EmployeeAssignmentsProps) {
 						>
 							<Stack gap="sm">
 								<ClientsDropdown name="clients_manager.client_id" />
-								<DateInput name="clients_manager.starts_at" label="Starts" />
-								<DateInput name="clients_manager.ends_at" label="Ends" />
-								<Submit>Assign Client</Submit>
+								<DateInput name="clients_manager.starts_at" label={ t("views.common.dates.starts") } />
+								<DateInput name="clients_manager.ends_at" label={ t("views.common.dates.ends") } />
+								<Submit>{ t("views.employees.show.assignments.assign_client") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>
@@ -165,7 +180,13 @@ export function EmployeeAssignments({ employee }: EmployeeAssignmentsProps) {
 					<RecordRow
 						key={ assignment.id }
 						title={ assignment.client.person.name }
-						meta={ dateRange(assignment.starts_at, assignment.ends_at) }
+						meta={ (
+							<DateRangeMeta
+								starts={ assignment.starts_at }
+								ends={ assignment.ends_at }
+								currentLabel={ currentLabel }
+							/>
+						) }
 						actions={ canUpdate
 							? (
 								<DeleteButton

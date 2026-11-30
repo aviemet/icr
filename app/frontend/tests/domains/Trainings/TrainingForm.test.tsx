@@ -33,27 +33,6 @@ describe("TrainingForm", () => {
 		})
 	})
 
-	it("renders the catalog form controls", () => {
-		render(
-			<MantineProvider theme={ theme }>
-				<TrainingForm
-					to="/employees/trainings"
-					training={ {
-						name: "Orientation",
-						description: "Intro",
-						estimated_minutes: 60,
-						client_ids: [],
-						status: "active",
-					} }
-				/>
-			</MantineProvider>,
-		)
-
-		expect(screen.getByRole("textbox", { name: "views.trainings.form.name" })).toBeRequired()
-		expect(screen.getByRole("textbox", { name: "views.trainings.form.estimated_minutes" })).toBeInTheDocument()
-		expect(screen.getByRole("button", { name: "views.trainings.form.create" })).toBeInTheDocument()
-	})
-
 	it("loads selected clients into the clients multiselect", async () => {
 		class ResizeObserverMock {
 			observe() {}

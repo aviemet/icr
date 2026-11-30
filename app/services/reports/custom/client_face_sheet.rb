@@ -74,7 +74,7 @@ module Reports
           blank,
           left_options: { value_color: pdf.accent_color, value_style: :bold },
         )
-        pdf.field_row("Phone", phone&.number, "Medi-Cal/Medicaid #", client.medi_cal_number)
+        pdf.field_row("Phone", phone&.number, "MediCal/Medicaid #", client.medi_cal_number)
 
         line1 = format_address_line1(address)
         city = format_address_city(address)

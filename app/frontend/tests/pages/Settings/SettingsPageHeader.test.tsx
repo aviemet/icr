@@ -23,7 +23,7 @@ describe("SettingsPageHeader", () => {
 		})
 	})
 
-	it("renders the heading and supplied action", () => {
+	it("renders the supplied action", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<SettingsPageHeader
@@ -34,7 +34,6 @@ describe("SettingsPageHeader", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByRole("heading", { name: "General" })).toBeInTheDocument()
 		expect(screen.getByRole("button", { name: "Update settings" })).toBeInTheDocument()
 	})
 })

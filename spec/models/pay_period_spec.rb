@@ -140,7 +140,7 @@ RSpec.describe PayPeriod, type: :model do
     it "returns existing period when one starts on the same day" do
       period_start_date = Date.new(2024, 3, 11)
       period_end_date = Date.new(2024, 3, 24)
-      existing = create(:pay_period, starts_at: period_start_date.to_time.beginning_of_day, ends_at: period_end_date.to_time.end_of_day)
+      existing = create(:pay_period, starts_at: period_start_date.in_time_zone.beginning_of_day, ends_at: period_end_date.in_time_zone.end_of_day)
 
       result = described_class.for_period_dates(period_start_date, period_end_date)
 
@@ -152,8 +152,8 @@ RSpec.describe PayPeriod, type: :model do
       period_start_date = Date.new(2024, 11, 1)
       existing = create(
         :pay_period,
-        starts_at: period_start_date.to_time.beginning_of_day,
-        ends_at: Date.new(2024, 11, 30).to_time.end_of_day,
+        starts_at: period_start_date.in_time_zone.beginning_of_day,
+        ends_at: Date.new(2024, 11, 30).in_time_zone.end_of_day,
       )
 
       result = described_class.for_period_dates(period_start_date, Date.new(2024, 11, 15))
@@ -177,8 +177,8 @@ RSpec.describe PayPeriod, type: :model do
     it "creates a new period for a different start day without changing overlapping neighbors" do
       oversized = create(
         :pay_period,
-        starts_at: Date.new(2024, 11, 1).to_time.beginning_of_day,
-        ends_at: Date.new(2024, 11, 30).to_time.end_of_day,
+        starts_at: Date.new(2024, 11, 1).in_time_zone.beginning_of_day,
+        ends_at: Date.new(2024, 11, 30).in_time_zone.end_of_day,
       )
 
       result = described_class.for_period_dates(Date.new(2024, 11, 16), Date.new(2024, 11, 30))
@@ -190,7 +190,7 @@ RSpec.describe PayPeriod, type: :model do
     end
 
     it "creates a new period when none shares the start day and leaves neighbors unchanged" do
-      previous = create(:pay_period, starts_at: Date.new(2024, 2, 1).to_time.beginning_of_day, ends_at: Date.new(2024, 2, 10).to_time.end_of_day)
+      previous = create(:pay_period, starts_at: Date.new(2024, 2, 1).in_time_zone.beginning_of_day, ends_at: Date.new(2024, 2, 10).in_time_zone.end_of_day)
       previous_ends_at = previous.ends_at
       period_start_date = Date.new(2024, 2, 15)
       period_end_date = Date.new(2024, 2, 20)
@@ -405,8 +405,8 @@ RSpec.describe PayPeriod, type: :model do
       travel_to Time.zone.local(2024, 3, 10, 12, 0, 0) do
         first_half = create(
           :pay_period,
-          starts_at: Date.new(2024, 3, 1).to_time.beginning_of_day,
-          ends_at: Date.new(2024, 3, 15).to_time.end_of_day,
+          starts_at: Date.new(2024, 3, 1).in_time_zone.beginning_of_day,
+          ends_at: Date.new(2024, 3, 15).in_time_zone.end_of_day,
         )
         employee = create(:employee)
         wrong_timesheet = first_half.timesheets.create!(employee: employee)
