@@ -35,7 +35,7 @@ export function ScopeFields({ jobTitleOptions, clientOptions }: ScopeFieldsProps
 
 	return (
 		<>
-			<Grid.Col span={ { xxs: 12, sm: 6 } }>
+			<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 				<Label htmlFor="requirement-scope-mode-search">
 					{ t("views.requirements.form.scope") }
 				</Label>
@@ -67,7 +67,7 @@ export function ScopeFields({ jobTitleOptions, clientOptions }: ScopeFieldsProps
 				/>
 			</Grid.Col>
 			{ scopeMode === JOB_TITLE && (
-				<Grid.Col span={ { xxs: 12, sm: 6 } }>
+				<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 					<Select
 						name="requirement.scope_id"
 						label={ t("views.requirements.form.job_title") }
@@ -79,7 +79,7 @@ export function ScopeFields({ jobTitleOptions, clientOptions }: ScopeFieldsProps
 				</Grid.Col>
 			) }
 			{ scopeMode === CLIENT && (
-				<Grid.Col span={ { xxs: 12, sm: 6 } }>
+				<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 					<Select
 						name="requirement.scope_id"
 						label={ t("views.requirements.form.client") }

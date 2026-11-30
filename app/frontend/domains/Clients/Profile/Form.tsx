@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Grid, Group, Stack } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { DateTimeFormatter } from "@/components/Formatters"
-import { DateInput, NumberInput, Textarea, TextInput } from "@/components/Inputs"
+import { DateInput, LanguageInput, NumberInput, Textarea, TextInput } from "@/components/Inputs"
 import { ClientPortrait } from "@/domains/Clients/Portrait"
 import { ReferralFields } from "@/domains/Clients/ReferralFields"
 import {
@@ -15,6 +15,7 @@ import {
 } from "@/features"
 import { Routes } from "@/lib"
 import { useRecordCanUpdate } from "@/lib/hooks"
+import { languageLabel } from "@/lib/languages"
 
 interface ClientProfileFormProps {
 	client: Schema.ClientsShow
@@ -53,7 +54,6 @@ export function ClientProfileForm({
 									preferred_language: client.preferred_language ?? "",
 									communication_notes: client.communication_notes ?? "",
 									ihss_authorized_hours: client.ihss_authorized_hours ?? "",
-									ihss_share_of_cost: client.ihss_share_of_cost ?? "",
 									ihss_notes: client.ihss_notes ?? "",
 									person: {
 										id: client.person.id,
@@ -100,9 +100,6 @@ export function ClientProfileForm({
 
 								<FormBand title={ t("views.clients.show.profile.california") }>
 									<Grid>
-										<Grid.Col span={ { xxs: 12, sm: 4 } }>
-											<TextInput name="client.uci_number" label="UCI Number" />
-										</Grid.Col>
 										<ReferralFields regionalCenterOptions={ regionalCenterOptions } />
 										<Grid.Col span={ { xxs: 12, sm: 4 } }>
 											<TextInput name="client.medi_cal_number" label="Medi-Cal Number" />
@@ -124,9 +121,6 @@ export function ClientProfileForm({
 										<Grid.Col span={ { xxs: 12, sm: 4 } }>
 											<NumberInput name="client.ihss_authorized_hours" label="IHSS Monthly Authorized Hours" decimalScale={ 2 } />
 										</Grid.Col>
-										<Grid.Col span={ { xxs: 12, sm: 4 } }>
-											<NumberInput name="client.ihss_share_of_cost" label="Share of Cost" decimalScale={ 2 } />
-										</Grid.Col>
 										<Grid.Col span={ 12 }>
 											<Textarea name="client.ihss_notes" label="IHSS Notes" minRows={ 2 } />
 										</Grid.Col>
@@ -136,7 +130,7 @@ export function ClientProfileForm({
 								<FormBand title={ t("views.clients.show.profile.communication") }>
 									<Grid>
 										<Grid.Col span={ { xxs: 12, sm: 6 } }>
-											<TextInput name="client.preferred_language" label="Preferred Language" />
+											<LanguageInput name="client.preferred_language" label="Preferred Language" />
 										</Grid.Col>
 										<Grid.Col span={ { xxs: 12, sm: 6 } }>
 											<TextInput name="client.preferred_hospital" label="Preferred Hospital" />
@@ -220,14 +214,13 @@ export function ClientProfileForm({
 							<FormBand title={ t("views.clients.show.profile.ihss") }>
 								<DefinitionList>
 									<DefinitionItem label="IHSS Monthly Authorized Hours" value={ client.ihss_authorized_hours } />
-									<DefinitionItem label="Share of Cost" value={ client.ihss_share_of_cost } />
 									<DefinitionItem label="IHSS Notes" value={ client.ihss_notes } fullWidth />
 								</DefinitionList>
 							</FormBand>
 
 							<FormBand title={ t("views.clients.show.profile.communication") }>
 								<DefinitionList>
-									<DefinitionItem label="Preferred Language" value={ client.preferred_language } />
+									<DefinitionItem label="Preferred Language" value={ languageLabel(client.preferred_language) } />
 									<DefinitionItem label="Preferred Hospital" value={ client.preferred_hospital } />
 									<DefinitionItem label="Communication Notes" value={ client.communication_notes } fullWidth />
 								</DefinitionList>

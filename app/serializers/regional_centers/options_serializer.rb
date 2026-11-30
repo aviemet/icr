@@ -7,4 +7,14 @@ class RegionalCenters::OptionsSerializer < ApplicationSerializer
     :code,
     :name,
   )
+
+  type :string, optional: true
+  def street
+    regional_center.addresses.first&.address
+  end
+
+  type :string, optional: true
+  def city
+    regional_center.addresses.first&.city
+  end
 end

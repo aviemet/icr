@@ -26,6 +26,5 @@ export { DoctorsDropdown } from "./DoctorsDropdownInput"
 export { EmployeesDropdown } from "./EmployeesDropdownInput"
 
 export { JobTitlesDropdown } from "./JobTitlesDropdownInput"
-export { LanguagesDropdown } from "./LanguagesDropdownInput"
 export { PayPeriodsDropdown } from "./PayPeriodsDropdownInput"
 export { TimezonesDropdown } from "./TimezonesDropdownInput"

@@ -155,6 +155,6 @@ class ClientsController < ApplicationController
   private
 
   def regional_center_options
-    RegionalCenter.active.ordered.render(:options)
+    RegionalCenter.active.ordered.includes(contact: :addresses).render(:options)
   end
 end

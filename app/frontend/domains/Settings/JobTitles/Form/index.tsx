@@ -32,25 +32,24 @@ export function JobTitleForm({
 			{ ...props }
 		>
 			<Grid>
-
-				<Grid.Col>
+				<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 					<TextInput name="job_title.name" label="Title" />
 				</Grid.Col>
 
-				<Grid.Col>
+				<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 					<DepartmentsDropdown
 						name="job_title.department_id"
 						label="Department"
 					/>
 				</Grid.Col>
 
-				<Grid.Col>
+				<Grid.Col span={ 12 }>
 					<RichText name="job_title.description" label="Description" />
 				</Grid.Col>
 
 				<PermissionsSection />
 
-				<Grid.Col>
+				<Grid.Col span={ 12 }>
 					<Submit>{ job_title.id ? "Update" : "Create" } JobTitle</Submit>
 				</Grid.Col>
 			</Grid>

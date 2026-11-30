@@ -1583,6 +1583,20 @@
             "postal": "Postal code",
             "region": "State / Region"
           },
+          "logos": {
+            "banner_description": "Wide mark for letterheads and report headers.",
+            "banner_placeholder": "Banner",
+            "banner_remove": "banner logo",
+            "banner_title": "Banner logo",
+            "banner_upload": "Upload banner logo",
+            "dimensions_hint": "Suggested upload %{width} x %{height} px. Images are cropped and resized to that size.",
+            "square_description": "Used in the navbar brand mark.",
+            "square_placeholder": "Logo",
+            "square_remove": "square logo",
+            "square_title": "Square logo",
+            "square_upload": "Upload square logo",
+            "upload_hint": "PNG or JPEG"
+          },
           "name_band_description": "Legal or display name for the organization.",
           "name_band_title": "Company",
           "name_label": "Company Name",

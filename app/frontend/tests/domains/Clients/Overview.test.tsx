@@ -46,7 +46,6 @@ function buildClient(overrides: Partial<Schema.ClientsShow> = {}): Schema.Client
 		regional_center_id: "rc-1",
 		referred_by_other: undefined,
 		ihss_authorized_hours: 40,
-		ihss_share_of_cost: 0,
 		current_manager: {
 			id: "mgr-1",
 			slug: "lead-mgr",

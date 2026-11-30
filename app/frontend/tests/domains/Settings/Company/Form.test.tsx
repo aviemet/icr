@@ -71,4 +71,41 @@ describe("CompanyForm", () => {
 		expect(dialog).toHaveTextContent("Address")
 		expect(dialog).toHaveTextContent("Add")
 	})
+
+	it("shows street and city next to regional center names", async () => {
+		const user = userEvent.setup()
+
+		render(
+			<MantineProvider theme={ theme }>
+				<CompanyForm
+					company={ buildCompany() }
+					regionalCenterOptions={ [{
+						id: "rc-1",
+						code: "nrc",
+						name: "North Regional Center",
+						street: "100 Main Street",
+						city: "Oakland",
+						created_at: new Date("2024-01-01"),
+						updated_at: new Date("2024-01-01"),
+					}] }
+				/>
+			</MantineProvider>,
+		)
+
+		await user.click(screen.getByLabelText("Regional Center"))
+		expect(await screen.findByText("100 Main Street, Oakland")).toBeTruthy()
+	})
+
+	it("shows square and banner logo upload fields with dimension hints", () => {
+		render(
+			<MantineProvider theme={ theme }>
+				<CompanyForm company={ buildCompany() } />
+			</MantineProvider>,
+		)
+
+		expect(screen.getByText("Square logo")).toBeInTheDocument()
+		expect(screen.getByText("Banner logo")).toBeInTheDocument()
+		expect(screen.getByText(/512 x 512/)).toBeInTheDocument()
+		expect(screen.getByText(/1200 x 300/)).toBeInTheDocument()
+	})
 })

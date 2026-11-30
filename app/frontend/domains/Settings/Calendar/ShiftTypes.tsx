@@ -128,7 +128,7 @@ export function ShiftTypes({ shift_types }: ShiftTypesProps) {
 						value={ newName }
 						onChange={ event => setNewName(event.currentTarget.value) }
 						placeholder={ t("views.settings.calendar.shift_types_name_placeholder") }
-						style={ { flex: 1 } }
+						style={ { flex: "1 1 auto", minWidth: 0 } }
 						onKeyDown={ event => {
 							if(event.key === "Enter") {
 								event.preventDefault()

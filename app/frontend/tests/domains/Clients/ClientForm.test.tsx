@@ -1,5 +1,6 @@
 import { MantineProvider } from "@mantine/core"
 import { cleanup, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { ClientForm } from "@/domains/Clients/Form"
@@ -64,7 +65,7 @@ describe("ClientForm", () => {
 		expect(screen.getByRole("textbox", { name: /Client #/ })).not.toBeRequired()
 	})
 
-	it("omits preferred hospital", () => {
+	it("omits preferred hospital and share of cost", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<ClientForm to="/clients" client={ buildClient() } />
@@ -72,6 +73,39 @@ describe("ClientForm", () => {
 		)
 
 		expect(screen.queryByRole("textbox", { name: /Preferred Hospital/ })).toBeNull()
-		expect(screen.getByRole("textbox", { name: /Preferred Language/ })).toBeTruthy()
+		expect(screen.queryByLabelText(/Share of Cost/i)).toBeNull()
+		expect(screen.getByLabelText("Preferred Language")).toBeTruthy()
+	})
+
+	it("puts referral source first and shows UCI only for regional center", async () => {
+		const user = userEvent.setup()
+
+		render(
+			<MantineProvider theme={ theme }>
+				<ClientForm
+					to="/clients"
+					client={ buildClient() }
+					regionalCenterOptions={ [{
+						id: "rc-1",
+						name: "North Regional Center",
+						street: "100 Main Street",
+						city: "Oakland",
+					}] }
+				/>
+			</MantineProvider>,
+		)
+
+		expect(screen.getByLabelText("Referral source")).toBeTruthy()
+		expect(screen.queryByLabelText("UCI Number")).toBeNull()
+		expect(screen.queryByLabelText("Regional Center")).toBeNull()
+
+		await user.click(screen.getByLabelText("Referral source"))
+		await user.click(await screen.findByRole("option", { name: "Regional center", hidden: true }))
+
+		expect(screen.getByLabelText("UCI Number")).toBeTruthy()
+		expect(screen.getByLabelText("Regional Center")).toBeTruthy()
+
+		await user.click(screen.getByLabelText("Regional Center"))
+		expect(await screen.findByText("100 Main Street, Oakland")).toBeTruthy()
 	})
 })

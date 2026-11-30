@@ -38,6 +38,19 @@ en:
         phones_add: Add phone
         phones_empty: No phone numbers yet.
         add_entry: Add
+        logos:
+          square_title: Square logo
+          square_description: Used in the navbar brand mark.
+          square_upload: Upload square logo
+          square_remove: square logo
+          square_placeholder: Logo
+          banner_title: Banner logo
+          banner_description: Wide mark for letterheads and report headers.
+          banner_upload: Upload banner logo
+          banner_remove: banner logo
+          banner_placeholder: Banner
+          upload_hint: PNG or JPEG
+          dimensions_hint: "Suggested upload %{width} x %{height} px. Images are cropped and resized to that size."
         fields:
           address: Address
           address_2: Address line 2

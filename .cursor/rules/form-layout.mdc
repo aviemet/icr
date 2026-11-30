@@ -1,0 +1,65 @@
+---
+description: Form field width and Grid layout. Use when adding or editing forms, FormBands, or settings inputs.
+globs: **/*.{tsx,ts}
+alwaysApply: false
+---
+# Form layout
+
+Inputs must not stretch edge-to-edge on large screens. Lay fields out with Mantine `Grid` / `Grid.Col` and sized spans.
+
+## Spans
+
+| Kind | Span | Examples |
+|------|------|----------|
+| Short | `{ xs: 12, sm: 6, md: 4 }` | text, select, number, date, color, language, currency, timezone |
+| Medium | `{ xs: 12, sm: 6 }` | paired fields, phone + extension row, denser two-up |
+| Wide | `{ xs: 12, sm: 8, md: 8 }` | long single-line templates |
+| Full | `12` | textarea, rich text, long help copy, multi-line radio groups |
+
+Default for a new field is **short**. Use full only when the control needs the whole row.
+
+## Structure
+
+```tsx
+<FormBand title="..." description="...">
+  <Grid>
+    <Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
+      <TextInput name="..." label="..." />
+    </Grid.Col>
+    <Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
+      <Select name="..." label="..." options={ ... } />
+    </Grid.Col>
+  </Grid>
+</FormBand>
+```
+
+- Put the `Grid` inside the FormBand field area (or equivalent form section).
+- Do not drop bare `TextInput` / `Select` / dropdowns as direct FormBand children.
+- Switches with short labels can use short or medium; keep long descriptive switch/radio blocks at medium or full.
+- Modal draft fields may use fuller spans when the dialog is already narrow.
+
+## Wrong
+
+```tsx
+<FormBand title="Locale">
+  <Stack>
+    <LanguageInput name="settings.default_language" />
+    <CurrenciesDropdown name="settings.default_currency" />
+  </Stack>
+</FormBand>
+```
+
+## Right
+
+```tsx
+<FormBand title="Locale">
+  <Grid>
+    <Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
+      <LanguageInput name="settings.default_language" />
+    </Grid.Col>
+    <Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
+      <CurrenciesDropdown name="settings.default_currency" />
+    </Grid.Col>
+  </Grid>
+</FormBand>
+```

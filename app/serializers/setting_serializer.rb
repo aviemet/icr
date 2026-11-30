@@ -30,4 +30,15 @@ class SettingSerializer < BaseSerializer
   attributes(
     payroll_period_type: { type: "PayrollPeriodType" },
   )
+
+  type :string, optional: true
+  def square_logo_url
+    company = Company.instance
+    return unless company.square_logo.attached?
+
+    Rails.application.routes.url_helpers.rails_blob_path(
+      company.square_logo,
+      only_path: true,
+    )
+  end
 end

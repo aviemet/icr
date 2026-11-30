@@ -8,7 +8,7 @@ import { useFormField } from "@/components/Form"
 import { TextInput } from "@/components/Inputs"
 import { formatEventTitle } from "@/lib"
 
-import * as classes from "../Settings.css"
+import * as classes from "./CalendarForm.css"
 
 const ALLOWED_TEMPLATE_VARS = [
 	"first_name",
@@ -26,11 +26,7 @@ const SAMPLE_DATA: Record<typeof ALLOWED_TEMPLATE_VARS[number], string> = {
 	last_initial: "S",
 } as const
 
-interface SettingIndexProps {
-	settings: Schema.Setting
-}
-
-const ShiftTitleFormatInput = ({ settings: _settings }: SettingIndexProps) => {
+export function ShiftTitleFormatInput() {
 	const { t } = useTranslation()
 	const [inputValue, setInputValue] = useFormField("settings.shift_title_format")
 	const inputRef = useRef<HTMLInputElement>(null)
@@ -113,5 +109,3 @@ const ShiftTitleFormatInput = ({ settings: _settings }: SettingIndexProps) => {
 		</>
 	)
 }
-
-export default ShiftTitleFormatInput

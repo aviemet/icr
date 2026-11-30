@@ -3,18 +3,12 @@ import { useState } from "react"
 
 import { Grid } from "@/components"
 import { useFormField } from "@/components/Form"
-import { Label, Select, TextInput } from "@/components/Inputs"
+import { Label, RegionalCenterSelect, TextInput, type RegionalCenterSelectOption } from "@/components/Inputs"
 
 const REGIONAL_CENTER = "regional_center"
 const OTHER = "other"
 
 type ReferralSource = typeof REGIONAL_CENTER | typeof OTHER | ""
-
-type RegionalCenterOption = {
-	id: string
-	name: string
-	code?: string
-}
 
 function initialSource(regionalCenterId: unknown, referredByOther: unknown): ReferralSource {
 	if(regionalCenterId) return REGIONAL_CENTER
@@ -23,36 +17,41 @@ function initialSource(regionalCenterId: unknown, referredByOther: unknown): Ref
 }
 
 export interface ReferralFieldsProps {
-	regionalCenterOptions: RegionalCenterOption[]
+	regionalCenterOptions: RegionalCenterSelectOption[]
 	regionalCenterIdName?: string
 	referredByOtherName?: string
+	uciNumberName?: string
 	sourceLabel?: string
 	regionalCenterLabel?: string
 	otherLabel?: string
+	uciLabel?: string
 }
 
 export function ReferralFields({
 	regionalCenterOptions,
 	regionalCenterIdName = "client.regional_center_id",
 	referredByOtherName = "client.referred_by_other",
+	uciNumberName = "client.uci_number",
 	sourceLabel = "Referral source",
 	regionalCenterLabel = "Regional Center",
 	otherLabel = "Other / privately funded",
+	uciLabel = "UCI Number",
 }: ReferralFieldsProps) {
 	const [regionalCenterId, setRegionalCenterId] = useFormField(regionalCenterIdName)
 	const [referredByOther, setReferredByOther] = useFormField(referredByOtherName)
+	const [, setUciNumber] = useFormField(uciNumberName)
 	const [source, setSource] = useState<ReferralSource>(
 		() => initialSource(regionalCenterId, referredByOther),
 	)
 
-	const options = regionalCenterOptions.map(center => ({
-		value: center.id,
-		label: center.name,
-	}))
+	const clearRegionalCenterFields = () => {
+		setRegionalCenterId(null)
+		setUciNumber("")
+	}
 
 	return (
 		<>
-			<Grid.Col span={ { xxs: 12, sm: 4 } }>
+			<Grid.Col span={ 12 }>
 				<Label htmlFor="client-referral-source-search">{ sourceLabel }</Label>
 				<MantineSelect
 					id="client-referral-source-search"
@@ -72,29 +71,35 @@ export function ReferralFields({
 
 						if(value === OTHER) {
 							setSource(OTHER)
-							setRegionalCenterId(null)
+							clearRegionalCenterFields()
 							return
 						}
 
 						setSource("")
-						setRegionalCenterId(null)
+						clearRegionalCenterFields()
 						setReferredByOther("")
 					} }
 				/>
 			</Grid.Col>
 			{ source === REGIONAL_CENTER && (
-				<Grid.Col span={ { xxs: 12, sm: 4 } }>
-					<Select
-						name={ regionalCenterIdName }
-						label={ regionalCenterLabel }
-						options={ options }
-						searchable
-						clearable
-					/>
-				</Grid.Col>
+				<>
+					<Grid.Col span={ { xxs: 12, sm: 6 } }>
+						<RegionalCenterSelect
+							name={ regionalCenterIdName }
+							label={ regionalCenterLabel }
+							centers={ regionalCenterOptions }
+						/>
+					</Grid.Col>
+					<Grid.Col span={ { xxs: 12, sm: 6 } }>
+						<TextInput
+							name={ uciNumberName }
+							label={ uciLabel }
+						/>
+					</Grid.Col>
+				</>
 			) }
 			{ source === OTHER && (
-				<Grid.Col span={ { xxs: 12, sm: 4 } }>
+				<Grid.Col span={ { xxs: 12, sm: 6 } }>
 					<TextInput
 						name={ referredByOtherName }
 						label={ otherLabel }

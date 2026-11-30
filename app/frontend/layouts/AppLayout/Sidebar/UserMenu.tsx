@@ -1,5 +1,6 @@
-import { ActionIcon, Avatar, Menu } from "@/components"
+import { ActionIcon, Menu } from "@/components"
 import { LogoutIcon, PersonIcon, UserSettingsIcon } from "@/components/Icons"
+import { SiteLogo } from "@/features"
 import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
 
@@ -17,7 +18,7 @@ export function UserMenu() {
 		<Menu withArrow arrowPosition="center" position="bottom-start">
 			<Menu.Target>
 				<ActionIcon variant="transparent" p={ 0 } className="user-menu-trigger">
-					<Avatar id="user-menu" size="md" />
+					<SiteLogo size="md" />
 				</ActionIcon>
 			</Menu.Target>
 

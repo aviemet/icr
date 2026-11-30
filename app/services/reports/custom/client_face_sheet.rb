@@ -10,7 +10,6 @@ module Reports
           render_diagnoses(pdf)
           render_prescriptions(pdf)
           render_trainings(pdf)
-          pdf.start_new_page
           render_attendants(pdf)
         end
 
@@ -53,36 +52,62 @@ module Reports
         contact = person&.contact
         address = contact&.primary_address
         phone = contact&.primary_phone
-
-        pairs = [
-          ["Name", person&.name],
-          ["Birth Date", format_date(person&.dob)],
-          ["Sex", blank],
-          ["Height", blank],
-          ["Weight", blank],
-          ["Hair Color", blank],
-          ["Eye Color", blank],
-          ["Identifying Characteristics", blank],
-          ["SSN", blank],
-          ["State Id #", state_id_number],
-          ["Medi-Cal/Medicaid #", client.medi_cal_number],
-          ["Medi-Care #", blank],
-          ["UCI #", client.uci_number],
-          ["Client #", client.number],
-          ["Address", format_address(address)],
-          ["Phone", phone&.number],
-          ["Conserved", blank],
-          ["Start Date", format_date(client.active_at)],
-          ["Preferred Hospital", client.preferred_hospital],
-          ["Comments", client.communication_notes],
-        ]
-
         portrait_path = portrait_tempfile_path
+
         begin
-          pdf.identity_block(pairs, portrait_path: portrait_path)
+          pdf.with_side_portrait(portrait_path) do
+            pdf.draw_title_banner
+            render_identity_header(pdf, person, address, phone)
+          end
         ensure
           File.delete(portrait_path) if portrait_path.present? && File.exist?(portrait_path)
         end
+
+        render_identity_details(pdf, person)
+      end
+
+      def render_identity_header(pdf, person, address, phone)
+        pdf.field_row(
+          "Name",
+          person&.name,
+          "SSN",
+          blank,
+          left_options: { value_color: pdf.accent_color, value_style: :bold },
+        )
+        pdf.field_row("Phone", phone&.number, "Medi-Cal/Medicaid #", client.medi_cal_number)
+
+        line1 = format_address_line1(address)
+        city = format_address_city(address)
+        pdf.field_row("Address", line1, "State Id #", state_id_number)
+        pdf.field_row(nil, city.present? ? "  #{city}" : " ", "UCI #", client.uci_number, left_options: { plain: true })
+        pdf.field_row(nil, " ", "Medi-Care #", blank, left_options: { plain: true })
+      end
+
+      def render_identity_details(pdf, person)
+        pdf.label_value_line([
+          ["Sex", blank],
+          ["Height", blank],
+          ["Weight", blank],
+        ])
+        pdf.move_down 1
+        pdf.label_value_line([
+          ["Hair Color", blank],
+          ["Eye Color", blank],
+        ])
+        pdf.move_down 1
+        pdf.label_value("Birth Date", format_date(person&.dob))
+        pdf.move_down 1
+        pdf.label_value("Start Date", format_date(client.active_at))
+        pdf.move_down 4
+        pdf.label_value("Identifying Characteristics", blank)
+        pdf.move_down 2
+        pdf.label_value("Comments", client.communication_notes)
+        pdf.move_down 1
+        pdf.label_value("Preferred Hospital", client.preferred_hospital)
+        pdf.move_down 1
+        pdf.label_value("Conserved", blank)
+        pdf.move_down 1
+        pdf.label_value("Client #", client.number)
       end
 
       def portrait_tempfile_path
@@ -99,10 +124,7 @@ module Reports
       def render_allergies(pdf)
         pdf.section("Allergies")
         allergies = client.allergies.select(&:active?)
-        if allergies.empty?
-          pdf.paragraph(blank)
-          return
-        end
+        return if allergies.empty?
 
         allergies.each do |allergy|
           parts = [allergy.name, allergy.reaction.presence, allergy.severity.presence].compact
@@ -113,10 +135,7 @@ module Reports
       def render_diagnoses(pdf)
         pdf.section("Diagnoses")
         diagnoses = client.diagnoses.select(&:active?)
-        if diagnoses.empty?
-          pdf.paragraph(blank)
-          return
-        end
+        return if diagnoses.empty?
 
         diagnoses.each do |diagnosis|
           label = [diagnosis.name, diagnosis.code.presence].compact.join(" / ")
@@ -131,17 +150,14 @@ module Reports
             prescription.starts_at <= Date.current &&
             (prescription.ends_at.nil? || prescription.ends_at >= Date.current)
         }
-
-        if prescriptions.empty?
-          pdf.paragraph(blank)
-          return
-        end
+        return if prescriptions.empty?
 
         headers = [
           "Medication (Generic)",
           "Dosage/Strength",
-          "Frequency",
           "Prescribed for",
+          "Frequency",
+          "Time of Day",
           "Script by",
         ]
         rows = prescriptions.map { |prescription| prescription_row(prescription) }
@@ -153,7 +169,7 @@ module Reports
         dosage = prescription.dosage
         med_label = [medication&.name, medication&.generic_name.presence].compact.join(" / ")
         strength = [
-          dosage&.amount,
+          format_number(dosage&.amount),
           dosage&.amount_unit,
         ].compact.join(" ")
         frequency = dosage_frequency(dosage)
@@ -161,8 +177,9 @@ module Reports
         [
           present(med_label),
           present(strength),
-          present(frequency),
           present(client.name),
+          present(frequency),
+          present(dosage&.notes),
           present(prescription.doctor&.name),
         ]
       end
@@ -174,18 +191,23 @@ module Reports
         period = dosage.freq_period
         return period.to_s.humanize if amount.blank?
 
-        "#{amount} time(s) per #{period}"
+        count = format_number(amount)
+        unit = count == 1 ? "time" : "times"
+        "#{count} #{unit} per #{period}"
+      end
+
+      def format_number(value)
+        return if value.blank?
+
+        value.to_d == value.to_i ? value.to_i : value
       end
 
       def render_trainings(pdf)
         pdf.section("Immunizations/Clearances")
         trainings = client.trainings
-        if trainings.empty?
-          pdf.paragraph(blank)
-          return
-        end
+        return if trainings.empty?
 
-        headers = ["Immunization/Clearance", "Most Recent Date", "Notes"]
+        headers = ["Immunization/Clearance", "Most Recent Date", "Immunization/Clearance Notes"]
         rows = trainings.map { |training|
           [present(training.name), blank, blank]
         }
@@ -194,13 +216,11 @@ module Reports
 
       def render_attendants(pdf)
         pdf.section("Employee Information")
-        pdf.field("Company Phone #", blank)
+        pdf.label_value("Company Phone #", blank)
+        pdf.move_down 2
 
         attendants = client.current_attendants
-        if attendants.empty?
-          pdf.paragraph(blank)
-          return
-        end
+        return if attendants.empty?
 
         headers = ["Employee", "Phone"]
         rows = attendants.map { |attendant|
@@ -215,14 +235,16 @@ module Reports
         identification&.number
       end
 
-      def format_address(address)
+      def format_address_line1(address)
         return if address.blank?
 
-        [
-          address.address,
-          address.address_2.presence,
-          [address.city, address.region, address.postal].compact_blank.join(", "),
-        ].compact_blank.join(", ")
+        [address.address, address.address_2.presence].compact_blank.join(", ")
+      end
+
+      def format_address_city(address)
+        return if address.blank?
+
+        [address.city, address.region, address.postal].compact_blank.join(", ")
       end
 
       def format_date(value)

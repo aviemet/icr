@@ -129,6 +129,25 @@ RSpec.describe "/clients" do
       expect(response).to have_http_status(:ok)
       expect_inertia.to render_component "Clients/New"
     end
+
+    it "includes street and city on regional center options" do
+      regional_center = create(:regional_center, name: "Test Regional Center", active: true)
+      create(
+        :address,
+        contact: regional_center.contact,
+        address: "100 Main Street",
+        city: "Oakland",
+      )
+
+      get new_client_url
+
+      option = inertia.props[:regional_center_options].find { |entry| entry[:id] == regional_center.id }
+      expect(option).to include(
+        name: "Test Regional Center",
+        street: "100 Main Street",
+        city: "Oakland",
+      )
+    end
   end
 
   describe "GET /edit" do

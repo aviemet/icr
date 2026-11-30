@@ -76,10 +76,6 @@ export function ClientOverview({
 						label="IHSS Monthly Authorized Hours"
 						value={ <Presence>{ client.ihss_authorized_hours }</Presence> }
 					/>
-					<MetricLine
-						label="Share of cost"
-						value={ <Presence>{ client.ihss_share_of_cost }</Presence> }
-					/>
 				</MetricTile>
 
 				<MetricTile

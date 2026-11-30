@@ -13,7 +13,7 @@ export function AddressFields({ namePrefix }: AddressFieldsProps) {
 
 	return (
 		<Grid>
-			<Grid.Col span={ { xs: 12, sm: 6 } }>
+			<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 				<TextInput
 					name={ `${namePrefix}.address` }
 					label={ t("views.settings.company.fields.address") }
@@ -21,35 +21,35 @@ export function AddressFields({ namePrefix }: AddressFieldsProps) {
 				/>
 			</Grid.Col>
 
-			<Grid.Col span={ { xs: 12, sm: 6 } }>
+			<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 				<TextInput
 					name={ `${namePrefix}.address_2` }
 					label={ t("views.settings.company.fields.address_2") }
 				/>
 			</Grid.Col>
 
-			<Grid.Col span={ { xs: 12, sm: 4 } }>
+			<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 				<TextInput
 					name={ `${namePrefix}.city` }
 					label={ t("views.settings.company.fields.city") }
 				/>
 			</Grid.Col>
 
-			<Grid.Col span={ { xs: 12, sm: 4 } }>
+			<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 				<TextInput
 					name={ `${namePrefix}.region` }
 					label={ t("views.settings.company.fields.region") }
 				/>
 			</Grid.Col>
 
-			<Grid.Col span={ { xs: 12, sm: 4 } }>
+			<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 				<TextInput
 					name={ `${namePrefix}.postal` }
 					label={ t("views.settings.company.fields.postal") }
 				/>
 			</Grid.Col>
 
-			<Grid.Col span={ { xs: 12, sm: 6 } }>
+			<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 				<CategoriesDropdown
 					name={ `${namePrefix}.category_id` }
 					categoryType="Contact::Address"
@@ -57,7 +57,7 @@ export function AddressFields({ namePrefix }: AddressFieldsProps) {
 				/>
 			</Grid.Col>
 
-			<Grid.Col span={ { xs: 12, sm: 6 } }>
+			<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 				<TextInput
 					name={ `${namePrefix}.name` }
 					label={ t("views.settings.company.fields.label") }

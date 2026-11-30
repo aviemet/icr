@@ -3,7 +3,7 @@ import clsx from "clsx"
 import { Box, Grid, Group } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { ClientIcon, CoinsIcon, PersonIcon } from "@/components/Icons"
-import { DateInput, NumberInput, Textarea, TextInput } from "@/components/Inputs"
+import { DateInput, LanguageInput, NumberInput, Textarea, TextInput } from "@/components/Inputs"
 import { pageChrome } from "@/components/PageChrome"
 import { ReferralFields } from "@/domains/Clients/ReferralFields"
 import { FormBand, FormBandStack } from "@/features"
@@ -35,7 +35,6 @@ export function ClientForm({
 					referred_by_other: client.referred_by_other ?? "",
 					medi_cal_number: client.medi_cal_number ?? "",
 					ihss_authorized_hours: client.ihss_authorized_hours ?? "",
-					ihss_share_of_cost: client.ihss_share_of_cost ?? "",
 					ihss_notes: client.ihss_notes ?? "",
 					preferred_language: client.preferred_language ?? "",
 					communication_notes: client.communication_notes ?? "",
@@ -74,18 +73,12 @@ export function ClientForm({
 					icon={ <CoinsIcon size={ 16 } /> }
 				>
 					<Grid>
-						<Grid.Col span={ { xxs: 12, sm: 4 } }>
-							<TextInput name="client.uci_number" label="UCI Number" />
-						</Grid.Col>
 						<ReferralFields regionalCenterOptions={ regionalCenterOptions } />
 						<Grid.Col span={ { xxs: 12, sm: 4 } }>
 							<TextInput name="client.medi_cal_number" label="Medi-Cal Number" />
 						</Grid.Col>
 						<Grid.Col span={ { xxs: 12, sm: 4 } }>
 							<NumberInput name="client.ihss_authorized_hours" label="IHSS Monthly Authorized Hours" decimalScale={ 2 } />
-						</Grid.Col>
-						<Grid.Col span={ { xxs: 12, sm: 4 } }>
-							<NumberInput name="client.ihss_share_of_cost" label="IHSS Share of Cost" decimalScale={ 2 } />
 						</Grid.Col>
 						<Grid.Col span={ 12 }>
 							<Textarea name="client.ihss_notes" label="IHSS Notes" minRows={ 2 } />
@@ -100,7 +93,7 @@ export function ClientForm({
 				>
 					<Grid>
 						<Grid.Col span={ { xxs: 12, sm: 6 } }>
-							<TextInput name="client.preferred_language" label="Preferred Language" />
+							<LanguageInput name="client.preferred_language" label="Preferred Language" />
 						</Grid.Col>
 						<Grid.Col span={ 12 }>
 							<Textarea name="client.communication_notes" label="Communication Notes" minRows={ 2 } />

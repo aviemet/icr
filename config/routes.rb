@@ -66,7 +66,10 @@ Rails.application.routes.draw do
     get "calendar/shift_types", to: redirect("/settings/calendar/service_types")
     resources :service_types, path: "calendar/service_types", param: :slug, only: [:index, :create, :update, :destroy]
     resources :people, param: :slug
-    resource :company, only: [:show, :update]
+    resource :company, only: [:show, :update] do
+      resource :square_logo, only: [:create, :destroy], module: :company
+      resource :banner_logo, only: [:create, :destroy], module: :company
+    end
     resources :job_titles, param: :slug
     resources :departments, param: :slug do
       delete "", action: :destroy, on: :collection

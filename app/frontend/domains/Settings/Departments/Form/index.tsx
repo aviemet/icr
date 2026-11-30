@@ -18,15 +18,15 @@ export function DepartmentForm({ method = "post", department, to, ...props }: De
 			{ ...props }
 		>
 			<Grid>
-				<Grid.Col>
+				<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 					<TextInput name="department.name" label="Name" required />
 				</Grid.Col>
 
-				<Grid.Col>
+				<Grid.Col span={ 12 }>
 					<RichText name="department.description" label="Description" />
 				</Grid.Col>
 
-				<Grid.Col>
+				<Grid.Col span={ 12 }>
 					<Submit>{ department.id ? "Update" : "Create" } Department</Submit>
 				</Grid.Col>
 			</Grid>

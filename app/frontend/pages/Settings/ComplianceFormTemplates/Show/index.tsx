@@ -1,9 +1,8 @@
 import { Box, Stack, Text, Title } from "@/components"
-import { Form, Submit } from "@/components/Form"
-import { Select, Switch, Textarea, TextInput } from "@/components/Inputs"
+import { ComplianceFormTemplateForm } from "@/domains/Settings/ComplianceFormTemplates/Form"
 import { SettingsPageHeader } from "@/domains/Settings/SettingsPageHeader"
 import { DefinitionItem, DefinitionList } from "@/features"
-import { Routes, withLayout } from "@/lib"
+import { withLayout } from "@/lib"
 import { usePermissions } from "@/lib/hooks"
 
 interface ComplianceFormTemplateShowProps {
@@ -22,42 +21,7 @@ const ComplianceFormTemplateShow = ({ form_template }: ComplianceFormTemplateSho
 			/>
 			<Stack gap="lg">
 				{ canUpdate && (
-					<Form
-						action={ Routes.settingsComplianceFormTemplate(form_template.slug) }
-						method="put"
-						initialData={ {
-							form_template: {
-								name: form_template.name,
-								description: form_template.description ?? "",
-								cadence: form_template.cadence,
-								subject_type: form_template.subject_type,
-								active: form_template.active,
-							},
-						} }
-					>
-						<Stack gap="sm">
-							<TextInput name="form_template.name" label="Name" required />
-							<Textarea name="form_template.description" label="Description" minRows={ 2 } />
-							<Select
-								name="form_template.cadence"
-								label="Cadence"
-								options={ [
-									{ value: "quarterly", label: "Quarterly" },
-									{ value: "ad_hoc", label: "Ad hoc" },
-								] }
-							/>
-							<Select
-								name="form_template.subject_type"
-								label="Subject"
-								options={ [
-									{ value: "household", label: "Household" },
-									{ value: "client", label: "Client" },
-								] }
-							/>
-							<Switch name="form_template.active" label="Active" />
-							<Submit>Save template</Submit>
-						</Stack>
-					</Form>
+					<ComplianceFormTemplateForm formTemplate={ form_template } />
 				) }
 
 				{ form_template.form_sections.map(section => (

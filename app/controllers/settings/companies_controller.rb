@@ -19,7 +19,7 @@ class Settings::CompaniesController < ApplicationController
 
     render inertia: "Settings/Company/Details", props: {
       company: -> { company.render(:show) },
-      regional_center_options: -> { RegionalCenter.active.ordered.render(:options) },
+      regional_center_options: -> { RegionalCenter.active.ordered.includes(contact: :addresses).render(:options) },
     }
   end
 

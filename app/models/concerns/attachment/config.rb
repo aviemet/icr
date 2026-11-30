@@ -7,6 +7,14 @@ module Attachment::Config
     }
   end
 
+  mattr_accessor :square_logo_dimensions do
+    [512, 512]
+  end
+
+  mattr_accessor :banner_logo_dimensions do
+    [1200, 300]
+  end
+
   mattr_accessor :max_image_size do
     5.megabytes
   end

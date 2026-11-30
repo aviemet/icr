@@ -4,7 +4,7 @@ import { Box, Button, Grid, Group, Tooltip } from "@/components"
 import { Form, Submit, useFormField } from "@/components/Form"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { RandomizeIcon } from "@/components/Icons"
-import { ColorPickerInput, DateInput, Textarea, TextInput } from "@/components/Inputs"
+import { ColorPickerInput, DateInput, LanguageInput, Textarea, TextInput } from "@/components/Inputs"
 import { JobTitlesDropdown } from "@/components/Inputs/Dropdowns"
 import {
 	DefinitionItem,
@@ -15,6 +15,7 @@ import {
 } from "@/features"
 import { Routes, generateRandomColor } from "@/lib"
 import { useRecordCanUpdate } from "@/lib/hooks"
+import { languageLabel } from "@/lib/languages"
 
 interface EmployeeProfileFormProps {
 	employee: Schema.EmployeesShow
@@ -118,7 +119,7 @@ export function EmployeeProfileForm({ employee }: EmployeeProfileFormProps) {
 
 						<FormBand title={ t("views.employees.show.profile.communication") }>
 							<DefinitionList>
-								<DefinitionItem label="Preferred Language" value={ employee.preferred_language } />
+								<DefinitionItem label="Preferred Language" value={ languageLabel(employee.preferred_language) } />
 								<DefinitionItem label="Communication Notes" value={ employee.communication_notes } fullWidth />
 							</DefinitionList>
 						</FormBand>
@@ -192,7 +193,7 @@ function ProfileFields({ actions }: ProfileFieldsProps) {
 			<FormBand title={ t("views.employees.show.profile.communication") }>
 				<Grid>
 					<Grid.Col span={ { xxs: 12, sm: 6 } }>
-						<TextInput name="employee.preferred_language" label="Preferred Language" />
+						<LanguageInput name="employee.preferred_language" label="Preferred Language" />
 					</Grid.Col>
 					<Grid.Col span={ 12 }>
 						<Textarea name="employee.communication_notes" label="Communication Notes" minRows={ 2 } />
