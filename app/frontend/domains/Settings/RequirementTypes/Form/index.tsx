@@ -42,7 +42,7 @@ export function RequirementTypeForm({
 			<FormBandStack>
 				<FormBand title={ t("views.requirement_types.show.title") }>
 					<Grid>
-						<Grid.Col span={ 12 }>
+						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 							<TextInput
 								name="requirement_type.name"
 								label={ t("views.requirement_types.form.name") }

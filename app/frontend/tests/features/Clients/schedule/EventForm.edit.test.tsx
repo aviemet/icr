@@ -14,6 +14,7 @@ import { server } from "@/tests/helpers/mockServer"
 
 const eventFormCopy: Record<string, string> = {
 	"views.clients.schedule.event_form.shift_type": "Shift Type",
+	"views.clients.schedule.event_form.save_shift": "Save Shift",
 	"views.clients.schedule.event_form.repeats": "Repeats",
 	"views.clients.schedule.event_form.frequency": "Frequency",
 	"views.clients.schedule.event_form.frequency_daily": "Daily",
@@ -48,6 +49,11 @@ const eventFormCopy: Record<string, string> = {
 	"views.clients.schedule.event_form.edit_this_and_future": "This and all future events",
 	"views.clients.schedule.event_form.edit_this_occurrence": "Just this event",
 	"views.clients.schedule.event_form.edit_scope_cancel": "Back",
+	"views.common.dates.start_date": "Start date",
+	"views.common.dates.end_date": "End date",
+	"views.common.dates.start_time": "Start time",
+	"views.common.dates.end_time": "End time",
+	"views.common.actions.cancel": "Cancel",
 }
 
 vi.mock("react-i18next", () => ({
@@ -604,4 +610,3 @@ describe("EventForm edit recurrence", () => {
 		expect(captured.body?.calendar_event.occurrence_starts_at).toBe(occurrenceStartsAt)
 	})
 })
-

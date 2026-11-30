@@ -1,6 +1,7 @@
 import clsx from "clsx"
 import { get, set } from "es-toolkit/compat"
 import { useCallback, useState, type ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Box, Button, Flex, Paper } from "@/components"
 import { flattenToPaths } from "@/lib"
@@ -29,6 +30,7 @@ export function DynamicFields({
 	initialCount = 0,
 	label,
 }: DynamicFieldsProps) {
+	const { t } = useTranslation()
 	const { getFormData, setValue, clearPathsStartingWith } = useFormFieldContext()
 	const [count, setCount] = useState(initialCount)
 
@@ -54,7 +56,7 @@ export function DynamicFields({
 			{ label && (
 				<Flex>
 					<Box style={ { flex: 1 } }>{ label }</Box>
-					<Button onClick={ handleAdd } size="xs" mb="xs" mr="xs" aria-label="Add item">
+					<Button onClick={ handleAdd } size="xs" mb="xs" mr="xs" aria-label={ t("views.common.table.add_item") }>
 						<PlusIcon />
 					</Button>
 				</Flex>
@@ -73,7 +75,7 @@ export function DynamicFields({
 				</Box>
 			)) }
 			{ !label && (
-				<Button onClick={ handleAdd } aria-label="Add item">
+				<Button onClick={ handleAdd } aria-label={ t("views.common.table.add_item") }>
 					<PlusIcon />
 				</Button>
 			) }

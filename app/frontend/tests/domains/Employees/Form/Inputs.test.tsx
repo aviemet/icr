@@ -1,5 +1,5 @@
 import { MantineProvider } from "@mantine/core"
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, render, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { Form } from "@/components/Form"
@@ -25,6 +25,12 @@ vi.mock("@/components/RichTextEditor", () => ({
 	),
 }))
 
+vi.mock("react-i18next", () => ({
+	useTranslation: () => ({
+		t: (key: string) => key,
+	}),
+}))
+
 function buildEmployee(overrides: Partial<Schema.EmployeesFormData> = {}): Schema.EmployeesFormData {
 	return {
 		status: "applicant",
@@ -40,7 +46,22 @@ function buildEmployee(overrides: Partial<Schema.EmployeesFormData> = {}): Schem
 		job_title: {} as Schema.EmployeeJobTitle,
 		color_mappings: {},
 		...overrides,
+		overtime_policy: overrides.overtime_policy ?? "standard",
 	}
+}
+
+function renderInputs(employee: Schema.EmployeesFormData) {
+	return render(
+		<MantineProvider theme={ theme }>
+			<Form
+				action="/employees"
+				method="post"
+				initialData={ { employee } }
+			>
+				<Inputs employee={ employee } />
+			</Form>
+		</MantineProvider>,
+	)
 }
 
 describe("Employee Form Inputs", () => {
@@ -61,30 +82,21 @@ describe("Employee Form Inputs", () => {
 		})
 	})
 
-	it("puts compensation in employment details and keeps application uploads", async () => {
-		const employee = buildEmployee()
-
-		render(
-			<MantineProvider theme={ theme }>
-				<Form
-					action="/employees"
-					method="post"
-					initialData={ { employee } }
-				>
-					<Inputs employee={ employee } />
-				</Form>
-			</MantineProvider>,
-		)
+	it("shows compensation fields for applicants", async () => {
+		const { container } = renderInputs(buildEmployee({ status: "applicant" }))
 
 		await waitFor(() => {
-			expect(screen.getByLabelText("Desired Compensation")).toBeInTheDocument()
+			expect(container.querySelector('[name="employee.desired_compensation"]')).toBeTruthy()
 		})
-		expect(screen.getByText("Frequency")).toBeInTheDocument()
-		expect(screen.getByRole("radio", { name: "Hourly" })).toBeInTheDocument()
-		expect(screen.getByRole("radio", { name: "Salary" })).toBeInTheDocument()
-		expect(screen.queryByLabelText("Desired Job Title")).not.toBeInTheDocument()
-		expect(screen.getByLabelText("Resume")).toBeInTheDocument()
-		expect(screen.getByLabelText("Cover Letter")).toBeInTheDocument()
-		expect(screen.getByText("Hiring Notes")).toBeInTheDocument()
+		expect(container.querySelector('[name="employee.number"]')).toBeNull()
+	})
+
+	it("shows employment start fields for employed status", async () => {
+		const { container } = renderInputs(buildEmployee({ status: "employed" }))
+
+		await waitFor(() => {
+			expect(container.querySelector('[name="employee.number"]')).toBeTruthy()
+		})
+		expect(container.querySelector('[name="employee.desired_compensation"]')).toBeNull()
 	})
 })

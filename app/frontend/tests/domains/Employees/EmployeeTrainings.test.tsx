@@ -86,6 +86,7 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 		support_contacts: [],
 		updated_at: new Date("2024-01-01"),
 		...overrides,
+		overtime_policy: overrides.overtime_policy ?? "standard",
 	}
 }
 
@@ -119,7 +120,7 @@ describe("EmployeeTrainings", () => {
 		)
 
 		expect(screen.getByText("Orientation")).toBeTruthy()
-		expect(screen.getByText("views.employees.show.trainings.mark_complete")).toBeTruthy()
+		expect(screen.getByRole("button", { name: "views.employees.show.trainings.mark_complete" })).toBeTruthy()
 	})
 
 	it("hides mark complete when canCompleteTrainings is false", () => {
@@ -136,6 +137,6 @@ describe("EmployeeTrainings", () => {
 		)
 
 		expect(screen.getByText("Orientation")).toBeTruthy()
-		expect(screen.queryByText("views.employees.show.trainings.mark_complete")).toBeNull()
+		expect(screen.queryByRole("button", { name: "views.employees.show.trainings.mark_complete" })).toBeNull()
 	})
 })

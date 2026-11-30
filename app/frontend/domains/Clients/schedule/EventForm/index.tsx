@@ -53,6 +53,15 @@ function getShiftServiceTypeIdFromResources(resources: BaseCalendarEvent["resour
 	return typeof shift.service_type_id === "string" ? shift.service_type_id : ""
 }
 
+function getShiftMileageFromResources(resources: BaseCalendarEvent["resources"]): number | string | undefined {
+	if(typeof resources !== "object" || resources === null || !("shift" in resources)) return undefined
+	const shift = resources.shift
+	if(typeof shift !== "object" || shift === null || !("mileage" in shift)) return undefined
+	const mileage = shift.mileage
+	if(typeof mileage === "number" || typeof mileage === "string") return mileage
+	return undefined
+}
+
 function getRecurrenceResources(
 	resources: BaseCalendarEvent["resources"],
 ): ScheduleRecurrenceResources | undefined {
@@ -136,6 +145,7 @@ export function EventForm({
 		if(isEdit && existingEvent) {
 			const employeeId = getEmployeeIdFromResources(existingEvent.resources)
 			const serviceTypeId = getShiftServiceTypeIdFromResources(existingEvent.resources)
+			const mileage = getShiftMileageFromResources(existingEvent.resources)
 			return {
 				calendar_event: {
 					id: masterEventId,
@@ -145,10 +155,10 @@ export function EventForm({
 					starts_at: dayjs(existingEvent.start).toISOString(),
 					ends_at: dayjs(existingEvent.end).toISOString(),
 					notes: "",
-					mileage: null,
 					shift: {
 						employee_id: employeeId,
 						service_type_id: serviceTypeId || DEFAULT_SERVICE_TYPE_SLUG,
+						mileage,
 					},
 					event_participants: baseParticipants,
 				},
@@ -161,8 +171,7 @@ export function EventForm({
 				starts_at: dayjs(start).toISOString(),
 				ends_at: dayjs(start).add(8, "hours").toISOString(),
 				notes: "",
-				mileage: null,
-				shift: { employee_id: "", service_type_id: DEFAULT_SERVICE_TYPE_SLUG },
+				shift: { employee_id: "", service_type_id: DEFAULT_SERVICE_TYPE_SLUG, mileage: undefined },
 				event_participants: baseParticipants,
 			},
 		}
@@ -315,7 +324,7 @@ export function EventForm({
 
 						<Grid.Col>
 							<CategoriesDropdown
-								label="Event Type"
+								label={ t("views.clients.schedule.event_form.event_type") }
 								name="calendar_event.category_slug"
 								categoryType="Calendar::Event"
 								valueKey="slug"
@@ -353,7 +362,7 @@ export function EventForm({
 								<Grid.Col>
 									<TextInput
 										label={ t("views.clients.schedule.event_form.mileage") }
-										name="calendar_event.mileage"
+										name="calendar_event.shift.mileage"
 									/>
 								</Grid.Col>
 							</>
@@ -361,25 +370,28 @@ export function EventForm({
 
 						{ eventType === CALENDAR_EVENT_OTHER &&
 							<Grid.Col>
-								<TextInput label="Event Title" name="calendar_event.name" />
+								<TextInput
+									label={ t("views.clients.schedule.event_form.event_title") }
+									name="calendar_event.name"
+								/>
 							</Grid.Col>
 						}
 
 						<SplitDateTimeInput name="calendar_event.starts_at">
 							<Grid.Col span={ 6 }>
-								<SplitDateTimeInput.Date label="Start date" />
+								<SplitDateTimeInput.Date label={ t("views.common.dates.start_date") } />
 							</Grid.Col>
 							<Grid.Col span={ 6 }>
-								<SplitDateTimeInput.Time label="Start time" />
+								<SplitDateTimeInput.Time label={ t("views.common.dates.start_time") } />
 							</Grid.Col>
 						</SplitDateTimeInput>
 
 						<SplitDateTimeInput name="calendar_event.ends_at">
 							<Grid.Col span={ 6 }>
-								<SplitDateTimeInput.Date label="End date" />
+								<SplitDateTimeInput.Date label={ t("views.common.dates.end_date") } />
 							</Grid.Col>
 							<Grid.Col span={ 6 }>
-								<SplitDateTimeInput.Time label="End time" />
+								<SplitDateTimeInput.Time label={ t("views.common.dates.end_time") } />
 							</Grid.Col>
 						</SplitDateTimeInput>
 
@@ -394,11 +406,11 @@ export function EventForm({
 						<Grid.Col>
 							<Group style={ { width: "100%" } }>
 								<Box style={ { flex: 1, minWidth: 0 } }>
-									<Submit>Save Shift</Submit>
+									<Submit>{ t("views.clients.schedule.event_form.save_shift") }</Submit>
 								</Box>
 								{ isEdit && onCancel && (
 									<Button variant="default" onClick={ onCancel } type="button">
-										Cancel
+										{ t("views.common.actions.cancel") }
 									</Button>
 								) }
 							</Group>

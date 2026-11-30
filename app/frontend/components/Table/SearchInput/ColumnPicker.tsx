@@ -1,5 +1,6 @@
 import { router } from "@inertiajs/react"
 import { ActionIcon, Checkbox, Menu, Tooltip } from "@mantine/core"
+import { useTranslation } from "react-i18next"
 
 import { ColumnsIcon } from "@/components/Icons"
 import { usePageProps } from "@/lib/hooks/usePageProps"
@@ -9,6 +10,7 @@ import { useTableContext } from "../Provider"
 import * as classes from "./SearchInput.css"
 
 export function ColumnPicker() {
+	const { t } = useTranslation()
 	const context = useTableContext(false)
 	const model = context?.model
 	const columns = context?.columns ?? []
@@ -55,12 +57,12 @@ export function ColumnPicker() {
 	return (
 		<Menu shadow="md" width={ 220 } position="bottom-end" withinPortal>
 			<Menu.Target>
-				<Tooltip label="Columns" withArrow position="bottom">
+				<Tooltip label={ t("views.common.actions.columns") } withArrow position="bottom">
 					<ActionIcon
 						size={ 36 }
 						variant="default"
 						className={ classes.columnPickerButton }
-						aria-label="Toggle columns"
+						aria-label={ t("views.common.table.toggle_columns") }
 					>
 						<ColumnsIcon size={ 18 } />
 					</ActionIcon>

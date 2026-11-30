@@ -15,7 +15,7 @@ const EditEmployee = ({ employee }: EditEmployeeProps) => {
 	return (
 		<RecordFormPage
 			title={ title }
-			description="Update personal details for this employee."
+			description={ t("views.employees.edit.description") }
 			breadcrumbs={ [
 				{ title: t("views.employees.index.title"), href: Routes.employees() },
 				{ title: employee.name, href: Routes.employee(employee.slug) },

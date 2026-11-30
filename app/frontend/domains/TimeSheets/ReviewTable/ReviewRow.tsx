@@ -1,19 +1,23 @@
 import { router } from "@inertiajs/react"
 import { ActionIcon } from "@mantine/core"
+import axios from "axios"
 import dayjs from "dayjs"
 import { useCallback, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Badge, Button, Group, Table, Text, Tooltip } from "@/components"
-import { Form } from "@/components/Form"
+import { Group, Presence, Table, Text, Tooltip } from "@/components"
 import { CalendarIcon, TrashIcon } from "@/components/Icons"
 import { ServiceTypesDropdown } from "@/components/Inputs/Dropdowns"
+import { type IhssToggleDelta } from "@/domains/TimeSheets/ihssToggle"
 import { LastEditorAvatar } from "@/domains/TimeSheets/LastEditorAvatar"
+import { IhssShiftCell } from "@/features"
 import { formatter, Routes } from "@/lib"
 import { parseTimeString } from "@/lib/dates"
 import { useUpdateCalendarEvent } from "@/queries/calendarEvents/mutations"
 
-import { ReviewRowFormFields, type ReviewRowFormData } from "./ReviewRowFormFields"
+import { type ReviewRowFormData } from "./ReviewRowFormFields"
+import { ReviewRowTimes } from "./ReviewRowTimes"
+import { ReviewStatusCell } from "./ReviewStatusCell"
 
 function shiftRowHours(startDate: Date, endDate: Date): number {
 	return (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60)
@@ -37,11 +41,17 @@ interface ReviewRowProps {
 	onDelete: () => void
 	deleting: boolean
 	employeeSlug: string
+	payPeriodId: string
+	clientId?: string
 	reloadHref: string
 	showClientColumn: boolean
 	canFacilitatorApprove: boolean
+	showIhss: boolean
 	canEditIhss: boolean
 	canEditShiftType: boolean
+	ihssAppliedHours?: number
+	ihssRemaining?: number
+	onIhssToggle?: (delta: IhssToggleDelta) => void
 }
 
 export function ReviewRow({
@@ -52,11 +62,17 @@ export function ReviewRow({
 	onDelete,
 	deleting,
 	employeeSlug,
+	payPeriodId,
+	clientId,
 	reloadHref,
 	showClientColumn,
 	canFacilitatorApprove,
+	showIhss,
 	canEditIhss,
 	canEditShiftType,
+	ihssAppliedHours,
+	ihssRemaining = 0,
+	onIhssToggle,
 }: ReviewRowProps) {
 	const { t } = useTranslation()
 
@@ -64,13 +80,13 @@ export function ReviewRow({
 	const endDate = useMemo(() => new Date(String(shift.ends_at)), [shift.ends_at])
 	const [startTime, setStartTime] = useState(() => dayjs(String(shift.starts_at)).format("HH:mm"))
 	const [endTime, setEndTime] = useState(() => dayjs(String(shift.ends_at)).format("HH:mm"))
+	const [ihssSaving, setIhssSaving] = useState(false)
 
 	const displayStart = mergedDateTime(startDate, startTime) ?? startDate
 	const displayEnd = mergedDateTime(endDate, endTime) ?? endDate
 	const hours = shiftRowHours(displayStart, displayEnd)
 	const shiftDateParam = formatter.datetime.dateUrl(String(shift.starts_at))
 	const weekdayLabel = dayjs(String(shift.starts_at)).format("ddd")
-	const reviewed = Boolean(shift.facilitator_approved_at)
 
 	const reloadReview = useCallback(() => {
 		router.get(reloadHref)
@@ -115,6 +131,46 @@ export function ReviewRow({
 		setEndTime(end)
 	}, [])
 
+	const onCancelEditTimes = useCallback(() => {
+		setStartTime(dayjs(String(shift.starts_at)).format("HH:mm"))
+		setEndTime(dayjs(String(shift.ends_at)).format("HH:mm"))
+	}, [shift.ends_at, shift.starts_at])
+
+	const toggleIhss = useCallback(async (next: { ihss: boolean, ihssHours?: number | null }) => {
+		if(ihssSaving) return
+		if(next.ihss === shift.ihss && (next.ihssHours ?? null) === (shift.ihss_hours ?? null)) return
+
+		setIhssSaving(true)
+		try {
+			const response = await axios.patch<IhssToggleDelta>(
+				Routes.ihssShift(shift.shift_id),
+				{
+					ihss: next.ihss,
+					ihss_hours: next.ihssHours,
+					pay_period_id: payPeriodId,
+					client_id: clientId ?? shift.client_id,
+					occurrence_starts_at: shift.occurrence_starts_at
+						? new Date(String(shift.occurrence_starts_at)).toISOString()
+						: new Date(String(shift.starts_at)).toISOString(),
+				},
+			)
+			onIhssToggle?.(response.data)
+		} finally {
+			setIhssSaving(false)
+		}
+	}, [
+		clientId,
+		ihssSaving,
+		onIhssToggle,
+		payPeriodId,
+		shift.client_id,
+		shift.ihss,
+		shift.ihss_hours,
+		shift.occurrence_starts_at,
+		shift.shift_id,
+		shift.starts_at,
+	])
+
 	const clientScheduleHref = shift.client_slug
 		? Routes.scheduleClient(shift.client_slug, { date: shiftDateParam, view: "month" })
 		: null
@@ -125,50 +181,49 @@ export function ReviewRow({
 	const clientCalendarLabel = t("views.timesheets.employee_review.client_calendar")
 	const employeeCalendarLabel = t("views.timesheets.employee_review.employee_calendar")
 	const deleteShiftLabel = t("views.timesheets.employee_review.delete_shift")
+	const durationHours = shiftRowHours(startDate, endDate)
+	const ihssDisabled = !canEditIhss || (!shift.ihss && ihssRemaining <= 0)
 
 	return (
 		<Table.Row key={ shift.id }>
+
 			<Table.Cell>
 				<Group gap={ 6 } wrap="nowrap">
 					<Text size="sm">{ dayjs(String(shift.starts_at)).format("MMM D") }</Text>
 					<Text size="xs" c="dimmed">{ weekdayLabel }</Text>
 				</Group>
 			</Table.Cell>
+
 			{ showClientColumn && (
 				<Table.Cell>
-					<Text size="sm">{ shift.client_name ?? t("views.timesheets.index.no_value") }</Text>
+					<Text size="sm">
+						<Presence>{ shift.client_name }</Presence>
+					</Text>
 				</Table.Cell>
 			) }
+
 			<Table.Cell>
 				<Group gap={ 8 } wrap="nowrap" align="center">
-					{ canEditTimes
-						? (
-							<Form
-								method="post"
-								action={ reloadHref }
-								initialData={ initialData }
-								submitWith={ submitWith }
-								onBefore={ () => true }
-								railsAttributes={ false }
-							>
-								<ReviewRowFormFields initialData={ initialData } onTimesChange={ onTimesChange } />
-							</Form>
-						)
-						: (
-							<Text size="sm">
-								{ dayjs(String(shift.starts_at)).format("HH:mm") }
-								{ " - " }
-								{ dayjs(String(shift.ends_at)).format("HH:mm") }
-							</Text>
-						) }
+					<ReviewRowTimes
+						canEdit={ canEditTimes }
+						startsAt={ displayStart }
+						endsAt={ displayEnd }
+						initialData={ initialData }
+						reloadHref={ reloadHref }
+						submitWith={ submitWith }
+						onTimesChange={ onTimesChange }
+						onCancelEdit={ onCancelEditTimes }
+					/>
 					{ shift.last_editor && (
 						<LastEditorAvatar editor={ shift.last_editor } />
 					) }
 				</Group>
 			</Table.Cell>
+
 			<Table.Cell>
 				<Text size="sm">{ formatter.number.decimal(hours, 2) }</Text>
 			</Table.Cell>
+
 			<Table.Cell>
 				{ canEditShiftType
 					? (
@@ -182,28 +237,43 @@ export function ReviewRow({
 							comboboxProps={ { withinPortal: true } }
 							onChange={ (nextValue) => {
 								if(!nextValue || nextValue === (shift.service_type_id ?? shift.service_type?.id)) return
-								router.patch(Routes.serviceTypeShift(shift.shift_id), { service_type_id: nextValue })
+								router.patch(Routes.serviceTypeShift(shift.shift_id), {
+									service_type_id: nextValue,
+									pay_period_id: payPeriodId,
+									occurrence_starts_at: shift.occurrence_starts_at
+										? new Date(String(shift.occurrence_starts_at)).toISOString()
+										: new Date(String(shift.starts_at)).toISOString(),
+								})
 							} }
 						/>
 					)
 					: (
 						<Text size="sm">
-							{ shift.service_type?.name ?? t("views.timesheets.index.no_value") }
+							<Presence>{ shift.service_type?.name }</Presence>
 						</Text>
 					) }
 			</Table.Cell>
-			{ canEditIhss && (
+
+			{ showIhss && (
 				<Table.Cell>
-					<Badge variant="light" color={ shift.ihss ? "teal" : "gray" } size="sm">
-						{ shift.ihss
-							? t("views.timesheets.employee_review.ihss")
-							: t("views.timesheets.index.no_value") }
-					</Badge>
+					<IhssShiftCell
+						checked={ shift.ihss }
+						requestedHours={ shift.ihss_hours }
+						appliedHours={ ihssAppliedHours }
+						durationHours={ durationHours }
+						disabled={ ihssDisabled }
+						saving={ ihssSaving }
+						onToggle={ next => {
+							void toggleIhss(next)
+						} }
+					/>
 				</Table.Cell>
 			) }
+
 			<Table.Cell>
 				<Text size="sm">{ formatter.number.decimal(shiftOtHours[shift.id] ?? 0, 2) }</Text>
 			</Table.Cell>
+
 			<Table.Cell>
 				<Text size="sm" c="dimmed">
 					{ (shiftExceptionReasons[shift.id]?.length ?? 0) > 0
@@ -211,49 +281,15 @@ export function ReviewRow({
 						: t("views.timesheets.index.no_value") }
 				</Text>
 			</Table.Cell>
+
 			{ canFacilitatorApprove && (
 				<Table.Cell>
-					<Badge variant="light" color={ reviewed ? "green" : "yellow" } size="sm">
-						{ reviewed
-							? t("views.pay_periods.clients.status_reviewed")
-							: t("views.pay_periods.clients.status_pending") }
-					</Badge>
+					<ReviewStatusCell shift={ shift } payPeriodId={ payPeriodId } />
 				</Table.Cell>
 			) }
-			<Table.Cell>
+
+			<Table.Cell className="actionsCell">
 				<Group gap={ 4 } wrap="nowrap">
-					{ canEditIhss && (
-						<Button
-							size="xs"
-							variant={ shift.ihss ? "default" : "light" }
-							onClick={ () => router.patch(Routes.ihssShift(shift.shift_id), { ihss: !shift.ihss }) }
-						>
-							{ shift.ihss
-								? t("views.timesheets.employee_review.clear_ihss")
-								: t("views.timesheets.employee_review.mark_ihss") }
-						</Button>
-					) }
-					{ canFacilitatorApprove && (
-						reviewed
-							? (
-								<Button
-									size="xs"
-									variant="default"
-									onClick={ () => router.post(Routes.unapproveShift(shift.shift_id)) }
-								>
-									{ t("views.pay_periods.client_show.unapprove") }
-								</Button>
-							)
-							: (
-								<Button
-									size="xs"
-									variant="filled"
-									onClick={ () => router.post(Routes.approveShift(shift.shift_id)) }
-								>
-									{ t("views.pay_periods.client_show.approve") }
-								</Button>
-							)
-					) }
 					{ clientScheduleHref && (
 						<Tooltip label={ clientCalendarLabel } withArrow>
 							<ActionIcon
@@ -305,6 +341,7 @@ export function ReviewRow({
 					) }
 				</Group>
 			</Table.Cell>
+
 		</Table.Row>
 	)
 }

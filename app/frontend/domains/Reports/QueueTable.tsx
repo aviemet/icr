@@ -1,4 +1,6 @@
-import { Anchor, Stack, Table, Text, type TableColumn } from "@/components"
+import { useTranslation } from "react-i18next"
+
+import { Anchor, Presence, Stack, Table, DataTable, Text, type TableColumn } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
 
 export interface ReportRequestListItem {
@@ -17,14 +19,16 @@ interface QueueTableProps {
 }
 
 export function QueueTable({ reportRequests }: QueueTableProps) {
+	const { t } = useTranslation()
+
 	if(reportRequests.length === 0) {
-		return <Text>{ "No report requests yet" }</Text>
+		return <Text>{ t("views.reports.queue.empty") }</Text>
 	}
 
 	const columns: TableColumn<ReportRequestListItem>[] = [
 		{
 			accessor: "name",
-			title: "Report",
+			title: t("views.reports.queue.name"),
 			render: (request) => (
 				<Stack gap={ 2 }>
 					<Text>{ request.name }</Text>
@@ -36,41 +40,45 @@ export function QueueTable({ reportRequests }: QueueTableProps) {
 		},
 		{
 			accessor: "status",
-			title: "Status",
+			title: t("views.reports.queue.status"),
 		},
 		{
 			accessor: "requested_by_name",
-			title: "Requested by",
-			render: (request) => request.requested_by_name ?? "-",
+			title: t("views.reports.queue.requested_by"),
+			render: (request) => <Presence>{ request.requested_by_name }</Presence>,
 		},
 		{
 			accessor: "created_at",
-			title: "Requested",
+			title: t("views.reports.queue.requested_at"),
 			render: (request) => <DateTimeFormatter>{ request.created_at }</DateTimeFormatter>,
 		},
 		{
 			accessor: "completed_at",
-			title: "Completed",
+			title: t("views.reports.queue.completed_at"),
 			render: (request) => (
-				request.completed_at
-					? <DateTimeFormatter>{ request.completed_at }</DateTimeFormatter>
-					: "-"
+				<Presence>
+					{ request.completed_at
+						? <DateTimeFormatter>{ request.completed_at }</DateTimeFormatter>
+						: null }
+				</Presence>
 			),
 		},
 		{
 			accessor: "download_path",
-			title: "Download",
+			title: t("views.reports.queue.download"),
 			render: (request) => (
-				request.download_path
-					? <Anchor href={ request.download_path }>{ "Download" }</Anchor>
-					: "-"
+				<Presence>
+					{ request.download_path
+						? <Anchor href={ request.download_path }>{ t("views.reports.queue.download") }</Anchor>
+						: null }
+				</Presence>
 			),
 		},
 	]
 
 	return (
 		<Table>
-			<Table.DataTable
+			<DataTable
 				records={ reportRequests }
 				columns={ columns }
 			/>

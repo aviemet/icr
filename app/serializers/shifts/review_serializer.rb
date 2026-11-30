@@ -8,6 +8,18 @@ class Shifts::ReviewSerializer < ShiftSerializer
     ends_at: { type: "Date" },
   )
 
+  type "number", optional: true
+  def ihss_hours
+    return unless shift.respond_to?(:ihss_hours)
+
+    shift.ihss_hours
+  end
+
+  type :string, optional: true
+  def client_id
+    shift.calendar_event&.clients&.first&.id.to_s.presence
+  end
+
   type :string
   def shift_id
     shift.respond_to?(:shift_id) ? shift.shift_id.to_s : shift.id.to_s

@@ -53,4 +53,5 @@ describe("RadioGroup", () => {
 		await user.click(screen.getByRole("radio", { name: "Salary" }))
 		expect(screen.getByRole("radio", { name: "Salary" })).toBeChecked()
 	})
+
 })

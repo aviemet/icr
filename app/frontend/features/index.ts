@@ -4,6 +4,15 @@ export { AuthPaperLayout } from "./AuthPaperLayout"
 export { confirmBusyAction } from "./ConfirmBusyAction"
 export * as Dashboard from "./Dashboard"
 export {
+	IhssBudgetSummary,
+	IhssShiftCell,
+	budgetForClient,
+	countOverAuthorized,
+	currentMonthKey,
+	sumRemaining,
+} from "./Ihss"
+export type { IhssMonthBudget, IhssMonthUsage } from "./Ihss"
+export {
 	RecordShowShell,
 	RecordShowSubNav,
 	MetricTile,

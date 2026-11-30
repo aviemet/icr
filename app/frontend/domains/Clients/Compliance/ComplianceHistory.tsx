@@ -1,4 +1,5 @@
 import { router } from "@inertiajs/react"
+import { useTranslation } from "react-i18next"
 
 import { Button, Link, Stack } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
@@ -11,15 +12,16 @@ interface ComplianceHistoryProps {
 }
 
 export function ComplianceHistory({ client }: ComplianceHistoryProps) {
+	const { t } = useTranslation()
 	const { can } = usePermissions()
 	const canCreate = can("compliance/form_submissions", "create")
 	const submissions = client.compliance_form_submissions ?? []
 
 	return (
 		<CollectionPanel
-			title="Hazard assessments"
+			title={ t("views.clients.show.compliance.title") }
 			count={ submissions.length }
-			emptyLabel="No hazard assessments yet."
+			emptyLabel={ t("views.clients.show.compliance.empty") }
 			actions={ canCreate
 				? (
 					<Button
@@ -27,7 +29,7 @@ export function ComplianceHistory({ client }: ComplianceHistoryProps) {
 						variant="light"
 						onClick={ () => router.post(Routes.clientComplianceFormSubmissions(client.slug)) }
 					>
-						Start inspection
+						{ t("views.clients.show.compliance.start") }
 					</Button>
 				)
 				: undefined }
@@ -44,8 +46,8 @@ export function ComplianceHistory({ client }: ComplianceHistoryProps) {
 								{ submission.inspected_on
 									? <DateTimeFormatter>{ submission.inspected_on }</DateTimeFormatter>
 									: (submission.due_on
-										? <>Due <DateTimeFormatter>{ submission.due_on }</DateTimeFormatter></>
-										: "No date") }
+										? <>{ t("views.clients.show.compliance.due") }{ " " }<DateTimeFormatter>{ submission.due_on }</DateTimeFormatter></>
+										: t("views.clients.show.compliance.no_date")) }
 							</span>
 						) }
 						actions={ (
@@ -56,7 +58,9 @@ export function ComplianceHistory({ client }: ComplianceHistoryProps) {
 									: Routes.complianceFormSubmission(submission.id) }
 								buttonProps={ { size: "xs", variant: "subtle" } }
 							>
-								{ submission.status === "draft" ? "Continue" : "View" }
+								{ submission.status === "draft"
+									? t("views.clients.show.compliance.continue")
+									: t("views.clients.show.compliance.view") }
 							</Link>
 						) }
 					/>

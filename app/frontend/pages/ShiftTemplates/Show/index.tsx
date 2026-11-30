@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Group, Title, Page, Section } from "@/components"
 import { EditButton } from "@/components/Button"
 import { Routes } from "@/lib"
@@ -7,11 +9,12 @@ interface ShowShiftTemplateProps {
 }
 
 const ShowShiftTemplate = ({ shift_template }: ShowShiftTemplateProps) => {
-	const title = "Shift Template"
+	const { t } = useTranslation()
+	const title = t("views.shift_templates.show.title")
 
 	return (
 		<Page title={ title } breadcrumbs={ [
-			{ title: "Shift Template", href: Routes.shiftTemplates() },
+			{ title: t("views.shift_templates.index.title"), href: Routes.shiftTemplates() },
 			{ title, href: window.location.href },
 		] }>
 			<Section>

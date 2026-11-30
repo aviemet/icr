@@ -6,6 +6,7 @@ import {
 	Modal,
 	Text,
 	Table,
+	DataTable,
 	type TableColumn,
 } from "@/components"
 
@@ -84,7 +85,7 @@ export function ExemptionsTable({ exemptions, categoryOptions }: ExemptionsTable
 
 	return (
 		<Table.Provider>
-			<Table.DataTable
+			<DataTable
 				columns={ columns }
 				records={ exemptions }
 				selectable={ false }

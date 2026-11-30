@@ -1,4 +1,6 @@
-import { Table, Link, Box, Group, type TableColumn } from "@/components"
+import { useTranslation } from "react-i18next"
+
+import { DataTable, Link, Box, Group, type TableColumn } from "@/components"
 import { EditButton, ScheduleButton } from "@/components/Button"
 import { Routes } from "@/lib"
 
@@ -8,16 +10,18 @@ interface HouseholdTableProps {
 }
 
 export function HouseholdTable({ records, model }: HouseholdTableProps) {
+	const { t } = useTranslation()
+
 	const columns: TableColumn<Schema.HouseholdsIndex>[] = [
 		{
 			accessor: "name",
-			title: "Household Name",
+			title: t("views.households.index.columns.name"),
 			sortable: true,
 			render: (household) => <Link href={ Routes.household(household.slug) }>{ household.name }</Link>,
 		},
 		{
 			accessor: "clients",
-			title: "Clients",
+			title: t("views.households.index.columns.clients"),
 			sortable: false,
 			render: (household) => (
 				<>
@@ -31,7 +35,7 @@ export function HouseholdTable({ records, model }: HouseholdTableProps) {
 		},
 		{
 			accessor: "actions",
-			title: "Actions",
+			title: t("views.households.index.columns.actions"),
 			titleClassName: "actionsCell",
 			cellsClassName: "actionsCell",
 			sortable: false,
@@ -45,7 +49,7 @@ export function HouseholdTable({ records, model }: HouseholdTableProps) {
 	]
 
 	return (
-		<Table.DataTable
+		<DataTable
 			columns={ columns }
 			records={ records }
 			model={ model }

@@ -11,6 +11,12 @@ Rails.application.routes.draw do
     match "/:status", to: "errors#show", as: :error, via: :all
   end
 
+  match "/404", to: "errors#show", defaults: { status: 404 }, via: :all
+  match "/500", to: "errors#show", defaults: { status: 500 }, via: :all
+  match "/422", to: "errors#show", defaults: { status: 422 }, via: :all
+  match "/403", to: "errors#show", defaults: { status: 403 }, via: :all
+  match "/503", to: "errors#show", defaults: { status: 503 }, via: :all
+
   # CONCERNS #
 
   concern :schedulable do
@@ -60,7 +66,10 @@ Rails.application.routes.draw do
     get "calendar/shift_types", to: redirect("/settings/calendar/service_types")
     resources :service_types, path: "calendar/service_types", param: :slug, only: [:index, :create, :update, :destroy]
     resources :people, param: :slug
-    resource :company, only: [:show, :update]
+    resource :company, only: [:show, :update] do
+      resource :square_logo, only: [:create, :destroy], module: :company
+      resource :banner_logo, only: [:create, :destroy], module: :company
+    end
     resources :job_titles, param: :slug
     resources :departments, param: :slug do
       delete "", action: :destroy, on: :collection
@@ -102,6 +111,7 @@ Rails.application.routes.draw do
     resources :doctors, controller: "clients/doctors", only: [:create, :destroy]
     resources :documents, controller: "clients/documents", only: [:create, :destroy]
     resources :images, controller: "clients/images", only: [:create, :destroy]
+    resource :portrait, controller: "clients/portraits", only: [:create, :destroy]
     resources :trainings, controller: "clients/trainings", only: [:create, :update, :destroy]
     resources :compliance_form_submissions, controller: "clients/compliance_form_submissions", only: [:create]
     resource :life_detail, controller: "clients/life_details", only: [:update]
@@ -139,26 +149,39 @@ Rails.application.routes.draw do
     resources :offers, controller: "employees/offers", only: [:create, :update, :destroy]
   end
 
-  resources :households, param: :slug, concerns: :schedulable
+  resources :households, param: :slug, concerns: :schedulable do
+    resources :memberships, controller: "households/memberships", only: [:create, :update]
+  end
 
   resources :shift_templates
 
   resources :caseloads, only: [:index, :create, :update]
 
+  resources :time_off_requests, only: [:index, :create] do
+    member do
+      post :approve
+      post :deny
+      post :cancel
+    end
+    collection do
+      post :manager_leave
+    end
+  end
+
   scope path: "payroll" do
     get "/", to: "pay_periods#index", as: :payroll_periods
 
-    resources :periods, controller: "pay_periods", only: [:show] do
+    resources :periods, controller: "pay_periods", only: [:show], param: :slug do
       member do
         post :finalize
         get :export
         get :clients
-        get "clients/:client_id", action: :client, as: :client
+        get "clients/:client_slug", action: :client, as: :client
         get :ihss, action: :ihss
         match :ihss, action: :update_ihss, via: [:patch, :put]
       end
       post :adjustments, on: :member, action: :create_adjustment, as: :adjustments
-      get "employees/:employee_id", to: "timesheets#employee_review", as: :employee_review
+      get "employees/:employee_slug", to: "timesheets#employee_review", as: :employee_review
     end
 
     resources :timesheets, only: [:show, :new, :edit, :create, :update, :destroy] do

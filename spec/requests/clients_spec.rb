@@ -6,8 +6,9 @@ RSpec.describe "/clients" do
     {
       client: {
         **attributes_for(:client),
-        person_attributes: attributes_for(:person)
-      }
+        regional_center_id: create(:regional_center).id,
+        person_attributes: attributes_for(:person),
+      },
     }
   end
 
@@ -129,6 +130,34 @@ RSpec.describe "/clients" do
       expect(response).to have_http_status(:ok)
       expect_inertia.to render_component "Clients/New"
     end
+
+    it "includes street and city on regional center options" do
+      regional_center = create(:regional_center, name: "Test Regional Center", active: true)
+      create(
+        :address,
+        contact: regional_center.contact,
+        address: "100 Main Street",
+        city: "Oakland",
+      )
+
+      get new_client_url
+
+      option = inertia.props[:regional_center_options].find { |entry| entry[:id] == regional_center.id }
+      expect(option).to include(
+        name: "Test Regional Center",
+        street: "100 Main Street",
+        city: "Oakland",
+      )
+    end
+
+    it "defaults regional_center_id from the company regional center" do
+      regional_center = create(:regional_center, name: "Company Regional Center", active: true)
+      Company.instance.update!(regional_center:)
+
+      get new_client_url
+
+      expect(inertia.props[:client][:regional_center_id]).to eq(regional_center.id)
+    end
   end
 
   describe "GET /edit" do
@@ -199,13 +228,14 @@ RSpec.describe "/clients" do
       end
 
       it "updates CA and IHSS profile fields" do
-        client = create(:client, regional_center: nil)
+        client = create(:client, regional_center: nil, referred_by_other: "Temporary referral")
         regional_center = RegionalCenter.find_by!(code: "rceb")
 
         patch client_url(client), params: {
           client: {
             uci_number: "1234567",
             regional_center_id: regional_center.id,
+            referred_by_other: "",
             ihss_authorized_hours: 40.5,
             ihss_share_of_cost: 12.0,
             life_detail_attributes: {
@@ -224,7 +254,7 @@ RSpec.describe "/clients" do
       end
 
       it "updates referred_by_other for privately funded clients" do
-        client = create(:client, regional_center: nil)
+        client = create(:client, regional_center: nil, referred_by_other: "Initial referral")
 
         patch client_url(client), params: {
           client: {

@@ -19,7 +19,7 @@ const RequirementTypesIndex = ({ requirement_types }: RequirementTypeIndexProps)
 		<Box>
 			<SettingsPageHeader
 				title={ t("views.requirement_types.index.title") }
-				description="Categories used when defining employee requirements."
+				description={ t("views.requirement_types.index.description") }
 				actions={ (
 					<Button
 						component={ Link }

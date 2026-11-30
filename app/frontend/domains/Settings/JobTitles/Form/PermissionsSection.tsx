@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Box, Grid, Paper, Table, Text, Title } from "@/components"
 import { useFormField } from "@/components/Form"
 import { Switch } from "@/components/Inputs"
@@ -10,16 +12,19 @@ import * as classes from "./PermissionsSection.css"
 import { SwitchRow } from "./SwitchRow"
 
 export function PermissionsSection() {
+	const { t } = useTranslation()
 	const [jobTitleName] = useFormField("job_title.name")
+	const name = String(jobTitleName ?? "")
 
 	return (
 		<>
 			<Grid.Col>
-				<Title order={ 3 }>Permissions</Title>
+				<Title order={ 3 }>{ t("views.settings.job_titles.permissions.title") }</Title>
 				<Text className={ classes.intro }>
-					Select what { aOrAn(String(jobTitleName ?? ""), { articleOnly: true }) }{ " " }
-					<strong>{ String(jobTitleName ?? "") }</strong> has access to do in the application.
-					Relationship limits (attended clients, managed employees) still apply in policies.
+					{ t("views.settings.job_titles.permissions.intro", {
+						article: aOrAn(name, { articleOnly: true }),
+						name,
+					}) }
 				</Text>
 			</Grid.Col>
 
@@ -30,6 +35,7 @@ export function PermissionsSection() {
 					className={ pageChrome.panelFill }
 				>
 					<Table
+						data={ tableRows }
 						wrapper={ false }
 						className={ classes.table }
 						horizontalSpacing="md"
@@ -39,49 +45,59 @@ export function PermissionsSection() {
 						<Table.Head>
 							<Table.Row>
 								<Table.HeadCell>
-									<span className={ classes.columnHeader }>All</span>
+									<span className={ classes.columnHeader }>
+										{ t("views.settings.job_titles.permissions.all") }
+									</span>
 								</Table.HeadCell>
 
 								<Table.HeadCell>
-									Record Type
+									{ t("views.settings.job_titles.permissions.record_type") }
 								</Table.HeadCell>
 
 								<Table.HeadCell>
-									<ColumnToggle permission="index" label="List" />
+									<ColumnToggle permission="index" label={ t("views.settings.job_titles.permissions.list") } />
 								</Table.HeadCell>
 
 								<Table.HeadCell>
-									<ColumnToggle permission="show" label="View" />
+									<ColumnToggle permission="show" label={ t("views.settings.job_titles.permissions.view") } />
 								</Table.HeadCell>
 
 								<Table.HeadCell>
-									<ColumnToggle permission="create" label="Create" />
+									<ColumnToggle permission="create" label={ t("views.common.actions.create") } />
 								</Table.HeadCell>
 
 								<Table.HeadCell>
-									<ColumnToggle permission="update" label="Edit" />
+									<ColumnToggle permission="update" label={ t("views.common.actions.edit") } />
 								</Table.HeadCell>
 
 								<Table.HeadCell>
-									<ColumnToggle permission="delete" label="Delete" />
+									<ColumnToggle permission="delete" label={ t("views.common.actions.delete") } />
 								</Table.HeadCell>
 
 								<Table.HeadCell>
-									<ColumnToggle permission="complete" label="Complete" />
+									<ColumnToggle permission="complete" label={ t("views.settings.job_titles.permissions.complete") } />
+								</Table.HeadCell>
+
+								<Table.HeadCell>
+									<ColumnToggle permission="approve" label={ t("views.settings.job_titles.permissions.approve") } />
 								</Table.HeadCell>
 							</Table.Row>
 						</Table.Head>
 
-						<Table.Body>{ tableRows.map(row => (
-							<SwitchRow key={ row.model } { ...row } />
-						)) }</Table.Body>
+						<Table.Body>
+							<Table.RowIterator>
+								{ (row: (typeof tableRows)[number]) => (
+									<SwitchRow key={ row.model } { ...row } />
+								) }
+							</Table.RowIterator>
+						</Table.Body>
 					</Table>
 
 					<Box className={ classes.adminOption }>
 						<Switch
 							size="xs"
 							name="permissions.admin"
-							label="Grant all listed actions"
+							label={ t("views.settings.job_titles.permissions.grant_all") }
 						/>
 					</Box>
 				</Paper>

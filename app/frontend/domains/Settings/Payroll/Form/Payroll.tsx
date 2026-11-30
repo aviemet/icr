@@ -21,7 +21,7 @@ export function Payroll() {
 
 	return (
 		<>
-			<Grid.Col span={ { xs: 12, sm: 6 } }>
+			<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 				<Select
 					name="settings.payroll_period_type"
 					label={ t("views.settings.payroll.schedule.period_type_label") }
@@ -34,7 +34,7 @@ export function Payroll() {
 				/>
 			</Grid.Col>
 
-			<Grid.Col>
+			<Grid.Col span={ { xs: 12, sm: 8, md: 8 } }>
 				<PayrollPeriodOptions payroll_period_type={ isPayrollPeriodType(payrollPeriod) ? payrollPeriod : DEFAULT_PAYROLL_PERIOD } />
 			</Grid.Col>
 		</>

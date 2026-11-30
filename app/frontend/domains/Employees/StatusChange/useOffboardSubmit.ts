@@ -3,6 +3,7 @@ import { useModals } from "@mantine/modals"
 import { useCallback } from "react"
 
 import { Routes } from "@/lib"
+import { i18n } from "@/lib/i18n"
 
 import { isOffboardingDateToday, resolveOffboardingEffectiveAt } from "./offboardingSchedule"
 
@@ -50,11 +51,11 @@ export function useOffboardSubmit(employeeSlug: string) {
 		if(isOffboardingDateToday(date) && effectiveIsFuture) {
 			return new Promise<void>((resolve, reject) => {
 				modals.openConfirmModal({
-					title: "Process today?",
-					children: "Last day is today. Terminate the employee now, or schedule for the specified time?",
+					title: i18n.t("views.employees.status.offboarding.process_today_title"),
+					children: i18n.t("views.employees.status.offboarding.process_today_body"),
 					labels: {
-						confirm: "Terminate now",
-						cancel: "Schedule instead",
+						confirm: i18n.t("views.employees.status.offboarding.terminate_now"),
+						cancel: i18n.t("views.employees.status.offboarding.schedule_instead"),
 					},
 					confirmProps: { color: "red" },
 					closeOnClickOutside: false,

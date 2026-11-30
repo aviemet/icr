@@ -10,18 +10,32 @@ import {
 } from "@/components"
 import { PreviousIcon } from "@/components/Icons"
 import { Select } from "@/components/Inputs"
+import {
+	applyIhssToggleToShifts,
+	type IhssToggleDelta,
+	mergeAppliedHours,
+	mergeShiftOtHours,
+} from "@/domains/TimeSheets/ihssToggle"
+import {
+	budgetForClient,
+	IhssBudgetSummary,
+	type IhssMonthUsage,
+} from "@/features"
 import { formatter, Routes } from "@/lib"
 
 import * as classes from "./Board.css"
+import { clientHasIhss } from "./clientHasIhss"
 import {
 	type ClientPeriodEmployee,
 	defaultEmployeeId,
 	employeeOptionsFromEmployees,
+	resolveSelectedEmployeeId,
 } from "./clientShiftEmployees"
 import { ClientShiftsTable } from "./ClientShiftsTable"
 
 export interface ClientReviewBoardProps {
 	payPeriodId: string
+	payPeriodSlug: string
 	periodDates: [string, string]
 	finalized: boolean
 	canFacilitatorApprove: boolean
@@ -31,13 +45,17 @@ export interface ClientReviewBoardProps {
 	shifts: Schema.ShiftsReview[]
 	shiftExceptionReasons: Record<string, string[]>
 	shiftOtHours: Record<string, number>
+	shiftDoubleTimeHours?: Record<string, number>
 	ihssHoursUsed?: number
+	ihssMonthUsage?: IhssMonthUsage
+	ihssAppliedHoursByOccurrence?: Record<string, number>
 	ihssAssignmentMode?: string
 	canEditIhss?: boolean
 }
 
 export function ClientReviewBoard({
 	payPeriodId,
+	payPeriodSlug,
 	periodDates,
 	finalized,
 	canFacilitatorApprove,
@@ -47,36 +65,92 @@ export function ClientReviewBoard({
 	shifts,
 	shiftExceptionReasons,
 	shiftOtHours,
+	shiftDoubleTimeHours = {},
 	ihssHoursUsed = 0,
+	ihssMonthUsage = {},
+	ihssAppliedHoursByOccurrence = {},
 	ihssAssignmentMode = "shift",
 	canEditIhss = false,
 }: ClientReviewBoardProps) {
 	const { t } = useTranslation()
 	const [periodStart, periodEnd] = periodDates
 	const periodRange = periodStart && periodEnd ? formatter.datetime.range(periodStart, periodEnd) : ""
-	const clientName = periodClient.full_name ?? periodClient.name ?? "-"
+	const clientName = periodClient.full_name ?? periodClient.name
+	const showIhss = clientHasIhss(periodClient)
 	const employeeOptions = useMemo(
 		() => employeeOptionsFromEmployees(periodEmployees),
 		[periodEmployees],
 	)
-	const [userSelectedEmployeeId, setUserSelectedEmployeeId] = useState<string | null>(null)
-	const selectedEmployeeId = useMemo(() => {
-		if(
-			userSelectedEmployeeId !== null
-			&& employeeOptions.some(option => option.value === userSelectedEmployeeId)
-		) {
-			return userSelectedEmployeeId
-		}
+	const [reviewShifts, setReviewShifts] = useState(shifts)
+	const [reviewShiftOtHours, setReviewShiftOtHours] = useState(shiftOtHours)
+	const [reviewIhssHoursUsed, setReviewIhssHoursUsed] = useState(ihssHoursUsed)
+	const [reviewMonthUsage, setReviewMonthUsage] = useState(ihssMonthUsage)
+	const [reviewAppliedHours, setReviewAppliedHours] = useState(ihssAppliedHoursByOccurrence)
+	const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(
+		() => defaultEmployeeId(shifts, employeeOptionsFromEmployees(periodEmployees)),
+	)
+	const [prevShifts, setPrevShifts] = useState(shifts)
+	const [prevShiftOtHours, setPrevShiftOtHours] = useState(shiftOtHours)
+	const [prevIhssHoursUsed, setPrevIhssHoursUsed] = useState(ihssHoursUsed)
+	const [prevMonthUsage, setPrevMonthUsage] = useState(ihssMonthUsage)
+	const [prevAppliedHours, setPrevAppliedHours] = useState(ihssAppliedHoursByOccurrence)
+	const [prevEmployeeOptions, setPrevEmployeeOptions] = useState(employeeOptions)
 
-		return defaultEmployeeId(shifts, employeeOptions)
-	}, [userSelectedEmployeeId, employeeOptions, shifts])
+	if(
+		shifts !== prevShifts ||
+		shiftOtHours !== prevShiftOtHours ||
+		ihssHoursUsed !== prevIhssHoursUsed ||
+		ihssMonthUsage !== prevMonthUsage ||
+		ihssAppliedHoursByOccurrence !== prevAppliedHours
+	) {
+		setPrevShifts(shifts)
+		setPrevShiftOtHours(shiftOtHours)
+		setPrevIhssHoursUsed(ihssHoursUsed)
+		setPrevMonthUsage(ihssMonthUsage)
+		setPrevAppliedHours(ihssAppliedHoursByOccurrence)
+		setReviewShifts(shifts)
+		setReviewShiftOtHours(shiftOtHours)
+		setReviewIhssHoursUsed(ihssHoursUsed)
+		setReviewMonthUsage(ihssMonthUsage)
+		setReviewAppliedHours(ihssAppliedHoursByOccurrence)
+	}
+
+	const nextSelectedEmployeeId = resolveSelectedEmployeeId(
+		selectedEmployeeId,
+		reviewShifts,
+		employeeOptions,
+	)
+	if(
+		employeeOptions !== prevEmployeeOptions ||
+		nextSelectedEmployeeId !== selectedEmployeeId
+	) {
+		setPrevEmployeeOptions(employeeOptions)
+		if(nextSelectedEmployeeId !== selectedEmployeeId) {
+			setSelectedEmployeeId(nextSelectedEmployeeId)
+		}
+	}
+
+	const budget = budgetForClient(reviewMonthUsage, periodClient.id)
+	const handleIhssToggle = (delta: IhssToggleDelta) => {
+		setReviewShifts(current => applyIhssToggleToShifts(current, delta))
+		setReviewShiftOtHours(current => mergeShiftOtHours(current, delta.shift_ot_hours))
+		setReviewAppliedHours(current => mergeAppliedHours(current, delta.ihss_applied_hours_by_occurrence))
+		if(typeof delta.ihss_hours_used === "number") {
+			setReviewIhssHoursUsed(delta.ihss_hours_used)
+		}
+		if(delta.ihss_month_usage) {
+			setReviewMonthUsage(delta.ihss_month_usage)
+		}
+	}
 
 	return (
 		<Box className={ classes.viewport }>
 			<Box className={ classes.board }>
 				<Section variant="panel" className={ classes.chrome }>
 					<Box className={ classes.identity }>
-						<Title order={ 2 }>{ clientName }</Title>
+						<Title order={ 2 }>
+							{ `${t("views.clients.show.title")}: ${clientName}` }
+						</Title>
 						{ periodRange && (
 							<span className={ classes.subtitle }>{ periodRange }</span>
 						) }
@@ -85,11 +159,9 @@ export function ClientReviewBoard({
 								{ t("views.pay_periods.client_show.finalized_locked") }
 							</span>
 						) }
-						<span className={ classes.subtitle }>
-							{ t("views.pay_periods.clients.columns.ihss_used") }: { ihssHoursUsed }
-							{ " / " }
-							{ periodClient.ihss_authorized_hours ?? "-" }
-						</span>
+						{ showIhss && (
+							<IhssBudgetSummary budget={ budget } periodUsed={ reviewIhssHoursUsed } />
+						) }
 						{ employeeOptions.length > 0
 							? (
 								<Select
@@ -98,7 +170,7 @@ export function ClientReviewBoard({
 									placeholder={ t("views.pay_periods.client_show.employee_placeholder") }
 									options={ employeeOptions }
 									value={ selectedEmployeeId }
-									onChange={ setUserSelectedEmployeeId }
+									onChange={ setSelectedEmployeeId }
 									searchable
 									clearable={ false }
 								/>
@@ -111,25 +183,31 @@ export function ClientReviewBoard({
 					</Box>
 				</Section>
 
-				<Section variant="panel" className={ classes.panel }>
-					<ClientShiftsTable
-						payPeriodId={ payPeriodId }
-						clientId={ periodClient.id }
-						employees={ periodEmployees }
-						selectedEmployeeId={ selectedEmployeeId }
-						shifts={ shifts }
-						shiftExceptionReasons={ shiftExceptionReasons }
-						shiftOtHours={ shiftOtHours }
-						canFacilitatorApprove={ canFacilitatorApprove }
-						canEditTimes={ !finalized }
-						canEditIhss={ canEditIhss && ihssAssignmentMode === "shift" }
-					/>
-				</Section>
+				<ClientShiftsTable
+					payPeriodId={ payPeriodId }
+					payPeriodSlug={ payPeriodSlug }
+					clientId={ periodClient.id }
+					clientSlug={ periodClient.slug }
+					employees={ periodEmployees }
+					selectedEmployeeId={ selectedEmployeeId }
+					shifts={ reviewShifts }
+					shiftExceptionReasons={ shiftExceptionReasons }
+					shiftOtHours={ reviewShiftOtHours }
+					shiftDoubleTimeHours={ shiftDoubleTimeHours }
+					canFacilitatorApprove={ canFacilitatorApprove }
+					canEditTimes={ !finalized }
+					showIhss={ showIhss }
+					canEditIhss={ showIhss && canEditIhss && ihssAssignmentMode === "shift" }
+					ihssAppliedHoursByOccurrence={ reviewAppliedHours }
+					ihssRemaining={ budget?.remaining ?? 0 }
+					onIhssToggle={ handleIhssToggle }
+					panelClassName={ classes.panel }
+				/>
 
 				<Group>
 					<Link
 						as="button"
-						href={ Routes.clientsPeriod(payPeriodId) }
+						href={ Routes.clientsPeriod(payPeriodSlug) }
 						variant="default"
 						leftSection={ <PreviousIcon size={ 16 } /> }
 					>
@@ -138,7 +216,7 @@ export function ClientReviewBoard({
 					{ canViewEmployees && (
 						<Link
 							as="button"
-							href={ Routes.period(payPeriodId) }
+							href={ Routes.period(payPeriodSlug) }
 							variant="default"
 						>
 							{ t("views.pay_periods.clients.view_employees") }

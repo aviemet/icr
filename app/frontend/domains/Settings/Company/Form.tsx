@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next"
 
+import { Grid, Stack } from "@/components"
 import { Form } from "@/components/Form"
-import { HiddenInput, Select, TextInput } from "@/components/Inputs"
+import { HiddenInput, RegionalCenterSelect, TextInput } from "@/components/Inputs"
 import { SettingsPageHeader } from "@/domains/Settings/SettingsPageHeader"
 import { SettingsSaveButton } from "@/domains/Settings/SettingsSaveButton"
 import { FormBand, FormBandStack } from "@/features"
@@ -14,6 +15,7 @@ import {
 	PhoneDraftFields,
 	PhoneFields,
 } from "./ContactAttributesList"
+import { CompanyLogos } from "./Logos"
 
 interface CompanyFormProps {
 	company: Schema.CompaniesShow
@@ -48,10 +50,6 @@ export function CompanyForm({
 	const contact = company.contact
 	const addresses = company.addresses?.length ? company.addresses : (contact?.addresses || [])
 	const phones = company.phones?.length ? company.phones : (contact?.phones || [])
-	const regionalCenterSelectOptions = regionalCenterOptions.map(center => ({
-		value: center.id,
-		label: center.name,
-	}))
 
 	return (
 		<Form
@@ -87,18 +85,26 @@ export function CompanyForm({
 					title={ t("views.settings.company.name_band_title") }
 					description={ t("views.settings.company.name_band_description") }
 				>
-					<TextInput
-						name="company.name"
-						label={ t("views.settings.company.name_label") }
-						required
-					/>
-					<Select
-						name="company.regional_center_id"
-						label={ t("views.settings.company.regional_center_label") }
-						options={ regionalCenterSelectOptions }
-						searchable
-						clearable
-					/>
+					<Stack gap="md">
+						<Grid>
+							<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
+								<TextInput
+									name="company.name"
+									label={ t("views.settings.company.name_label") }
+									required
+								/>
+							</Grid.Col>
+						</Grid>
+						<Grid>
+							<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
+								<RegionalCenterSelect
+									name="company.regional_center_id"
+									label={ t("views.settings.company.regional_center_label") }
+									centers={ regionalCenterOptions }
+								/>
+							</Grid.Col>
+						</Grid>
+					</Stack>
 				</FormBand>
 
 				<ContactAttributesList
@@ -124,6 +130,8 @@ export function CompanyForm({
 				>
 					{ (_index, namePrefix) => <PhoneFields namePrefix={ namePrefix } /> }
 				</ContactAttributesList>
+
+				<CompanyLogos company={ company } />
 			</FormBandStack>
 		</Form>
 	)

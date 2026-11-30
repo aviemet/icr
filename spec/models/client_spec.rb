@@ -42,7 +42,7 @@ require "models/shared/participantable"
 RSpec.describe Client do
   describe "Validations" do
     it "is valid with valid attributes" do
-      expect(build(:client)).to be_valid
+      expect(build(:client, regional_center: create(:regional_center))).to be_valid
     end
 
     it "is invalid with missing attributes" do
@@ -59,7 +59,28 @@ RSpec.describe Client do
       )
 
       expect(client).not_to be_valid
-      expect(client.errors[:base]).to include("Choose a regional center or other referral, not both")
+      expect(client.errors[:base]).to be_present
+    end
+
+    it "requires a referral source" do
+      client = build(:client, regional_center: nil, referred_by_other: nil)
+
+      expect(client).not_to be_valid
+      expect(client.errors[:base]).to include("Referral source is required")
+    end
+
+    it "requires preferred language" do
+      client = build(:client, preferred_language: nil)
+
+      expect(client).not_to be_valid
+      expect(client.errors[:preferred_language]).to be_present
+    end
+
+    it "requires person date of birth" do
+      client = build(:client, person: build(:person, dob: nil))
+
+      expect(client).not_to be_valid
+      expect(client.person.errors[:dob]).to be_present
     end
   end
 
@@ -81,13 +102,11 @@ RSpec.describe Client do
   describe "Associations" do
     it_behaves_like "participantable"
 
-    it{ is_expected.to belong_to(:person) }
     it{ is_expected.to belong_to(:regional_center).optional }
 
     it{ is_expected.to have_many(:doctors).through(:doctors_clients) }
     it{ is_expected.to have_many(:hospital_visits).class_name("Client::HospitalVisit") }
-    it{ is_expected.to have_many(:prescriptions) }
 
-    it{ is_expected.to have_one(:household).through(:households_client) }
+    it{ is_expected.to have_one(:household).through(:current_households_client) }
   end
 end

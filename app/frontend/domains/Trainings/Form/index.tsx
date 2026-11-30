@@ -68,8 +68,8 @@ export function TrainingForm({
 		>
 			<FormBandStack>
 				<FormBand
-					title="Details"
-					description="Name, description, and expected duration."
+					title={ t("views.trainings.form.details") }
+					description={ t("views.trainings.form.details_description") }
 					icon={ <ClockIcon size={ 16 } /> }
 				>
 					<Grid>
@@ -91,8 +91,8 @@ export function TrainingForm({
 				</FormBand>
 
 				<FormBand
-					title="Clients"
-					description="Link this training to one or more clients when it is client-specific."
+					title={ t("views.trainings.form.clients") }
+					description={ t("views.trainings.form.clients_description") }
 					icon={ <ClientIcon size={ 16 } /> }
 				>
 					<Grid>

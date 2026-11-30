@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { NewIcon } from "@/components/Icons"
 import { ShiftTemplateTable } from "@/domains/ShiftTemplates/Table"
 import { IndexPageTemplate } from "@/features"
@@ -9,14 +11,16 @@ interface ShiftTemplateIndexProps {
 }
 
 const ShiftTemplatesIndex = ({ shift_templates, pagination }: ShiftTemplateIndexProps) => {
+	const { t } = useTranslation()
+
 	return (
 		<IndexPageTemplate
-			title="ShiftTemplates"
+			title={ t("views.shift_templates.index.title") }
 			model="shift_templates"
 			pagination={ pagination }
 			deleteRoute={ Routes.shiftTemplates() }
 			actions={ [
-				{ label: "New Shift Template", href: Routes.newShiftTemplate(), icon: <NewIcon /> },
+				{ label: t("views.shift_templates.index.new"), href: Routes.newShiftTemplate(), icon: <NewIcon /> },
 			] }
 		>
 			<ShiftTemplateTable records={ shift_templates } model="shift_templates" />

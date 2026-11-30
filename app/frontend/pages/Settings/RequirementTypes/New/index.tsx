@@ -18,7 +18,7 @@ const NewRequirementType = ({ requirement_type }: NewRequirementTypeProps) => {
 		<Box>
 			<SettingsPageHeader
 				title={ title }
-				description="Add a category for grouping requirements."
+				description={ t("views.requirement_types.new.description") }
 			/>
 			<RequirementTypeForm
 				to={ Routes.settingsRequirementTypes() }

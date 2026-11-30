@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Box, Button, Link } from "@/components"
 import { PlusIcon } from "@/components/Icons"
 import { DepartmentTable } from "@/domains/Settings/Departments/Table"
@@ -10,18 +12,20 @@ interface DepartmentIndexProps {
 }
 
 const DepartmentsIndex = ({ departments }: DepartmentIndexProps) => {
+	const { t } = useTranslation()
+
 	return (
 		<Box>
 			<SettingsPageHeader
-				title="Departments"
-				description="Groups for organizing job titles and employees."
+				title={ t("views.settings.departments.title") }
+				description={ t("views.settings.departments.description") }
 				actions={
 					<Button
 						component={ Link }
 						href={ Routes.newSettingsDepartment() }
 						leftSection={ <PlusIcon size={ 16 } /> }
 					>
-						New Department
+						{ t("views.settings.departments.new") }
 					</Button>
 				}
 			/>

@@ -37,6 +37,44 @@ RSpec.describe Payroll::EmployeePeriodHours do
       expect(result[employee.id.to_s][:regular_hours]).to eq(8.0)
       expect(result[employee.id.to_s][:ot_hours]).to eq(0.0)
       expect(result[employee.id.to_s][:shift_ot_hours]).to eq(shift.id.to_s => 0.0)
+      expect(result[employee.id.to_s][:pto_hours]).to eq(0.0)
+      expect(result[employee.id.to_s][:sick_hours]).to eq(0.0)
+    end
+
+    it "classifies vacation and sick leave separately and excludes them from OT pools" do
+      pay_period = pay_period_for(Date.new(2024, 3, 15))
+      employee = create(:employee)
+      timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
+      vacation = ServiceType.find_or_create_by!(slug: "vacation") do |service_type|
+        service_type.name = "Vacation"
+        service_type.system = true
+        service_type.billable = false
+        service_type.payable = true
+        service_type.color = "#B45309"
+        service_type.position = 0
+      end
+      sick = ServiceType.find_or_create_by!(slug: "sick") do |service_type|
+        service_type.name = "Sick"
+        service_type.system = true
+        service_type.billable = false
+        service_type.payable = true
+        service_type.color = "#BE123C"
+        service_type.position = 1
+      end
+      work_event = create(:calendar_event, starts_at: Time.zone.local(2024, 3, 15, 9, 0, 0), ends_at: Time.zone.local(2024, 3, 15, 17, 0, 0))
+      create(:shift, employee: employee, timesheet: timesheet, calendar_event: work_event)
+      pto_event = create(:calendar_event, starts_at: Time.zone.local(2024, 3, 14, 9, 0, 0), ends_at: Time.zone.local(2024, 3, 14, 17, 0, 0))
+      create(:shift, employee: employee, timesheet: timesheet, calendar_event: pto_event, service_type: vacation)
+      sick_event = create(:calendar_event, starts_at: Time.zone.local(2024, 3, 13, 9, 0, 0), ends_at: Time.zone.local(2024, 3, 13, 13, 0, 0))
+      create(:shift, employee: employee, timesheet: timesheet, calendar_event: sick_event, service_type: sick)
+
+      result = described_class.call(pay_period, [employee.id])[employee.id.to_s]
+
+      expect(result[:regular_hours]).to eq(8.0)
+      expect(result[:ot_hours]).to eq(0.0)
+      expect(result[:pto_hours]).to eq(8.0)
+      expect(result[:sick_hours]).to eq(4.0)
+      expect(result[:company_hours]).to eq(8.0)
     end
 
     it "splits overnight shift across two days and applies threshold OT only after daily totals exceed 8" do
@@ -101,7 +139,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
       expect(result[employee.id.to_s][:shift_ot_hours][shift.id.to_s]).to eq(2.0)
     end
 
-    it "splits shift_ot_hours proportionally when multiple shifts exceed daily threshold the same day" do
+    it "attributes daily shift OT chronologically after the daily threshold" do
       pay_period = pay_period_for(Date.new(2024, 3, 15))
       employee = create(:employee)
       timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
@@ -112,8 +150,8 @@ RSpec.describe Payroll::EmployeePeriodHours do
 
       result = described_class.call(pay_period, [employee.id])
 
-      expect(result[employee.id.to_s][:shift_ot_hours][shift1.id.to_s]).to eq(1.0)
-      expect(result[employee.id.to_s][:shift_ot_hours][shift2.id.to_s]).to eq(1.0)
+      expect(result[employee.id.to_s][:shift_ot_hours][shift1.id.to_s]).to eq(0.0)
+      expect(result[employee.id.to_s][:shift_ot_hours][shift2.id.to_s]).to eq(2.0)
     end
 
     it "does not infinite loop when processing shifts" do
@@ -170,11 +208,98 @@ RSpec.describe Payroll::EmployeePeriodHours do
       expect(result[employee.id.to_s][:ot_hours]).to eq(8.0)
     end
 
-    it "sums daily and weekly OT in the same period" do
+    it "attributes weekly shift OT chronologically after the weekly threshold" do
+      pay_period = pay_period_for(Date.new(2024, 3, 11))
+      employee = create(:employee)
+      intervals = (0..6).map do |day_offset|
+        date = Date.new(2024, 3, 11) + day_offset
+        Payroll::WorkInterval.new(
+          id: "day-#{day_offset}",
+          employee_id: employee.id,
+          starts_at: Time.zone.local(date.year, date.month, date.day, 9, 0, 0),
+          ends_at: Time.zone.local(date.year, date.month, date.day, 17, 0, 0),
+          category: nil,
+        )
+      end
+
+      result = described_class.call(pay_period, [employee.id], collector: stub_collector(intervals))
+      shift_ot = result[employee.id.to_s][:shift_ot_hours]
+
+      expect(result[employee.id.to_s][:ot_hours]).to eq(16.0)
+      expect(shift_ot["day-0"]).to eq(0.0)
+      expect(shift_ot["day-1"]).to eq(0.0)
+      expect(shift_ot["day-2"]).to eq(0.0)
+      expect(shift_ot["day-3"]).to eq(0.0)
+      expect(shift_ot["day-4"]).to eq(0.0)
+      expect(shift_ot["day-5"]).to eq(8.0)
+      expect(shift_ot["day-6"]).to eq(8.0)
+    end
+
+    it "attributes partial weekly OT on the shift that crosses the weekly threshold" do
+      pay_period = pay_period_for(Date.new(2024, 3, 11))
+      employee = create(:employee)
+      intervals = [
+        Payroll::WorkInterval.new(
+          id: "mon",
+          employee_id: employee.id,
+          starts_at: Time.zone.local(2024, 3, 11, 9, 0, 0),
+          ends_at: Time.zone.local(2024, 3, 11, 17, 0, 0),
+          category: nil,
+        ),
+        Payroll::WorkInterval.new(
+          id: "tue",
+          employee_id: employee.id,
+          starts_at: Time.zone.local(2024, 3, 12, 9, 0, 0),
+          ends_at: Time.zone.local(2024, 3, 12, 17, 0, 0),
+          category: nil,
+        ),
+        Payroll::WorkInterval.new(
+          id: "wed",
+          employee_id: employee.id,
+          starts_at: Time.zone.local(2024, 3, 13, 9, 0, 0),
+          ends_at: Time.zone.local(2024, 3, 13, 17, 0, 0),
+          category: nil,
+        ),
+        Payroll::WorkInterval.new(
+          id: "thu",
+          employee_id: employee.id,
+          starts_at: Time.zone.local(2024, 3, 14, 9, 0, 0),
+          ends_at: Time.zone.local(2024, 3, 14, 17, 0, 0),
+          category: nil,
+        ),
+        Payroll::WorkInterval.new(
+          id: "fri",
+          employee_id: employee.id,
+          starts_at: Time.zone.local(2024, 3, 15, 9, 0, 0),
+          ends_at: Time.zone.local(2024, 3, 15, 17, 0, 0),
+          category: nil,
+        ),
+        Payroll::WorkInterval.new(
+          id: "sat",
+          employee_id: employee.id,
+          starts_at: Time.zone.local(2024, 3, 16, 9, 0, 0),
+          ends_at: Time.zone.local(2024, 3, 16, 13, 0, 0),
+          category: nil,
+        ),
+      ]
+
+      result = described_class.call(pay_period, [employee.id], collector: stub_collector(intervals))
+      shift_ot = result[employee.id.to_s][:shift_ot_hours]
+
+      expect(result[employee.id.to_s][:ot_hours]).to eq(4.0)
+      expect(shift_ot["mon"]).to eq(0.0)
+      expect(shift_ot["tue"]).to eq(0.0)
+      expect(shift_ot["wed"]).to eq(0.0)
+      expect(shift_ot["thu"]).to eq(0.0)
+      expect(shift_ot["fri"]).to eq(0.0)
+      expect(shift_ot["sat"]).to eq(4.0)
+    end
+
+    it "counts daily OT once and does not also count those hours as weekly OT" do
       pay_period = pay_period_for(Date.new(2024, 3, 11))
       employee = create(:employee)
       monday = Payroll::WorkInterval.new(
-        id: SecureRandom.uuid,
+        id: "mon",
         employee_id: employee.id,
         starts_at: Time.zone.local(2024, 3, 11, 9, 0, 0),
         ends_at: Time.zone.local(2024, 3, 11, 20, 0, 0),
@@ -183,7 +308,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
       rest = (1..4).map do |day_offset|
         date = Date.new(2024, 3, 11) + day_offset
         Payroll::WorkInterval.new(
-          id: SecureRandom.uuid,
+          id: "day-#{day_offset}",
           employee_id: employee.id,
           starts_at: Time.zone.local(date.year, date.month, date.day, 9, 0, 0),
           ends_at: Time.zone.local(date.year, date.month, date.day, 17, 0, 0),
@@ -193,9 +318,45 @@ RSpec.describe Payroll::EmployeePeriodHours do
 
       result = described_class.call(pay_period, [employee.id], collector: stub_collector([monday, *rest]))
       hours = result[employee.id.to_s]
+      shift_ot = hours[:shift_ot_hours]
 
-      expect(hours[:ot_hours]).to eq(6.0)
-      expect(hours[:regular_hours]).to eq(37.0)
+      expect(hours[:ot_hours]).to eq(3.0)
+      expect(hours[:regular_hours]).to eq(40.0)
+      expect(shift_ot["mon"]).to eq(3.0)
+      expect(shift_ot["day-1"]).to eq(0.0)
+      expect(shift_ot["day-2"]).to eq(0.0)
+      expect(shift_ot["day-3"]).to eq(0.0)
+      expect(shift_ot["day-4"]).to eq(0.0)
+    end
+
+    it "attributes daily and weekly OT on the same long day without double-counting hours" do
+      pay_period = pay_period_for(Date.new(2024, 3, 11))
+      employee = create(:employee)
+      intervals = (0..4).map do |day_offset|
+        date = Date.new(2024, 3, 11) + day_offset
+        Payroll::WorkInterval.new(
+          id: "day-#{day_offset}",
+          employee_id: employee.id,
+          starts_at: Time.zone.local(date.year, date.month, date.day, 9, 0, 0),
+          ends_at: Time.zone.local(date.year, date.month, date.day, 17, 0, 0),
+          category: nil,
+        )
+      end
+      saturday = Payroll::WorkInterval.new(
+        id: "sat",
+        employee_id: employee.id,
+        starts_at: Time.zone.local(2024, 3, 16, 9, 0, 0),
+        ends_at: Time.zone.local(2024, 3, 16, 19, 0, 0),
+        category: nil,
+      )
+
+      result = described_class.call(pay_period, [employee.id], collector: stub_collector([*intervals, saturday]))
+      hours = result[employee.id.to_s]
+
+      expect(hours[:ot_hours]).to eq(10.0)
+      expect(hours[:regular_hours]).to eq(40.0)
+      expect(hours[:shift_ot_hours]["sat"]).to eq(10.0)
+      expect(hours[:shift_ot_hours].values.sum).to eq(10.0)
     end
 
     it "excludes active overtime exemption matches from OT through the engine" do
@@ -219,7 +380,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
       result = described_class.call(pay_period, [employee.id], collector: stub_collector([interval]))
 
       expect(result[employee.id.to_s][:ot_hours]).to eq(0.0)
-      expect(result[employee.id.to_s][:regular_hours]).to eq(0.0)
+      expect(result[employee.id.to_s][:regular_hours]).to eq(12.0)
       expect(result[employee.id.to_s][:company_hours]).to eq(12.0)
     end
 
@@ -293,6 +454,8 @@ RSpec.describe Payroll::EmployeePeriodHours do
     end
 
     context "with IHSS classification and co-employer settings" do
+      let(:ihss_client) { create(:client, ihss_authorized_hours: 300) }
+
       before do
         Setting.ihss_assignment_mode = "shift"
       end
@@ -302,10 +465,10 @@ RSpec.describe Payroll::EmployeePeriodHours do
         pay_period = pay_period_for(Date.new(2024, 3, 11))
         employee = create(:employee)
         intervals = [
-          work_interval(employee, Date.new(2024, 3, 11), 9, 17, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 12), 9, 17, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 13), 9, 17, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 14), 9, 15, ihss: true),
+          work_interval(employee, Date.new(2024, 3, 11), 9, 17, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 12), 9, 17, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 13), 9, 17, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 14), 9, 15, ihss: true, client_ids: [ihss_client.id]),
           work_interval(employee, Date.new(2024, 3, 15), 9, 14, ihss: false),
         ]
 
@@ -323,7 +486,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
         pay_period = pay_period_for(Date.new(2024, 3, 15))
         employee = create(:employee)
         intervals = [
-          work_interval(employee, Date.new(2024, 3, 15), 6, 12, ihss: true),
+          work_interval(employee, Date.new(2024, 3, 15), 6, 12, ihss: true, client_ids: [ihss_client.id]),
           work_interval(employee, Date.new(2024, 3, 15), 12, 22, ihss: false),
         ]
 
@@ -340,7 +503,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
         Setting.ihss_co_employer = false
         pay_period = pay_period_for(Date.new(2024, 3, 15))
         employee = create(:employee)
-        intervals = [work_interval(employee, Date.new(2024, 3, 15), 8, 18, ihss: true)]
+        intervals = [work_interval(employee, Date.new(2024, 3, 15), 8, 18, ihss: true, client_ids: [ihss_client.id])]
 
         result = described_class.call(pay_period, [employee.id], collector: stub_collector(intervals))
         hours = result[employee.id.to_s]
@@ -356,11 +519,11 @@ RSpec.describe Payroll::EmployeePeriodHours do
         pay_period = pay_period_for(Date.new(2024, 3, 11))
         employee = create(:employee)
         intervals = [
-          work_interval(employee, Date.new(2024, 3, 11), 9, 16, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 12), 9, 16, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 13), 9, 16, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 14), 9, 16, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 15), 9, 16, ihss: true),
+          work_interval(employee, Date.new(2024, 3, 11), 9, 16, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 12), 9, 16, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 13), 9, 16, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 14), 9, 16, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 15), 9, 16, ihss: true, client_ids: [ihss_client.id]),
           work_interval(employee, Date.new(2024, 3, 16), 9, 17, ihss: false),
           work_interval(employee, Date.new(2024, 3, 17), 9, 11, ihss: false),
         ]
@@ -379,11 +542,11 @@ RSpec.describe Payroll::EmployeePeriodHours do
         pay_period = pay_period_for(Date.new(2024, 3, 11))
         employee = create(:employee)
         intervals = [
-          work_interval(employee, Date.new(2024, 3, 11), 9, 16, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 12), 9, 16, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 13), 9, 16, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 14), 9, 16, ihss: true),
-          work_interval(employee, Date.new(2024, 3, 15), 9, 16, ihss: true),
+          work_interval(employee, Date.new(2024, 3, 11), 9, 16, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 12), 9, 16, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 13), 9, 16, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 14), 9, 16, ihss: true, client_ids: [ihss_client.id]),
+          work_interval(employee, Date.new(2024, 3, 15), 9, 16, ihss: true, client_ids: [ihss_client.id]),
           work_interval(employee, Date.new(2024, 3, 16), 9, 17, ihss: false),
           work_interval(employee, Date.new(2024, 3, 17), 9, 11, ihss: false),
         ]
@@ -402,7 +565,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
         pay_period = pay_period_for(Date.new(2024, 3, 15))
         employee = create(:employee)
         intervals = [
-          work_interval(employee, Date.new(2024, 3, 15), 6, 12, ihss: true),
+          work_interval(employee, Date.new(2024, 3, 15), 6, 12, ihss: true, client_ids: [ihss_client.id]),
           work_interval(employee, Date.new(2024, 3, 15), 12, 18, ihss: false),
         ]
 
@@ -434,6 +597,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
             ends_at: Time.zone.local(2024, 3, 15, 21, 0, 0),
             category: service_type,
             ihss: true,
+            client_ids: [ihss_client.id],
           ),
         ]
 
@@ -480,13 +644,17 @@ RSpec.describe Payroll::EmployeePeriodHours do
         @intervals = rows
       end
 
-      def intervals_for(pay_period:, employee_ids:) # rubocop:disable Lint/UnusedMethodArgument
+      def intervals_for(pay_period:, employee_ids:, range_start: nil, range_end: nil) # rubocop:disable Lint/UnusedMethodArgument
         @intervals.select { |work_interval| employee_ids.include?(work_interval.employee_id) }
+      end
+
+      def intervals_for_clients(client_ids:, range_start: nil, range_end: nil) # rubocop:disable Lint/UnusedMethodArgument
+        @intervals.select { |work_interval| work_interval.client_ids.intersect?(client_ids.map(&:to_s)) }
       end
     end.new(intervals)
   end
 
-  def work_interval(employee, date, start_hour, end_hour, ihss:)
+  def work_interval(employee, date, start_hour, end_hour, ihss:, client_ids: [])
     Payroll::WorkInterval.new(
       id: SecureRandom.uuid,
       employee_id: employee.id,
@@ -494,6 +662,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
       ends_at: Time.zone.local(date.year, date.month, date.day, end_hour, 0, 0),
       category: nil,
       ihss: ihss,
+      client_ids: client_ids,
     )
   end
 end

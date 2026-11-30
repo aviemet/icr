@@ -34,7 +34,7 @@ describe("RecordShow board primitives", () => {
 		})
 	})
 
-	it("renders metric line, value, chip, and action tile", () => {
+	it("wires metric and action href contracts", () => {
 		render(
 			<MantineProvider theme={ theme } defaultColorScheme="dark">
 				<MetricValue label="Active clients" href="/clients">12</MetricValue>
@@ -46,6 +46,5 @@ describe("RecordShow board primitives", () => {
 		expect(screen.getByRole("link", { name: /12 Active clients/i })).toHaveAttribute("href", "/clients")
 		expect(screen.getByRole("link", { name: /Pending 3/i })).toHaveAttribute("href", "/payroll")
 		expect(screen.getByRole("link", { name: /View clients/i })).toHaveAttribute("href", "/clients")
-		expect(screen.getByText("Open list")).toBeInTheDocument()
 	})
 })

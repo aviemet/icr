@@ -1,13 +1,18 @@
+import { useTranslation } from "react-i18next"
+
 import { Container, Page, Title } from "@/components"
 
 const Home = () => {
+	const { t } = useTranslation()
+	const title = t("views.home.title")
 
 	return (
-		<Page title="Home">
+		<Page title={ title }>
 			<Container>
-				<Title>Home</Title>
+				<Title>{ title }</Title>
 			</Container>
 		</Page>
 	)
 }
+
 export default Home

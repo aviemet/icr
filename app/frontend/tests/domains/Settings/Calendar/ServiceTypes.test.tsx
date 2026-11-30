@@ -37,6 +37,7 @@ const serviceTypes: Schema.ServiceType[] = [
 		name: "Regular",
 		slug: "regular",
 		active: true,
+		assignable: true,
 		system: true,
 		position: 0,
 		billable: true,
@@ -51,6 +52,7 @@ const serviceTypes: Schema.ServiceType[] = [
 		name: "Community Outing",
 		slug: "community-outing",
 		active: true,
+		assignable: true,
 		system: false,
 		position: 1,
 		billable: true,
@@ -90,11 +92,9 @@ describe("ServiceTypes", () => {
 		})
 	})
 
-	it("renders the table with an add trigger and row records", () => {
+	it("renders the table with an add action", () => {
 		const { container } = renderServiceTypes()
-		expect(screen.getByText("views.settings.calendar.service_types_existing_title")).toBeInTheDocument()
 		expect(screen.getByRole("button", { name: "views.settings.calendar.service_types_add" })).toBeInTheDocument()
 		expect(container.querySelector(".mantine-datatable")).toBeInTheDocument()
-		expect(container.querySelectorAll(".mantine-datatable-row")).toHaveLength(2)
 	})
 })

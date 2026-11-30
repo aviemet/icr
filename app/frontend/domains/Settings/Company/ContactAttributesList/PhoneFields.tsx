@@ -13,7 +13,7 @@ export function PhoneFields({ namePrefix }: PhoneFieldsProps) {
 
 	return (
 		<Grid>
-			<Grid.Col span={ { xs: 12, sm: 5 } }>
+			<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 				<TextInput
 					name={ `${namePrefix}.number` }
 					label={ t("views.settings.company.fields.number") }
@@ -21,14 +21,14 @@ export function PhoneFields({ namePrefix }: PhoneFieldsProps) {
 				/>
 			</Grid.Col>
 
-			<Grid.Col span={ { xs: 12, sm: 3 } }>
+			<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 				<TextInput
 					name={ `${namePrefix}.extension` }
 					label={ t("views.settings.company.fields.extension") }
 				/>
 			</Grid.Col>
 
-			<Grid.Col span={ { xs: 12, sm: 4 } }>
+			<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 				<CategoriesDropdown
 					name={ `${namePrefix}.category_id` }
 					categoryType="Contact::Phone"
@@ -36,7 +36,7 @@ export function PhoneFields({ namePrefix }: PhoneFieldsProps) {
 				/>
 			</Grid.Col>
 
-			<Grid.Col span={ { xs: 12, sm: 6 } }>
+			<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 				<TextInput
 					name={ `${namePrefix}.name` }
 					label={ t("views.settings.company.fields.label") }

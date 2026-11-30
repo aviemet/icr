@@ -51,7 +51,7 @@ describe("TrainingAvailabilityButton", () => {
 			</MantineProvider>,
 		)
 
-		fireEvent.click(screen.getByText("views.trainings.actions.retire"))
+		fireEvent.click(screen.getByRole("button", { name: "views.trainings.actions.retire" }))
 		expect(put).toHaveBeenCalledWith(
 			"/employees/trainings/training-1/status",
 			{},
@@ -66,6 +66,6 @@ describe("TrainingAvailabilityButton", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("views.trainings.actions.offer_again")).toBeTruthy()
+		expect(screen.getByRole("button", { name: "views.trainings.actions.offer_again" })).toBeTruthy()
 	})
 })

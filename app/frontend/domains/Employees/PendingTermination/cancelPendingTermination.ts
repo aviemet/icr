@@ -3,6 +3,7 @@ import { type useModals } from "@mantine/modals"
 
 import { confirmBusyAction } from "@/features"
 import { Routes } from "@/lib"
+import { i18n } from "@/lib/i18n"
 
 type ModalsClient = ReturnType<typeof useModals>
 
@@ -13,10 +14,12 @@ export function cancelPendingTermination(options: {
 }) {
 	confirmBusyAction({
 		modals: options.modals,
-		title: "Cancel pending termination",
-		children: `Cancel the scheduled termination for ${options.employeeName}?`,
-		confirmLabel: "Cancel termination",
-		cancelLabel: "Keep scheduled",
+		title: i18n.t("views.employees.pending_termination.cancel_modal_title"),
+		children: i18n.t("views.employees.pending_termination.cancel_modal_body", {
+			name: options.employeeName,
+		}),
+		confirmLabel: i18n.t("views.employees.pending_termination.confirm_cancel"),
+		cancelLabel: i18n.t("views.employees.pending_termination.keep_scheduled"),
 		confirmColor: "red",
 		run: () => new Promise<void>((resolve, reject) => {
 			router.delete(

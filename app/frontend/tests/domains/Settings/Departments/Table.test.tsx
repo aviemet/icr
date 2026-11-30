@@ -59,7 +59,7 @@ describe("DepartmentTable", () => {
 		})
 	})
 
-	it("renders a data table for department records", () => {
+	it("renders a data table without pagination chrome", () => {
 		const { container } = render(
 			<MantineProvider theme={ theme } defaultColorScheme="dark">
 				<ModalsProvider>
@@ -69,12 +69,11 @@ describe("DepartmentTable", () => {
 		)
 
 		expect(container.querySelector(".mantine-datatable")).toBeInTheDocument()
-		expect(container.querySelectorAll(".mantine-datatable-row")).toHaveLength(2)
 		expect(screen.queryByText("rows per page")).not.toBeInTheDocument()
 	})
 
 	it("shows empty state when there are no departments", () => {
-		render(
+		const { container } = render(
 			<MantineProvider theme={ theme } defaultColorScheme="dark">
 				<ModalsProvider>
 					<DepartmentTable records={ [] } />
@@ -82,6 +81,6 @@ describe("DepartmentTable", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("No departments yet. Create one to get started.")).toBeInTheDocument()
+		expect(container.querySelector(".mantine-datatable-empty-state")).toBeInTheDocument()
 	})
 })

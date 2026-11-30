@@ -1,4 +1,5 @@
 import { router } from "@inertiajs/react"
+import { useTranslation } from "react-i18next"
 
 import { Button, Group, Stack, Text, Title } from "@/components"
 import { Form, Submit } from "@/components/Form"
@@ -20,6 +21,7 @@ function answerForItem(
 }
 
 export function SubmissionForm({ formSubmission }: SubmissionFormProps) {
+	const { t } = useTranslation()
 	const sections = formSubmission.form_template.form_sections
 	const answerRows = sections.flatMap(section => (
 		section.form_items.map(item => {
@@ -62,8 +64,8 @@ export function SubmissionForm({ formSubmission }: SubmissionFormProps) {
 			>
 				<Stack gap="lg">
 					<Group grow>
-						<DateInput name="form_submission.inspected_on" label="Date of inspection" required />
-						<TextInput name="form_submission.conducted_by_id" label="Conducted by (employee ID)" />
+						<DateInput name="form_submission.inspected_on" label={ t("views.compliance.form.inspected_on") } required />
+						<TextInput name="form_submission.conducted_by_id" label={ t("views.compliance.form.conducted_by") } />
 					</Group>
 
 					{ sectionOrder.map(section => {
@@ -99,17 +101,17 @@ export function SubmissionForm({ formSubmission }: SubmissionFormProps) {
 					}) }
 
 					<Group>
-						<Submit>Save draft</Submit>
+						<Submit>{ t("views.compliance.form.save_draft") }</Submit>
 						<Button
 							variant="filled"
 							onClick={ () => router.post(Routes.submitComplianceFormSubmission(formSubmission.id)) }
 						>
-							Submit inspection
+							{ t("views.compliance.form.submit") }
 						</Button>
 					</Group>
 					{ formSubmission.form_answers.some(answer => answer.check_value === "fail") && (
 						<Text size="sm" c="dimmed">
-							{ "Failed checks should include a corrective action before closing the inspection." }
+							{ t("views.compliance.form.fail_hint") }
 						</Text>
 					) }
 				</Stack>

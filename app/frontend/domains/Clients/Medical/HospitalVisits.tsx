@@ -27,10 +27,11 @@ export function MedicalHospitalVisits({ client }: MedicalHospitalVisitsProps) {
 	const { t } = useTranslation()
 	const canUpdate = useRecordCanUpdate()
 	const defaultDoctorId = client.doctors[0]?.id ?? ""
+	const incidentLabel = t("views.clients.show.medical.incident")
 	const incidentOptions = client.incident_reports.map(incident => ({
 		value: incident.id,
 		label: incident.occurred_at
-			? `${incident.location || "Incident"} (${String(incident.occurred_at)})`
+			? `${incident.location || incidentLabel} (${String(incident.occurred_at)})`
 			: (incident.location || incident.id),
 	}))
 
@@ -39,7 +40,7 @@ export function MedicalHospitalVisits({ client }: MedicalHospitalVisitsProps) {
 			<CollectionPanel
 				title={ t("views.clients.show.medical.hospital_visits") }
 				count={ client.hospital_visits.length }
-				emptyLabel="No hospital visits recorded."
+				emptyLabel={ t("views.clients.show.medical.empty_hospital_visits") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -61,21 +62,38 @@ export function MedicalHospitalVisits({ client }: MedicalHospitalVisitsProps) {
 							} }
 						>
 							<Stack gap="sm">
-								<TextInput name="hospital_visit.hospital_name" label="Hospital" required />
+								<TextInput
+									name="hospital_visit.hospital_name"
+									label={ t("views.clients.show.medical.hospital") }
+									required
+								/>
 								<DoctorsDropdown name="hospital_visit.doctor_id" />
 								<Select
 									name="hospital_visit.incident_report_id"
-									label="Related Incident"
+									label={ t("views.clients.show.medical.related_incident") }
 									options={ incidentOptions }
 									clearable
 								/>
 								<Group grow>
-									<DateInput name="hospital_visit.admitted_at" label="Admitted" />
-									<DateInput name="hospital_visit.discharged_at" label="Discharged" />
+									<DateInput
+										name="hospital_visit.admitted_at"
+										label={ t("views.clients.show.medical.admitted") }
+									/>
+									<DateInput
+										name="hospital_visit.discharged_at"
+										label={ t("views.clients.show.medical.discharged") }
+									/>
 								</Group>
-								<TextInput name="hospital_visit.reason" label="Reason" />
-								<Textarea name="hospital_visit.notes" label="Notes" minRows={ 2 } />
-								<Submit>Add Hospital Visit</Submit>
+								<TextInput
+									name="hospital_visit.reason"
+									label={ t("views.clients.show.medical.reason") }
+								/>
+								<Textarea
+									name="hospital_visit.notes"
+									label={ t("views.clients.show.medical.notes") }
+									minRows={ 2 }
+								/>
+								<Submit>{ t("views.clients.show.medical.add_hospital_visit") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>
@@ -90,7 +108,7 @@ export function MedicalHospitalVisits({ client }: MedicalHospitalVisitsProps) {
 								{ visit.reason && <span>{ visit.reason }</span> }
 								{ visit.doctor && (
 									<span>
-										Doctor:{ " " }
+										{ t("views.clients.show.medical.doctor") }:{ " " }
 										<Link href={ Routes.doctor(visit.doctor.slug) }>
 											{ visit.doctor.person?.name || visit.doctor.name }
 										</Link>
@@ -103,12 +121,12 @@ export function MedicalHospitalVisits({ client }: MedicalHospitalVisitsProps) {
 									{ " - " }
 									{ visit.discharged_at
 										? <DateTimeFormatter>{ visit.discharged_at }</DateTimeFormatter>
-										: "Ongoing" }
+										: t("views.clients.show.medical.ongoing") }
 								</span>
 								{ visit.incident_report_id && (
 									<span>
 										<Link href={ Routes.incidentReport(visit.incident_report_id) }>
-											Incident
+											{ t("views.clients.show.medical.incident") }
 										</Link>
 									</span>
 								) }

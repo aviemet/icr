@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Title, Page, Section } from "@/components"
 import { EmployeeInterviewForm } from "@/domains/Interviews/Form"
 import { Routes } from "@/lib"
@@ -8,12 +10,13 @@ interface EditEmployeeInterviewProps {
 }
 
 const EditEmployeeInterview = ({ employee_interview }: EditEmployeeInterviewProps) => {
-	const title = "Edit Interview"
+	const { t } = useTranslation()
+	const title = t("views.interviews.edit.title")
 
 	return (
 		<Page title={ title } breadcrumbs={ [
-			{ title: "Interviews", href: Routes.interviews() },
-			{ title: "EmployeeInterview", href: Routes.interview(employee_interview.id) },
+			{ title: t("views.interviews.index.title"), href: Routes.interviews() },
+			{ title: t("views.interviews.show.title"), href: Routes.interview(employee_interview.id) },
 			{ title, href: window.location.href },
 		] }>
 			<Section>

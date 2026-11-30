@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Box } from "@/components"
 import { PersonForm } from "@/domains/Settings/People/Form"
 import { FormBand, FormBandStack } from "@/features"
@@ -10,16 +12,20 @@ interface EditPersonProps {
 }
 
 const EditPerson = ({ person }: EditPersonProps) => {
-	const name = person.name || "Person"
+	const { t } = useTranslation()
+	const name = person.name || t("views.settings.people.person")
 
 	return (
 		<Box>
 			<SettingsPageHeader
-				title={ `Edit ${name}` }
-				description="Update name details for this person."
+				title={ t("views.settings.people.edit_title", { name }) }
+				description={ t("views.settings.people.edit_description") }
 			/>
 			<FormBandStack>
-				<FormBand title="Identity" description="Legal and preferred names.">
+				<FormBand
+					title={ t("views.settings.people.identity_title") }
+					description={ t("views.settings.people.identity_description") }
+				>
 					<PersonForm
 						method="put"
 						to={ Routes.settingsPerson(person.slug!) }

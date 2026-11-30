@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Box } from "@/components"
 import { PersonForm } from "@/domains/Settings/People/Form"
 import { FormBand, FormBandStack } from "@/features"
@@ -10,14 +12,19 @@ interface NewPersonProps {
 }
 
 const NewPerson = ({ person }: NewPersonProps) => {
+	const { t } = useTranslation()
+
 	return (
 		<Box>
 			<SettingsPageHeader
-				title="New Person"
-				description="Create a person record."
+				title={ t("views.settings.people.new") }
+				description={ t("views.settings.people.new_description") }
 			/>
 			<FormBandStack>
-				<FormBand title="Identity" description="Legal and preferred names.">
+				<FormBand
+					title={ t("views.settings.people.identity_title") }
+					description={ t("views.settings.people.identity_description") }
+				>
 					<PersonForm
 						to={ Routes.settingsPeople() }
 						person={ person }

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { Routes } from "@/lib"
@@ -7,6 +9,8 @@ export interface ReconsiderFormProps {
 }
 
 export function ReconsiderForm({ employee }: ReconsiderFormProps) {
+	const { t } = useTranslation()
+
 	return (
 		<Form
 			action={ Routes.statusEmployee(employee.slug) }
@@ -20,7 +24,7 @@ export function ReconsiderForm({ employee }: ReconsiderFormProps) {
 		>
 			<Grid>
 				<Grid.Col>
-					<Submit>Reconsider Application</Submit>
+					<Submit>{ t("views.employees.status.reconsider_application") }</Submit>
 				</Grid.Col>
 			</Grid>
 		</Form>

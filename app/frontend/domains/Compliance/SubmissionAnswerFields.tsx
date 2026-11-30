@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { DateInput, RadioGroup, Textarea } from "@/components/Inputs"
 
 interface SubmissionAnswerFieldsProps {
@@ -8,6 +10,7 @@ interface SubmissionAnswerFieldsProps {
 }
 
 export function SubmissionAnswerFields({ index, kind, label, required }: SubmissionAnswerFieldsProps) {
+	const { t } = useTranslation()
 	const baseName = `form_submission.form_answers.${index}`
 
 	if(kind === "boolean_check" || kind === "gate") {
@@ -17,13 +20,13 @@ export function SubmissionAnswerFields({ index, kind, label, required }: Submiss
 				label={ label }
 				options={ kind === "gate"
 					? [
-						{ label: "Yes", value: "pass" },
-						{ label: "No", value: "fail" },
+						{ label: t("views.compliance.answers.yes"), value: "pass" },
+						{ label: t("views.compliance.answers.no"), value: "fail" },
 					]
 					: [
-						{ label: "Pass", value: "pass" },
-						{ label: "Fail", value: "fail" },
-						{ label: "N/A", value: "na" },
+						{ label: t("views.compliance.answers.pass"), value: "pass" },
+						{ label: t("views.compliance.answers.fail"), value: "fail" },
+						{ label: t("views.compliance.answers.na"), value: "na" },
 					] }
 			/>
 		)

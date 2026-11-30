@@ -1,4 +1,5 @@
 import { ActionIcon, ActionIconProps, useMantineColorScheme } from "@mantine/core"
+import { useTranslation } from "react-i18next"
 
 import { SunIcon, MoonStarsIcon } from "@/components/Icons"
 
@@ -10,6 +11,7 @@ interface ToggleColorSchemeButtonProps
 }
 
 export function ToggleColorSchemeButton({ leftSection, rightSection, ...props }: ToggleColorSchemeButtonProps) {
+	const { t } = useTranslation()
 	const { colorScheme, toggleColorScheme } = useMantineColorScheme()
 
 	const iconProps = { size: 18 }
@@ -18,9 +20,9 @@ export function ToggleColorSchemeButton({ leftSection, rightSection, ...props }:
 		<ActionIcon
 			color={ colorScheme === "dark" ? "light" : "dark" }
 			onClick={ () => toggleColorScheme() }
-			title="Toggle color scheme"
+			title={ t("views.common.layout.toggle_color_scheme") }
 			style={ { display: "inline-flex" } }
-			aria-label={ `Toggle ${colorScheme === "dark" ? "light" : "dark"} mode` }
+			aria-label={ t("views.common.layout.toggle_color_scheme") }
 			size="sm"
 			{ ...props }
 		>

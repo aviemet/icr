@@ -181,7 +181,7 @@ export function EventPopoverContent({ event, localizer, primaryResource = "emplo
 					/>
 					<Title order={ 4 }>
 						{ isOpenShift
-							? "Open shift"
+							? t("views.clients.schedule.popover.open_shift")
 							: (primaryLink && (
 								<Link href={ primaryLink.href }>{ primaryLink.label }</Link>
 							)) }
@@ -189,7 +189,10 @@ export function EventPopoverContent({ event, localizer, primaryResource = "emplo
 				</Group>
 				{ client && (
 					<Group gap="xs">
-						<EditButton label="shift" onClick={ () => setEditing(true) } />
+						<EditButton
+							label={ t("views.clients.schedule.popover.shift") }
+							onClick={ () => setEditing(true) }
+						/>
 						{ recurrence?.isRecurring
 							? (
 								<Tooltip label={ t("views.clients.schedule.event_form.delete_recurring_title") } withArrow position="left">
@@ -205,7 +208,7 @@ export function EventPopoverContent({ event, localizer, primaryResource = "emplo
 							)
 							: (
 								<DeleteButton
-									label="shift"
+									label={ t("views.clients.schedule.popover.shift") }
 									onDelete={ () => {
 										deleteEvent.mutate(undefined, {
 											onSuccess: () => closePopover(),
@@ -224,17 +227,20 @@ export function EventPopoverContent({ event, localizer, primaryResource = "emplo
 			) }
 
 			<Text size="sm">
-				<strong>Start:</strong> { localizer.format(event.start, "M/D h:mma") }
+				<strong>{ t("views.clients.schedule.popover.start") }:</strong>{ " " }
+				{ localizer.format(event.start, "M/D h:mma") }
 			</Text>
 
 			<Text size="sm">
-				<strong>End:</strong> { localizer.format(event.end, "M/D h:mma") }
+				<strong>{ t("views.clients.schedule.popover.end") }:</strong>{ " " }
+				{ localizer.format(event.end, "M/D h:mma") }
 			</Text>
 
 			{ event.allDay
-				? <Text size="sm">All day event</Text>
+				? <Text size="sm">{ t("views.clients.schedule.popover.all_day") }</Text>
 				: <Text size="sm">
-					<strong>Hours:</strong> { Math.round(localizer.duration(event.start, event.end) / 60) }
+					<strong>{ t("views.clients.schedule.popover.hours") }:</strong>{ " " }
+					{ Math.round(localizer.duration(event.start, event.end) / 60) }
 				</Text>
 			}
 		</Stack>

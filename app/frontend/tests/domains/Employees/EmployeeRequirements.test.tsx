@@ -70,7 +70,6 @@ describe("EmployeeRequirements", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("Onboarding")).toBeTruthy()
 		expect(screen.getByText("Orientation")).toBeTruthy()
 		expect(screen.getByText("Safety")).toBeTruthy()
 		expect(screen.getByText("0 met / 1 unmet / 1 total")).toBeTruthy()

@@ -44,6 +44,17 @@ class Client < ApplicationRecord
   include Attachment::HasImages
   include Attachment::HasDocuments
 
+  has_one_attached :portrait do |attachable|
+    Attachment::Config.image_sizes.each do |name, dimensions|
+      attachable.variant name, resize_to_fill: dimensions
+    end
+  end
+
+  validates :portrait,
+    content_type: { in: Attachment::Config.valid_image_types, spoofing_protection: true },
+    size: { less_than: Attachment::Config.max_image_size },
+    if: -> { portrait.attached? }
+
   include PgSearchable
 
   pg_search_config(
@@ -61,14 +72,20 @@ class Client < ApplicationRecord
 
   belongs_to :regional_center, optional: true
 
+  validates :preferred_language, presence: true
+  validate :referral_source_presence
   validate :referral_source_mutual_exclusion
+  validate :person_dob_presence
 
   has_many :doctors_clients, dependent: :nullify
   has_many :doctors, through: :doctors_clients
   has_many :prescriptions, dependent: :destroy
 
-  has_one :households_client, dependent: :destroy
-  has_one :household, through: :households_client, dependent: :nullify
+  has_many :households_clients, dependent: :destroy, inverse_of: :client
+  has_one :current_households_client, -> {
+    merge(HouseholdsClient.current)
+  }, class_name: "HouseholdsClient", dependent: nil, inverse_of: :client
+  has_one :household, through: :current_households_client
 
   has_many :clients_managers,
     class_name: "ClientsManager",
@@ -163,7 +180,7 @@ class Client < ApplicationRecord
   }
 
   scope :includes_show, -> {
-    includes_associated.includes(
+    with_attached_portrait.includes_associated.includes(
       :doctors,
       :doctors_clients,
       :clients_managers,
@@ -200,10 +217,23 @@ class Client < ApplicationRecord
 
   private
 
+  def referral_source_presence
+    return if regional_center.present? || referred_by_other.present?
+
+    errors.add(:base, "Referral source is required")
+  end
+
   def referral_source_mutual_exclusion
     return if regional_center_id.blank? || referred_by_other.blank?
 
     errors.add(:base, "Choose a regional center or other referral, not both")
+  end
+
+  def person_dob_presence
+    return if person.blank? || person.dob.present?
+
+    person.errors.add(:dob, :blank)
+    errors.add(:person, :invalid)
   end
 
   def slug_candidates

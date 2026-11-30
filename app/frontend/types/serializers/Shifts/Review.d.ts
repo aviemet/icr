@@ -6,6 +6,7 @@ declare global {
     interface ShiftsReview {
       id: string
       calendar_event_id: string
+      client_id?: string
       client_name: string
       client_slug: string
       created_at: Date
@@ -14,8 +15,10 @@ declare global {
       ends_at: Date
       facilitator_approved_at?: Date
       ihss: boolean
+      ihss_hours?: number
       is_recurring: boolean
       last_editor?: ({ id: string, name: string, initials: string, edited_at: string } | null)
+      mileage?: string | number
       occurrence_starts_at?: Date
       service_type: ServiceType
       service_type_id: string

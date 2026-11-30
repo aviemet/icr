@@ -3,63 +3,52 @@ class TimesheetsController < ApplicationController
 
   expose :timesheets, -> { search(Timesheet.includes_associated) }
   expose :timesheet, scope: -> { Timesheet.includes_associated }
-  expose :employee, id: -> { params[:employee_id] }, scope: -> { Employee.includes_associated }
-  expose :pay_period, id: -> { params[:period_id] || params[:pay_period_id] }, model: PayPeriod
+  expose :employee, id: -> { params[:employee_slug] }, find_by: :slug, scope: -> { Employee.includes_associated }
+  expose :pay_period, id: -> { params[:period_slug] }, find_by: :slug, model: PayPeriod
 
   sortable_fields %w(employee.name approved_at)
 
   strong_params :timesheet, permit: [:pay_period_id, :employee_id, :approved_at]
 
-  # @route GET /payroll/periods/:period_id/employees/:employee_id (period_employee_review)
+  # @route GET /payroll/periods/:period_slug/employees/:employee_slug (period_employee_review)
   def employee_review
     authorize_pay_period!
-    pay_period.sync_shifts! unless pay_period.finalized?
-    timesheet = Timesheet.find_by(employee_id: employee.id, pay_period_id: pay_period.id)
-    record_to_authorize = timesheet || Timesheet.new(employee_id: employee.id)
+    pay_period.sync_shifts! unless pay_period.finalized? || inertia_partial_data_request?
+    @review_timesheet = Timesheet.find_by(employee_id: employee.id, pay_period_id: pay_period.id)
+    record_to_authorize = @review_timesheet || Timesheet.new(employee_id: employee.id)
     authorize record_to_authorize, :show?
-
-    base_shifts = PayPeriod.shifts_overlapping_period(pay_period)
-      .assigned
-      .where(employee_id: employee.id)
-      .includes(
-        :category,
-        calendar_event: [
-          :recurring_patterns,
-          :event_exceptions,
-          { clients: :person },
-        ],
-      )
-      .to_a
-    shifts_list = pay_period.shift_occurrences(base_shifts)
-    last_editors = Payroll::ShiftLastEditors.call(base_shifts)
-    shifts_list.each do |shift|
-      shift.instance_variable_set(:@_last_editor, last_editors[shift.calendar_event_id.to_s])
-    end
-
-    employee_hours = Payroll::EmployeePeriodHours.call(pay_period, [employee.id])
-    period_end = pay_period.ends_at.to_date
-    approval_window_open = !pay_period.finalized? && Payroll::Period.approval_window_open?(period_end)
-    shift_exception_reasons = Payroll::ShiftExceptions.call(shifts_list)[:reasons_by_shift_id]
-    hours_data = employee_hours[employee.id.to_s] || {}
-    shift_ot_hours = hours_data[:shift_ot_hours] || {}
-    can_final_approve = timesheet.present? && !pay_period.finalized? && policy(timesheet).final_approve?
-    unreviewed_shifts = timesheet.present? ? Payroll::UnreviewedShifts.call(timesheet) : []
 
     render inertia: "Timesheets/EmployeeReview", props: {
       employee: -> { employee.render(:index) },
       pay_period_id: -> { pay_period.id.to_s },
+      pay_period_slug: -> { pay_period.slug },
       period_dates: -> { [pay_period.starts_at, pay_period.ends_at].map { |date| date.strftime("%FT%T%:z") } },
-      approval_window_open: -> { approval_window_open },
+      approval_window_open: -> {
+        !pay_period.finalized? && Payroll::Period.approval_window_open?(pay_period.ends_at.to_date)
+      },
       finalized: -> { pay_period.finalized? },
-      can_approve: -> { can_final_approve },
-      timesheet: -> { timesheet&.render(:show) },
-      shifts: -> { shifts_list.map { |shift| shift.render(:review) } },
-      shift_exception_reasons: -> { shift_exception_reasons },
-      shift_ot_hours: -> { shift_ot_hours },
-      employee_hours: -> { hours_data.except(:shift_ot_hours) },
-      unreviewed_shifts: -> { unreviewed_shifts },
+      can_approve: -> {
+        @review_timesheet.present? && !pay_period.finalized? && policy(@review_timesheet).final_approve?
+      },
+      timesheet: -> { @review_timesheet&.render(:show) },
+      shifts: -> { employee_review_shifts.map { |shift| shift.render(:review) } },
+      shift_exception_reasons: -> {
+        Payroll::ShiftExceptions.call(employee_review_shifts)[:reasons_by_shift_id]
+      },
+      shift_ot_hours: -> { employee_review_hours_data[:shift_ot_hours] || {} },
+      shift_double_time_hours: -> { employee_review_hours_data[:shift_double_time_hours] || {} },
+      employee_hours: -> {
+        employee_review_hours_data.except(:shift_ot_hours, :shift_double_time_hours, :client_ihss_hours)
+      },
+      unreviewed_shifts: -> {
+        @review_timesheet.present? ? Payroll::UnreviewedShifts.call(@review_timesheet) : []
+      },
+      ihss_month_usage: -> { employee_review_ihss[:month_usage] },
+      ihss_applied_hours_by_occurrence: -> { employee_review_ihss[:applied] },
       ihss_assignment_mode: -> { Setting.ihss_assignment_mode },
-      can_edit_ihss: -> { !pay_period.finalized? && timesheet.present? && policy(timesheet).update? },
+      can_edit_ihss: -> {
+        !pay_period.finalized? && @review_timesheet.present? && policy(@review_timesheet).update?
+      },
     }
   end
 
@@ -185,5 +174,51 @@ class TimesheetsController < ApplicationController
 
   def authorize_pay_period!
     authorize pay_period, :show?
+  end
+
+  def employee_review_shifts
+    @employee_review_shifts ||= begin
+      base_shifts = PayPeriod.shifts_overlapping_period(pay_period)
+        .assigned
+        .where(employee_id: employee.id)
+        .includes(
+          :category,
+          calendar_event: [
+            :recurring_patterns,
+            :event_exceptions,
+            { clients: :person },
+          ],
+        )
+        .to_a
+      shifts_list = pay_period.shift_occurrences(base_shifts)
+      last_editors = Payroll::ShiftLastEditors.call(base_shifts)
+      shifts_list.each do |shift|
+        shift.instance_variable_set(:@_last_editor, last_editors[shift.calendar_event_id.to_s])
+      end
+      shifts_list
+    end
+  end
+
+  def employee_review_hours_data
+    @employee_review_hours_data ||=
+      Payroll::EmployeePeriodHours.call(pay_period, [employee.id])[employee.id.to_s] || {}
+  end
+
+  def employee_review_ihss
+    @employee_review_ihss ||= begin
+      client_ids = employee_review_shifts.flat_map { |row| row.calendar_event&.clients&.map(&:id) }.compact.uniq
+      window = Payroll::Hours::PeriodWindow.for(pay_period)
+      result = Payroll::ClientPeriodIhssHours.with_month_usage(pay_period: pay_period, client_ids: client_ids)
+      ledger = Payroll::IhssLedger.call(
+        client_ids: client_ids,
+        range_start: window.starts_at,
+        range_end: window.ends_at,
+      )
+      applied = ledger.allocations.each_with_object({}) do |(interval_id, allocations), hash|
+        hours = allocations.sum { |allocation| allocation.hours_within(window.starts_at, window.ends_at) }
+        hash[interval_id] = hours.round(2) if hours.positive?
+      end
+      { month_usage: result.month_usage, applied: applied }
+    end
   end
 end

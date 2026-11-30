@@ -20,15 +20,6 @@ interface ClientContactsProps {
 	client: Schema.ClientsShow
 }
 
-const RELATIONSHIP_OPTIONS = [
-	{ value: "emergency", label: "Emergency" },
-	{ value: "family", label: "Family" },
-	{ value: "guardian", label: "Guardian" },
-	{ value: "conservator", label: "Conservator" },
-	{ value: "authorized_rep", label: "Authorized Rep" },
-	{ value: "other", label: "Other" },
-]
-
 export function ClientContacts({ client }: ClientContactsProps) {
 	const { t } = useTranslation()
 	const canUpdate = useRecordCanUpdate()
@@ -36,6 +27,15 @@ export function ClientContacts({ client }: ClientContactsProps) {
 	const phones = contact?.phones ?? []
 	const emails = contact?.emails ?? []
 	const addresses = contact?.addresses ?? []
+
+	const relationshipOptions = [
+		{ value: "emergency", label: t("views.clients.show.contacts.relationships.emergency") },
+		{ value: "family", label: t("views.clients.show.contacts.relationships.family") },
+		{ value: "guardian", label: t("views.clients.show.contacts.relationships.guardian") },
+		{ value: "conservator", label: t("views.clients.show.contacts.relationships.conservator") },
+		{ value: "authorized_rep", label: t("views.clients.show.contacts.relationships.authorized_rep") },
+		{ value: "other", label: t("views.clients.show.contacts.relationships.other") },
+	]
 
 	return (
 		<Stack gap="lg">
@@ -104,7 +104,7 @@ export function ClientContacts({ client }: ClientContactsProps) {
 			<CollectionPanel
 				title={ t("views.clients.show.contacts.support_network") }
 				count={ client.support_contacts.length }
-				emptyLabel="No support contacts."
+				emptyLabel={ t("views.clients.show.contacts.empty_support") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -130,18 +130,40 @@ export function ClientContacts({ client }: ClientContactsProps) {
 							} }
 						>
 							<Stack gap="sm">
-								<TextInput name="support_contact.person.first_name" label="First Name" required />
-								<TextInput name="support_contact.person.last_name" label="Last Name" required />
+								<TextInput
+									name="support_contact.person.first_name"
+									label={ t("views.common.person.first_name") }
+									required
+								/>
+								<TextInput
+									name="support_contact.person.last_name"
+									label={ t("views.common.person.last_name") }
+									required
+								/>
 								<Select
 									name="support_contact.relationship"
-									label="Relationship"
-									options={ RELATIONSHIP_OPTIONS }
+									label={ t("views.clients.show.contacts.relationship") }
+									options={ relationshipOptions }
 								/>
-								<NumberInput name="support_contact.priority" label="Priority" min={ 1 } />
-								<Checkbox name="support_contact.is_emergency" label="Emergency contact" />
-								<TextInput name="support_contact.person.contact.phones[0].number" label="Phone" />
-								<Textarea name="support_contact.notes" label="Notes" minRows={ 2 } />
-								<Submit>Add Support Contact</Submit>
+								<NumberInput
+									name="support_contact.priority"
+									label={ t("views.clients.show.contacts.priority") }
+									min={ 1 }
+								/>
+								<Checkbox
+									name="support_contact.is_emergency"
+									label={ t("views.clients.show.contacts.emergency_contact") }
+								/>
+								<TextInput
+									name="support_contact.person.contact.phones[0].number"
+									label={ t("views.clients.show.contacts.phone") }
+								/>
+								<Textarea
+									name="support_contact.notes"
+									label={ t("views.clients.show.contacts.notes") }
+									minRows={ 2 }
+								/>
+								<Submit>{ t("views.clients.show.contacts.add_support_contact_submit") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>
@@ -156,7 +178,12 @@ export function ClientContacts({ client }: ClientContactsProps) {
 							: supportContact.name }
 						meta={ (
 							<>
-								<span>{ supportContact.relationship } - priority { supportContact.priority }</span>
+								<span>
+									{ t("views.clients.show.contacts.priority_meta", {
+										relationship: supportContact.relationship,
+										priority: supportContact.priority,
+									}) }
+								</span>
 								{ supportContact.person?.contact?.phones?.map(phone => (
 									<PhoneFormatter key={ phone.id }>{ phone.number }</PhoneFormatter>
 								)) }

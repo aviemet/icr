@@ -1,4 +1,5 @@
 import { useModals } from "@mantine/modals"
+import { useTranslation } from "react-i18next"
 
 import { Box, Button, Link, Text } from "@/components"
 import { WarningTriangleIcon } from "@/components/Icons"
@@ -13,13 +14,14 @@ export interface PendingTerminationsListProps {
 }
 
 export function PendingTerminationsList({ pendingTerminations }: PendingTerminationsListProps) {
+	const { t } = useTranslation()
 	const modals = useModals()
 
 	if(pendingTerminations.length === 0) return null
 
 	return (
 		<MetricTile
-			title="Pending terminations"
+			title={ t("views.employees.pending_termination.list_title") }
 			tone="alert"
 			icon={ <WarningTriangleIcon size={ 16 } /> }
 		>
@@ -44,7 +46,7 @@ export function PendingTerminationsList({ pendingTerminations }: PendingTerminat
 								})
 							} }
 						>
-							Cancel
+							{ t("views.employees.pending_termination.cancel") }
 						</Button>
 					</Box>
 				)) }

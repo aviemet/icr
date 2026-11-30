@@ -110,10 +110,10 @@ export function RequirementForm({
 					icon={ <CheckIcon size={ 16 } /> }
 				>
 					<Grid>
-						<Grid.Col span={ { xxs: 12, sm: 8 } }>
+						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 							<TextInput name="requirement.name" label={ t("views.requirements.form.name") } required />
 						</Grid.Col>
-						<Grid.Col span={ { xxs: 12, sm: 4 } }>
+						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 							<Select
 								name="requirement.requirement_type_id"
 								label={ t("views.requirements.form.type") }
@@ -122,7 +122,7 @@ export function RequirementForm({
 								required
 							/>
 						</Grid.Col>
-						<Grid.Col span={ { xxs: 12, sm: 6 } }>
+						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 							<Select
 								name="requirement.enforcement"
 								label={ t("views.requirements.form.enforcement") }
@@ -147,7 +147,7 @@ export function RequirementForm({
 					icon={ <ClockIcon size={ 16 } /> }
 				>
 					<Grid>
-						<Grid.Col span={ { xxs: 12, sm: 6 } }>
+						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 							<MultiSelect
 								name="requirement.training_ids"
 								label={ t("views.requirements.form.trainings") }
@@ -156,7 +156,7 @@ export function RequirementForm({
 								clearable
 							/>
 						</Grid.Col>
-						<Grid.Col span={ { xxs: 12, sm: 6 } }>
+						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 							<MultiSelect
 								name="requirement.credential_types"
 								label={ t("views.requirements.form.credentials") }

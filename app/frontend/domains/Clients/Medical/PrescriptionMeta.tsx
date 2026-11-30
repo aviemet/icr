@@ -1,18 +1,34 @@
-import { DateTimeFormatter } from "@/components/Formatters"
+import { useTranslation } from "react-i18next"
 
-import { dosageLabel } from "./prescriptionHelpers"
+import { DateTimeFormatter } from "@/components/Formatters"
 
 interface PrescriptionMetaProps {
 	prescription: Schema.PrescriptionsPersisted
 }
 
 export function PrescriptionMeta({ prescription }: PrescriptionMetaProps) {
-	const label = dosageLabel(prescription.dosage)
+	const { t } = useTranslation()
+	const dosage = prescription.dosage
+	const amount = dosage
+		? `${dosage.amount ?? ""} ${dosage.amount_unit ?? ""}`.trim()
+		: ""
+	const frequency = dosage
+		? `${dosage.freq_amount ?? ""} ${dosage.freq_period ?? ""}`.trim()
+		: ""
+	const method = dosage?.administration_method || ""
+	const label = [
+		amount,
+		frequency ? t("views.clients.show.medical.every", { frequency }) : "",
+		method,
+	].filter(Boolean).join(" - ")
 
 	return (
 		<>
 			{ label && <span>{ label }</span> }
-			<span>Doctor: { prescription.doctor?.person?.name || prescription.doctor?.name || "-" }</span>
+			<span>
+				{ t("views.clients.show.medical.doctor") }:{ " " }
+				{ prescription.doctor?.person?.name || prescription.doctor?.name || "-" }
+			</span>
 			<span>
 				{ prescription.starts_at
 					? <DateTimeFormatter>{ prescription.starts_at }</DateTimeFormatter>
@@ -20,7 +36,7 @@ export function PrescriptionMeta({ prescription }: PrescriptionMetaProps) {
 				{ " - " }
 				{ prescription.ends_at
 					? <DateTimeFormatter>{ prescription.ends_at }</DateTimeFormatter>
-					: "Ongoing" }
+					: t("views.clients.show.medical.ongoing") }
 			</span>
 		</>
 	)

@@ -1,7 +1,7 @@
 import { Radio as MantineRadio, type RadioGroupProps as MantineRadioGroupProps } from "@mantine/core"
 import React from "react"
 
-import { Group } from "@/components"
+import { Group, Stack } from "@/components"
 import { useFormField, useFormFieldError } from "@/components/Form"
 
 import { InputWrapper } from "./InputWrapper"
@@ -12,6 +12,7 @@ import { type BaseInputProps } from "."
 export interface RadioGroupOption {
 	value: string
 	label: string
+	description?: string
 }
 
 export interface RadioGroupProps
@@ -53,6 +54,8 @@ export function RadioGroup({
 	const resolvedValue = value !== undefined
 		? radioValueFromField(value)
 		: radioValueFromField(fieldValue)
+	const hasDescriptions = options.some(option => Boolean(option.description))
+	const OptionsLayout = hasDescriptions ? Stack : Group
 
 	return (
 		<InputWrapper wrapper={ wrapper } wrapperProps={ wrapperProps }>
@@ -72,15 +75,16 @@ export function RadioGroup({
 				} }
 				{ ...props }
 			>
-				<Group mt="xs">
+				<OptionsLayout mt="xs" gap={ hasDescriptions ? "md" : undefined }>
 					{ options.map((option) => (
 						<MantineRadio
 							key={ option.value }
 							value={ option.value }
 							label={ option.label }
+							description={ option.description }
 						/>
 					)) }
-				</Group>
+				</OptionsLayout>
 			</MantineRadio.Group>
 		</InputWrapper>
 	)

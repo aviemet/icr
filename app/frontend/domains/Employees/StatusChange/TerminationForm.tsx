@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Grid, Title } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { Switch, Textarea } from "@/components/Inputs"
@@ -15,6 +17,7 @@ export interface TerminationFormProps {
 }
 
 export function TerminationForm({ employee }: TerminationFormProps) {
+	const { t } = useTranslation()
 	const lastDay = useOffboardingLastDayState()
 	const submitWith = useOffboardSubmit(employee.slug)
 
@@ -35,7 +38,7 @@ export function TerminationForm({ employee }: TerminationFormProps) {
 		>
 			<Grid>
 				<Grid.Col span={ 12 }>
-					<Title>Processing Termination</Title>
+					<Title>{ t("views.employees.status.offboarding.termination_title") }</Title>
 				</Grid.Col>
 
 				<OffboardingLastDayFields
@@ -51,7 +54,7 @@ export function TerminationForm({ employee }: TerminationFormProps) {
 				>
 					<Switch
 						name="employee.eligible_for_hire"
-						label="Eligible for rehire"
+						label={ t("views.employees.status.offboarding.eligible_for_rehire") }
 						defaultChecked
 					/>
 				</Grid.Col>
@@ -59,22 +62,26 @@ export function TerminationForm({ employee }: TerminationFormProps) {
 				<Grid.Col span={ { xxs: 12 } }>
 					<Textarea
 						name="employee.termination_reason"
-						label="Notes Regarding Termination"
-						placeholder="Enter termination details"
+						label={ t("views.employees.status.offboarding.termination_notes") }
+						placeholder={ t("views.employees.status.offboarding.termination_placeholder") }
 						required
 					/>
 				</Grid.Col>
 
 				<Grid.Col span={ 12 }>
 					<OffboardingScheduleNotice
-						label="Termination will be processed at"
+						label={ t("views.employees.status.offboarding.termination_scheduled") }
 						date={ lastDay.date }
 						time={ lastDay.time }
 					/>
 				</Grid.Col>
 
 				<Grid.Col>
-					<Submit>{ lastDay.isFuture ? "Schedule Termination" : "Process Termination" }</Submit>
+					<Submit>
+						{ lastDay.isFuture
+							? t("views.employees.status.offboarding.schedule_termination")
+							: t("views.employees.status.offboarding.process_termination") }
+					</Submit>
 				</Grid.Col>
 			</Grid>
 		</Form>

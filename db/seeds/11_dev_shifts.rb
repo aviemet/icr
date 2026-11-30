@@ -210,12 +210,11 @@ if Rails.env.development?
     Rails.logger.info "[seeds] recurring weekday shifts: client 4 + one-off overlap"
   end
 
-  day_program = ServiceType.find_by(name: "Day Program")
-  natural_support = ServiceType.find_by(name: "Natural Support")
   training = ServiceType.find_by(name: "Training")
+  regular = ServiceType.find_by(name: "Regular")
   special_event_names = ["Day Program", "Natural Support", "Training"]
 
-  if Client.first.present? && day_program.present? && natural_support.present? && training.present? && !Calendar::Event.exists?(name: special_event_names)
+  if Client.first.present? && training.present? && regular.present? && !Calendar::Event.exists?(name: special_event_names)
     ActiveRecord::Base.transaction do
       client = Client.first
       special_anchor = seed_anchor_date
@@ -227,7 +226,7 @@ if Rails.env.development?
         employee: nil,
         starts_at: day_program_start,
         duration: 6.hours,
-        service_type: day_program,
+        service_type: regular,
         name: "Day Program",
         patterns: [{ recurring_type: :weekly, offset: 1, day_of_week: 2 }],
       )
@@ -238,7 +237,7 @@ if Rails.env.development?
         employee: nil,
         starts_at: natural_start,
         duration: 3.hours,
-        service_type: natural_support,
+        service_type: regular,
         name: "Natural Support",
         patterns: [{ recurring_type: :weekly, offset: 1, day_of_week: 4 }],
       )
@@ -255,6 +254,33 @@ if Rails.env.development?
       )
     end
 
-    Rails.logger.info "[seeds] special service type events: day program, natural support, training"
+    Rails.logger.info "[seeds] special events: day program, natural support, training"
+  end
+
+  admin_user = User.find_by(email: "aviemet@gmail.com") || User.with_role(:admin).first
+  if admin_user.present?
+    stamped_at = Time.current
+    recurring_shift_ids = Shift.joins(calendar_event: :recurring_patterns).select(:id)
+    closed_periods = PayPeriod.where(ends_at: ...stamped_at).where(finalized_at: nil)
+    closed_periods.find_each do |period|
+      Shift.where(timesheet_id: period.timesheet_ids)
+        .assigned
+        .where.not(id: recurring_shift_ids)
+        .includes(:calendar_event, :occurrence_approvals)
+        .find_each do |shift|
+          next if shift.calendar_event&.starts_at.blank?
+          next if shift.occurrence_approvals.exists?
+
+          ShiftOccurrenceApproval.create!(
+            shift: shift,
+            occurrence_starts_at: shift.calendar_event.starts_at,
+            facilitator_approved_at: stamped_at,
+          )
+        end
+      period.timesheets.where(approved_at: nil).update_all(approved_at: stamped_at) # rubocop:disable Rails/SkipsModelValidations
+      period.finalize!(admin_user)
+    end
+
+    Rails.logger.info "[seeds] finalized #{closed_periods.count} past pay periods (current period left open)"
   end
 end

@@ -1,0 +1,62 @@
+---
+en:
+  views:
+    compliance:
+      title: Compliance
+      queue:
+        title: Compliance queue
+        form_templates: Form templates
+        empty: No inspections in this queue.
+        continue: Continue
+        view: View
+        tabs:
+          due: Due
+          overdue: Overdue
+          open_actions: Open actions
+          submitted: Submitted
+          all: All
+        columns:
+          subject: Subject
+          form: Form
+          due: Due
+          status: Status
+          overdue: Overdue
+          open_actions: Open actions
+      answers:
+        "yes": "Yes"
+        "no": "No"
+        pass: Pass
+        fail: Fail
+        na: N/A
+      form:
+        inspected_on: Date of inspection
+        conducted_by: Conducted by (employee ID)
+        save_draft: Save draft
+        submit: Submit inspection
+        fail_hint: Failed checks should include a corrective action before closing the inspection.
+      show:
+        continue: Continue
+        close: Close inspection
+        inspection: Inspection
+        subject: Subject
+        status: Status
+        inspected: Inspected
+        due: Due
+        conducted_by: Conducted by
+        back_to_client: Back to client compliance
+      edit:
+        title: "Edit %{name}"
+        breadcrumb: Edit
+      corrective_actions:
+        title: Corrective actions
+        empty: No corrective actions recorded.
+        add: Add corrective action
+        description: Unsafe condition / work practice
+        root_cause: Root cause
+        remedy: Corrective action taken
+        due: Due
+        incident_report_id: Incident report ID (optional)
+        closed: Closed
+        open: Open
+        due_on: "Due %{date}"
+        close: Close

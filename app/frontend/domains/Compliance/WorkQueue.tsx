@@ -1,6 +1,7 @@
 import { router } from "@inertiajs/react"
+import { useTranslation } from "react-i18next"
 
-import { Button, Group, Link, Stack, Table, Text, type TableColumn } from "@/components"
+import { Button, Group, Link, Stack, Table, DataTable, Text, type TableColumn } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { Routes } from "@/lib"
 
@@ -12,15 +13,11 @@ interface WorkQueueProps {
 	counts: ComplianceQueueCounts
 }
 
-const TABS: { id: ComplianceQueueTab, label: string }[] = [
-	{ id: "due", label: "Due" },
-	{ id: "overdue", label: "Overdue" },
-	{ id: "open_actions", label: "Open actions" },
-	{ id: "submitted", label: "Submitted" },
-	{ id: "all", label: "All" },
-]
+const TAB_IDS: ComplianceQueueTab[] = ["due", "overdue", "open_actions", "submitted", "all"]
 
 export function WorkQueue({ formSubmissions, tab, counts }: WorkQueueProps) {
+	const { t } = useTranslation()
+
 	const setTab = (nextTab: ComplianceQueueTab) => {
 		router.get(Routes.complianceFormSubmissions({ tab: nextTab }), {}, {
 			preserveState: true,
@@ -31,7 +28,7 @@ export function WorkQueue({ formSubmissions, tab, counts }: WorkQueueProps) {
 	const columns: TableColumn<Schema.ComplianceFormSubmissionsIndex>[] = [
 		{
 			accessor: "subject_label",
-			title: "Subject",
+			title: t("views.compliance.queue.columns.subject"),
 			render: (submission) => (
 				<Link href={ Routes.complianceFormSubmission(submission.id) }>
 					{ submission.subject_label }
@@ -40,12 +37,12 @@ export function WorkQueue({ formSubmissions, tab, counts }: WorkQueueProps) {
 		},
 		{
 			accessor: "form_template",
-			title: "Form",
+			title: t("views.compliance.queue.columns.form"),
 			render: (submission) => submission.form_template.name,
 		},
 		{
 			accessor: "due_on",
-			title: "Due",
+			title: t("views.compliance.queue.columns.due"),
 			render: (submission) => (
 				submission.due_on
 					? <DateTimeFormatter>{ submission.due_on }</DateTimeFormatter>
@@ -54,16 +51,16 @@ export function WorkQueue({ formSubmissions, tab, counts }: WorkQueueProps) {
 		},
 		{
 			accessor: "status",
-			title: "Status",
+			title: t("views.compliance.queue.columns.status"),
 		},
 		{
 			accessor: "overdue",
-			title: "Overdue",
-			render: (submission) => (submission.overdue ? "Yes" : "-"),
+			title: t("views.compliance.queue.columns.overdue"),
+			render: (submission) => (submission.overdue ? t("views.compliance.answers.yes") : "-"),
 		},
 		{
 			accessor: "open_corrective_actions_count",
-			title: "Open actions",
+			title: t("views.compliance.queue.columns.open_actions"),
 		},
 		{
 			accessor: "id",
@@ -72,12 +69,12 @@ export function WorkQueue({ formSubmissions, tab, counts }: WorkQueueProps) {
 				submission.status === "draft"
 					? (
 						<Link as="button" href={ Routes.editComplianceFormSubmission(submission.id) } buttonProps={ { size: "xs", variant: "light" } }>
-							Continue
+							{ t("views.compliance.queue.continue") }
 						</Link>
 					)
 					: (
 						<Link as="button" href={ Routes.complianceFormSubmission(submission.id) } buttonProps={ { size: "xs", variant: "subtle" } }>
-							View
+							{ t("views.compliance.queue.view") }
 						</Link>
 					)
 			),
@@ -87,22 +84,22 @@ export function WorkQueue({ formSubmissions, tab, counts }: WorkQueueProps) {
 	return (
 		<Stack gap="md">
 			<Group gap="xs">
-				{ TABS.map(entry => (
+				{ TAB_IDS.map(tabId => (
 					<Button
-						key={ entry.id }
-						variant={ tab === entry.id ? "filled" : "light" }
+						key={ tabId }
+						variant={ tab === tabId ? "filled" : "light" }
 						size="xs"
-						onClick={ () => setTab(entry.id) }
+						onClick={ () => setTab(tabId) }
 					>
-						{ `${entry.label} (${counts[entry.id]})` }
+						{ `${t(`views.compliance.queue.tabs.${tabId}`)} (${counts[tabId]})` }
 					</Button>
 				)) }
 			</Group>
 			{ formSubmissions.length === 0
-				? <Text>{ "No inspections in this queue." }</Text>
+				? <Text>{ t("views.compliance.queue.empty") }</Text>
 				: (
 					<Table>
-						<Table.DataTable
+						<DataTable
 							records={ formSubmissions }
 							columns={ columns }
 						/>

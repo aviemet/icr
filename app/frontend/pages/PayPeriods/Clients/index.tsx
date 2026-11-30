@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { Page } from "@/components"
 import { ClientsBoard } from "@/domains/PayPeriods/ClientsBoard"
+import { type IhssMonthUsage } from "@/features"
 import { formatter, Routes } from "@/lib"
 
 interface PayPeriodsClientsProps {
@@ -23,6 +24,7 @@ interface PayPeriodsClientsProps {
 	reviewed_shift_count_by_client: Record<string, number>
 	total_shift_count_by_client: Record<string, number>
 	ihss_hours_by_client?: Record<string, number>
+	ihss_month_usage?: IhssMonthUsage
 }
 
 export default function PayPeriodsClients({
@@ -36,6 +38,7 @@ export default function PayPeriodsClients({
 	reviewed_shift_count_by_client = {},
 	total_shift_count_by_client = {},
 	ihss_hours_by_client = {},
+	ihss_month_usage = {},
 }: PayPeriodsClientsProps) {
 	const { t } = useTranslation()
 	const [periodStart, periodEnd] = period_dates
@@ -46,12 +49,12 @@ export default function PayPeriodsClients({
 			title={ t("views.pay_periods.clients.title") }
 			breadcrumbs={ [
 				{ title: t("views.pay_periods.index.title"), href: Routes.payrollPeriods() },
-				{ title: periodRange || t("views.pay_periods.show.title"), href: can_view_employees ? Routes.period(pay_period.id) : undefined },
+				{ title: periodRange || t("views.pay_periods.show.title"), href: can_view_employees ? Routes.period(pay_period.slug) : undefined },
 				{ title: t("views.pay_periods.clients.title") },
 			] }
 		>
 			<ClientsBoard
-				payPeriodId={ pay_period.id }
+				payPeriodSlug={ pay_period.slug }
 				periodDates={ period_dates }
 				finalized={ finalized }
 				canViewEmployees={ can_view_employees }
@@ -61,6 +64,7 @@ export default function PayPeriodsClients({
 				reviewedShiftCountByClient={ reviewed_shift_count_by_client }
 				totalShiftCountByClient={ total_shift_count_by_client }
 				ihssHoursByClient={ ihss_hours_by_client }
+				ihssMonthUsage={ ihss_month_usage }
 			/>
 		</Page>
 	)

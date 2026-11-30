@@ -1,0 +1,36 @@
+---
+en:
+  views:
+    interviews:
+      index:
+        title: Interviews
+        new: New Interview
+        columns:
+          scheduled_at: Scheduled At
+          notes: Notes
+          actions: Actions
+      new:
+        title: New Interview
+      edit:
+        title: Edit Interview
+      show:
+        title: Interview
+      form:
+        scheduled_at: Scheduled At
+        location: Location
+        interview_type: Interview Type
+        notes: Notes
+        create: Create Interview
+        update: Update Interview
+      notes:
+        title: Notes
+        empty: No notes.
+        recommendation: Recommendation
+        note: Note
+        add: Add Note
+        recommendations:
+          strong_yes: Strong Yes
+          "yes": "Yes"
+          neutral: Neutral
+          "no": "No"
+          strong_no: Strong No

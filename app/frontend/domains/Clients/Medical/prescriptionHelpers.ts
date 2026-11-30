@@ -34,12 +34,3 @@ export function isActivePrescription(prescription: Schema.PrescriptionsPersisted
 	const notEnded = !ends || ends >= today
 	return started && notEnded
 }
-
-export function dosageLabel(dosage?: Schema.Dosage) {
-	if(!dosage) return ""
-
-	const amount = `${dosage.amount ?? ""} ${dosage.amount_unit ?? ""}`.trim()
-	const frequency = `${dosage.freq_amount ?? ""} ${dosage.freq_period ?? ""}`.trim()
-	const method = dosage.administration_method || ""
-	return [amount, frequency ? `every ${frequency}` : "", method].filter(Boolean).join(" - ")
-}

@@ -72,8 +72,10 @@ en:
     facilitator_approved: Shift reviewed.
     facilitator_unapproved: Shift review removed.
     bulk_facilitator_approved: "%{count} shift(s) reviewed."
+    occurrence_required: Choose a specific shift occurrence.
     ihss_updated: IHSS shift flag updated.
     ihss_shift_mode_required: Shift IHSS flags are only available when assignment mode is Assign by shift.
+    ihss_no_authorization: This shift has no client with monthly IHSS authorized hours.
     category_updated: Shift type updated.
     service_type_updated: Service type updated.
   service_types:
@@ -81,9 +83,11 @@ en:
       system_protected: System service types cannot be deleted.
       multi_client_not_allowed: This service type allows only one client.
       notes_required: Notes are required for this service type.
+      not_assignable: That service type cannot be assigned to a shift.
   pay_periods:
     already_finalized: This pay period is already finalized.
     ihss_assignments_updated: IHSS period assignments saved.
+    ihss_authorization_exceeded: "IHSS assignments (%{assigned}h) exceed monthly authorized hours (%{authorized}h remaining %{remaining}h) for %{client} in %{month}."
     ihss_period_mode_required: Period IHSS assignment is only available when assignment mode is Assign by period.
     finalize_before_period_end: Close is available after the pay period ends.
     finalized: Pay period closed.

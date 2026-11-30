@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 
-import { Link, Stack, Text } from "@/components"
+import { Link, Presence, Stack, Text } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { Form, Submit } from "@/components/Form"
 import {
@@ -24,13 +24,6 @@ interface MedicalOverviewProps {
 	client: Schema.ClientsShow
 }
 
-const SEVERITY_OPTIONS = [
-	{ value: "mild", label: "Mild" },
-	{ value: "moderate", label: "Moderate" },
-	{ value: "severe", label: "Severe" },
-	{ value: "life_threatening", label: "Life Threatening" },
-]
-
 function allergyTone(severity: string) {
 	if(severity === "life_threatening" || severity === "severe") return "danger"
 	if(severity === "moderate") return "warning"
@@ -42,16 +35,23 @@ export function MedicalOverview({ client }: MedicalOverviewProps) {
 	const canUpdate = useRecordCanUpdate()
 	const defaultDoctorId = client.doctors[0]?.id ?? ""
 
+	const severityOptions = [
+		{ value: "mild", label: t("views.clients.show.medical.severities.mild") },
+		{ value: "moderate", label: t("views.clients.show.medical.severities.moderate") },
+		{ value: "severe", label: t("views.clients.show.medical.severities.severe") },
+		{ value: "life_threatening", label: t("views.clients.show.medical.severities.life_threatening") },
+	]
+
 	return (
 		<Stack gap="lg">
 			<MetricTile title={ t("views.clients.show.medical.preferred_hospital") }>
-				<Text size="sm">{ client.preferred_hospital || "-" }</Text>
+				<Text size="sm"><Presence>{ client.preferred_hospital }</Presence></Text>
 			</MetricTile>
 
 			<CollectionPanel
 				title={ t("views.clients.show.medical.doctors") }
 				count={ client.doctors_clients.length }
-				emptyLabel="No doctors linked."
+				emptyLabel={ t("views.clients.show.medical.empty_doctors") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -64,8 +64,12 @@ export function MedicalOverview({ client }: MedicalOverviewProps) {
 						>
 							<Stack gap="sm">
 								<DoctorsDropdown name="doctor_id" required />
-								<Textarea name="notes" label="Notes" minRows={ 2 } />
-								<Submit>Link Doctor</Submit>
+								<Textarea
+									name="notes"
+									label={ t("views.clients.show.medical.notes") }
+									minRows={ 2 }
+								/>
+								<Submit>{ t("views.clients.show.medical.link_doctor") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>
@@ -100,7 +104,7 @@ export function MedicalOverview({ client }: MedicalOverviewProps) {
 			<CollectionPanel
 				title={ t("views.clients.show.medical.allergies") }
 				count={ client.allergies.length }
-				emptyLabel="No allergies recorded."
+				emptyLabel={ t("views.clients.show.medical.empty_allergies") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -120,12 +124,30 @@ export function MedicalOverview({ client }: MedicalOverviewProps) {
 							} }
 						>
 							<Stack gap="sm">
-								<TextInput name="allergy.name" label="Name" required />
-								<Select name="allergy.severity" label="Severity" options={ SEVERITY_OPTIONS } />
-								<TextInput name="allergy.reaction" label="Reaction" />
-								<Textarea name="allergy.notes" label="Notes" minRows={ 2 } />
-								<Checkbox name="allergy.active" label="Active" />
-								<Submit>Add Allergy</Submit>
+								<TextInput
+									name="allergy.name"
+									label={ t("views.clients.show.medical.name") }
+									required
+								/>
+								<Select
+									name="allergy.severity"
+									label={ t("views.clients.show.medical.severity") }
+									options={ severityOptions }
+								/>
+								<TextInput
+									name="allergy.reaction"
+									label={ t("views.clients.show.medical.reaction") }
+								/>
+								<Textarea
+									name="allergy.notes"
+									label={ t("views.clients.show.medical.notes") }
+									minRows={ 2 }
+								/>
+								<Checkbox
+									name="allergy.active"
+									label={ t("views.common.status.active") }
+								/>
+								<Submit>{ t("views.clients.show.medical.add_allergy") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>
@@ -139,7 +161,7 @@ export function MedicalOverview({ client }: MedicalOverviewProps) {
 						meta={ (
 							<>
 								{ allergy.reaction && <span>{ allergy.reaction }</span> }
-								{ !allergy.active && <span>Inactive</span> }
+								{ !allergy.active && <span>{ t("views.common.status.inactive") }</span> }
 							</>
 						) }
 						actions={ canUpdate
@@ -157,7 +179,7 @@ export function MedicalOverview({ client }: MedicalOverviewProps) {
 			<CollectionPanel
 				title={ t("views.clients.show.medical.diagnoses") }
 				count={ client.diagnoses.length }
-				emptyLabel="No diagnoses recorded."
+				emptyLabel={ t("views.clients.show.medical.empty_diagnoses") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -178,13 +200,30 @@ export function MedicalOverview({ client }: MedicalOverviewProps) {
 							} }
 						>
 							<Stack gap="sm">
-								<TextInput name="diagnosis.name" label="Name" required />
-								<TextInput name="diagnosis.code" label="Code" />
-								<DateInput name="diagnosis.diagnosed_on" label="Diagnosed On" />
+								<TextInput
+									name="diagnosis.name"
+									label={ t("views.clients.show.medical.name") }
+									required
+								/>
+								<TextInput
+									name="diagnosis.code"
+									label={ t("views.clients.show.medical.code") }
+								/>
+								<DateInput
+									name="diagnosis.diagnosed_on"
+									label={ t("views.clients.show.medical.diagnosed_on") }
+								/>
 								<DoctorsDropdown name="diagnosis.doctor_id" />
-								<Textarea name="diagnosis.notes" label="Notes" minRows={ 2 } />
-								<Checkbox name="diagnosis.active" label="Active" />
-								<Submit>Add Diagnosis</Submit>
+								<Textarea
+									name="diagnosis.notes"
+									label={ t("views.clients.show.medical.notes") }
+									minRows={ 2 }
+								/>
+								<Checkbox
+									name="diagnosis.active"
+									label={ t("views.common.status.active") }
+								/>
+								<Submit>{ t("views.clients.show.medical.add_diagnosis") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>
@@ -198,13 +237,13 @@ export function MedicalOverview({ client }: MedicalOverviewProps) {
 							<>
 								{ diagnosis.doctor && (
 									<span>
-										Doctor:{ " " }
+										{ t("views.clients.show.medical.doctor") }:{ " " }
 										<Link href={ Routes.doctor(diagnosis.doctor.slug) }>
 											{ diagnosis.doctor.person?.name || diagnosis.doctor.name }
 										</Link>
 									</span>
 								) }
-								{ !diagnosis.active && <span>Inactive</span> }
+								{ !diagnosis.active && <span>{ t("views.common.status.inactive") }</span> }
 							</>
 						) }
 						actions={ canUpdate

@@ -42,12 +42,24 @@ en:
         overtime:
           title: Overtime
           description: Set overtime thresholds and rules for shifts that should be excluded.
-          thresholds_band_title: Thresholds
-          thresholds_band_description: Hours above these counts in a week or day are paid as overtime.
+          standard_band_title: Standard (Wage Order 15)
+          standard_band_description: Daily, weekly, double-time, and seventh-day thresholds for employees on the standard overtime policy under California Wage Order 15.
+          personal_attendant_band_title: Personal attendant (Wage Order 15 / LAB 1454)
+          personal_attendant_band_description: Daily and weekly thresholds for employees on the personal attendant overtime policy under California Wage Order 15 and LAB 1454. Double-time and seventh-day premiums do not apply.
           weekly_label: Weekly threshold (hours)
-          weekly_description: Hours over this in a week are overtime
+          weekly_description: Hours over this in a week are overtime under the standard Wage Order 15 policy
           daily_label: Daily threshold (hours)
-          daily_description: Hours over this in a day are overtime
+          daily_description: Hours over this in a day are overtime under the standard Wage Order 15 policy
+          double_time_label: Daily double-time threshold (hours)
+          double_time_description: Hours over this in a day are double-time under the standard Wage Order 15 policy
+          seventh_day_double_time_label: Seventh-day double-time threshold (hours)
+          seventh_day_double_time_description: On the seventh consecutive day worked in a workweek, hours up to this are overtime and hours over this are double-time under the standard Wage Order 15 policy
+          workweek_start_label: Overtime workweek starts on
+          workweek_start_description: Weekly overtime and seventh-day premiums use this workweek, independent of pay period start
+          personal_attendant_daily_label: Daily threshold (hours)
+          personal_attendant_daily_description: Hours over this in a day are overtime under the personal attendant Wage Order 15 / LAB 1454 policy
+          personal_attendant_weekly_label: Weekly threshold (hours)
+          personal_attendant_weekly_description: Hours over this in a week are overtime under the personal attendant Wage Order 15 / LAB 1454 policy
         ihss:
           title: IHSS
           description: Co-employment and how IHSS hours are assigned for overtime and tracking.
@@ -56,10 +68,12 @@ en:
           co_employer_label: Treat IHSS as a co-employer
           co_employer_description: When on, all hours count toward overtime. When off, only non-IHSS hours count toward overtime.
           assignment_mode_label: How to assign IHSS hours
-          assignment_mode_description: Shift mode marks each shift in payroll. Period mode assigns hours once per employee and client for the pay period.
           assignment_mode_shift: Assign by shift
+          assignment_mode_shift_description: During payroll review, mark each shift that should count as IHSS. Those hours are counted against the client's authorized IHSS budget.
           assignment_mode_period: Assign by period
-          authorized_hours_note: Authorized hours stay on each client profile. Payroll shows IHSS hours used in the period next to that budget.
+          assignment_mode_period_description: For each pay period, enter one IHSS hour total per employee and client. Payroll uses that total instead of marking individual shifts.
+          authorized_hours_note: Monthly authorized hours stay on each client profile. Payroll spends them down across pay periods in the same calendar month.
+
         overtime_exemptions:
           title: Overtime exemptions
           description: Shifts that match these rules are excluded from overtime calculation.

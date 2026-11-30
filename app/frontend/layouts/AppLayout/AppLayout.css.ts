@@ -63,10 +63,6 @@ export const navbar = css`
 		transition: width 200ms ease, height 200ms ease;
 	}
 
-	#user-menu {
-		transition: width 200ms ease, height 200ms ease, min-width 200ms ease;
-	}
-
 	&.closed {
 		overflow-y: clip;
 
@@ -82,13 +78,15 @@ export const navbar = css`
 		.user-menu-trigger {
 			width: 1.5rem;
 			height: 1.5rem;
+			min-width: 1.5rem;
 			min-height: 1.5rem;
 		}
 
-		#user-menu {
+		.user-menu-trigger #site-logo {
 			width: 1.5rem;
 			height: 1.5rem;
 			min-width: 1.5rem;
+			min-height: 1.5rem;
 		}
 
 		.header-section {

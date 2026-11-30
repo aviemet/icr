@@ -1,0 +1,18 @@
+---
+en:
+  views:
+    shift_templates:
+      index:
+        title: Shift Templates
+        new: New Shift Template
+      new:
+        title: New Shift Template
+      edit:
+        title: Edit Shift Template
+      show:
+        title: Shift Template
+      form:
+        name: Name
+        client: Client
+        create: Create Shift Template
+        update: Update Shift Template

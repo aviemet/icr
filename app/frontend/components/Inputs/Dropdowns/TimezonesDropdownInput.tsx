@@ -24,7 +24,8 @@ export function TimezonesDropdown({
 		if(!data) return []
 
 		return Object.entries(data).map(([region, timezones]) => ({
-			group: region, items: timezones,
+			group: region,
+			items: timezones,
 		}))
 	}, [data])
 

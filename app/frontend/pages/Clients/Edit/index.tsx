@@ -16,7 +16,7 @@ const EditClient = ({ client, regional_center_options = [] }: EditClientProps) =
 	return (
 		<RecordFormPage
 			title={ title }
-			description="Update demographics, funding, and communication preferences."
+			description={ t("views.clients.edit.description") }
 			breadcrumbs={ [
 				{ title: t("views.clients.index.title"), href: Routes.clients() },
 				{ title: client.name, href: Routes.client(client.id) },

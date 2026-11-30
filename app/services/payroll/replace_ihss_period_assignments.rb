@@ -2,6 +2,20 @@
 
 module Payroll
   class ReplaceIhssPeriodAssignments
+    class AuthorizationExceeded < StandardError
+      attr_reader :client_id, :client_name, :month, :authorized_hours, :assigned_hours, :remaining_hours
+
+      def initialize(client:, month:, authorized_hours:, assigned_hours:, remaining_hours:)
+        @client_id = client.id
+        @client_name = client.full_name.presence || client.name || client.id.to_s
+        @month = month
+        @authorized_hours = authorized_hours
+        @assigned_hours = assigned_hours
+        @remaining_hours = remaining_hours
+        super("IHSS assignments exceed authorized hours for client #{@client_id} in #{month}")
+      end
+    end
+
     def self.call(period:, rows:)
       new(period: period, rows: rows).call
     end
@@ -15,35 +29,76 @@ module Payroll
       raise ArgumentError, "period finalized" if @period.finalized?
 
       ActiveRecord::Base.transaction do
-        keep_ids = []
-        @rows.each do |row|
-          employee_id = row[:employee_id].presence || row["employee_id"]
-          client_id = row[:client_id].presence || row["client_id"]
-          hours = row[:hours].presence || row["hours"]
-          next if employee_id.blank? || client_id.blank?
-
-          hours_value = hours.to_f
-          next if hours_value.negative?
-
-          assignment = Payroll::IhssPeriodAssignment.find_or_initialize_by(
-            pay_period_id: @period.id,
-            employee_id: employee_id,
-            client_id: client_id,
-          )
-          if hours_value.zero?
-            assignment.destroy! if assignment.persisted?
-            next
-          end
-
-          assignment.hours = hours_value
-          assignment.save!
-          keep_ids << assignment.id
+        proposed = proposed_rows
+        assigned_by_client = proposed.each_with_object(Hash.new(0.0)) do |row, hash|
+          hash[row[:client_id]] += row[:hours]
         end
 
-        Payroll::IhssPeriodAssignment
-          .where(pay_period_id: @period.id)
-          .where.not(id: keep_ids)
-          .find_each(&:destroy!)
+        Payroll::IhssPeriodAssignment.where(pay_period_id: @period.id).find_each(&:destroy!)
+        assert_authorized!(assigned_by_client)
+
+        proposed.each do |row|
+          Payroll::IhssPeriodAssignment.create!(
+            pay_period_id: @period.id,
+            employee_id: row[:employee_id],
+            client_id: row[:client_id],
+            hours: row[:hours],
+          )
+        end
+      end
+    end
+
+    private
+
+    def proposed_rows
+      @rows.filter_map do |row|
+        employee_id = row[:employee_id].presence || row["employee_id"]
+        client_id = row[:client_id].presence || row["client_id"]
+        hours = (row[:hours].presence || row["hours"]).to_f
+        next if employee_id.blank? || client_id.blank? || hours <= 0
+
+        { employee_id: employee_id, client_id: client_id.to_s, hours: hours }
+      end
+    end
+
+    def assert_authorized!(assigned_by_client)
+      return if assigned_by_client.empty?
+
+      months = ClientPeriodIhssHours.months_for(@period)
+      window = Hours::PeriodWindow.for(@period)
+      clients = Client.where(id: assigned_by_client.keys).index_by { |client| client.id.to_s }
+      ledger = IhssLedger.call(
+        client_ids: assigned_by_client.keys,
+        range_start: window.starts_at.beginning_of_month,
+        range_end: window.ends_at,
+      )
+
+      assigned_by_client.each do |client_id, assigned|
+        client = clients.fetch(client_id)
+        authorized = client.ihss_authorized_hours
+        if authorized.blank? || authorized.to_f <= 0
+          raise AuthorizationExceeded.new(
+            client: client,
+            month: months.first,
+            authorized_hours: 0.0,
+            assigned_hours: assigned,
+            remaining_hours: 0.0,
+          )
+        end
+
+        months.each do |month|
+          used_elsewhere = ledger.month_usage.dig(client_id, month, :used).to_f
+          remaining = authorized.to_f - used_elsewhere
+          next if assigned <= remaining
+
+          raise AuthorizationExceeded.new(
+            client: client,
+            month: month,
+            authorized_hours: authorized.to_f,
+            assigned_hours: assigned,
+            remaining_hours: [remaining, 0.0].max.round(2),
+          )
+        end
       end
     end
   end

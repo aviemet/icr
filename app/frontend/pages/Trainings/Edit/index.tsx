@@ -18,11 +18,11 @@ const EditTraining = ({ training, client_options = [] }: EditTrainingProps) => {
 	return (
 		<RecordFormPage
 			title={ title }
-			description="Update the catalog entry and client links."
+			description={ t("views.trainings.edit.description") }
 			breadcrumbs={ [
 				{ title: t("views.trainings.index.title"), href: Routes.trainings() },
 				{ title: training.name || t("views.trainings.show.title"), href: Routes.training(training.id) },
-				{ title: "Edit" },
+				{ title: t("views.trainings.edit.breadcrumb") },
 			] }
 			actions={ <TrainingAvailabilityButton training={ training } /> }
 		>
