@@ -108,8 +108,15 @@ export default [
 			"@stylistic/brace-style": ["error", "1tbs", {
 				allowSingleLine: true,
 			}],
-			"@stylistic/object-curly-spacing": ["error", "always", {
-				objectsInObjects: true,
+			"@stylistic/list-style": ["error", {
+				overrides: {
+					"()": "off",
+					"[]": "off",
+					"<>": "off",
+					"{}": {
+						singleLine: { spacing: "always" },
+					},
+				},
 			}],
 			"@stylistic/jsx-curly-spacing": ["error", {
 				when: "always",

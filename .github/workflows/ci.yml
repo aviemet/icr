@@ -57,6 +57,27 @@ jobs:
           commit_message: "chore: apply linter autofixes"
           commit_user_name: github-actions[bot]
           commit_user_email: github-actions[bot]@users.noreply.github.com
+          file_pattern: |
+            app/**
+            config/**
+            db/**
+            lib/**
+            spec/**
+            *.js
+            *.mjs
+            *.cjs
+            *.ts
+            *.tsx
+            *.jsx
+            *.rb
+            *.rake
+            *.yml
+            *.yaml
+            *.json
+            package.json
+            eslint.config.js
+            .rubocop.yml
+            .rubocop_todo.yml
 
       - name: Reject uncommitted autofixes
         if: github.event_name == 'push'
