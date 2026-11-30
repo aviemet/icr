@@ -20,11 +20,7 @@ interface EmployeeContactsProps {
 	employee: Schema.EmployeesShow
 }
 
-const RELATIONSHIP_OPTIONS = [
-	{ value: "emergency", label: "Emergency" },
-	{ value: "family", label: "Family" },
-	{ value: "other", label: "Other" },
-]
+const RELATIONSHIP_VALUES = ["emergency", "family", "other"] as const
 
 export function EmployeeContacts({ employee }: EmployeeContactsProps) {
 	const { t } = useTranslation()
@@ -33,6 +29,11 @@ export function EmployeeContacts({ employee }: EmployeeContactsProps) {
 	const phones = contact?.phones ?? []
 	const emails = contact?.emails ?? []
 	const addresses = contact?.addresses ?? []
+
+	const relationshipOptions = RELATIONSHIP_VALUES.map(value => ({
+		value,
+		label: t(`views.employees.show.contacts.relationships.${value}`),
+	}))
 
 	return (
 		<Stack gap="lg">
@@ -101,7 +102,7 @@ export function EmployeeContacts({ employee }: EmployeeContactsProps) {
 			<CollectionPanel
 				title={ t("views.employees.show.contacts.support_network") }
 				count={ employee.support_contacts.length }
-				emptyLabel="No support contacts."
+				emptyLabel={ t("views.employees.show.contacts.empty_support") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -127,18 +128,18 @@ export function EmployeeContacts({ employee }: EmployeeContactsProps) {
 							} }
 						>
 							<Stack gap="sm">
-								<TextInput name="support_contact.person.first_name" label="First Name" required />
-								<TextInput name="support_contact.person.last_name" label="Last Name" required />
+								<TextInput name="support_contact.person.first_name" label={ t("views.common.person.first_name") } required />
+								<TextInput name="support_contact.person.last_name" label={ t("views.common.person.last_name") } required />
 								<Select
 									name="support_contact.relationship"
-									label="Relationship"
-									options={ RELATIONSHIP_OPTIONS }
+									label={ t("views.common.status.relationship") }
+									options={ relationshipOptions }
 								/>
-								<NumberInput name="support_contact.priority" label="Priority" min={ 1 } />
-								<Checkbox name="support_contact.is_emergency" label="Emergency contact" />
-								<TextInput name="support_contact.person.contact.phones[0].number" label="Phone" />
-								<Textarea name="support_contact.notes" label="Notes" minRows={ 2 } />
-								<Submit>Add Support Contact</Submit>
+								<NumberInput name="support_contact.priority" label={ t("views.common.status.priority") } min={ 1 } />
+								<Checkbox name="support_contact.is_emergency" label={ t("views.employees.show.contacts.emergency_contact") } />
+								<TextInput name="support_contact.person.contact.phones[0].number" label={ t("views.common.contact.phone") } />
+								<Textarea name="support_contact.notes" label={ t("views.common.status.notes") } minRows={ 2 } />
+								<Submit>{ t("views.employees.show.contacts.add_support_contact") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>
@@ -153,7 +154,12 @@ export function EmployeeContacts({ employee }: EmployeeContactsProps) {
 							: supportContact.name }
 						meta={ (
 							<>
-								<span>{ supportContact.relationship } - priority { supportContact.priority }</span>
+								<span>
+									{ t("views.employees.show.contacts.priority_meta", {
+										relationship: supportContact.relationship,
+										priority: supportContact.priority,
+									}) }
+								</span>
 								{ supportContact.person?.contact?.phones?.map(phone => (
 									<PhoneFormatter key={ phone.id }>{ phone.number }</PhoneFormatter>
 								)) }

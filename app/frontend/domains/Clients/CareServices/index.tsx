@@ -18,7 +18,11 @@ interface ClientCareServicesProps {
 	client: Schema.ClientsShow
 }
 
-function dateRange(starts: string | Date | null | undefined, ends: string | Date | null | undefined, currentLabel: string) {
+function dateRange(
+	starts: string | Date | null | undefined,
+	ends: string | Date | null | undefined,
+	currentLabel: string,
+) {
 	return (
 		<span>
 			{ starts ? <DateTimeFormatter>{ starts }</DateTimeFormatter> : "-" }
@@ -36,6 +40,7 @@ function startsAtMeta(starts: string | Date | null | undefined) {
 export function ClientCareServices({ client }: ClientCareServicesProps) {
 	const { t } = useTranslation()
 	const canUpdate = useRecordCanUpdate()
+	const currentLabel = t("views.clients.show.care.current")
 
 	return (
 		<Stack gap="lg">
@@ -48,7 +53,7 @@ export function ClientCareServices({ client }: ClientCareServicesProps) {
 			<CollectionPanel
 				title={ t("views.clients.show.care.managers") }
 				count={ client.clients_managers.length }
-				emptyLabel="No managers assigned."
+				emptyLabel={ t("views.clients.show.care.empty_managers") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -66,10 +71,20 @@ export function ClientCareServices({ client }: ClientCareServicesProps) {
 							} }
 						>
 							<Stack gap="sm">
-								<TextInput name="clients_manager.manager_id" label="Manager Employee ID" required />
-								<DateInput name="clients_manager.starts_at" label="Starts" />
-								<DateInput name="clients_manager.ends_at" label="Ends" />
-								<Submit>Assign Manager</Submit>
+								<TextInput
+									name="clients_manager.manager_id"
+									label={ t("views.clients.show.care.manager_employee_id") }
+									required
+								/>
+								<DateInput
+									name="clients_manager.starts_at"
+									label={ t("views.common.dates.starts") }
+								/>
+								<DateInput
+									name="clients_manager.ends_at"
+									label={ t("views.common.dates.ends") }
+								/>
+								<Submit>{ t("views.clients.show.care.add_manager") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>
@@ -79,7 +94,7 @@ export function ClientCareServices({ client }: ClientCareServicesProps) {
 					<RecordRow
 						key={ assignment.id }
 						title={ assignment.manager.person.name }
-						meta={ dateRange(assignment.starts_at, assignment.ends_at, "Current") }
+						meta={ dateRange(assignment.starts_at, assignment.ends_at, currentLabel) }
 						actions={ canUpdate
 							? (
 								<DeleteButton
@@ -95,7 +110,7 @@ export function ClientCareServices({ client }: ClientCareServicesProps) {
 			<CollectionPanel
 				title={ t("views.clients.show.care.attendants") }
 				count={ client.clients_attendants.length }
-				emptyLabel="No attendants assigned."
+				emptyLabel={ t("views.clients.show.care.empty_attendants") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -112,9 +127,16 @@ export function ClientCareServices({ client }: ClientCareServicesProps) {
 							} }
 						>
 							<Stack gap="sm">
-								<TextInput name="clients_attendant.attendant_id" label="Attendant Employee ID" required />
-								<DateInput name="clients_attendant.starts_at" label="Starts" />
-								<Submit>Assign Attendant</Submit>
+								<TextInput
+									name="clients_attendant.attendant_id"
+									label={ t("views.clients.show.care.attendant_employee_id") }
+									required
+								/>
+								<DateInput
+									name="clients_attendant.starts_at"
+									label={ t("views.common.dates.starts") }
+								/>
+								<Submit>{ t("views.clients.show.care.add_attendant") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>
@@ -140,7 +162,7 @@ export function ClientCareServices({ client }: ClientCareServicesProps) {
 			<CollectionPanel
 				title={ t("views.clients.show.care.enrollments") }
 				count={ client.enrollments.length }
-				emptyLabel="No enrollments."
+				emptyLabel={ t("views.clients.show.care.empty_enrollments") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -159,11 +181,26 @@ export function ClientCareServices({ client }: ClientCareServicesProps) {
 							} }
 						>
 							<Stack gap="sm">
-								<TextInput name="enrollment.vendor_id" label="Vendor ID" required />
-								<DateInput name="enrollment.starts_on" label="Starts" required />
-								<DateInput name="enrollment.ends_on" label="Ends" />
-								<Textarea name="enrollment.notes" label="Notes" minRows={ 2 } />
-								<Submit>Add Enrollment</Submit>
+								<TextInput
+									name="enrollment.vendor_id"
+									label={ t("views.clients.show.care.vendor_id") }
+									required
+								/>
+								<DateInput
+									name="enrollment.starts_on"
+									label={ t("views.common.dates.starts") }
+									required
+								/>
+								<DateInput
+									name="enrollment.ends_on"
+									label={ t("views.common.dates.ends") }
+								/>
+								<Textarea
+									name="enrollment.notes"
+									label={ t("views.common.status.notes") }
+									minRows={ 2 }
+								/>
+								<Submit>{ t("views.clients.show.care.add_enrollment") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>
@@ -173,7 +210,7 @@ export function ClientCareServices({ client }: ClientCareServicesProps) {
 					<RecordRow
 						key={ enrollment.id }
 						title={ enrollment.vendor.name }
-						meta={ dateRange(enrollment.starts_on, enrollment.ends_on, "Current") }
+						meta={ dateRange(enrollment.starts_on, enrollment.ends_on, currentLabel) }
 						actions={ canUpdate
 							? (
 								<DeleteButton

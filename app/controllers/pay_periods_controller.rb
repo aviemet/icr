@@ -1,7 +1,7 @@
 class PayPeriodsController < ApplicationController
   include Searchable
 
-  expose :pay_period
+  expose :pay_period, id: -> { params[:slug] }, find_by: :slug
   expose :employees, -> {
     search(
       Employee.includes_associated
@@ -35,7 +35,7 @@ class PayPeriodsController < ApplicationController
     }
   end
 
-  # @route GET /payroll/periods/:id (period)
+  # @route GET /payroll/periods/:slug (period)
   def show
     authorize pay_period
     unless employee_combined_access?
@@ -76,7 +76,7 @@ class PayPeriodsController < ApplicationController
     }
   end
 
-  # @route GET /payroll/periods/:id/clients (clients_period)
+  # @route GET /payroll/periods/:slug/clients (clients_period)
   def clients
     authorize pay_period, :show?
     pay_period.sync_shifts! unless pay_period.finalized?
@@ -86,7 +86,7 @@ class PayPeriodsController < ApplicationController
     summary_service = Payroll::PeriodSummary.new(pay_period, employee_ids: period_employee_ids(pay_period))
     summary = summary_service.call
     queue = Payroll::ClientPeriodQueue.call(period: pay_period, client_ids: client_ids)
-    ihss_hours_by_client = Payroll::ClientPeriodIhssHours.call(pay_period: pay_period, client_ids: client_ids)
+    ihss = Payroll::ClientPeriodIhssHours.with_month_usage(pay_period: pay_period, client_ids: client_ids)
 
     render inertia: "PayPeriods/Clients", props: {
       pay_period: -> { pay_period.render },
@@ -100,30 +100,16 @@ class PayPeriodsController < ApplicationController
       pending_shift_count_by_client: -> { queue[:pending_shift_count_by_client] },
       reviewed_shift_count_by_client: -> { queue[:reviewed_shift_count_by_client] },
       total_shift_count_by_client: -> { queue[:total_shift_count_by_client] },
-      ihss_hours_by_client: -> { ihss_hours_by_client },
+      ihss_hours_by_client: -> { ihss.hours_by_client },
+      ihss_month_usage: -> { ihss.month_usage },
       ihss_assignment_mode: -> { Setting.ihss_assignment_mode },
     }
   end
 
-  # @route GET /payroll/periods/:id/clients/:client_id (client_period)
+  # @route GET /payroll/periods/:slug/clients/:client_slug (client_period)
   def client
     authorize pay_period, :show?
-    pay_period.sync_shifts! unless pay_period.finalized?
-
-    scoped_clients = Payroll::ClientScopeForUser.call(user: current_user, period: pay_period)
-    client_record = scoped_clients.find(params.expect(:client_id))
-    shifts_list = Payroll::ClientPeriodQueue.shifts_for_client(period: pay_period, client_id: client_record.id)
-    last_editors = Payroll::ShiftLastEditors.call(shifts_list)
-    shifts_list.each do |shift|
-      shift.instance_variable_set(:@_last_editor, last_editors[shift.calendar_event_id.to_s])
-    end
-    shift_exception_reasons = Payroll::ShiftExceptions.call(shifts_list)[:reasons_by_shift_id]
-    employee_ids = shifts_list.map(&:employee_id).compact.uniq
-    employees_list = Employee.where(id: employee_ids).includes(:person).to_a
-    hours_by_employee = Payroll::EmployeePeriodHours.call(pay_period, employee_ids)
-    shift_ot_hours = hours_by_employee.each_with_object({}) do |(_employee_id, hours_data), hash|
-      hash.merge!(hours_data[:shift_ot_hours] || {})
-    end
+    pay_period.sync_shifts! unless pay_period.finalized? || inertia_partial_data_request?
 
     render inertia: "PayPeriods/Client", props: {
       pay_period: -> { pay_period.render },
@@ -131,30 +117,23 @@ class PayPeriodsController < ApplicationController
       finalized: -> { pay_period.finalized? },
       can_facilitator_approve: -> { !pay_period.finalized? && facilitator_approve_access? },
       can_view_employees: -> { employee_combined_access? },
-      period_client: -> { client_record.render(:persisted) },
-      period_employees: -> {
-        employees_list
-          .map { |employee|
-            {
-              id: employee.id.to_s,
-              name: employee.full_name.presence || employee.name || "-",
-              slug: employee.slug,
-            }
-          }
-          .sort_by { |row| row[:name].to_s.downcase }
+      period_client: -> { client_review_client.render(:persisted) },
+      period_employees: -> { client_review_employees_payload },
+      shifts: -> { client_review_shifts.map { |row| row.render(:review) } },
+      shift_exception_reasons: -> {
+        Payroll::ShiftExceptions.call(client_review_shifts)[:reasons_by_shift_id]
       },
-      shifts: -> { shifts_list.map { |row| row.render(:review) } },
-      shift_exception_reasons: -> { shift_exception_reasons },
-      shift_ot_hours: -> { shift_ot_hours.transform_keys(&:to_s) },
-      ihss_hours_used: -> {
-        Payroll::ClientPeriodIhssHours.call(pay_period: pay_period, client_ids: [client_record.id])[client_record.id.to_s] || 0.0
-      },
+      shift_ot_hours: -> { client_review_shift_maps[:ot] },
+      shift_double_time_hours: -> { client_review_shift_maps[:double_time] },
+      ihss_hours_used: -> { client_review_ihss[:hours_by_client][client_review_client.id.to_s] || 0.0 },
+      ihss_month_usage: -> { client_review_ihss[:month_usage] },
+      ihss_applied_hours_by_occurrence: -> { client_review_ihss_applied },
       ihss_assignment_mode: -> { Setting.ihss_assignment_mode },
       can_edit_ihss: -> { !pay_period.finalized? && employee_combined_access? },
     }
   end
 
-  # @route GET /payroll/periods/:id/ihss (ihss_period)
+  # @route GET /payroll/periods/:slug/ihss (ihss_period)
   def ihss
     authorize pay_period, :update?
 
@@ -170,11 +149,14 @@ class PayPeriodsController < ApplicationController
       period_dates: -> { [pay_period.starts_at, pay_period.ends_at].map { |date| date.strftime("%FT%T%:z") } },
       finalized: -> { pay_period.finalized? },
       assignment_rows: -> { board[:assignment_rows] },
+      month_usage: -> { board[:month_usage] },
+      period_hours_by_client: -> { board[:period_hours_by_client] },
+      months: -> { board[:months] },
     }
   end
 
-  # @route PUT /payroll/periods/:id/ihss (ihss_period)
-  # @route PATCH /payroll/periods/:id/ihss (ihss_period)
+  # @route PUT /payroll/periods/:slug/ihss (ihss_period)
+  # @route PATCH /payroll/periods/:slug/ihss (ihss_period)
   def update_ihss
     authorize pay_period, :update?
 
@@ -191,9 +173,18 @@ class PayPeriodsController < ApplicationController
     rows = params.permit(assignments: [:employee_id, :client_id, :hours]).fetch(:assignments, [])
     Payroll::ReplaceIhssPeriodAssignments.call(period: pay_period, rows: rows)
     redirect_to ihss_period_path(pay_period), notice: t("pay_periods.ihss_assignments_updated")
+  rescue Payroll::ReplaceIhssPeriodAssignments::AuthorizationExceeded => e
+    redirect_to ihss_period_path(pay_period), alert: t(
+      "pay_periods.ihss_authorization_exceeded",
+      authorized: e.authorized_hours,
+      assigned: e.assigned_hours,
+      remaining: e.remaining_hours,
+      client: e.client_name,
+      month: e.month,
+    )
   end
 
-  # @route POST /payroll/periods/:id/finalize (finalize_period)
+  # @route POST /payroll/periods/:slug/finalize (finalize_period)
   def finalize
     authorize pay_period, :finalize?
     period_end = pay_period.ends_at.to_date
@@ -212,7 +203,7 @@ class PayPeriodsController < ApplicationController
     redirect_to period_path(pay_period), notice: t("pay_periods.finalized")
   end
 
-  # @route GET /payroll/periods/:id/export (export_period)
+  # @route GET /payroll/periods/:slug/export (export_period)
   def export
     authorize pay_period, :export?
 
@@ -228,7 +219,7 @@ class PayPeriodsController < ApplicationController
     send_data csv, filename: filename, type: "text/csv; charset=utf-8", disposition: "attachment"
   end
 
-  # @route POST /payroll/periods/:id/adjustments (adjustments_period)
+  # @route POST /payroll/periods/:slug/adjustments (adjustments_period)
   def create_adjustment
     authorize pay_period, :create_adjustment?
 
@@ -263,6 +254,77 @@ class PayPeriodsController < ApplicationController
   end
 
   private
+
+  def client_review_client
+    @client_review_client ||= Payroll::ClientScopeForUser
+      .call(user: current_user, period: pay_period)
+      .find_by!(slug: params.expect(:client_slug))
+  end
+
+  def client_review_shifts
+    @client_review_shifts ||= begin
+      shifts_list = Payroll::ClientPeriodQueue.shifts_for_client(
+        period: pay_period,
+        client_id: client_review_client.id,
+      )
+      last_editors = Payroll::ShiftLastEditors.call(shifts_list)
+      shifts_list.each do |shift|
+        shift.instance_variable_set(:@_last_editor, last_editors[shift.calendar_event_id.to_s])
+      end
+      shifts_list
+    end
+  end
+
+  def client_review_employees_payload
+    employee_ids = client_review_shifts.map(&:employee_id).compact.uniq
+    Employee.where(id: employee_ids).includes(:person).map { |employee|
+      {
+        id: employee.id.to_s,
+        name: employee.full_name.presence || employee.name || "-",
+        slug: employee.slug,
+      }
+    }.sort_by { |row| row[:name].to_s.downcase }
+  end
+
+  def client_review_shift_maps
+    @client_review_shift_maps ||= begin
+      employee_ids = client_review_shifts.map(&:employee_id).compact.uniq
+      hours_by_employee = Payroll::EmployeePeriodHours.call(pay_period, employee_ids)
+      ot = {}
+      double_time = {}
+      hours_by_employee.each_value do |hours_data|
+        ot.merge!(hours_data[:shift_ot_hours] || {})
+        double_time.merge!(hours_data[:shift_double_time_hours] || {})
+      end
+      {
+        ot: ot.transform_keys(&:to_s),
+        double_time: double_time.transform_keys(&:to_s),
+      }
+    end
+  end
+
+  def client_review_ihss
+    @client_review_ihss ||= begin
+      result = Payroll::ClientPeriodIhssHours.with_month_usage(
+        pay_period: pay_period,
+        client_ids: [client_review_client.id],
+      )
+      { hours_by_client: result.hours_by_client, month_usage: result.month_usage }
+    end
+  end
+
+  def client_review_ihss_applied
+    window = Payroll::Hours::PeriodWindow.for(pay_period)
+    ledger = Payroll::IhssLedger.call(
+      client_ids: [client_review_client.id],
+      range_start: window.starts_at,
+      range_end: window.ends_at,
+    )
+    ledger.allocations.each_with_object({}) do |(interval_id, allocations), hash|
+      hours = allocations.sum { |allocation| allocation.hours_within(window.starts_at, window.ends_at) }
+      hash[interval_id] = hours.round(2) if hours.positive?
+    end
+  end
 
   def period_employee_ids(period)
     PayPeriod.shifts_overlapping_period(period).assigned.distinct.pluck(:employee_id)

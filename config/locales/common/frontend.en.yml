@@ -1,0 +1,94 @@
+---
+en:
+  views:
+    common:
+      person:
+        first_name: First Name
+        middle_name: Middle Name
+        last_name: Last Name
+        nick_name: Nickname
+        dob: Date of Birth
+      contact:
+        phones: Phone Numbers
+        emails: Emails
+        addresses: Addresses
+        phone: Phone
+        email: Email
+        number: Number
+        label: Label
+        category: Category
+        address: Address
+        address_2: Address line 2
+        city: City
+        region: State / Region
+        postal: Postal code
+        notes: Notes
+      actions:
+        save: Save
+        saving: Saving...
+        create: Create
+        update: Update
+        edit: Edit
+        delete: Delete
+        cancel: Cancel
+        add: Add
+        reset: Reset
+        search: Search
+        columns: Columns
+        clear: Clear
+        random: Random
+      language:
+        preferred: Preferred Language
+        other: Other Language
+        communication_notes: Communication Notes
+      dates:
+        starts: Starts
+        ends: Ends
+        start_date: Start Date
+        end_date: End Date
+        start_time: Start time
+        end_time: End time
+        current: Current
+      status:
+        active: Active
+        inactive: Inactive
+        status: Status
+        name: Name
+        description: Description
+        notes: Notes
+        type: Type
+        priority: Priority
+        relationship: Relationship
+      table:
+        rows_per_page: rows per page
+        toggle_columns: Toggle columns
+        clear_date_range: Clear date range
+        add_item: Add item
+      layout:
+        user_menu: User Menu
+        section: Section
+        sign_in: Sign In
+        toggle_color_scheme: Toggle color scheme
+      sidebar:
+        dashboard: Dashboard
+        clients: Clients
+        households: Households
+        employees: Employees
+        applicants: Applicants
+        training: Training
+        caseloads: Caseloads
+        payroll: Payroll
+        reports: Reports
+        report_queue: Report queue
+        vendors: Vendors
+        doctors: Doctors
+        settings: Settings
+      dev_acts_as:
+        title: Act as user
+        aria_label: Dev acts as
+        stop: Stop
+        stop_acting_as: Stop acting as
+        acting_as: Acting as %{name}
+        signed_in_as: Signed in as %{name}
+        act_as: Act as
+        user: User

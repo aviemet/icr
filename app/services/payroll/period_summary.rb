@@ -40,6 +40,7 @@ module Payroll
     def archive_row
       summary.slice(*ARCHIVE_KEYS).merge(
         id: @pay_period.id.to_s,
+        slug: @pay_period.slug,
         starts_at: @pay_period.starts_at.iso8601,
         ends_at: @pay_period.ends_at.iso8601,
         finalized_at: @pay_period.finalized_at&.iso8601,
@@ -64,12 +65,15 @@ module Payroll
         .count
       total_count = @employee_ids.size
       hours = EmployeePeriodHours.call(@pay_period, @employee_ids)
-      overtime_hours = hours.values.sum { |row| row[:ot_hours].to_f }
+      overtime_hours = hours.values.sum { |row|
+        row[:ot_hours].to_f + row[:double_time_hours].to_f
+      }
       period_end = @pay_period.ends_at.to_date
       due_date = Period.payroll_due_date(period_end)
 
       {
         pay_period_id: @pay_period.id.to_s,
+        pay_period_slug: @pay_period.slug,
         starts_at: @pay_period.starts_at.iso8601,
         ends_at: @pay_period.ends_at.iso8601,
         payroll_due_date: due_date.strftime("%FT%T%:z"),
@@ -87,9 +91,12 @@ module Payroll
     end
 
     def facilitator_pending_shift_count
-      PayPeriod.shifts_overlapping_period(@pay_period)
-        .where(employee_id: @employee_ids, facilitator_approved_at: nil)
-        .count
+      shifts = PayPeriod.shifts_overlapping_period(@pay_period)
+        .where(employee_id: @employee_ids)
+        .includes(calendar_event: [:recurring_patterns, :event_exceptions])
+        .to_a
+
+      @pay_period.shift_occurrences(shifts).count { |occurrence| occurrence.facilitator_approved_at.blank? }
     end
 
     def exception_counts

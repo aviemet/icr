@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Box, Button, Link } from "@/components"
 import { PlusIcon } from "@/components/Icons"
 import { JobTitleTable } from "@/domains/Settings/JobTitles/Table"
@@ -10,18 +12,20 @@ interface JobTitleIndexProps {
 }
 
 const JobTitlesIndex = ({ job_titles }: JobTitleIndexProps) => {
+	const { t } = useTranslation()
+
 	return (
 		<Box>
 			<SettingsPageHeader
-				title="Job Titles"
-				description="Roles used when assigning employees and permissions."
+				title={ t("views.settings.job_titles.title") }
+				description={ t("views.settings.job_titles.description") }
 				actions={
 					<Button
 						component={ Link }
 						href={ Routes.newSettingsJobTitle() }
 						leftSection={ <PlusIcon size={ 16 } /> }
 					>
-						New Job Title
+						{ t("views.settings.job_titles.new") }
 					</Button>
 				}
 			/>

@@ -72,6 +72,7 @@ function buildClient(overrides: Partial<Schema.ClientsShow> = {}): Schema.Client
 			},
 		],
 		color_mappings: {},
+		compliance_form_submissions: [],
 		created_at: new Date("2024-01-01"),
 		current_attendants: [],
 		current_manager: null as unknown as Schema.EmployeesPersisted,
@@ -87,6 +88,7 @@ function buildClient(overrides: Partial<Schema.ClientsShow> = {}): Schema.Client
 		incident_reports: [],
 		incident_reports_count: 0,
 		life_detail: null as unknown as Schema.ClientLifeDetailsPersisted,
+		links: [],
 		prescriptions: [],
 		support_contacts: [],
 		updated_at: new Date("2024-01-01"),
@@ -121,18 +123,17 @@ describe("ClientTrainings", () => {
 		})
 	})
 
-	it("renders associated trainings and required state", () => {
+	it("renders associated training data", () => {
 		renderClientTrainings()
 
 		expect(screen.getByText("Client-Specific Safety")).toBeTruthy()
-		expect(screen.getByText("views.clients.show.trainings.required_yes")).toBeTruthy()
 		expect(screen.getByText("45 min")).toBeTruthy()
 	})
 
 	it("hides New Training when create permission is false", () => {
 		renderClientTrainings()
 
-		expect(screen.queryByText("views.clients.show.trainings.new")).toBeNull()
+		expect(screen.queryByRole("link", { name: "views.clients.show.trainings.new" })).toBeNull()
 	})
 
 	it("shows New Training with client_ids prefill when create permission is true", () => {
@@ -140,9 +141,8 @@ describe("ClientTrainings", () => {
 		const client = buildClient()
 		renderClientTrainings(client)
 
-		const link = screen.getByText("views.clients.show.trainings.new").closest("a")
-		expect(link).toBeTruthy()
-		expect(link?.getAttribute("href")).toContain(client.id)
-		expect(link?.getAttribute("href")).toContain("client_ids")
+		const link = screen.getByRole("link", { name: "views.clients.show.trainings.new" })
+		expect(link).toHaveAttribute("href", expect.stringContaining(client.id))
+		expect(link).toHaveAttribute("href", expect.stringContaining("client_ids"))
 	})
 })

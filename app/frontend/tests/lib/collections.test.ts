@@ -48,6 +48,13 @@ describe("exclude", () => {
 	it("omits a nested path", () => {
 		const obj = { user: { name: "Ada", role: "admin" } }
 		expect(exclude(obj, "user.name")).toEqual({ user: { role: "admin" } })
+		expect(obj).toEqual({ user: { name: "Ada", role: "admin" } })
+	})
+
+	it("keeps retained values by reference", () => {
+		const element = { type: "svg", props: { size: 16 } }
+		const result = exclude({ leftSection: element, style: {} }, "style")
+		expect(result?.leftSection).toBe(element)
 	})
 })
 
@@ -145,6 +152,16 @@ describe("flattenToPaths", () => {
 		})).toEqual([
 			["phones.0.number", "555-0100"],
 			["phones.1.number", "555-0199"],
+		])
+	})
+
+	it("keeps Money values as a single field value", () => {
+		expect(flattenToPaths({
+			offer: {
+				rate: { amount: 22.5, cents: 2250, currency_iso: "USD" },
+			},
+		})).toEqual([
+			["offer.rate", { amount: 22.5, cents: 2250, currency_iso: "USD" }],
 		])
 	})
 })

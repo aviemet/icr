@@ -36,7 +36,7 @@ export function DueDate() {
 
 	return (
 		<>
-			<Grid.Col span={ { xs: 12, sm: 6 } }>
+			<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 				<Select
 					name="settings.payroll_due_date_rule_type"
 					label={ t("views.settings.payroll.schedule.due_rule_label") }
@@ -45,7 +45,7 @@ export function DueDate() {
 			</Grid.Col>
 
 			{ ruleType === "days_after_period_end" && (
-				<Grid.Col span={ { xs: 12, sm: 6 } }>
+				<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 					<NumberInput
 						name="settings.payroll_due_date_days"
 						label={ t("views.settings.payroll.schedule.due_days_label") }
@@ -56,7 +56,7 @@ export function DueDate() {
 			) }
 
 			{ ruleType === "day_of_week_after_period_end" && (
-				<Grid.Col span={ { xs: 12, sm: 6 } }>
+				<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 					<Select
 						name="settings.payroll_due_date_day_of_week"
 						label={ t("views.settings.payroll.schedule.due_weekday_label") }
@@ -66,7 +66,7 @@ export function DueDate() {
 			) }
 
 			{ ruleType === "day_of_month" && (
-				<Grid.Col span={ { xs: 12, sm: 6 } }>
+				<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 					<Select
 						name="settings.payroll_due_date_day_of_month"
 						label={ t("views.settings.payroll.schedule.due_day_of_month_label") }

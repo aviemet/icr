@@ -26,6 +26,7 @@ function buildCompany(overrides: Partial<Schema.CompaniesShow> = {}): Schema.Com
 	return {
 		id: "company-1",
 		name: "ICR SLS",
+		regional_center_id: undefined,
 		contact: {
 			id: "contact-1",
 			addresses: [],
@@ -64,13 +65,35 @@ describe("CompanyForm", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("No addresses yet.")).toBeInTheDocument()
-		expect(screen.getByText("No phone numbers yet.")).toBeInTheDocument()
-
 		await user.click(screen.getByRole("button", { name: "Add address" }))
 		const dialog = await screen.findByRole("dialog")
 		expect(dialog).toBeInTheDocument()
 		expect(dialog).toHaveTextContent("Address")
 		expect(dialog).toHaveTextContent("Add")
 	})
+
+	it("shows street and city next to regional center names", async () => {
+		const user = userEvent.setup()
+
+		render(
+			<MantineProvider theme={ theme }>
+				<CompanyForm
+					company={ buildCompany() }
+					regionalCenterOptions={ [{
+						id: "rc-1",
+						code: "nrc",
+						name: "North Regional Center",
+						street: "100 Main Street",
+						city: "Oakland",
+						created_at: new Date("2024-01-01"),
+						updated_at: new Date("2024-01-01"),
+					}] }
+				/>
+			</MantineProvider>,
+		)
+
+		await user.click(screen.getByLabelText("Regional Center"))
+		expect(await screen.findByText("100 Main Street, Oakland")).toBeTruthy()
+	})
+
 })

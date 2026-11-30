@@ -18,6 +18,7 @@ declare global {
       is_recurring: boolean
       master_id: string
       name?: string
+      notes?: string
       occurrence_starts_at: Date
       parent_id?: string
       recurring_patterns: CalendarRecurringPattern[]

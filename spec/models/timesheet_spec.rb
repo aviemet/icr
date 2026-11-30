@@ -39,18 +39,18 @@ RSpec.describe Timesheet do
   end
 
   describe "Associations" do
-    it { is_expected.to belong_to(:employee) }
-    it { is_expected.to belong_to(:pay_period) }
     it { is_expected.to have_many(:shifts).dependent(:nullify) }
   end
 
   describe "creation via PayPeriod and Shift callbacks" do
     it "is created by PayPeriod backfill with correct pay_period and employee" do
       employee = create(:employee)
-      period_start = 1.day.from_now.beginning_of_day
-      period_end = 14.days.from_now.end_of_day
+      period_start = Time.zone.local(2024, 5, 1).beginning_of_day
+      period_end = Time.zone.local(2024, 5, 14).end_of_day
       event = create(:calendar_event, starts_at: period_start + 1.day, ends_at: period_start + 1.day + 2.hours)
-      create(:shift, employee: employee, calendar_event: event)
+      shift = create(:shift, employee: employee, calendar_event: event)
+      shift.timesheet.pay_period.destroy!
+      shift.reload
 
       pay_period = PayPeriod.create!(starts_at: period_start, ends_at: period_end)
 

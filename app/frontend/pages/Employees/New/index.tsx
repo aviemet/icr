@@ -15,7 +15,7 @@ const NewEmployee = ({ ...data }: INewEmployeeProps) => {
 	return (
 		<RecordFormPage
 			title={ title }
-			description="Add personal details to start employee onboarding."
+			description={ t("views.employees.new.description") }
 			breadcrumbs={ [
 				{ title: t("views.employees.index.title"), href: Routes.employees() },
 				{ title },

@@ -2,7 +2,7 @@ import { router } from "@inertiajs/react"
 import { useModals } from "@mantine/modals"
 import { useTranslation } from "react-i18next"
 
-import { Avatar, Badge, Button, Group, Link, Stack, Table, type TableColumn, Text } from "@/components"
+import { Avatar, Badge, Button, Group, Link, Presence, Stack, DataTable, type TableColumn, Text } from "@/components"
 import { finalApproveWithWarning } from "@/domains/PayPeriods/finalApproveWithWarning"
 import { payrollApprovalStatus } from "@/domains/PayPeriods/payrollFilters"
 import { formatter, Routes } from "@/lib"
@@ -10,8 +10,12 @@ import { formatter, Routes } from "@/lib"
 interface EmployeeHoursMap {
 	regular_hours?: number
 	ot_hours?: number
+	double_time_hours?: number
 	ihss_hours?: number
 	company_hours?: number
+	pto_hours?: number
+	sick_hours?: number
+	holiday_hours?: number
 }
 
 interface EmployeeExceptionsMap {
@@ -25,7 +29,7 @@ interface UnreviewedShiftRow {
 }
 
 interface EmployeesTableProps {
-	payPeriodId: string
+	payPeriodSlug: string
 	employees: Schema.EmployeesPersisted[]
 	employee_hours: Record<string, EmployeeHoursMap>
 	canApprove: boolean
@@ -38,7 +42,7 @@ interface EmployeesTableProps {
 }
 
 export function EmployeesTable({
-	payPeriodId,
+	payPeriodSlug,
 	employees,
 	employee_hours,
 	canApprove,
@@ -51,13 +55,15 @@ export function EmployeesTable({
 }: EmployeesTableProps) {
 	const { t } = useTranslation()
 	const modals = useModals()
-	const noValue = t("views.timesheets.index.no_value")
+	const formatHours = (hours: number | undefined) => (
+		<Presence>
+			{ typeof hours === "number" ? formatter.number.decimal(hours, 2) : null }
+		</Presence>
+	)
 
-	const formatHours = (hours: number | undefined) =>
-		typeof hours === "number" ? formatter.number.decimal(hours, 2) : noValue
-
-	const formatExceptionCount = (count: number | undefined) =>
-		typeof count === "number" && count > 0 ? String(count) : noValue
+	const formatExceptionCount = (count: number | undefined) => (
+		<Presence>{ typeof count === "number" && count > 0 ? count : null }</Presence>
+	)
 
 	const columns: TableColumn<Schema.EmployeesPersisted>[] = [
 		{
@@ -65,7 +71,7 @@ export function EmployeesTable({
 			title: t("views.timesheets.index.employees.employee"),
 			sortable: false,
 			render: (employee) => (
-				<Link href={ Routes.periodEmployeeReview(payPeriodId, employee.id) }>
+				<Link href={ Routes.periodEmployeeReview(payPeriodSlug, employee.slug) }>
 					<Group gap="sm" wrap="nowrap" style={ { display: "inline-flex" } }>
 						<Avatar
 							src={ undefined }
@@ -93,6 +99,12 @@ export function EmployeesTable({
 			render: (employee) => formatHours(employee_hours[employee.id]?.ot_hours),
 		},
 		{
+			accessor: "double_time_hours",
+			title: t("views.timesheets.employee_review.footer_double_time"),
+			sortable: false,
+			render: (employee) => formatHours(employee_hours[employee.id]?.double_time_hours),
+		},
+		{
 			accessor: "ihss_hours",
 			title: t("views.timesheets.index.employees.ihss_hours"),
 			sortable: false,
@@ -105,10 +117,22 @@ export function EmployeesTable({
 			render: (employee) => formatHours(employee_hours[employee.id]?.company_hours),
 		},
 		{
-			accessor: "pto_sick",
-			title: t("views.timesheets.index.employees.pto_sick"),
+			accessor: "pto_hours",
+			title: t("views.timesheets.index.employees.pto_hours"),
 			sortable: false,
-			render: () => noValue,
+			render: (employee) => formatHours(employee_hours[employee.id]?.pto_hours),
+		},
+		{
+			accessor: "sick_hours",
+			title: t("views.timesheets.index.employees.sick_hours"),
+			sortable: false,
+			render: (employee) => formatHours(employee_hours[employee.id]?.sick_hours),
+		},
+		{
+			accessor: "holiday_hours",
+			title: t("views.timesheets.index.employees.holiday_hours"),
+			sortable: false,
+			render: (employee) => formatHours(employee_hours[employee.id]?.holiday_hours),
 		},
 		{
 			accessor: "exceptions",
@@ -123,7 +147,7 @@ export function EmployeesTable({
 			render: (employee) => {
 				const total = facilitatorShiftCountByEmployee[employee.id] ?? 0
 				const reviewed = facilitatorReviewedShiftCountByEmployee[employee.id] ?? 0
-				if(total === 0) return noValue
+				if(total === 0) return <Presence>{ null }</Presence>
 
 				return (
 					<Text size="sm">
@@ -163,7 +187,7 @@ export function EmployeesTable({
 					<Group gap="xs" wrap="nowrap">
 						<Link
 							as="button"
-							href={ Routes.periodEmployeeReview(payPeriodId, employee.id) }
+							href={ Routes.periodEmployeeReview(payPeriodSlug, employee.slug) }
 							buttonProps={ { variant: "light", size: "xs" } }
 						>
 							{ t("views.timesheets.index.employees.review") }
@@ -185,10 +209,10 @@ export function EmployeesTable({
 											{ shifts.map(shift => (
 												<Text key={ shift.id } size="sm" c="dimmed">
 													{ t("views.pay_periods.show.unreviewed_shift_line", {
-														client: shift.client_names.join(", ") || noValue,
+														client: shift.client_names.join(", ") || "-",
 														when: shift.starts_at
 															? formatter.datetime.dateShort(shift.starts_at)
-															: noValue,
+															: "-",
 													}) }
 												</Text>
 											)) }
@@ -215,7 +239,7 @@ export function EmployeesTable({
 	]
 
 	return (
-		<Table.DataTable
+		<DataTable
 			columns={ columns }
 			records={ employees }
 			model="employees"

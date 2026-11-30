@@ -6,6 +6,7 @@
 #  all_day     :boolean          default(FALSE), not null
 #  ends_at     :datetime
 #  name        :string
+#  notes       :text
 #  starts_at   :datetime
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null
@@ -33,6 +34,7 @@ class Calendar::EventSerializer < ApplicationSerializer
     :starts_at,
     :ends_at,
     :all_day,
+    :notes,
   )
 
   has_many :recurring_patterns, serializer: Calendar::RecurringPatternSerializer

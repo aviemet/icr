@@ -29,7 +29,7 @@ export function TrainingShowDetails({ training }: TrainingShowDetailsProps) {
 		<FormBandStack>
 			<Box className={ classes.tileRow }>
 				<FormBand
-					title="Details"
+					title={ t("views.trainings.show.details") }
 					icon={ <ClockIcon size={ 16 } /> }
 				>
 					<DefinitionList>

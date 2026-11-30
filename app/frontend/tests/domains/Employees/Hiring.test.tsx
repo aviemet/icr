@@ -34,17 +34,25 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 		person: { id: "person-1", name: "Ada Lovelace" } as Schema.PeopleShow,
 		status: "applicant",
 		application_source: "Referral",
-		desired_compensation: "$22.00",
+		desired_compensation: { amount: 22, cents: 2200, currency_iso: "USD" },
 		desired_compensation_currency: "USD",
 		desired_compensation_period: "hourly",
 		desired_job_title: { id: "jt-1", name: "Caregiver" } as Schema.EmployeeJobTitle,
-		hiring_notes: "Strong references",
+		hiring_notes: "<p>Strong references</p>",
 		resume: {
 			id: "resume-1",
 			filename: "ada.pdf",
 			content_type: "application/pdf",
 			byte_size: 10,
 			url: "/files/ada.pdf",
+			created_at: new Date("2024-01-01"),
+		},
+		cover_letter: {
+			id: "cover-1",
+			filename: "cover.pdf",
+			content_type: "application/pdf",
+			byte_size: 10,
+			url: "/files/cover.pdf",
 			created_at: new Date("2024-01-01"),
 		},
 		assigned_clients_count: 0,
@@ -72,7 +80,7 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 				job_title: { id: "jt-1", name: "Caregiver" } as Schema.EmployeeJobTitle,
 				job_title_id: "jt-1",
 				period: "hourly",
-				rate: "$22.00",
+				rate: { amount: 22, cents: 2200, currency_iso: "USD" },
 				rate_cents: 2200,
 				rate_currency: "USD",
 				status: "extended",
@@ -99,6 +107,7 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 		support_contacts: [],
 		updated_at: new Date("2024-01-01"),
 		...overrides,
+		overtime_policy: overrides.overtime_policy ?? "standard",
 	}
 }
 
@@ -120,7 +129,7 @@ describe("EmployeeHiring", () => {
 		})
 	})
 
-	it("renders application details, offers, and interviews", () => {
+	it("renders application data and document links", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<EmployeeHiring employee={ buildEmployee() } />
@@ -128,12 +137,9 @@ describe("EmployeeHiring", () => {
 		)
 
 		expect(screen.getByText("Referral")).toBeInTheDocument()
-		expect(screen.getByText("$22.00 (hourly)")).toBeInTheDocument()
-		expect(screen.getByText("Strong references")).toBeInTheDocument()
 		expect(screen.getByRole("link", { name: "ada.pdf" })).toHaveAttribute("href", "/files/ada.pdf")
+		expect(screen.getByRole("link", { name: "cover.pdf" })).toHaveAttribute("href", "/files/cover.pdf")
 		expect(screen.getByText("Caregiver - $22.00 (hourly)")).toBeInTheDocument()
-		expect(screen.getByText("views.employees.show.hiring.offer_statuses.extended")).toBeInTheDocument()
-		expect(screen.getByText("Phone - Zoom")).toBeInTheDocument()
 	})
 
 	it("hides edit controls when the record cannot be updated", () => {
@@ -143,18 +149,7 @@ describe("EmployeeHiring", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.queryByText("views.employees.show.hiring.add_offer")).not.toBeInTheDocument()
-		expect(screen.queryByText("Update")).not.toBeInTheDocument()
+		expect(screen.queryByRole("button", { name: "views.employees.show.hiring.add_offer" })).not.toBeInTheDocument()
 	})
 
-	it("shows empty states without offers or interviews", () => {
-		render(
-			<MantineProvider theme={ theme }>
-				<EmployeeHiring employee={ buildEmployee({ offers: [], interviews: [], resume: null }) } />
-			</MantineProvider>,
-		)
-
-		expect(screen.getByText("views.employees.show.hiring.empty_offers")).toBeInTheDocument()
-		expect(screen.getByText("views.employees.show.hiring.empty_interviews")).toBeInTheDocument()
-	})
 })

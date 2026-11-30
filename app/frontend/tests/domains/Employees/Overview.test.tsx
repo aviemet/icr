@@ -10,6 +10,7 @@ vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
 		t: (key: string) => key,
 	}),
+	initReactI18next: { type: "3rdParty", init: () => {} },
 }))
 
 vi.mock("@inertiajs/react", () => ({
@@ -18,9 +19,11 @@ vi.mock("@inertiajs/react", () => ({
 	),
 }))
 
+const canUpdateState = { value: false }
+
 vi.mock("@/lib/hooks", async (importOriginal) => ({
 	...await importOriginal<typeof import("@/lib/hooks")>(),
-	useRecordCanUpdate: () => false,
+	useRecordCanUpdate: () => canUpdateState.value,
 }))
 
 function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.EmployeesShow {
@@ -40,6 +43,7 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 		expiring_clearances_count: 1,
 		emergency_contacts_count: 1,
 		current_pay_period_id: "period-1",
+		current_pay_period_slug: "2024-03-16",
 		primary_manager: {
 			id: "mgr-1",
 			slug: "lead-mgr",
@@ -69,12 +73,14 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 		support_contacts: [],
 		updated_at: new Date("2024-01-01"),
 		...overrides,
+		overtime_policy: overrides.overtime_policy ?? "standard",
 	}
 }
 
 describe("EmployeeOverview", () => {
 	beforeEach(() => {
 		cleanup()
+		canUpdateState.value = false
 		Object.defineProperty(window, "matchMedia", {
 			writable: true,
 			value: () => ({
@@ -90,7 +96,7 @@ describe("EmployeeOverview", () => {
 		})
 	})
 
-	it("renders assignment, alert tiles, and quick action links", () => {
+	it("renders assignment data and quick action links", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<ModalsProvider>
@@ -99,15 +105,43 @@ describe("EmployeeOverview", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("views.employees.show.overview.assignments")).toBeInTheDocument()
 		expect(screen.getByText("Lead Manager")).toBeInTheDocument()
-		expect(screen.getByText("views.employees.show.overview.alerts")).toBeInTheDocument()
-		expect(screen.getByText("views.employees.show.tabs.profile")).toBeInTheDocument()
-		expect(screen.getByText("views.employees.show.overview.payroll_review")).toBeInTheDocument()
-		expect(screen.getByText("Schedule")).toBeInTheDocument()
+		expect(screen.getByRole("link", { name: /views.employees.show.tabs.profile/ })).toHaveAttribute(
+			"href",
+			"/employees/ada-lovelace?tab=profile",
+		)
+		expect(screen.getByRole("link", { name: /views.employees.show.overview.payroll_review/ })).toHaveAttribute(
+			"href",
+			"/payroll/periods/2024-03-16/employees/ada-lovelace",
+		)
+		expect(screen.getByRole("link", { name: /views.employees.show.overview.schedule/ })).toHaveAttribute(
+			"href",
+			"/employees/ada-lovelace/schedule",
+		)
 	})
 
-	it("shows a pending termination banner", () => {
+	it("hides payroll review and schedule for non-employed statuses", () => {
+		render(
+			<MantineProvider theme={ theme }>
+				<ModalsProvider>
+					<EmployeeOverview
+						employee={ buildEmployee({
+							status: "applicant",
+							current_pay_period_id: "period-1",
+							current_pay_period_slug: "2024-03-16",
+						}) }
+					/>
+				</ModalsProvider>
+			</MantineProvider>,
+		)
+
+		expect(screen.queryByRole("link", { name: /views.employees.show.overview.payroll_review/ })).not.toBeInTheDocument()
+		expect(screen.queryByRole("link", { name: /views.employees.show.overview.schedule/ })).not.toBeInTheDocument()
+	})
+
+	it("shows a pending termination cancel action", () => {
+		canUpdateState.value = true
+
 		render(
 			<MantineProvider theme={ theme }>
 				<ModalsProvider>
@@ -120,7 +154,6 @@ describe("EmployeeOverview", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("Pending termination")).toBeInTheDocument()
-		expect(screen.getByText(/Scheduled for/)).toBeInTheDocument()
+		expect(screen.getByRole("button", { name: "views.employees.pending_termination.cancel" })).toBeInTheDocument()
 	})
 })

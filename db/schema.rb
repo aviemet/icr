@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_22_171843) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -108,6 +108,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_171843) do
     t.datetime "starts_at"
     t.datetime "ends_at"
     t.boolean "all_day", default: false, null: false
+    t.text "notes"
     t.uuid "parent_id"
     t.uuid "category_id", null: false
     t.datetime "created_at", null: false
@@ -212,6 +213,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_171843) do
     t.index ["client_id"], name: "index_client_life_details_on_client_id", unique: true
   end
 
+  create_table "client_links", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "client_id", null: false
+    t.string "title", null: false
+    t.string "url", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id"], name: "index_client_links_on_client_id"
+  end
+
   create_table "client_support_contacts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "client_id", null: false
     t.uuid "person_id", null: false
@@ -233,7 +243,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_171843) do
     t.string "color"
     t.string "slug", null: false
     t.string "uci_number"
-    t.string "regional_center"
+    t.uuid "regional_center_id"
+    t.string "referred_by_other"
     t.string "medi_cal_number"
     t.date "ipp_starts_on"
     t.date "ipp_ends_on"
@@ -247,6 +258,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_171843) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["person_id"], name: "index_clients_on_person_id"
+    t.index ["regional_center_id"], name: "index_clients_on_regional_center_id"
     t.index ["slug"], name: "index_clients_on_slug", unique: true
   end
 
@@ -286,8 +298,105 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_171843) do
 
   create_table "companies", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
+    t.uuid "regional_center_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["regional_center_id"], name: "index_companies_on_regional_center_id"
+  end
+
+  create_table "compliance_corrective_actions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "form_submission_id", null: false
+    t.uuid "incident_report_id"
+    t.text "description", null: false
+    t.text "root_cause"
+    t.text "remedy"
+    t.date "due_on"
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["closed_at"], name: "index_compliance_corrective_actions_on_closed_at"
+    t.index ["form_submission_id"], name: "index_compliance_corrective_actions_on_form_submission_id"
+    t.index ["incident_report_id"], name: "index_compliance_corrective_actions_on_incident_report_id"
+  end
+
+  create_table "compliance_form_answers", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "form_submission_id", null: false
+    t.uuid "form_item_id", null: false
+    t.integer "check_value"
+    t.text "text_value"
+    t.date "date_value"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["form_item_id"], name: "index_compliance_form_answers_on_form_item_id"
+    t.index ["form_submission_id", "form_item_id"], name: "index_compliance_form_answers_on_submission_and_item", unique: true
+    t.index ["form_submission_id"], name: "index_compliance_form_answers_on_form_submission_id"
+  end
+
+  create_table "compliance_form_items", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "form_section_id", null: false
+    t.string "key", null: false
+    t.string "label", null: false
+    t.integer "kind", default: 0, null: false
+    t.integer "position", default: 0, null: false
+    t.boolean "required", default: true, null: false
+    t.string "show_when"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["form_section_id", "key"], name: "index_compliance_form_items_on_form_section_id_and_key", unique: true
+    t.index ["form_section_id", "position"], name: "index_compliance_form_items_on_form_section_id_and_position"
+    t.index ["form_section_id"], name: "index_compliance_form_items_on_form_section_id"
+  end
+
+  create_table "compliance_form_sections", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "form_template_id", null: false
+    t.string "name", null: false
+    t.string "key", null: false
+    t.integer "position", default: 0, null: false
+    t.string "show_when"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["form_template_id", "key"], name: "index_compliance_form_sections_on_form_template_id_and_key", unique: true
+    t.index ["form_template_id", "position"], name: "idx_on_form_template_id_position_4ed1c1dca9"
+    t.index ["form_template_id"], name: "index_compliance_form_sections_on_form_template_id"
+  end
+
+  create_table "compliance_form_submissions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "form_template_id", null: false
+    t.uuid "household_id"
+    t.uuid "client_id"
+    t.uuid "conducted_by_id"
+    t.date "inspected_on"
+    t.date "due_on"
+    t.integer "status", default: 0, null: false
+    t.integer "started_via", default: 0, null: false
+    t.integer "template_version", default: 1, null: false
+    t.datetime "submitted_at"
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id"], name: "index_compliance_form_submissions_on_client_id"
+    t.index ["conducted_by_id"], name: "index_compliance_form_submissions_on_conducted_by_id"
+    t.index ["due_on"], name: "index_compliance_form_submissions_on_due_on"
+    t.index ["form_template_id", "client_id", "status"], name: "idx_on_form_template_id_client_id_status_362b89fc42"
+    t.index ["form_template_id", "household_id", "status"], name: "idx_on_form_template_id_household_id_status_cf1550f51b"
+    t.index ["form_template_id"], name: "index_compliance_form_submissions_on_form_template_id"
+    t.index ["household_id"], name: "index_compliance_form_submissions_on_household_id"
+    t.index ["status"], name: "index_compliance_form_submissions_on_status"
+  end
+
+  create_table "compliance_form_templates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.text "description"
+    t.integer "form_version", default: 1, null: false
+    t.integer "cadence", default: 0, null: false
+    t.integer "subject_type", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.boolean "system", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_compliance_form_templates_on_active"
+    t.index ["slug"], name: "index_compliance_form_templates_on_slug", unique: true
   end
 
   create_table "contacts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -435,6 +544,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_171843) do
     t.text "hiring_notes"
     t.uuid "desired_job_title_id"
     t.string "slug", null: false
+    t.string "overtime_policy", default: "standard", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["desired_job_title_id"], name: "index_employees_on_desired_job_title_id"
@@ -517,6 +627,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_171843) do
     t.datetime "updated_at", null: false
     t.index ["calendar_event_id"], name: "index_event_participants_on_calendar_event_id"
     t.index ["participant_type", "participant_id"], name: "index_event_participants_on_participant"
+  end
+
+  create_table "flipper_features", force: :cascade do |t|
+    t.string "key", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_flipper_features_on_key", unique: true
+  end
+
+  create_table "flipper_gates", force: :cascade do |t|
+    t.string "feature_key", null: false
+    t.string "key", null: false
+    t.text "value"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["feature_key", "key", "value"], name: "index_flipper_gates_on_feature_key_and_key_and_value", unique: true
   end
 
   create_table "friendly_id_slugs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -630,11 +756,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_171843) do
   create_table "households_clients", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "household_id", null: false
     t.uuid "client_id", null: false
-    t.date "starts_at"
+    t.date "starts_at", null: false
     t.date "ends_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["client_id"], name: "index_households_clients_on_client_id"
+    t.index ["client_id"], name: "index_households_clients_one_open_per_client", unique: true, where: "(ends_at IS NULL)"
     t.index ["household_id"], name: "index_households_clients_on_household_id"
   end
 
@@ -762,8 +889,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_171843) do
     t.integer "period_type"
     t.jsonb "config_snapshot"
     t.datetime "finalized_at"
+    t.string "slug", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_pay_periods_on_slug", unique: true
     t.index ["starts_at", "ends_at"], name: "index_pay_periods_on_starts_at_and_ends_at", unique: true
   end
 
@@ -848,6 +977,52 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_171843) do
     t.index ["medication_id"], name: "index_prescriptions_on_medication_id"
   end
 
+  create_table "regional_centers", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "code", null: false
+    t.string "name", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_regional_centers_on_active"
+    t.index ["code"], name: "index_regional_centers_on_code", unique: true
+  end
+
+  create_table "report_definitions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.string "resource_key", null: false
+    t.string "mode", default: "list", null: false
+    t.string "format", default: "xlsx", null: false
+    t.jsonb "columns", default: [], null: false
+    t.jsonb "default_filters", default: {}, null: false
+    t.jsonb "grouper_keys", default: [], null: false
+    t.jsonb "aggregator_keys", default: [], null: false
+    t.boolean "system", default: false, null: false
+    t.uuid "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_report_definitions_on_created_by_id"
+    t.index ["resource_key"], name: "index_report_definitions_on_resource_key"
+    t.index ["slug"], name: "index_report_definitions_on_slug", unique: true
+    t.index ["system"], name: "index_report_definitions_on_system"
+  end
+
+  create_table "report_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "report_definition_id", null: false
+    t.string "status", default: "pending", null: false
+    t.jsonb "params", default: {}, null: false
+    t.jsonb "definition_snapshot", default: {}, null: false
+    t.uuid "requested_by_id", null: false
+    t.text "error_message"
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["completed_at"], name: "index_report_requests_on_completed_at"
+    t.index ["report_definition_id"], name: "index_report_requests_on_report_definition_id"
+    t.index ["requested_by_id"], name: "index_report_requests_on_requested_by_id"
+    t.index ["status"], name: "index_report_requests_on_status"
+  end
+
   create_table "requirement_items", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "requirement_id", null: false
     t.string "fulfillable_type"
@@ -892,12 +1067,56 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_171843) do
     t.index ["resource_type", "resource_id"], name: "index_roles_on_resource"
   end
 
+  create_table "service_types", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.boolean "active", default: true, null: false
+    t.boolean "system", default: false, null: false
+    t.boolean "assignable", default: true, null: false
+    t.integer "position", default: 0, null: false
+    t.boolean "billable", default: true, null: false
+    t.boolean "payable", default: true, null: false
+    t.boolean "allows_multi_client", default: false, null: false
+    t.boolean "requires_notes", default: false, null: false
+    t.boolean "tracks_mileage", default: false, null: false
+    t.string "color", default: "#2F6FED", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_service_types_on_active"
+    t.index ["name"], name: "index_service_types_on_name", unique: true
+    t.index ["position"], name: "index_service_types_on_position"
+    t.index ["slug"], name: "index_service_types_on_slug", unique: true
+  end
+
   create_table "settings", force: :cascade do |t|
     t.string "var", null: false
     t.text "value"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["var"], name: "index_settings_on_var", unique: true
+  end
+
+  create_table "shift_occurrence_approvals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "shift_id", null: false
+    t.datetime "occurrence_starts_at", null: false
+    t.datetime "facilitator_approved_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shift_id", "occurrence_starts_at"], name: "index_shift_occurrence_approvals_uniqueness", unique: true
+    t.index ["shift_id"], name: "index_shift_occurrence_approvals_on_shift_id"
+  end
+
+  create_table "shift_occurrence_overrides", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "shift_id", null: false
+    t.datetime "occurrence_starts_at", null: false
+    t.boolean "ihss"
+    t.decimal "ihss_hours", precision: 6, scale: 2
+    t.uuid "service_type_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["service_type_id"], name: "index_shift_occurrence_overrides_on_service_type_id"
+    t.index ["shift_id", "occurrence_starts_at"], name: "index_shift_occurrence_overrides_uniqueness", unique: true
+    t.index ["shift_id"], name: "index_shift_occurrence_overrides_on_shift_id"
   end
 
   create_table "shift_template_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -929,14 +1148,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_171843) do
     t.uuid "calendar_event_id", null: false
     t.uuid "timesheet_id"
     t.date "facilitator_approved_at"
-    t.uuid "category_id", null: false
+    t.boolean "ihss", default: false, null: false
+    t.decimal "mileage", precision: 8, scale: 2
+    t.uuid "category_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.boolean "ihss", default: false, null: false
+    t.uuid "service_type_id", null: false
     t.index ["calendar_event_id"], name: "index_shifts_on_calendar_event_id", unique: true
     t.index ["category_id"], name: "index_shifts_on_category_id"
     t.index ["employee_id"], name: "index_shifts_on_employee_id"
+    t.index ["service_type_id"], name: "index_shifts_on_service_type_id"
     t.index ["timesheet_id"], name: "index_shifts_on_timesheet_id"
+  end
+
+  create_table "time_off_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "employee_id", null: false
+    t.integer "kind", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.decimal "hours", precision: 8, scale: 2, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "reviewed_at"
+    t.text "review_note"
+    t.uuid "shift_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_id", "status"], name: "index_time_off_requests_on_employee_id_and_status"
+    t.index ["employee_id"], name: "index_time_off_requests_on_employee_id"
+    t.index ["shift_id"], name: "index_time_off_requests_on_shift_id"
+    t.index ["status"], name: "index_time_off_requests_on_status"
   end
 
   create_table "timesheets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1068,15 +1308,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_171843) do
   add_foreign_key "client_hospital_visits", "doctors"
   add_foreign_key "client_hospital_visits", "incident_reports"
   add_foreign_key "client_life_details", "clients"
+  add_foreign_key "client_links", "clients"
   add_foreign_key "client_support_contacts", "clients"
   add_foreign_key "client_support_contacts", "people"
   add_foreign_key "clients", "people"
+  add_foreign_key "clients", "regional_centers"
   add_foreign_key "clients_attendants", "clients"
   add_foreign_key "clients_attendants", "employees", column: "attendant_id"
   add_foreign_key "clients_managers", "clients"
   add_foreign_key "clients_managers", "employees", column: "manager_id"
   add_foreign_key "clients_trainings", "clients"
   add_foreign_key "clients_trainings", "trainings"
+  add_foreign_key "companies", "regional_centers"
+  add_foreign_key "compliance_corrective_actions", "compliance_form_submissions", column: "form_submission_id"
+  add_foreign_key "compliance_corrective_actions", "incident_reports"
+  add_foreign_key "compliance_form_answers", "compliance_form_items", column: "form_item_id"
+  add_foreign_key "compliance_form_answers", "compliance_form_submissions", column: "form_submission_id"
+  add_foreign_key "compliance_form_items", "compliance_form_sections", column: "form_section_id"
+  add_foreign_key "compliance_form_sections", "compliance_form_templates", column: "form_template_id"
+  add_foreign_key "compliance_form_submissions", "clients"
+  add_foreign_key "compliance_form_submissions", "compliance_form_templates", column: "form_template_id"
+  add_foreign_key "compliance_form_submissions", "employees", column: "conducted_by_id"
+  add_foreign_key "compliance_form_submissions", "households"
   add_foreign_key "contacts", "addresses", column: "primary_address_id", on_delete: :nullify
   add_foreign_key "contacts", "emails", column: "primary_email_id", on_delete: :nullify
   add_foreign_key "contacts", "phones", column: "primary_phone_id", on_delete: :nullify
@@ -1133,15 +1386,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_171843) do
   add_foreign_key "prescriptions", "doctors"
   add_foreign_key "prescriptions", "dosages"
   add_foreign_key "prescriptions", "medications"
+  add_foreign_key "report_definitions", "users", column: "created_by_id"
+  add_foreign_key "report_requests", "report_definitions"
+  add_foreign_key "report_requests", "users", column: "requested_by_id"
   add_foreign_key "requirement_items", "requirements"
   add_foreign_key "requirements", "requirement_types"
+  add_foreign_key "shift_occurrence_approvals", "shifts"
+  add_foreign_key "shift_occurrence_overrides", "service_types"
+  add_foreign_key "shift_occurrence_overrides", "shifts"
   add_foreign_key "shift_template_entries", "employees"
   add_foreign_key "shift_template_entries", "shift_templates"
   add_foreign_key "shift_templates", "clients"
   add_foreign_key "shifts", "calendar_events"
   add_foreign_key "shifts", "categories"
   add_foreign_key "shifts", "employees"
+  add_foreign_key "shifts", "service_types"
   add_foreign_key "shifts", "timesheets"
+  add_foreign_key "time_off_requests", "employees"
+  add_foreign_key "time_off_requests", "shifts"
   add_foreign_key "timesheets", "employees"
   add_foreign_key "timesheets", "pay_periods"
   add_foreign_key "vendors", "categories"

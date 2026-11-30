@@ -17,21 +17,24 @@
 #  number                :string
 #  preferred_hospital    :string
 #  preferred_language    :string
-#  regional_center       :string
+#  referred_by_other     :string
 #  slug                  :string           not null
 #  uci_number            :string
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
 #  person_id             :uuid             not null
+#  regional_center_id    :uuid
 #
 # Indexes
 #
-#  index_clients_on_person_id  (person_id)
-#  index_clients_on_slug       (slug) UNIQUE
+#  index_clients_on_person_id           (person_id)
+#  index_clients_on_regional_center_id  (regional_center_id)
+#  index_clients_on_slug                (slug) UNIQUE
 #
 # Foreign Keys
 #
 #  fk_rails_...  (person_id => people.id)
+#  fk_rails_...  (regional_center_id => regional_centers.id)
 #
 class Client < ApplicationRecord
   include Identificationable
@@ -40,6 +43,17 @@ class Client < ApplicationRecord
   include Personable
   include Attachment::HasImages
   include Attachment::HasDocuments
+
+  has_one_attached :portrait do |attachable|
+    Attachment::Config.image_sizes.each do |name, dimensions|
+      attachable.variant name, resize_to_fill: dimensions
+    end
+  end
+
+  validates :portrait,
+    content_type: { in: Attachment::Config.valid_image_types, spoofing_protection: true },
+    size: { less_than: Attachment::Config.max_image_size },
+    if: -> { portrait.attached? }
 
   include PgSearchable
 
@@ -56,12 +70,22 @@ class Client < ApplicationRecord
 
   resourcify
 
+  belongs_to :regional_center, optional: true
+
+  validates :preferred_language, presence: true
+  validate :referral_source_presence
+  validate :referral_source_mutual_exclusion
+  validate :person_dob_presence
+
   has_many :doctors_clients, dependent: :nullify
   has_many :doctors, through: :doctors_clients
   has_many :prescriptions, dependent: :destroy
 
-  has_one :households_client, dependent: :destroy
-  has_one :household, through: :households_client, dependent: :nullify
+  has_many :households_clients, dependent: :destroy, inverse_of: :client
+  has_one :current_households_client, -> {
+    merge(HouseholdsClient.current)
+  }, class_name: "HouseholdsClient", dependent: nil, inverse_of: :client
+  has_one :household, through: :current_households_client
 
   has_many :clients_managers,
     class_name: "ClientsManager",
@@ -104,6 +128,10 @@ class Client < ApplicationRecord
     class_name: "Client::Allergy",
     dependent: :destroy,
     inverse_of: :client
+  has_many :links,
+    class_name: "Client::Link",
+    dependent: :destroy,
+    inverse_of: :client
   has_many :diagnoses,
     class_name: "Client::Diagnosis",
     dependent: :destroy,
@@ -121,6 +149,10 @@ class Client < ApplicationRecord
     dependent: :destroy,
     inverse_of: :client
   has_many :incident_reports, dependent: :nullify
+  has_many :compliance_form_submissions,
+    class_name: "Compliance::FormSubmission",
+    dependent: :nullify,
+    inverse_of: :client
 
   has_many :clients_trainings,
     class_name: "ClientsTraining",
@@ -142,12 +174,13 @@ class Client < ApplicationRecord
       :life_detail,
       :current_manager,
       :current_attendants,
+      :regional_center,
       person: { contact: { addresses: :category, emails: :category, phones: :category } },
     )
   }
 
   scope :includes_show, -> {
-    includes_associated.includes(
+    with_attached_portrait.includes_associated.includes(
       :doctors,
       :doctors_clients,
       :clients_managers,
@@ -156,12 +189,14 @@ class Client < ApplicationRecord
       :attendants,
       support_contacts: { person: { contact: [:phones, :emails, :addresses] } },
       allergies: [],
+      links: [],
       diagnoses: :doctor,
       hospital_visits: [:doctor, :incident_report],
       enrollments: :vendor,
       prescriptions: [:medication, :dosage, :doctor],
       incident_reports: [:category, :reported_by, :reported_to, :doctor],
       clients_trainings: :training,
+      compliance_form_submissions: [:form_template, :conducted_by, :corrective_actions],
     )
   }
 
@@ -176,7 +211,30 @@ class Client < ApplicationRecord
     active_at.present? && (inactive_at.nil? || inactive_at > Time.current)
   end
 
+  def referral_label
+    regional_center&.name.presence || referred_by_other.presence
+  end
+
   private
+
+  def referral_source_presence
+    return if regional_center.present? || referred_by_other.present?
+
+    errors.add(:base, "Referral source is required")
+  end
+
+  def referral_source_mutual_exclusion
+    return if regional_center_id.blank? || referred_by_other.blank?
+
+    errors.add(:base, "Choose a regional center or other referral, not both")
+  end
+
+  def person_dob_presence
+    return if person.blank? || person.dob.present?
+
+    person.errors.add(:dob, :blank)
+    errors.add(:person, :invalid)
+  end
 
   def slug_candidates
     [

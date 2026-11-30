@@ -6,24 +6,26 @@ import { Routes } from "@/lib"
 
 interface NewClientProps {
 	client: Schema.ClientsFormData
+	regional_center_options?: Schema.RegionalCentersOptions[]
 }
 
-const NewClient = ({ client }: NewClientProps) => {
+const NewClient = ({ client, regional_center_options = [] }: NewClientProps) => {
 	const { t } = useTranslation()
 	const title = t("views.clients.new.title")
 
 	return (
 		<RecordFormPage
 			title={ title }
-			description="Add demographics, funding, and communication preferences."
+			description={ t("views.clients.new.description") }
 			breadcrumbs={ [
 				{ title: t("views.clients.index.title"), href: Routes.clients() },
-				{ title: "New" },
+				{ title: t("views.clients.new.breadcrumb") },
 			] }
 		>
 			<ClientForm
 				to={ Routes.clients() }
 				client={ client }
+				regionalCenterOptions={ regional_center_options }
 			/>
 		</RecordFormPage>
 	)

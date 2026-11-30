@@ -3,6 +3,8 @@ import { css } from "@linaria/core"
 import { vars } from "@/lib/theme"
 
 export const dropzone = css`
+	position: relative;
+	overflow: hidden;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -38,12 +40,12 @@ export const hint = css`
 
 export const input = css`
 	position: absolute;
-	width: 1px;
-	height: 1px;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
 	padding: 0;
-	margin: -1px;
-	overflow: hidden;
-	clip: rect(0, 0, 0, 0);
-	white-space: nowrap;
+	opacity: 0;
+	cursor: pointer;
 	border: 0;
 `

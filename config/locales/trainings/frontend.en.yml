@@ -1,3 +1,4 @@
+---
 en:
   views:
     trainings:
@@ -20,6 +21,10 @@ en:
         client_ids: Is this training for a specific client?
         create: Create Training
         update: Update Training
+        details: Details
+        details_description: Name, description, and expected duration.
+        clients: Clients
+        clients_description: Link this training to one or more clients when it is client-specific.
       actions:
         retire: Retire
         offer_again: Offer again
@@ -30,6 +35,7 @@ en:
         title: Training
         edit: Edit
         delete: Delete
+        details: Details
         duration: Duration
         status: Status
         description: Description
@@ -40,8 +46,12 @@ en:
         no_assignments: No employees assigned.
       new:
         title: New Training
+        description: Define the catalog entry and any client links.
+        breadcrumb: New
       edit:
         title: Edit Training
+        description: Update the catalog entry and client links.
+        breadcrumb: Edit
       status:
         not_started: Not started
         in_progress: In progress

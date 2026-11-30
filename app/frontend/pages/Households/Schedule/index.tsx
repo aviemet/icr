@@ -30,7 +30,7 @@ type ScheduleResources = Record<string, object> & {
 	client?: Schema.ClientsPersisted
 	employee?: Schema.EmployeesPersisted
 	recurrence: ReturnType<typeof recurrenceResources>
-	shift?: { category_id: string }
+	shift?: { service_type_id: string, mileage?: string | number | null }
 }
 
 const OPEN_SHIFT_COLOR = vars.colors.red[6]
@@ -98,7 +98,8 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 			const resources: ScheduleResources = {
 				recurrence: recurrenceResources(event),
 				shift: {
-					category_id: event.shift?.category?.slug ?? "",
+					service_type_id: event.shift?.service_type?.slug ?? event.shift?.service_type_id ?? "",
+					mileage: event.shift?.mileage ?? null,
 				},
 			}
 			if(client) resources.client = client
@@ -112,8 +113,24 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 				start: ensureDate(event.starts_at),
 				end: ensureDate(event.ends_at),
 				allDay: event.all_day,
-				color: isOpenShift ? OPEN_SHIFT_COLOR : employee?.color,
+				color: isOpenShift
+					? (
+						event.shift?.service_type
+						&& event.shift.service_type.slug !== "regular"
+						&& event.shift.service_type.color
+							? event.shift.service_type.color
+							: OPEN_SHIFT_COLOR
+					)
+					: employee?.color,
 				open: isOpenShift,
+				borderColor: isOpenShift
+					&& (
+						!event.shift?.service_type
+						|| event.shift.service_type.slug === "regular"
+						|| !event.shift.service_type.color
+					)
+					? event.shift?.service_type?.color
+					: undefined,
 				indicatorColor: client?.color,
 				indicatorLabel,
 				resources,
@@ -155,4 +172,3 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 }
 
 export default Schedule
-

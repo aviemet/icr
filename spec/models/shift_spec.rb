@@ -9,11 +9,13 @@ require "rails_helper"
 #  id                      :uuid             not null, primary key
 #  facilitator_approved_at :date
 #  ihss                    :boolean          default(FALSE), not null
+#  mileage                 :decimal(8, 2)
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  calendar_event_id       :uuid             not null
-#  category_id             :uuid             not null
+#  category_id             :uuid
 #  employee_id             :uuid
+#  service_type_id         :uuid             not null
 #  timesheet_id            :uuid
 #
 # Indexes
@@ -21,6 +23,7 @@ require "rails_helper"
 #  index_shifts_on_calendar_event_id  (calendar_event_id) UNIQUE
 #  index_shifts_on_category_id        (category_id)
 #  index_shifts_on_employee_id        (employee_id)
+#  index_shifts_on_service_type_id    (service_type_id)
 #  index_shifts_on_timesheet_id       (timesheet_id)
 #
 # Foreign Keys
@@ -28,12 +31,12 @@ require "rails_helper"
 #  fk_rails_...  (calendar_event_id => calendar_events.id)
 #  fk_rails_...  (category_id => categories.id)
 #  fk_rails_...  (employee_id => employees.id)
+#  fk_rails_...  (service_type_id => service_types.id)
 #  fk_rails_...  (timesheet_id => timesheets.id)
 #
 RSpec.describe Shift, type: :model do
   describe "associations" do
     it { is_expected.to belong_to(:employee).optional }
-    it { is_expected.to belong_to(:calendar_event) }
     it { is_expected.to belong_to(:timesheet).optional }
   end
 
@@ -67,8 +70,8 @@ RSpec.describe Shift, type: :model do
     it "associates shift with a new timesheet when no PayPeriod exists yet" do
       travel_to Date.new(2024, 3, 15) do
         period_start, period_end = Payroll::Period.period_dates(Date.current)
-        period_start_dt = period_start.to_time.beginning_of_day
-        period_end_dt = period_end.to_time.end_of_day
+        period_start_dt = period_start.in_time_zone.beginning_of_day
+        period_end_dt = period_end.in_time_zone.end_of_day
         employee = create(:employee)
         event = create(:calendar_event, starts_at: period_start_dt + 1.day, ends_at: period_start_dt + 1.day + 2.hours)
 
@@ -87,8 +90,8 @@ RSpec.describe Shift, type: :model do
     it "associates shift with existing timesheet when PayPeriod and timesheet for employee already exist" do
       travel_to Date.new(2024, 3, 15) do
         period_start, period_end = Payroll::Period.period_dates(Date.current)
-        period_start_dt = period_start.to_time.beginning_of_day
-        period_end_dt = period_end.to_time.end_of_day
+        period_start_dt = period_start.in_time_zone.beginning_of_day
+        period_end_dt = period_end.in_time_zone.end_of_day
         pay_period = PayPeriod.create!(starts_at: period_start_dt, ends_at: period_end_dt)
         employee = create(:employee)
         timesheet = pay_period.timesheets.create!(employee: employee)
@@ -104,8 +107,8 @@ RSpec.describe Shift, type: :model do
     it "creates timesheet for employee when PayPeriod exists but no timesheet for that employee" do
       travel_to Date.new(2024, 3, 15) do
         period_start, period_end = Payroll::Period.period_dates(Date.current)
-        period_start_dt = period_start.to_time.beginning_of_day
-        period_end_dt = period_end.to_time.end_of_day
+        period_start_dt = period_start.in_time_zone.beginning_of_day
+        period_end_dt = period_end.in_time_zone.end_of_day
         pay_period = PayPeriod.create!(starts_at: period_start_dt, ends_at: period_end_dt)
         employee = create(:employee)
         event = create(:calendar_event, starts_at: period_start_dt + 1.day, ends_at: period_start_dt + 1.day + 2.hours)

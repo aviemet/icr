@@ -1,4 +1,5 @@
 import { type ButtonProps } from "@mantine/core"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components"
 
@@ -10,6 +11,7 @@ export interface ResetButtonProps extends ButtonProps {
 }
 
 export function ResetButton({ fields, children, ...props }: ResetButtonProps) {
+	const { t } = useTranslation()
 	const slotProps = useSlotProps()
 
 	const handleReset = () => {
@@ -24,7 +26,7 @@ export function ResetButton({ fields, children, ...props }: ResetButtonProps) {
 
 	return (
 		<Button type="button" onClick={ handleReset } { ...props }>
-			{ children ?? "Reset" }
+			{ children ?? t("views.common.actions.reset") }
 		</Button>
 	)
 }

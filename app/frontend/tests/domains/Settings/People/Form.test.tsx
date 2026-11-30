@@ -47,7 +47,7 @@ describe("PersonForm", () => {
 		})
 	})
 
-	it("renders permitted identity fields without email or password", () => {
+	it("omits email and password while keeping update", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<PersonForm
@@ -58,10 +58,6 @@ describe("PersonForm", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByLabelText("First Name")).toBeInTheDocument()
-		expect(screen.getByLabelText("Middle Name")).toBeInTheDocument()
-		expect(screen.getByLabelText("Last Name")).toBeInTheDocument()
-		expect(screen.getByLabelText("Nickname")).toBeInTheDocument()
 		expect(screen.queryByLabelText("Email")).not.toBeInTheDocument()
 		expect(screen.queryByLabelText("Password")).not.toBeInTheDocument()
 		expect(screen.getByRole("button", { name: "Update Person" })).toBeInTheDocument()

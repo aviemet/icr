@@ -101,4 +101,46 @@ describe("SettingsSaveButton", () => {
 
 		expect(screen.getByRole("button", { name: "Saving..." })).toBeDisabled()
 	})
+
+	it("clears dirty state after a successful save", async () => {
+		useSlotProps.mockReturnValue({ processing: false, wasSuccessful: false })
+
+		const { rerender } = render(
+			<MantineProvider theme={ theme }>
+				<form>
+					<SettingsSaveButton />
+				</form>
+			</MantineProvider>,
+		)
+
+		await act(async () => {
+			await new Promise<void>(resolve => {
+				requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+			})
+		})
+
+		getFormData.mockReturnValue({ settings: { weekly: "45" } })
+		const form = screen.getByRole("button", { name: "Update settings" }).closest("form")
+		await act(async () => {
+			form?.dispatchEvent(new Event("input", { bubbles: true }))
+		})
+		expect(screen.getByRole("button", { name: "Update settings" })).toBeEnabled()
+
+		useSlotProps.mockReturnValue({ processing: false, wasSuccessful: true })
+		rerender(
+			<MantineProvider theme={ theme }>
+				<form>
+					<SettingsSaveButton />
+				</form>
+			</MantineProvider>,
+		)
+
+		await act(async () => {
+			await new Promise<void>(resolve => {
+				requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+			})
+		})
+
+		expect(screen.getByRole("button", { name: "Update settings" })).toBeDisabled()
+	})
 })

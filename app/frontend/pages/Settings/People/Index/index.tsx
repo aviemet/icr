@@ -1,8 +1,11 @@
-import { NewIcon } from "@/components/Icons"
+import { useTranslation } from "react-i18next"
+
+import { Box, Button, Link } from "@/components"
+import { PlusIcon } from "@/components/Icons"
 import { PersonTable } from "@/domains/Settings/People/Table"
-import { IndexPageTemplate } from "@/features"
-import { Routes } from "@/lib"
-import { withLayout } from "@/lib/withLayout"
+import { Routes, withLayout } from "@/lib"
+
+import { SettingsPageHeader } from "../../SettingsPageHeader"
 
 interface PersonIndexProps {
 	people: Schema.PeopleIndex[]
@@ -10,17 +13,25 @@ interface PersonIndexProps {
 }
 
 const PeopleIndex = ({ people, pagination }: PersonIndexProps) => {
+	const { t } = useTranslation()
+
 	return (
-		<IndexPageTemplate
-			title="People"
-			model="people"
-			pagination={ pagination }
-			actions={ [
-				{ label: "New Person", href: Routes.newSettingsPerson(), icon: <NewIcon /> },
-			] }
-		>
-			<PersonTable records={ people } model="people" />
-		</IndexPageTemplate>
+		<Box>
+			<SettingsPageHeader
+				title={ t("views.settings.people.title") }
+				description={ t("views.settings.people.description") }
+				actions={ (
+					<Button
+						component={ Link }
+						href={ Routes.newSettingsPerson() }
+						leftSection={ <PlusIcon size={ 16 } /> }
+					>
+						{ t("views.settings.people.new") }
+					</Button>
+				) }
+			/>
+			<PersonTable records={ people } model="people" pagination={ pagination } />
+		</Box>
 	)
 }
 

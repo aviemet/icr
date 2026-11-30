@@ -12,7 +12,6 @@ export const wrapper = css`
 	overflow: auto;
 	height: calc(100vh - ${ theme.other.footer.height }px);
 	padding: ${ vars.spacing.sm };
-	padding-bottom: calc(${ vars.spacing.sm } + ${ theme.other.footer.height }px);
 	background-color: light-dark(${ vars.colors.gray[1] }, ${ vars.colors.gray[9] });
 `
 
@@ -64,10 +63,6 @@ export const navbar = css`
 		transition: width 200ms ease, height 200ms ease;
 	}
 
-	#user-menu {
-		transition: width 200ms ease, height 200ms ease, min-width 200ms ease;
-	}
-
 	&.closed {
 		overflow-y: clip;
 
@@ -83,13 +78,15 @@ export const navbar = css`
 		.user-menu-trigger {
 			width: 1.5rem;
 			height: 1.5rem;
+			min-width: 1.5rem;
 			min-height: 1.5rem;
 		}
 
-		#user-menu {
+		.user-menu-trigger #site-logo {
 			width: 1.5rem;
 			height: 1.5rem;
 			min-width: 1.5rem;
+			min-height: 1.5rem;
 		}
 
 		.header-section {

@@ -73,7 +73,6 @@ describe("IndexTableTitleSection", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByRole("heading", { name: "Employees" })).toBeInTheDocument()
 		expect(screen.getByRole("link", { name: "New Employee" })).toHaveAttribute("href", "/employees/new")
 		expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument()
 	})

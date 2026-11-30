@@ -9,6 +9,12 @@ en:
         title: New Doctor
       edit:
         title: Edit Doctor
+      form:
+        specialty: Specialty
+        npi: NPI
+        practice: Practice
+        create: Create Doctor
+        update: Update Doctor
       show:
         title: Doctor
         tabs:

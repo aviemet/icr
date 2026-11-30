@@ -11,6 +11,12 @@ Rails.application.routes.draw do
     match "/:status", to: "errors#show", as: :error, via: :all
   end
 
+  match "/404", to: "errors#show", defaults: { status: 404 }, via: :all
+  match "/500", to: "errors#show", defaults: { status: 500 }, via: :all
+  match "/422", to: "errors#show", defaults: { status: 422 }, via: :all
+  match "/403", to: "errors#show", defaults: { status: 403 }, via: :all
+  match "/503", to: "errors#show", defaults: { status: 503 }, via: :all
+
   # CONCERNS #
 
   concern :schedulable do
@@ -57,15 +63,20 @@ Rails.application.routes.draw do
   namespace :settings do
     get "", to: redirect("/settings/general")
     resource :calendars, path: :calendar, only: [:show, :update], as: :calendar
-    get "calendar/shift_types", to: "calendars#shift_types", as: :calendar_shift_types
+    get "calendar/shift_types", to: redirect("/settings/calendar/service_types")
+    resources :service_types, path: "calendar/service_types", param: :slug, only: [:index, :create, :update, :destroy]
     resources :people, param: :slug
-    resource :company, only: [:show, :update]
+    resource :company, only: [:show, :update] do
+      resource :square_logo, only: [:create, :destroy], module: :company
+      resource :banner_logo, only: [:create, :destroy], module: :company
+    end
     resources :job_titles, param: :slug
     resources :departments, param: :slug do
       delete "", action: :destroy, on: :collection
     end
     resources :requirements
     resources :requirement_types
+    resources :compliance_form_templates, param: :slug, only: [:index, :show, :update]
     get "payroll", to: redirect("/settings/payroll/schedule")
     scope path: "payroll", as: "payroll" do
       get "schedule", to: "payrolls#schedule"
@@ -85,8 +96,12 @@ Rails.application.routes.draw do
   # RESOURCEFUL PATHS #
 
   resources :clients, param: :slug, concerns: :schedulable do
+    member do
+      get :face_sheet, to: "clients/face_sheets#show"
+    end
     resources :support_contacts, controller: "clients/support_contacts", only: [:create, :update, :destroy]
     resources :allergies, controller: "clients/allergies", only: [:create, :update, :destroy]
+    resources :links, controller: "clients/links", only: [:create, :update, :destroy]
     resources :diagnoses, controller: "clients/diagnoses", only: [:create, :update, :destroy]
     resources :prescriptions, controller: "clients/prescriptions", only: [:create, :update, :destroy]
     resources :hospital_visits, controller: "clients/hospital_visits", only: [:create, :update, :destroy]
@@ -96,7 +111,9 @@ Rails.application.routes.draw do
     resources :doctors, controller: "clients/doctors", only: [:create, :destroy]
     resources :documents, controller: "clients/documents", only: [:create, :destroy]
     resources :images, controller: "clients/images", only: [:create, :destroy]
+    resource :portrait, controller: "clients/portraits", only: [:create, :destroy]
     resources :trainings, controller: "clients/trainings", only: [:create, :update, :destroy]
+    resources :compliance_form_submissions, controller: "clients/compliance_form_submissions", only: [:create]
     resource :life_detail, controller: "clients/life_details", only: [:update]
   end
 
@@ -132,26 +149,39 @@ Rails.application.routes.draw do
     resources :offers, controller: "employees/offers", only: [:create, :update, :destroy]
   end
 
-  resources :households, param: :slug, concerns: :schedulable
+  resources :households, param: :slug, concerns: :schedulable do
+    resources :memberships, controller: "households/memberships", only: [:create, :update]
+  end
 
   resources :shift_templates
 
   resources :caseloads, only: [:index, :create, :update]
 
+  resources :time_off_requests, only: [:index, :create] do
+    member do
+      post :approve
+      post :deny
+      post :cancel
+    end
+    collection do
+      post :manager_leave
+    end
+  end
+
   scope path: "payroll" do
     get "/", to: "pay_periods#index", as: :payroll_periods
 
-    resources :periods, controller: "pay_periods", only: [:show] do
+    resources :periods, controller: "pay_periods", only: [:show], param: :slug do
       member do
         post :finalize
         get :export
         get :clients
-        get "clients/:client_id", action: :client, as: :client
+        get "clients/:client_slug", action: :client, as: :client
         get :ihss, action: :ihss
         match :ihss, action: :update_ihss, via: [:patch, :put]
       end
       post :adjustments, on: :member, action: :create_adjustment, as: :adjustments
-      get "employees/:employee_id", to: "timesheets#employee_review", as: :employee_review
+      get "employees/:employee_slug", to: "timesheets#employee_review", as: :employee_review
     end
 
     resources :timesheets, only: [:show, :new, :edit, :create, :update, :destroy] do
@@ -170,7 +200,8 @@ Rails.application.routes.draw do
         post :approve
         post :unapprove
         patch :ihss, action: :update_ihss
-        patch :category, action: :update_category
+        patch :service_type, action: :update_service_type
+        patch :category, action: :update_service_type
       end
       collection do
         post :bulk_approve
@@ -182,6 +213,27 @@ Rails.application.routes.draw do
 
   resources :incident_reports
 
+  namespace :compliance do
+    resources :form_submissions, only: [:index, :show, :edit, :update] do
+      member do
+        post :submit
+        post :close
+      end
+      resources :corrective_actions, only: [:create, :update] do
+        member do
+          post :close
+        end
+      end
+    end
+  end
+
+  resources :report_definitions, only: [:index, :show], path: "reports"
+  resources :report_requests, only: [:index, :create], path: "report_requests" do
+    member do
+      get :download
+    end
+  end
+
   resources :doctors, param: :slug
 
   get "requirements", to: redirect("/settings/requirements")
@@ -190,6 +242,10 @@ Rails.application.routes.draw do
   get "requirement_types/*path", to: redirect { |params, _req| "/settings/requirement_types/#{params[:path]}" }
 
   draw(:api)
+
+  authenticate :user, ->(user) { user.has_role?(:admin) } do
+    mount Flipper::UI.app(Flipper) => "/admin/flipper"
+  end
 
   if Rails.env.local?
     namespace :dev do

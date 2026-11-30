@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { TextInput } from "@/components/Inputs"
@@ -14,6 +16,8 @@ export interface VendorFormProps {
 }
 
 export function VendorForm({ method = "post", to, vendor, ...props }: VendorFormProps) {
+	const { t } = useTranslation()
+
 	return (
 		<Form<TVendorFormData>
 			action={ to }
@@ -23,14 +27,18 @@ export function VendorForm({ method = "post", to, vendor, ...props }: VendorForm
 		>
 			<Grid>
 				<Grid.Col>
-					<TextInput name="vendor.name" label="Name" />
+					<TextInput name="vendor.name" label={ t("views.vendors.form.name") } />
 				</Grid.Col>
 				<Grid.Col>
-					<TextInput name="vendor.notes" label="Notes" />
+					<TextInput name="vendor.notes" label={ t("views.vendors.form.notes") } />
 				</Grid.Col>
 
 				<Grid.Col>
-					<Submit>{ vendor.id ? "Update" : "Create" } Vendor</Submit>
+					<Submit>
+						{ vendor.id
+							? t("views.vendors.form.update")
+							: t("views.vendors.form.create") }
+					</Submit>
 				</Grid.Col>
 			</Grid>
 		</Form>

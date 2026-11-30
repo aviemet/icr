@@ -19,7 +19,7 @@ const RequirementsIndex = ({ requirements }: RequirementIndexProps) => {
 		<Box>
 			<SettingsPageHeader
 				title={ t("views.requirements.index.title") }
-				description="Define training requirements by company or job title."
+				description={ t("views.requirements.index.description") }
 				actions={ (
 					<Group gap="xs">
 						<Button

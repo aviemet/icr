@@ -1,4 +1,5 @@
 import dayjs from "dayjs"
+import { useTranslation } from "react-i18next"
 
 import { Grid, Text } from "@/components"
 import { useFormField } from "@/components/Form/formFieldUtils"
@@ -12,6 +13,7 @@ function parseDateTime(value: unknown): dayjs.Dayjs | null {
 }
 
 export function EventTotalHours() {
+	const { t } = useTranslation()
 	const [startsAtVal] = useFormField("calendar_event.starts_at")
 	const [endsAtVal] = useFormField("calendar_event.ends_at")
 	const startsAt = parseDateTime(startsAtVal)
@@ -21,17 +23,19 @@ export function EventTotalHours() {
 	if(startsAt && endsAt) {
 		const hours = endsAt.diff(startsAt, "hour", true)
 		if(hours < 0) {
-			label = "End must be after start"
+			label = t("views.clients.schedule.event_form.duration_end_after_start")
 		} else if(hours % 1 === 0) {
-			label = `${hours} hours`
+			label = t("views.clients.schedule.event_form.duration_hours", { hours })
 		} else {
-			label = `${hours.toFixed(1)} hours`
+			label = t("views.clients.schedule.event_form.duration_hours", { hours: hours.toFixed(1) })
 		}
 	}
 
 	return (
 		<Grid.Col>
-			<Text size="sm" c="dimmed" ta="right">Duration: { label }</Text>
+			<Text size="sm" c="dimmed" ta="right">
+				{ t("views.clients.schedule.event_form.duration") }: { label }
+			</Text>
 		</Grid.Col>
 	)
 }

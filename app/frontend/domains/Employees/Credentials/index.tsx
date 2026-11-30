@@ -13,34 +13,10 @@ interface EmployeeCredentialsProps {
 	employee: Schema.EmployeesShow
 }
 
-const CREDENTIAL_TYPE_OPTIONS = [
-	{ value: "cpr", label: "CPR" },
-	{ value: "first_aid", label: "First Aid" },
-	{ value: "drivers_license", label: "Driver's License" },
-	{ value: "professional_license", label: "Professional License" },
-	{ value: "other", label: "Other" },
-]
-
-const CLEARANCE_TYPE_OPTIONS = [
-	{ value: "tb", label: "TB" },
-	{ value: "physical", label: "Physical" },
-	{ value: "other", label: "Other" },
-]
-
-const CLEARANCE_STATUS_OPTIONS = [
-	{ value: "pending", label: "Pending" },
-	{ value: "cleared", label: "Cleared" },
-	{ value: "expired", label: "Expired" },
-]
-
-const ID_TYPE_OPTIONS = [
-	{ value: "drivers_license", label: "Driver's License" },
-	{ value: "passport", label: "Passport" },
-	{ value: "state_id", label: "State ID" },
-	{ value: "military_id", label: "Military ID" },
-	{ value: "employee_id", label: "Employee ID" },
-	{ value: "other", label: "Other" },
-]
+const CREDENTIAL_TYPE_VALUES = ["cpr", "first_aid", "drivers_license", "professional_license", "other"] as const
+const CLEARANCE_TYPE_VALUES = ["tb", "physical", "other"] as const
+const CLEARANCE_STATUS_VALUES = ["pending", "cleared", "expired"] as const
+const ID_TYPE_VALUES = ["drivers_license", "passport", "state_id", "military_id", "employee_id", "other"] as const
 
 function expiryTone(expiresOn: string | Date | null | undefined) {
 	if(!expiresOn) return "default"
@@ -56,12 +32,32 @@ export function EmployeeCredentials({ employee }: EmployeeCredentialsProps) {
 	const { t } = useTranslation()
 	const canUpdate = useRecordCanUpdate()
 
+	const credentialTypeOptions = CREDENTIAL_TYPE_VALUES.map(value => ({
+		value,
+		label: t(`views.employees.show.credentials.credential_types.${value}`),
+	}))
+
+	const clearanceTypeOptions = CLEARANCE_TYPE_VALUES.map(value => ({
+		value,
+		label: t(`views.employees.show.credentials.clearance_types.${value}`),
+	}))
+
+	const clearanceStatusOptions = CLEARANCE_STATUS_VALUES.map(value => ({
+		value,
+		label: t(`views.employees.show.credentials.clearance_statuses.${value}`),
+	}))
+
+	const idTypeOptions = ID_TYPE_VALUES.map(value => ({
+		value,
+		label: t(`views.employees.show.credentials.id_types.${value}`),
+	}))
+
 	return (
 		<Stack gap="lg">
 			<CollectionPanel
 				title={ t("views.employees.show.credentials.identifications") }
 				count={ employee.identifications.length }
-				emptyLabel="No identifications."
+				emptyLabel={ t("views.employees.show.credentials.empty_identifications") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -81,12 +77,12 @@ export function EmployeeCredentials({ employee }: EmployeeCredentialsProps) {
 							} }
 						>
 							<Stack gap="sm">
-								<Select name="identification.id_type" label="Type" options={ ID_TYPE_OPTIONS } />
-								<TextInput name="identification.number" label="Number" required />
-								<DateInput name="identification.issued_at" label="Issued" />
-								<DateInput name="identification.expires_at" label="Expires" />
-								<Textarea name="identification.notes" label="Notes" minRows={ 2 } />
-								<Submit>Add Identification</Submit>
+								<Select name="identification.id_type" label={ t("views.employees.show.credentials.fields.type") } options={ idTypeOptions } />
+								<TextInput name="identification.number" label={ t("views.employees.show.credentials.fields.number") } required />
+								<DateInput name="identification.issued_at" label={ t("views.employees.show.credentials.fields.issued") } />
+								<DateInput name="identification.expires_at" label={ t("views.employees.show.credentials.fields.expires") } />
+								<Textarea name="identification.notes" label={ t("views.common.status.notes") } minRows={ 2 } />
+								<Submit>{ t("views.employees.show.credentials.add_identification") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>
@@ -115,7 +111,7 @@ export function EmployeeCredentials({ employee }: EmployeeCredentialsProps) {
 			<CollectionPanel
 				title={ t("views.employees.show.credentials.credentials") }
 				count={ employee.credentials.length }
-				emptyLabel="No credentials."
+				emptyLabel={ t("views.employees.show.credentials.empty_credentials") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -136,13 +132,13 @@ export function EmployeeCredentials({ employee }: EmployeeCredentialsProps) {
 							} }
 						>
 							<Stack gap="sm">
-								<TextInput name="credential.name" label="Name" required />
-								<Select name="credential.credential_type" label="Type" options={ CREDENTIAL_TYPE_OPTIONS } />
-								<TextInput name="credential.number" label="Number" />
-								<DateInput name="credential.issued_on" label="Issued" />
-								<DateInput name="credential.expires_on" label="Expires" />
-								<Textarea name="credential.notes" label="Notes" minRows={ 2 } />
-								<Submit>Add Credential</Submit>
+								<TextInput name="credential.name" label={ t("views.employees.show.credentials.fields.name") } required />
+								<Select name="credential.credential_type" label={ t("views.employees.show.credentials.fields.type") } options={ credentialTypeOptions } />
+								<TextInput name="credential.number" label={ t("views.employees.show.credentials.fields.number") } />
+								<DateInput name="credential.issued_on" label={ t("views.employees.show.credentials.fields.issued") } />
+								<DateInput name="credential.expires_on" label={ t("views.employees.show.credentials.fields.expires") } />
+								<Textarea name="credential.notes" label={ t("views.common.status.notes") } minRows={ 2 } />
+								<Submit>{ t("views.employees.show.credentials.add_credential") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>
@@ -176,7 +172,7 @@ export function EmployeeCredentials({ employee }: EmployeeCredentialsProps) {
 			<CollectionPanel
 				title={ t("views.employees.show.credentials.clearances") }
 				count={ employee.clearances.length }
-				emptyLabel="No clearances."
+				emptyLabel={ t("views.employees.show.credentials.empty_clearances") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -196,12 +192,12 @@ export function EmployeeCredentials({ employee }: EmployeeCredentialsProps) {
 							} }
 						>
 							<Stack gap="sm">
-								<Select name="clearance.clearance_type" label="Type" options={ CLEARANCE_TYPE_OPTIONS } />
-								<Select name="clearance.status" label="Status" options={ CLEARANCE_STATUS_OPTIONS } />
-								<DateInput name="clearance.cleared_on" label="Cleared On" />
-								<DateInput name="clearance.expires_on" label="Expires" />
-								<Textarea name="clearance.notes" label="Notes" minRows={ 2 } />
-								<Submit>Add Clearance</Submit>
+								<Select name="clearance.clearance_type" label={ t("views.employees.show.credentials.fields.type") } options={ clearanceTypeOptions } />
+								<Select name="clearance.status" label={ t("views.employees.show.credentials.fields.status") } options={ clearanceStatusOptions } />
+								<DateInput name="clearance.cleared_on" label={ t("views.employees.show.credentials.fields.cleared_on") } />
+								<DateInput name="clearance.expires_on" label={ t("views.employees.show.credentials.fields.expires") } />
+								<Textarea name="clearance.notes" label={ t("views.common.status.notes") } minRows={ 2 } />
+								<Submit>{ t("views.employees.show.credentials.add_clearance") }</Submit>
 							</Stack>
 						</Form>
 					</CollectionAddModal>

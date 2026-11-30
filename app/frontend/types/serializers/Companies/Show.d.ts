@@ -2,16 +2,21 @@
 import type AddressesPersisted from '../Addresses/Persisted'
 import type ContactsPersisted from '../Contacts/Persisted'
 import type PhonesPersisted from '../Phones/Persisted'
+import type RegionalCentersOptions from '../RegionalCenters/Options'
 
 declare global {
   namespace Schema {
     interface CompaniesShow {
       id: string
       addresses: AddressesPersisted[]
+      banner_logo_url?: string
       contact: ContactsPersisted
       created_at: Date
       name: string
       phones: PhonesPersisted[]
+      regional_center?: RegionalCentersOptions
+      regional_center_id?: string
+      square_logo_url?: string
       updated_at: Date
     }
   }

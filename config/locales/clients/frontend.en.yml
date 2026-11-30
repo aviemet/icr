@@ -5,16 +5,54 @@ en:
       edit:
         action: Edit
         title: Edit %{name}
+        description: Update demographics, funding, and communication preferences.
       index:
         title: Clients
         new: New Client
       new:
         title: New Client
+        description: Add demographics, funding, and communication preferences.
+        breadcrumb: New
+      form:
+        demographics: Demographics
+        demographics_description: Legal name, client number, and date of birth.
+        funding: Funding
+        funding_description: Referral source and IHSS funding details.
+        communication: Communication
+        communication_description: Language and care notes.
+        create: Create Client
+        update: Update Client
+        client_number: "Client #"
+        medi_cal_number: MediCal Number
+        has_ihss: Client has IHSS
+        ihss_authorized_hours: IHSS Monthly Authorized Hours
+        ihss_notes: IHSS Notes
+      table:
+        first_name: First Name
+        last_name: Last Name
+        number: "Client #"
+        uci: UCI
+        client_since: Client Since
+        actions: Actions
+      referral:
+        source: Referral source
+        regional_center: Regional Center
+        regional_center_option: Regional center
+        other: Other / privately funded
+        uci_number: UCI Number
       schedule:
         new_shift: New Shift
         title: "%{name}'s Schedule"
         event_form:
-          shift_type: Shift Type
+          shift_type: Service Type
+          notes: Notes
+          mileage: Mileage
+          event_type: Event Type
+          event_title: Event Title
+          save_shift: Save Shift
+          duration: Duration
+          duration_hours: "%{hours} hours"
+          duration_end_after_start: End must be after start
           repeats: Repeats
           frequency: Frequency
           frequency_daily: Daily
@@ -55,6 +93,13 @@ en:
           delete_this_occurrence: This occurrence
           delete_this_and_future: This and all future events
           delete_entire_series: Entire series
+        popover:
+          open_shift: Open shift
+          start: Start
+          end: End
+          hours: Hours
+          all_day: All day event
+          shift: shift
       show:
         contacts:
           addresses: Addresses
@@ -63,7 +108,23 @@ en:
           support_network: Support Network
           client_contact: Client Contact
           add_support_contact: Add Support Contact
+          add_support_contact_submit: Add Support Contact
+          save_contact: Save Contact Details
           emergency: Emergency
+          relationship: Relationship
+          priority: Priority
+          emergency_contact: Emergency contact
+          phone: Phone
+          notes: Notes
+          empty_support: No support contacts.
+          priority_meta: "%{relationship} - priority %{priority}"
+          relationships:
+            emergency: Emergency
+            family: Family
+            guardian: Guardian
+            conservator: Conservator
+            authorized_rep: Authorized Rep
+            other: Other
         overview:
           schedule: Schedule
           identity: Identity
@@ -71,10 +132,11 @@ en:
           health_alerts: Health Alerts
           funding: Funding and Plans
           ihss: IHSS
+          ihss_authorized_hours: IHSS Monthly Authorized Hours
           quick_links: Quick Links
-          client_number: Client #
+          client_number: "Client #"
           uci: UCI
-          regional_center: Regional Center
+          regional_center: Referral
           ipp_review: IPP Review
           active_meds: Active medications
           allergies: Active allergies
@@ -83,9 +145,24 @@ en:
           open_shifts: Open shifts to fill
           household: Household
           manager: Manager
-          attendants: Attendants
+          attendants: Attendant
           none: None assigned
-
+          face_sheet: Face Sheet
+          face_sheet_hint: Download PDF
+          schedule_hint: Open calendar
+          custom_links: Custom links
+          custom_links_empty: No custom links yet.
+          add_link: Add link
+          cancel_link: Cancel
+          modify_links: Modify
+          done_links: Done
+          edit_link: Edit
+          save_link: Save link
+          link_title: Title
+          link_url: URL
+          link_url_placeholder: https://example.com
+          lead: Lead
+          last_day: Last day %{date}
         profile:
           demographics: Demographics
           california: California / Regional Center
@@ -93,7 +170,33 @@ en:
           life_details: Life Details
           communication: Communication
           save: Save Profile
+          portrait: Portrait
+          portrait_upload: Upload portrait
+          portrait_remove: Remove portrait
+          portrait_current: Current portrait
+          portrait_empty: No portrait uploaded yet
+          portrait_hint: PNG or JPEG
+          fields:
+            client_number: "Client #"
+            medi_cal_number: MediCal Number
+            uci_number: UCI Number
+            referral: Referral
+            ipp_start: IPP Start
+            ipp_end: IPP End
+            ipp_review: IPP Review
+            ihss_authorized_hours: IHSS Monthly Authorized Hours
+            ihss_notes: IHSS Notes
+            preferred_hospital: Preferred Hospital
+            adls: ADLs
+            adaptive_supports: Adaptive Supports
+            behavior_supports: Behavior Supports
+            routines: Routines
+            risk_flags: Risk Flags
         medical:
+          sections:
+            overview: Overview
+            medications: Medications
+            hospital_visits: Hospital Visits
           allergies: Allergies
           diagnoses: Diagnoses
           doctors: Doctors
@@ -106,8 +209,61 @@ en:
           add_prescription: Add Prescription
           hospital_visits: Hospital Visits
           add_hospital_visit: Add Hospital Visit
+          empty_doctors: No doctors linked.
+          empty_allergies: No allergies recorded.
+          empty_diagnoses: No diagnoses recorded.
+          empty_active_prescriptions: No active prescriptions.
+          empty_historical_prescriptions: No historical prescriptions.
+          empty_hospital_visits: No hospital visits recorded.
+          name: Name
+          severity: Severity
+          reaction: Reaction
+          notes: Notes
+          code: Code
+          diagnosed_on: Diagnosed On
+          doctor: Doctor
+          medication: Medication
+          generic_name: Generic Name
+          amount: Amount
+          unit: Unit
+          frequency_amount: Frequency Amount
+          frequency_period: Frequency Period
+          administration_method: Administration Method
+          hospital: Hospital
+          related_incident: Related Incident
+          admitted: Admitted
+          discharged: Discharged
+          reason: Reason
+          incident: Incident
+          ongoing: Ongoing
+          every: every %{frequency}
+          severities:
+            mild: Mild
+            moderate: Moderate
+            severe: Severe
+            life_threatening: Life Threatening
+          amount_units:
+            mg: mg
+            ml: ml
+            tablet: Tablet
+            capsule: Capsule
+            unit: Unit
+            other: Other
+          freq_periods:
+            hour: Hour
+            day: Day
+            week: Week
+            month: Month
+            as_needed: As Needed
+          admin_methods:
+            oral: Oral
+            sublingual: Sublingual
+            injection: Injection
+            topical: Topical
+            inhaled: Inhaled
+            rectal: Rectal
+            other: Other
         care:
-
           managers: Managers
           attendants: Attendants
           enrollments: Day Programs / Services
@@ -115,12 +271,31 @@ en:
           add_manager: Assign Manager
           add_attendant: Assign Attendant
           add_enrollment: Add Enrollment
+          empty_managers: No managers assigned.
+          empty_attendants: No attendants assigned.
+          empty_enrollments: No enrollments.
+          manager_employee_id: Manager Employee ID
+          attendant_employee_id: Attendant Employee ID
+          vendor_id: Vendor ID
+          current: Current
         documents:
           title: Documents
           files: Files
           images: Images
           upload_document: Upload Document
           upload_image: Upload Image
+          empty_files: No documents uploaded.
+          empty_images: No images uploaded.
+          hint_document: PDF or Word document
+          hint_image: PNG or JPEG
+        compliance:
+          title: Hazard assessments
+          empty: No hazard assessments yet.
+          start: Start inspection
+          continue: Continue
+          view: View
+          due: Due
+          no_date: No date
         incidents:
           title: Incidents
           empty: No incident reports for this client.
@@ -149,6 +324,7 @@ en:
           contacts: Contacts
           medical: Medical
           care: Care and Services
+          compliance: Compliance
           trainings: Trainings
           documents: Documents
           incidents: Incidents

@@ -76,7 +76,10 @@ function TestWrapper({ children }: TestWrapperProps) {
 
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
-		t: (key: string) => key,
+		t: (key: string) => {
+			if(key === "views.clients.schedule.event_form.save_shift") return "Save Shift"
+			return key
+		},
 	}),
 }))
 
@@ -158,4 +161,3 @@ describe("EventPopoverContent", () => {
 		expect(screen.queryByText("views.clients.schedule.event_form.edit_recurring_body")).not.toBeInTheDocument()
 	})
 })
-

@@ -1,16 +1,22 @@
+import { useTranslation } from "react-i18next"
+
 import { Badge } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { CollectionPanel, RecordRow } from "@/features"
-
-import { RECOMMENDATION_OPTIONS } from "./recommendationOptions"
 
 export interface NoteListProps {
 	notes: Schema.EmployeeInterviewNotesPersisted[]
 }
 
 export function NoteList({ notes }: NoteListProps) {
+	const { t } = useTranslation()
+
 	return (
-		<CollectionPanel title="Notes" count={ notes.length } emptyLabel="No notes.">
+		<CollectionPanel
+			title={ t("views.interviews.notes.title") }
+			count={ notes.length }
+			emptyLabel={ t("views.interviews.notes.empty") }
+		>
 			{ notes.map(note => (
 				<RecordRow
 					key={ note.id }
@@ -18,7 +24,7 @@ export function NoteList({ notes }: NoteListProps) {
 					meta={ (
 						<span>
 							<Badge variant="light" size="sm">
-								{ RECOMMENDATION_OPTIONS.find(option => option.value === note.recommendation)?.label ?? note.recommendation }
+								{ t(`views.interviews.notes.recommendations.${note.recommendation}`, { defaultValue: note.recommendation }) }
 							</Badge>
 							{ " " }
 							<DateTimeFormatter>{ note.created_at }</DateTimeFormatter>

@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby "3.4.8"
+ruby "3.4.12"
 
 # Server
 gem "rails", ">= 8.0.2"
@@ -45,6 +45,10 @@ gem "good_job", "~> 4.7"
 gem "mini_magick", "~> 5.1"
 gem "active_storage_validations", "~> 2.0"
 gem "aasm", "~> 5.5"
+gem "active_reporter", "~> 1.0"
+gem "caxlsx", "~> 4.5"
+gem "prawn", "~> 2.5"
+gem "prawn-table", "~> 0.2"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data"
@@ -128,3 +132,7 @@ group :test do
   gem "simplecov", ">= 0.22.0"
   gem "pundit-matchers", ">= 3.1"
 end
+
+gem "flipper", "~> 1.4"
+gem "flipper-active_record", "~> 1.4"
+gem "flipper-ui", "~> 1.4"

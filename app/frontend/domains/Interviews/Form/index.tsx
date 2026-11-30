@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { TextInput } from "@/components/Inputs"
@@ -14,6 +16,8 @@ export interface EmployeeInterviewFormProps {
 }
 
 export function EmployeeInterviewForm({ method = "post", to, employee_interview, ...props }: EmployeeInterviewFormProps) {
+	const { t } = useTranslation()
+
 	return (
 		<Form<EmployeeInterviewFormData>
 			action={ to }
@@ -23,20 +27,24 @@ export function EmployeeInterviewForm({ method = "post", to, employee_interview,
 		>
 			<Grid>
 				<Grid.Col>
-					<TextInput name="employee_interview.scheduled_at" label="Scheduled_at" />
+					<TextInput name="employee_interview.scheduled_at" label={ t("views.interviews.form.scheduled_at") } />
 				</Grid.Col>
 				<Grid.Col>
-					<TextInput name="employee_interview.location" label="Location" />
+					<TextInput name="employee_interview.location" label={ t("views.interviews.form.location") } />
 				</Grid.Col>
 				<Grid.Col>
-					<TextInput name="employee_interview.interview_type" label="Interview Type" />
+					<TextInput name="employee_interview.interview_type" label={ t("views.interviews.form.interview_type") } />
 				</Grid.Col>
 				<Grid.Col>
-					<TextInput name="employee_interview.notes" label="Notes" />
+					<TextInput name="employee_interview.notes" label={ t("views.interviews.form.notes") } />
 				</Grid.Col>
 
 				<Grid.Col>
-					<Submit>{ employee_interview.id ? "Update" : "Create" } EmployeeInterview</Submit>
+					<Submit>
+						{ employee_interview.id
+							? t("views.interviews.form.update")
+							: t("views.interviews.form.create") }
+					</Submit>
 				</Grid.Col>
 			</Grid>
 		</Form>

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { DateInput } from "@/components/Inputs"
@@ -8,6 +10,8 @@ export interface AcceptOfferFormProps {
 }
 
 export function AcceptOfferForm({ employee }: AcceptOfferFormProps) {
+	const { t } = useTranslation()
+
 	return (
 		<Form
 			action={ Routes.statusEmployee(employee.slug) }
@@ -23,14 +27,14 @@ export function AcceptOfferForm({ employee }: AcceptOfferFormProps) {
 				<Grid.Col span={ { xxs: 12 } }>
 					<DateInput
 						name="employee.active_at"
-						label="Start Date"
+						label={ t("views.employees.status.start_date") }
 						required
 						valueFormat="YYYY-MM-DD"
 					/>
 				</Grid.Col>
 
 				<Grid.Col>
-					<Submit>Accept Offer</Submit>
+					<Submit>{ t("views.employees.status.process_offer.accept") }</Submit>
 				</Grid.Col>
 			</Grid>
 		</Form>

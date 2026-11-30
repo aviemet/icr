@@ -9,15 +9,6 @@ import { useRecordCanUpdate } from "@/lib/hooks"
 
 import * as classes from "./Documents.css"
 
-type ClientAttachment = {
-	id: string
-	filename: string
-	content_type: string
-	byte_size: number
-	url: string
-	created_at: Date
-}
-
 interface ClientDocumentsProps {
 	client: Schema.ClientsShow
 }
@@ -25,8 +16,8 @@ interface ClientDocumentsProps {
 export function ClientDocuments({ client }: ClientDocumentsProps) {
 	const { t } = useTranslation()
 	const canUpdate = useRecordCanUpdate()
-	const documents: ClientAttachment[] = client.documents
-	const images: ClientAttachment[] = client.images
+	const documents = client.documents
+	const images = client.images
 
 	const uploadDocument = (fileList: FileList | null) => {
 		const file = fileList?.[0]
@@ -55,7 +46,7 @@ export function ClientDocuments({ client }: ClientDocumentsProps) {
 			<CollectionPanel
 				title={ t("views.clients.show.documents.files") }
 				count={ documents.length }
-				emptyLabel="No documents uploaded."
+				emptyLabel={ t("views.clients.show.documents.empty_files") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
@@ -63,7 +54,7 @@ export function ClientDocuments({ client }: ClientDocumentsProps) {
 					>
 						<DropzoneField
 							label={ t("views.clients.show.documents.upload_document") }
-							hint="PDF or Word document"
+							hint={ t("views.clients.show.documents.hint_document") }
 							accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 							onSelect={ uploadDocument }
 						/>
@@ -97,7 +88,7 @@ export function ClientDocuments({ client }: ClientDocumentsProps) {
 						>
 							<DropzoneField
 								label={ t("views.clients.show.documents.upload_image") }
-								hint="PNG or JPEG"
+								hint={ t("views.clients.show.documents.hint_image") }
 								accept="image/png,image/jpeg"
 								onSelect={ uploadImage }
 							/>
@@ -105,7 +96,7 @@ export function ClientDocuments({ client }: ClientDocumentsProps) {
 					) }
 				/>
 				{ images.length === 0
-					? <Text size="sm" c="dimmed">No images uploaded.</Text>
+					? <Text size="sm" c="dimmed">{ t("views.clients.show.documents.empty_images") }</Text>
 					: (
 						<div className={ classes.imageGrid }>
 							{ images.map(image => (

@@ -6,15 +6,17 @@ import { useTranslation } from "react-i18next"
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { SplitDateTimeInput } from "@/components/Inputs"
-import { CategoriesDropdown, ClientsDropdown } from "@/components/Inputs/Dropdowns"
+import { ClientsDropdown, ServiceTypesDropdown } from "@/components/Inputs/Dropdowns"
 import { useModalContext } from "@/components/Modal"
 import { categorySlug, Routes } from "@/lib"
 import { nearestHalfHour } from "@/lib/dates"
 import { useCreateCalendarEvent } from "@/queries/calendarEvents/mutations"
 
+const DEFAULT_SERVICE_TYPE_SLUG = "regular"
+
 type AddShiftFormData = {
 	client_id: string
-	category_id: string
+	service_type_id: string
 	starts_at: string
 	ends_at: string
 }
@@ -23,7 +25,9 @@ const modalPickerPopoverProps = { withinPortal: true, zIndex: 400 }
 
 export interface AddShiftFormProps {
 	employeeId: string
+	employeeSlug: string
 	payPeriodId: string
+	payPeriodSlug: string
 	periodDates: [Date, Date]
 }
 
@@ -47,7 +51,9 @@ function defaultShiftTimes(periodStart: Date, periodEnd: Date) {
 
 export function AddShiftForm({
 	employeeId,
+	employeeSlug,
 	payPeriodId,
+	payPeriodSlug,
 	periodDates,
 }: AddShiftFormProps) {
 	const { t } = useTranslation()
@@ -59,7 +65,7 @@ export function AddShiftForm({
 		const times = defaultShiftTimes(periodStart, periodEnd)
 		return {
 			client_id: "",
-			category_id: categorySlug("Shift", "Regular"),
+			service_type_id: DEFAULT_SERVICE_TYPE_SLUG,
 			starts_at: times.starts_at,
 			ends_at: times.ends_at,
 		}
@@ -78,7 +84,7 @@ export function AddShiftForm({
 					ends_at: data.ends_at,
 					shift_attributes: {
 						employee_id: employeeId,
-						category_id: data.category_id || categorySlug("Shift", "Regular"),
+						service_type_id: data.service_type_id || DEFAULT_SERVICE_TYPE_SLUG,
 					},
 					event_participants_attributes: [
 						{ participant_type: "Client", participant_id: data.client_id },
@@ -86,15 +92,15 @@ export function AddShiftForm({
 				},
 			}).then(() => {
 				close()
-				router.get(Routes.periodEmployeeReview(payPeriodId, employeeId))
+				router.get(Routes.periodEmployeeReview(payPeriodSlug, employeeSlug))
 			})
 		},
-		[close, createEvent, employeeId, payPeriodId],
+		[close, createEvent, employeeId, employeeSlug, payPeriodSlug],
 	)
 
 	return (
 		<Form<AddShiftFormData>
-			action={ Routes.periodEmployeeReview(payPeriodId, employeeId) }
+			action={ Routes.periodEmployeeReview(payPeriodSlug, employeeSlug) }
 			method="post"
 			initialData={ initialData }
 			submitWith={ submitWith }
@@ -109,12 +115,11 @@ export function AddShiftForm({
 					/>
 				</Grid.Col>
 				<Grid.Col span={ 12 }>
-					<CategoriesDropdown
+					<ServiceTypesDropdown
 						label={ t("views.timesheets.employee_review.shift_type") }
-						name="category_id"
-						categoryType="Shift"
+						name="service_type_id"
 						valueKey="slug"
-						defaultValue={ categorySlug("Shift", "Regular") }
+						defaultValue={ DEFAULT_SERVICE_TYPE_SLUG }
 						clearable={ false }
 					/>
 				</Grid.Col>

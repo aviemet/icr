@@ -19,12 +19,12 @@ export interface AsyncMultiSelect<T> extends MultiSelectInputProps {
 
 export { CategoriesDropdown } from "./CategoriesDropdownInput"
 export { ClientsDropdown } from "./ClientsDropdownInput"
+export { ServiceTypesDropdown } from "./ServiceTypesDropdownInput"
 export { CurrenciesDropdown } from "./CurrenciesDropdownInput"
 export { DepartmentsDropdown } from "./DepartmentsDropdownInput"
 export { DoctorsDropdown } from "./DoctorsDropdownInput"
 export { EmployeesDropdown } from "./EmployeesDropdownInput"
 
 export { JobTitlesDropdown } from "./JobTitlesDropdownInput"
-export { LanguagesDropdown } from "./LanguagesDropdownInput"
 export { PayPeriodsDropdown } from "./PayPeriodsDropdownInput"
 export { TimezonesDropdown } from "./TimezonesDropdownInput"

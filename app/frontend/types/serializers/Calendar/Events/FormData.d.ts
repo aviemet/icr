@@ -14,6 +14,7 @@ declare global {
       event_exceptions: CalendarEventException[]
       event_participants: EventParticipant[]
       name?: string
+      notes?: string
       parent_id?: string
       recurring_patterns: CalendarRecurringPattern[]
       shift: Shift

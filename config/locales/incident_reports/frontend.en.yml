@@ -1,0 +1,37 @@
+---
+en:
+  views:
+    incident_reports:
+      index:
+        title: Incident Reports
+        new: New Incident Report
+        columns:
+          occurred_at: Occurred At
+          reported_at: Reported At
+          agency_notified_at: Agency Notified At
+          location: Location
+          actions: Actions
+      new:
+        title: New Incident Report
+      edit:
+        title: Edit Incident Report
+      show:
+        title: Incident Report
+        details: Details
+        client: Client
+        doctor: Doctor
+        occurred: Occurred
+        reported: Reported
+        location: Location
+        description: Description
+        hospital_visits: Hospital Visits
+        hospital_visits_empty: No linked hospital visits.
+        ongoing: Ongoing
+      form:
+        occurred_at: Occurred At
+        reported_at: Reported At
+        agency_notified_at: Agency Notified At
+        location: Location
+        description: Description
+        create: Create Incident Report
+        update: Update Incident Report

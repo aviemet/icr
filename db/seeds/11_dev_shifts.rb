@@ -29,14 +29,16 @@ if Rails.env.development?
     employee
   end
 
-  create_recurring_shift = lambda do |client:, employee:, starts_at:, duration:, patterns:|
+  create_recurring_shift = lambda do |client:, employee:, starts_at:, duration:, patterns:, service_type: nil, name: nil|
     event_attrs = {
       starts_at: starts_at,
       ends_at: starts_at + duration,
     }
-    event_attrs[:name] = "Open Shift" if employee.nil?
+    event_attrs[:name] = name if name.present?
+    event_attrs[:name] = "Open Shift" if employee.nil? && event_attrs[:name].blank?
     calendar_event = FactoryBot.create(:calendar_event, event_attrs)
     shift_attrs = { calendar_event: calendar_event }
+    shift_attrs[:service_type] = service_type if service_type.present?
     if employee.nil?
       FactoryBot.create(:shift, :open, shift_attrs)
     else
@@ -206,5 +208,79 @@ if Rails.env.development?
     end
 
     Rails.logger.info "[seeds] recurring weekday shifts: client 4 + one-off overlap"
+  end
+
+  training = ServiceType.find_by(name: "Training")
+  regular = ServiceType.find_by(name: "Regular")
+  special_event_names = ["Day Program", "Natural Support", "Training"]
+
+  if Client.first.present? && training.present? && regular.present? && !Calendar::Event.exists?(name: special_event_names)
+    ActiveRecord::Base.transaction do
+      client = Client.first
+      special_anchor = seed_anchor_date
+      special_anchor += 1 until special_anchor.tuesday?
+
+      day_program_start = Time.zone.local(special_anchor.year, special_anchor.month, special_anchor.day, 9, 0, 0)
+      create_recurring_shift.call(
+        client: client,
+        employee: nil,
+        starts_at: day_program_start,
+        duration: 6.hours,
+        service_type: regular,
+        name: "Day Program",
+        patterns: [{ recurring_type: :weekly, offset: 1, day_of_week: 2 }],
+      )
+
+      natural_start = Time.zone.local(special_anchor.year, special_anchor.month, special_anchor.day, 14, 0, 0)
+      create_recurring_shift.call(
+        client: client,
+        employee: nil,
+        starts_at: natural_start,
+        duration: 3.hours,
+        service_type: regular,
+        name: "Natural Support",
+        patterns: [{ recurring_type: :weekly, offset: 1, day_of_week: 4 }],
+      )
+
+      training_start = Time.zone.local(special_anchor.year, special_anchor.month, special_anchor.day, 10, 0, 0) + 1.day
+      create_recurring_shift.call(
+        client: client,
+        employee: nil,
+        starts_at: training_start,
+        duration: 4.hours,
+        service_type: training,
+        name: "Training",
+        patterns: [{ recurring_type: :weekly, offset: 1, day_of_week: 3 }],
+      )
+    end
+
+    Rails.logger.info "[seeds] special events: day program, natural support, training"
+  end
+
+  admin_user = User.find_by(email: "aviemet@gmail.com") || User.with_role(:admin).first
+  if admin_user.present?
+    stamped_at = Time.current
+    recurring_shift_ids = Shift.joins(calendar_event: :recurring_patterns).select(:id)
+    closed_periods = PayPeriod.where(ends_at: ...stamped_at).where(finalized_at: nil)
+    closed_periods.find_each do |period|
+      Shift.where(timesheet_id: period.timesheet_ids)
+        .assigned
+        .where.not(id: recurring_shift_ids)
+        .includes(:calendar_event, :occurrence_approvals)
+        .find_each do |shift|
+          next if shift.calendar_event&.starts_at.blank?
+          next if shift.occurrence_approvals.exists?
+
+          ShiftOccurrenceApproval.create!(
+            shift: shift,
+            occurrence_starts_at: shift.calendar_event.starts_at,
+            facilitator_approved_at: stamped_at,
+          )
+        end
+      period.timesheets.where(approved_at: nil).update_all(approved_at: stamped_at) # rubocop:disable Rails/SkipsModelValidations
+      period.finalize!(admin_user)
+    end
+
+    Rails.logger.info "[seeds] finalized #{closed_periods.count} past pay periods (current period left open)"
   end
 end

@@ -1,11 +1,9 @@
-overnight_category = Category.find_or_create_by!(name: "Overnight", categorizable_type: "Shift") do |record|
-  record.system = false
-end
+overnight = ServiceType.find_by!(name: "Overnight")
 
 OvertimeExemption.find_or_create_by!(name: "Overnight") do |record|
   record.active = true
   record.criteria = [
-    { "category" => { "operator" => "equals", "value" => overnight_category.slug } },
+    { "category" => { "operator" => "equals", "value" => overnight.slug } },
   ]
 end
 

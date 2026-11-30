@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Grid, Title } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { Switch, Textarea } from "@/components/Inputs"
@@ -15,6 +17,7 @@ export interface ResignationFormProps {
 }
 
 export function ResignationForm({ employee }: ResignationFormProps) {
+	const { t } = useTranslation()
 	const lastDay = useOffboardingLastDayState()
 	const submitWith = useOffboardSubmit(employee.slug)
 
@@ -35,7 +38,7 @@ export function ResignationForm({ employee }: ResignationFormProps) {
 		>
 			<Grid>
 				<Grid.Col span={ 12 }>
-					<Title>Processing Resignation</Title>
+					<Title>{ t("views.employees.status.offboarding.resignation_title") }</Title>
 				</Grid.Col>
 
 				<OffboardingLastDayFields
@@ -51,7 +54,7 @@ export function ResignationForm({ employee }: ResignationFormProps) {
 				>
 					<Switch
 						name="employee.eligible_for_hire"
-						label="Eligible for rehire"
+						label={ t("views.employees.status.offboarding.eligible_for_rehire") }
 						defaultChecked
 					/>
 				</Grid.Col>
@@ -59,22 +62,26 @@ export function ResignationForm({ employee }: ResignationFormProps) {
 				<Grid.Col span={ { xxs: 12 } }>
 					<Textarea
 						name="employee.termination_reason"
-						label="Notes Regarding Resignation"
-						placeholder="Enter resignation details"
+						label={ t("views.employees.status.offboarding.resignation_notes") }
+						placeholder={ t("views.employees.status.offboarding.resignation_placeholder") }
 						required
 					/>
 				</Grid.Col>
 
 				<Grid.Col span={ 12 }>
 					<OffboardingScheduleNotice
-						label="Resignation will be processed at"
+						label={ t("views.employees.status.offboarding.resignation_scheduled") }
 						date={ lastDay.date }
 						time={ lastDay.time }
 					/>
 				</Grid.Col>
 
 				<Grid.Col>
-					<Submit>{ lastDay.isFuture ? "Schedule Resignation" : "Record Resignation" }</Submit>
+					<Submit>
+						{ lastDay.isFuture
+							? t("views.employees.status.offboarding.schedule_resignation")
+							: t("views.employees.status.offboarding.record_resignation") }
+					</Submit>
 				</Grid.Col>
 			</Grid>
 		</Form>

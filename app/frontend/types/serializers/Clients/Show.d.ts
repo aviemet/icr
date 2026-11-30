@@ -3,17 +3,21 @@ import type ClientAllergiesPersisted from '../Client/Allergies/Persisted'
 import type ClientsAttendantsPersisted from '../ClientsAttendants/Persisted'
 import type ClientsManagersPersisted from '../ClientsManagers/Persisted'
 import type ClientsTrainingsShowRow from '../ClientsTrainings/ShowRow'
+import type ComplianceFormSubmissionsPersisted from '../Compliance/FormSubmissions/Persisted'
 import type EmployeesPersisted from '../Employees/Persisted'
 import type ClientDiagnosesPersisted from '../Client/Diagnoses/Persisted'
 import type DoctorsPersisted from '../Doctors/Persisted'
 import type DoctorsClientsPersisted from '../DoctorsClients/Persisted'
+import type AttachmentsFile from '../Attachments/File'
 import type ClientEnrollmentsPersisted from '../Client/Enrollments/Persisted'
 import type ClientHospitalVisitsPersisted from '../Client/HospitalVisits/Persisted'
 import type HouseholdsPersisted from '../Households/Persisted'
 import type IncidentReportsPersisted from '../IncidentReports/Persisted'
 import type ClientLifeDetailsPersisted from '../Client/LifeDetails/Persisted'
+import type ClientLinksPersisted from '../Client/Links/Persisted'
 import type PeopleShow from '../People/Show'
 import type PrescriptionsPersisted from '../Prescriptions/Persisted'
+import type RegionalCentersOptions from '../RegionalCenters/Options'
 import type ClientSupportContactsPersisted from '../Client/SupportContacts/Persisted'
 
 declare global {
@@ -30,13 +34,14 @@ declare global {
       color?: string
       color_mappings: Record<string, Record<string, string>>
       communication_notes?: string
+      compliance_form_submissions: ComplianceFormSubmissionsPersisted[]
       created_at: Date
       current_attendants: EmployeesPersisted[]
       current_manager: EmployeesPersisted
       diagnoses: ClientDiagnosesPersisted[]
       doctors: DoctorsPersisted[]
       doctors_clients: DoctorsClientsPersisted[]
-      documents: Array<{ id: string, filename: string, content_type: string, byte_size: number, url: string, created_at: Date }>
+      documents: AttachmentsFile[]
       emergency_contacts_count: number
       enrollments: ClientEnrollmentsPersisted[]
       first_name: string
@@ -46,7 +51,7 @@ declare global {
       ihss_authorized_hours?: string | number
       ihss_notes?: string
       ihss_share_of_cost?: string | number
-      images: Array<{ id: string, filename: string, content_type: string, byte_size: number, url: string, created_at: Date }>
+      images: AttachmentsFile[]
       inactive_at?: Date
       incident_reports: IncidentReportsPersisted[]
       incident_reports_count: number
@@ -55,15 +60,21 @@ declare global {
       ipp_starts_on?: Date
       last_name: string
       life_detail: ClientLifeDetailsPersisted
+      links: ClientLinksPersisted[]
       medi_cal_number?: string
       name: string
       number?: string
       person: PeopleShow
       person_id: string
+      portrait_medium_url?: string
+      portrait_url?: string
       preferred_hospital?: string
       preferred_language?: string
       prescriptions: PrescriptionsPersisted[]
-      regional_center?: string
+      referral_label?: string
+      referred_by_other?: string
+      regional_center?: RegionalCentersOptions
+      regional_center_id?: string
       slug: string
       support_contacts: ClientSupportContactsPersisted[]
       uci_number?: string

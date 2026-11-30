@@ -17,10 +17,10 @@ const NewTraining = ({ training, client_options = [] }: NewTrainingProps) => {
 	return (
 		<RecordFormPage
 			title={ title }
-			description="Define the catalog entry and any client links."
+			description={ t("views.trainings.new.description") }
 			breadcrumbs={ [
 				{ title: t("views.trainings.index.title"), href: Routes.trainings() },
-				{ title: "New" },
+				{ title: t("views.trainings.new.breadcrumb") },
 			] }
 		>
 			<TrainingForm

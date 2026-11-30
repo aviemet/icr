@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Page } from "@/components"
 import { ClientReviewBoard } from "@/domains/PayPeriods/ClientReviewBoard"
 import { type ClientPeriodEmployee } from "@/domains/PayPeriods/clientShiftEmployees"
+import { type IhssMonthUsage } from "@/features"
 import { formatter, Routes } from "@/lib"
 
 interface PayPeriodsClientProps {
@@ -16,7 +17,10 @@ interface PayPeriodsClientProps {
 	shifts: Schema.ShiftsReview[]
 	shift_exception_reasons: Record<string, string[]>
 	shift_ot_hours: Record<string, number>
+	shift_double_time_hours?: Record<string, number>
 	ihss_hours_used?: number
+	ihss_month_usage?: IhssMonthUsage
+	ihss_applied_hours_by_occurrence?: Record<string, number>
 	ihss_assignment_mode?: string
 	can_edit_ihss?: boolean
 }
@@ -32,7 +36,10 @@ export default function PayPeriodsClient({
 	shifts,
 	shift_exception_reasons = {},
 	shift_ot_hours = {},
+	shift_double_time_hours = {},
 	ihss_hours_used = 0,
+	ihss_month_usage = {},
+	ihss_applied_hours_by_occurrence = {},
 	ihss_assignment_mode = "shift",
 	can_edit_ihss = false,
 }: PayPeriodsClientProps) {
@@ -46,13 +53,14 @@ export default function PayPeriodsClient({
 			title={ clientName }
 			breadcrumbs={ [
 				{ title: t("views.pay_periods.index.title"), href: Routes.payrollPeriods() },
-				{ title: periodRange || t("views.pay_periods.show.title"), href: can_view_employees ? Routes.period(pay_period.id) : undefined },
-				{ title: t("views.pay_periods.clients.title"), href: Routes.clientsPeriod(pay_period.id) },
+				{ title: periodRange || t("views.pay_periods.show.title"), href: can_view_employees ? Routes.period(pay_period.slug) : undefined },
+				{ title: t("views.pay_periods.clients.title"), href: Routes.clientsPeriod(pay_period.slug) },
 				{ title: clientName },
 			] }
 		>
 			<ClientReviewBoard
 				payPeriodId={ pay_period.id }
+				payPeriodSlug={ pay_period.slug }
 				periodDates={ period_dates }
 				finalized={ finalized }
 				canFacilitatorApprove={ can_facilitator_approve }
@@ -62,7 +70,10 @@ export default function PayPeriodsClient({
 				shifts={ shifts }
 				shiftExceptionReasons={ shift_exception_reasons }
 				shiftOtHours={ shift_ot_hours }
+				shiftDoubleTimeHours={ shift_double_time_hours }
 				ihssHoursUsed={ ihss_hours_used }
+				ihssMonthUsage={ ihss_month_usage }
+				ihssAppliedHoursByOccurrence={ ihss_applied_hours_by_occurrence }
 				ihssAssignmentMode={ ihss_assignment_mode }
 				canEditIhss={ can_edit_ihss }
 			/>

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { Textarea } from "@/components/Inputs"
@@ -8,6 +10,8 @@ export interface DeclineApplicationFormProps {
 }
 
 export function DeclineApplicationForm({ employee }: DeclineApplicationFormProps) {
+	const { t } = useTranslation()
+
 	return (
 		<Form
 			action={ Routes.statusEmployee(employee.slug) }
@@ -22,14 +26,14 @@ export function DeclineApplicationForm({ employee }: DeclineApplicationFormProps
 				<Grid.Col span={ { xxs: 12 } }>
 					<Textarea
 						name="employee.ineligibility_reason"
-						label="Reason"
-						placeholder="Enter reason for not hiring"
+						label={ t("views.employees.status.reason") }
+						placeholder={ t("views.employees.status.decline_placeholder") }
 						required
 					/>
 				</Grid.Col>
 
 				<Grid.Col>
-					<Submit>Not Hired</Submit>
+					<Submit>{ t("views.employees.status.transitions.decline_application") }</Submit>
 				</Grid.Col>
 			</Grid>
 		</Form>

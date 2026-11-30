@@ -15,6 +15,7 @@
 #  inactive_at                   :datetime
 #  ineligibility_reason          :text
 #  number                        :string
+#  overtime_policy               :string           default("standard"), not null
 #  preferred_language            :string
 #  slug                          :string           not null
 #  status                        :integer
@@ -61,18 +62,17 @@ class EmployeeSerializer < ApplicationSerializer
     :desired_compensation_period,
     :desired_job_title_id,
     :hiring_notes,
+    :overtime_policy,
   )
 
-  type :string, optional: true
-  def desired_compensation
-    @object.desired_compensation&.to_s
+  currency_for :desired_compensation, optional: true
+
+  has_one :resume, serializer: Attachments::FileSerializer, optional: true do
+    @object.resume if @object.resume.attached?
   end
 
-  type "({ id: string, filename: string, content_type: string, byte_size: number, url: string, created_at: Date } | null)", optional: true
-  def resume
-    return nil unless @object.resume.attached?
-
-    Attachments::FileSerializer.one(@object.resume)
+  has_one :cover_letter, serializer: Attachments::FileSerializer, optional: true do
+    @object.cover_letter if @object.cover_letter.attached?
   end
 
   belongs_to :person, serializer: PersonSerializer

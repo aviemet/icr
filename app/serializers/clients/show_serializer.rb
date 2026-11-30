@@ -9,6 +9,7 @@ class Clients::ShowSerializer < Clients::PersistedSerializer
   has_many :doctors_clients, serializer: DoctorsClients::PersistedSerializer
   has_many :support_contacts, serializer: Client::SupportContacts::PersistedSerializer
   has_many :allergies, serializer: Client::Allergies::PersistedSerializer
+  has_many :links, serializer: Client::Links::PersistedSerializer
   has_many :diagnoses, serializer: Client::Diagnoses::PersistedSerializer
   has_many :hospital_visits, serializer: Client::HospitalVisits::PersistedSerializer
   has_many :enrollments, serializer: Client::Enrollments::PersistedSerializer
@@ -17,15 +18,28 @@ class Clients::ShowSerializer < Clients::PersistedSerializer
   has_many :clients_attendants, serializer: ClientsAttendants::PersistedSerializer
   has_many :incident_reports, serializer: IncidentReports::PersistedSerializer
   has_many :clients_trainings, serializer: ClientsTrainings::ShowRowSerializer
+  has_many :compliance_form_submissions, serializer: Compliance::FormSubmissions::PersistedSerializer
+  has_many :documents, serializer: Attachments::FileSerializer
+  has_many :images, serializer: Attachments::FileSerializer
 
-  type "Array<{ id: string, filename: string, content_type: string, byte_size: number, url: string, created_at: Date }>"
-  def documents
-    Attachments::FileSerializer.many(@object.documents)
+  type :string, optional: true
+  def portrait_url
+    return unless @object.portrait.attached?
+
+    Rails.application.routes.url_helpers.rails_blob_path(
+      @object.portrait.variant(:thumb),
+      only_path: true,
+    )
   end
 
-  type "Array<{ id: string, filename: string, content_type: string, byte_size: number, url: string, created_at: Date }>"
-  def images
-    Attachments::FileSerializer.many(@object.images)
+  type :string, optional: true
+  def portrait_medium_url
+    return unless @object.portrait.attached?
+
+    Rails.application.routes.url_helpers.rails_blob_path(
+      @object.portrait.variant(:medium),
+      only_path: true,
+    )
   end
 
   type :number, optional: false

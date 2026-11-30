@@ -9,8 +9,8 @@ RSpec.describe "/payroll", type: :request do
       Setting.payroll_period_type = Setting::PAY_PERIOD_TYPES[:semi_monthly]
 
       travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
-        period_start = Date.new(2024, 3, 16).to_time.beginning_of_day
-        period_end = Date.new(2024, 3, 31).to_time.end_of_day
+        period_start = Date.new(2024, 3, 16).in_time_zone.beginning_of_day
+        period_end = Date.new(2024, 3, 31).in_time_zone.end_of_day
         pay_period = PayPeriod.find_or_create_by!(starts_at: period_start, ends_at: period_end)
         create(:employee)
 
@@ -61,8 +61,8 @@ RSpec.describe "/payroll", type: :request do
       Setting.payroll_period_day = "monday"
 
       travel_to Time.zone.local(2024, 3, 15, 12, 0, 0) do
-        period_start = Date.new(2024, 3, 11).to_time.beginning_of_day
-        period_end = Date.new(2024, 3, 24).to_time.end_of_day
+        period_start = Date.new(2024, 3, 11).in_time_zone.beginning_of_day
+        period_end = Date.new(2024, 3, 24).in_time_zone.end_of_day
         pay_period = PayPeriod.find_or_create_by!(starts_at: period_start, ends_at: period_end)
         approved_employee = create(:employee)
         pending_employee = create(:employee)
@@ -152,8 +152,8 @@ RSpec.describe "/payroll", type: :request do
       Setting.payroll_period_day = "monday"
 
       travel_to Time.zone.local(2024, 3, 15, 12, 0, 0) do
-        period_start = Date.new(2024, 3, 11).to_time.beginning_of_day
-        period_end = Date.new(2024, 3, 24).to_time.end_of_day
+        period_start = Date.new(2024, 3, 11).in_time_zone.beginning_of_day
+        period_end = Date.new(2024, 3, 24).in_time_zone.end_of_day
         pay_period = PayPeriod.find_or_create_by!(starts_at: period_start, ends_at: period_end)
         working_employee = create(:employee)
         create(:employee)

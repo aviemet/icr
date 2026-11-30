@@ -16,6 +16,14 @@ class ApplicationController < ActionController::Base
   include InertiaShare::Menu
   include InertiaShare::Settings
   include InertiaShare::Permissions
+  include InertiaShare::Features
 
+  include FeatureFlagged
   include ErrorHandling
+
+  private
+
+  def inertia_partial_data_request?
+    request.headers["X-Inertia-Partial-Data"].present?
+  end
 end

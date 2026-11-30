@@ -3,6 +3,7 @@ en:
     requirements:
       index:
         title: Requirements
+        description: Define training requirements by company or job title.
         new: New Requirement
         types: Requirement Types
         columns:
@@ -45,11 +46,13 @@ en:
         description: Description
       new:
         title: New Requirement
+        description: Create a requirement and choose which trainings or credentials fulfill it.
       edit:
         title: Edit Requirement
     requirement_types:
       index:
         title: Requirement Types
+        description: Categories used when defining employee requirements.
         new: New Requirement Type
         columns:
           name: Name
@@ -65,5 +68,6 @@ en:
         description: Description
       new:
         title: New Requirement Type
+        description: Add a category for grouping requirements.
       edit:
         title: Edit Requirement Type

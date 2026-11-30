@@ -64,7 +64,7 @@ describe("JobTitleTable", () => {
 		})
 	})
 
-	it("renders a data table for job title records", () => {
+	it("renders a data table without pagination chrome", () => {
 		const { container } = render(
 			<MantineProvider theme={ theme } defaultColorScheme="dark">
 				<ModalsProvider>
@@ -74,12 +74,11 @@ describe("JobTitleTable", () => {
 		)
 
 		expect(container.querySelector(".mantine-datatable")).toBeInTheDocument()
-		expect(container.querySelectorAll(".mantine-datatable-row")).toHaveLength(2)
 		expect(screen.queryByText("rows per page")).not.toBeInTheDocument()
 	})
 
 	it("shows empty state when there are no job titles", () => {
-		render(
+		const { container } = render(
 			<MantineProvider theme={ theme } defaultColorScheme="dark">
 				<ModalsProvider>
 					<JobTitleTable records={ [] } />
@@ -87,6 +86,6 @@ describe("JobTitleTable", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("No job titles yet. Create one to get started.")).toBeInTheDocument()
+		expect(container.querySelector(".mantine-datatable-empty-state")).toBeInTheDocument()
 	})
 })

@@ -1,7 +1,9 @@
-export const RECOMMENDATION_OPTIONS = [
-	{ value: "strong_yes", label: "Strong Yes" },
-	{ value: "yes", label: "Yes" },
-	{ value: "neutral", label: "Neutral" },
-	{ value: "no", label: "No" },
-	{ value: "strong_no", label: "Strong No" },
-]
+export const RECOMMENDATION_OPTION_VALUES = [
+	"strong_yes",
+	"yes",
+	"neutral",
+	"no",
+	"strong_no",
+] as const
+
+export type RecommendationOptionValue = typeof RECOMMENDATION_OPTION_VALUES[number]

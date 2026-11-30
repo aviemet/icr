@@ -1,6 +1,7 @@
 import { router } from "@inertiajs/react"
 import { Select, type SelectProps } from "@mantine/core"
 import clsx from "clsx"
+import { useTranslation } from "react-i18next"
 
 import { useLocation } from "@/lib/hooks/useLocation"
 import { usePageProps } from "@/lib/hooks/usePageProps"
@@ -15,6 +16,7 @@ interface LimitSelectProps extends SelectProps {
 }
 
 export function LimitSelect({ pagination, model, className }: LimitSelectProps) {
+	const { t } = useTranslation()
 	const { auth: { user } } = usePageProps()
 	const location = useLocation()
 	const defaultLimit = useStore(state => state.defaults.tableRecordsLimit)
@@ -62,7 +64,7 @@ export function LimitSelect({ pagination, model, className }: LimitSelectProps) 
 				{ value: "100", label: "100" },
 			] }
 			onChange={ handleLimitChange }
-			aria-label="rows per page"
+			aria-label={ t("views.common.table.rows_per_page") }
 		/>
 	)
 }

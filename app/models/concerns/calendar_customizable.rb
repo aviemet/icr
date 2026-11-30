@@ -14,6 +14,8 @@ module CalendarCustomizable
     end
 
     def set_color(entity_type, entity_id, color)
+      save! if new_record?
+
       customization = calendar_customization || build_calendar_customization
       customization.color_mappings[entity_type.to_s] ||= {}
       customization.color_mappings[entity_type.to_s][entity_id.to_s] = color

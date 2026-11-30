@@ -5,9 +5,10 @@ import axios from "axios"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Box, Group, Table, type TableProps, Text } from "@/components"
+import { Box, Table, type TableProps, Text } from "@/components"
+import { type IhssToggleDelta } from "@/domains/TimeSheets/ihssToggle"
 import { confirmBusyAction } from "@/features"
-import { formatter, Routes, assertStatus, HTTP_STATUS } from "@/lib"
+import { Routes, assertStatus, HTTP_STATUS } from "@/lib"
 
 import { ReviewRow } from "./ReviewRow"
 
@@ -15,52 +16,46 @@ interface ReviewTableProps extends TableProps {
 	shifts: Schema.ShiftsReview[]
 	shiftExceptionReasons?: Record<string, string[]>
 	shiftOtHours?: Record<string, number>
-	regularHours: number
-	otHours: number
 	canEditTimes: boolean
 	employeeId: string
 	employeeSlug: string
 	payPeriodId: string
+	payPeriodSlug: string
+	clientId?: string
 	reloadHref?: string
 	showClientColumn?: boolean
 	canFacilitatorApprove?: boolean
+	showIhss?: boolean
 	canEditIhss?: boolean
+	ihssAppliedHoursByOccurrence?: Record<string, number>
+	ihssRemainingByClient?: Record<string, number>
+	onIhssToggle?: (delta: IhssToggleDelta) => void
 }
 
 export function ReviewTable({
 	shifts,
 	shiftExceptionReasons = {},
 	shiftOtHours = {},
-	regularHours,
-	otHours,
 	canEditTimes,
 	employeeId,
 	employeeSlug,
 	payPeriodId,
+	payPeriodSlug,
+	clientId,
 	reloadHref,
 	showClientColumn = true,
 	canFacilitatorApprove = false,
+	showIhss = false,
 	canEditIhss = false,
+	ihssAppliedHoursByOccurrence = {},
+	ihssRemainingByClient = {},
+	onIhssToggle,
 	...props
 }: ReviewTableProps) {
 	const { t } = useTranslation()
 	const modals = useModals()
 	const [busy, setBusy] = useState(false)
-	const resolvedReloadHref = reloadHref ?? Routes.periodEmployeeReview(payPeriodId, employeeId)
-
-	const leadingColumnCount =
-		1 +
-		(showClientColumn ? 1 : 0) +
-		1 +
-		1 +
-		1 +
-		(canEditIhss ? 1 : 0)
-	const trailingColumnCount =
-		1 +
-		1 +
-		(canFacilitatorApprove ? 1 : 0) +
-		1
-	const columnCount = leadingColumnCount + trailingColumnCount
+	const resolvedReloadHref = reloadHref ?? Routes.periodEmployeeReview(payPeriodSlug, employeeSlug)
 
 	const reloadReview = () => {
 		router.get(resolvedReloadHref)
@@ -104,80 +99,64 @@ export function ReviewTable({
 		<Box style={ { position: "relative" } }>
 			<LoadingOverlay visible={ busy } overlayProps={ { blur: 1 } } />
 
-			<Table.Provider>
-				<Table { ...props }>
-					<Table.Head>
-						<Table.Row>
-							<Table.HeadCell>{ t("views.timesheets.employee_review.date") }</Table.HeadCell>
-							{ showClientColumn && (
-								<Table.HeadCell>{ t("views.timesheets.employee_review.client") }</Table.HeadCell>
-							) }
-							<Table.HeadCell>{ t("views.timesheets.employee_review.in_out_times") }</Table.HeadCell>
-							<Table.HeadCell>{ t("views.timesheets.employee_review.hours") }</Table.HeadCell>
-							<Table.HeadCell>{ t("views.timesheets.employee_review.shift_type") }</Table.HeadCell>
-							{ canEditIhss && (
-								<Table.HeadCell>{ t("views.timesheets.employee_review.ihss") }</Table.HeadCell>
-							) }
-							<Table.HeadCell>{ t("views.timesheets.employee_review.ot") }</Table.HeadCell>
-							<Table.HeadCell>{ t("views.timesheets.employee_review.exception") }</Table.HeadCell>
-							{ canFacilitatorApprove && (
-								<Table.HeadCell>{ t("views.pay_periods.client_show.columns.status") }</Table.HeadCell>
-							) }
-							<Table.HeadCell>{ t("views.timesheets.employee_review.actions") }</Table.HeadCell>
-						</Table.Row>
-					</Table.Head>
+			<Table
+				{ ...props }
+				data={ shifts }
+				emptyMessage={ (
+					<Text size="sm" c="dimmed">{ t("views.timesheets.employee_review.no_shifts") }</Text>
+				) }
+			>
+				<Table.Head>
+					<Table.Row>
+						<Table.HeadCell>{ t("views.timesheets.employee_review.date") }</Table.HeadCell>
+						{ showClientColumn && (
+							<Table.HeadCell>{ t("views.timesheets.employee_review.client") }</Table.HeadCell>
+						) }
+						<Table.HeadCell>{ t("views.timesheets.employee_review.in_out_times") }</Table.HeadCell>
+						<Table.HeadCell>{ t("views.timesheets.employee_review.hours") }</Table.HeadCell>
+						<Table.HeadCell>{ t("views.timesheets.employee_review.shift_type") }</Table.HeadCell>
+						{ showIhss && (
+							<Table.HeadCell>{ t("views.timesheets.employee_review.ihss") }</Table.HeadCell>
+						) }
+						<Table.HeadCell>{ t("views.timesheets.employee_review.ot") }</Table.HeadCell>
+						<Table.HeadCell>{ t("views.timesheets.employee_review.exception") }</Table.HeadCell>
+						{ canFacilitatorApprove && (
+							<Table.HeadCell>{ t("views.pay_periods.client_show.columns.status") }</Table.HeadCell>
+						) }
+						<Table.HeadCell className="actionsCell">{ t("views.timesheets.employee_review.actions") }</Table.HeadCell>
+					</Table.Row>
+				</Table.Head>
 
-					<Table.Body>
-						{ shifts.length === 0
-							? (
-								<Table.Row>
-									<Table.Cell colSpan={ columnCount }>
-										<Text size="sm" c="dimmed">{ t("views.timesheets.employee_review.no_shifts") }</Text>
-									</Table.Cell>
-								</Table.Row>
-							)
-							: (
-								shifts.map(shift => (
-									<ReviewRow
-										key={ shift.id }
-										shift={ shift }
-										shiftExceptionReasons={ shiftExceptionReasons }
-										shiftOtHours={ shiftOtHours }
-										canEditTimes={ canEditTimes }
-										onDelete={ () => handleDeleteShift(shift) }
-										deleting={ busy }
-										employeeSlug={ employeeSlug }
-										reloadHref={ resolvedReloadHref }
-										showClientColumn={ showClientColumn }
-										canFacilitatorApprove={ canFacilitatorApprove }
-										canEditIhss={ canEditIhss }
-										canEditShiftType={ canEditTimes }
-									/>
-								))
-							) }
-					</Table.Body>
-
-					{ shifts.length > 0 && (
-						<Table.Footer>
-							<Table.Row>
-								<Table.Cell colSpan={ leadingColumnCount }>
-									<Text fw={ 500 }>{ t("views.timesheets.employee_review.total") }</Text>
-								</Table.Cell>
-								<Table.Cell colSpan={ trailingColumnCount }>
-									<Group gap="md">
-										<Text size="sm" fw={ 500 }>
-											{ t("views.timesheets.employee_review.footer_regular") }: { formatter.number.decimal(regularHours, 2) } hrs
-										</Text>
-										<Text size="sm" fw={ 500 }>
-											{ t("views.timesheets.employee_review.footer_overtime") }: { formatter.number.decimal(otHours, 2) } hrs
-										</Text>
-									</Group>
-								</Table.Cell>
-							</Table.Row>
-						</Table.Footer>
-					) }
-				</Table>
-			</Table.Provider>
+				<Table.Body>
+					<Table.RowIterator>
+						{ (shift: Schema.ShiftsReview) => (
+							<ReviewRow
+								key={ shift.id }
+								shift={ shift }
+								shiftExceptionReasons={ shiftExceptionReasons }
+								shiftOtHours={ shiftOtHours }
+								canEditTimes={ canEditTimes }
+								onDelete={ () => handleDeleteShift(shift) }
+								deleting={ busy }
+								employeeSlug={ employeeSlug }
+								payPeriodId={ payPeriodId }
+								clientId={ clientId }
+								reloadHref={ resolvedReloadHref }
+								showClientColumn={ showClientColumn }
+								canFacilitatorApprove={ canFacilitatorApprove }
+								showIhss={ showIhss }
+								canEditIhss={ canEditIhss }
+								canEditShiftType={ canEditTimes }
+								ihssAppliedHours={ ihssAppliedHoursByOccurrence[shift.id] }
+								ihssRemaining={
+									ihssRemainingByClient[clientId ?? shift.client_id ?? ""] ?? 0
+								}
+								onIhssToggle={ onIhssToggle }
+							/>
+						) }
+					</Table.RowIterator>
+				</Table.Body>
+			</Table>
 		</Box>
 	)
 }

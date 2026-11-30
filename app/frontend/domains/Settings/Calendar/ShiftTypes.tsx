@@ -9,6 +9,7 @@ import {
 	Text,
 	type TableColumn,
 	Table,
+	DataTable,
 } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { PlusIcon } from "@/components/Icons"
@@ -102,7 +103,7 @@ export function ShiftTypes({ shift_types }: ShiftTypesProps) {
 				description={ t("views.settings.calendar.shift_types_existing_description") }
 			>
 				<Table.Provider>
-					<Table.DataTable
+					<DataTable
 						classNames={ { table: classes.table } }
 						columns={ columns }
 						records={ shift_types }
@@ -128,7 +129,7 @@ export function ShiftTypes({ shift_types }: ShiftTypesProps) {
 						value={ newName }
 						onChange={ event => setNewName(event.currentTarget.value) }
 						placeholder={ t("views.settings.calendar.shift_types_name_placeholder") }
-						style={ { flex: 1 } }
+						style={ { flex: "1 1 auto", minWidth: 0 } }
 						onKeyDown={ event => {
 							if(event.key === "Enter") {
 								event.preventDefault()

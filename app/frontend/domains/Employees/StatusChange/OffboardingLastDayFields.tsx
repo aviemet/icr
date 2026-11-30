@@ -1,5 +1,6 @@
 import dayjs from "dayjs"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Grid, Text } from "@/components"
 import { DateInput, TimeInput } from "@/components/Inputs"
@@ -38,6 +39,8 @@ export function OffboardingLastDayFields({
 	onDateChange,
 	onTimeChange,
 }: OffboardingLastDayFieldsProps) {
+	const { t } = useTranslation()
+
 	return (
 		<>
 			<HiddenInput name="employee.inactive_at" value={ date } />
@@ -45,7 +48,7 @@ export function OffboardingLastDayFields({
 
 			<Grid.Col span={ { xxs: 12, xs: 4 } }>
 				<DateInput
-					label="Last Day"
+					label={ t("views.employees.status.offboarding.last_day") }
 					required
 					value={ date }
 					valueFormat="YYYY-MM-DD"
@@ -65,7 +68,7 @@ export function OffboardingLastDayFields({
 
 			<Grid.Col span={ { xxs: 12, xs: 4 } }>
 				<TimeInput
-					label="Time"
+					label={ t("views.employees.status.offboarding.time") }
 					value={ time }
 					onChange={ (value) => {
 						onTimeChange(typeof value === "string" ? value : "")

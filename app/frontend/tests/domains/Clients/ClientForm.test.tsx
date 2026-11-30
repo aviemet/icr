@@ -1,0 +1,137 @@
+import { MantineProvider } from "@mantine/core"
+import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { ClientForm } from "@/domains/Clients/Form"
+import { theme } from "@/lib/theme"
+
+vi.mock("@inertiajs/react", () => ({
+	Form: ({ children }: { children?: React.ReactNode }) => <form>{ children }</form>,
+	useFormContext: () => null,
+	router: {
+		visit: vi.fn(),
+		reload: vi.fn(),
+	},
+}))
+
+vi.mock("react-i18next", () => ({
+	useTranslation: () => ({
+		t: (key: string) => key,
+	}),
+}))
+
+function buildClient(overrides: Partial<Schema.ClientsFormData> = {}): Schema.ClientsFormData {
+	return {
+		first_name: "",
+		full_name: "",
+		last_name: "",
+		name: "",
+		person: {
+			agency_role: "Client",
+			login_enabled: false,
+			name: "",
+			first_name: "",
+			last_name: "",
+		},
+		person_id: "",
+		color_mappings: {},
+		...overrides,
+	}
+}
+
+const regionalCenterOptions = [{
+	id: "rc-1",
+	name: "North Regional Center",
+	code: "NRC",
+	street: "100 Main Street",
+	city: "Oakland",
+	created_at: new Date("2024-01-01"),
+	updated_at: new Date("2024-01-01"),
+}]
+
+function emptyCombobox() {
+	return screen.getAllByRole("combobox").find((element) => {
+		return element instanceof HTMLInputElement && element.value === ""
+	})
+}
+
+function optionWithValue(value: string) {
+	return screen.findByRole("option", {
+		name: (_label, element) => element.getAttribute("value") === value,
+		hidden: true,
+	})
+}
+
+describe("ClientForm", () => {
+	beforeEach(() => {
+		cleanup()
+		Object.defineProperty(window, "matchMedia", {
+			writable: true,
+			value: () => ({
+				matches: false,
+				media: "",
+				onchange: null,
+				addListener: () => {},
+				removeListener: () => {},
+				addEventListener: () => {},
+				removeEventListener: () => {},
+				dispatchEvent: () => false,
+			}),
+		})
+	})
+
+	it("defaults preferred language to English", async () => {
+		render(
+			<MantineProvider theme={ theme }>
+				<ClientForm to="/clients" client={ buildClient() } />
+			</MantineProvider>,
+		)
+
+		await waitFor(() => {
+			expect(screen.getByDisplayValue("English")).toBeTruthy()
+		})
+	})
+
+	it("reveals regional center fields when referral source is regional center", async () => {
+		const user = userEvent.setup()
+
+		render(
+			<MantineProvider theme={ theme }>
+				<ClientForm
+					to="/clients"
+					client={ buildClient() }
+					regionalCenterOptions={ regionalCenterOptions }
+				/>
+			</MantineProvider>,
+		)
+
+		expect(screen.queryByDisplayValue("North Regional Center")).toBeNull()
+
+		const referralSource = emptyCombobox()
+		expect(referralSource).toBeTruthy()
+		await user.click(referralSource!)
+		await user.click(await optionWithValue("regional_center"))
+
+		const regionalCenter = emptyCombobox()
+		expect(regionalCenter).toBeTruthy()
+		await user.click(regionalCenter!)
+		expect(await screen.findByText("100 Main Street, Oakland")).toBeTruthy()
+	})
+
+	it("defaults referral source from regional_center_id", async () => {
+		render(
+			<MantineProvider theme={ theme }>
+				<ClientForm
+					to="/clients"
+					client={ buildClient({ regional_center_id: "rc-1" }) }
+					regionalCenterOptions={ regionalCenterOptions }
+				/>
+			</MantineProvider>,
+		)
+
+		await waitFor(() => {
+			expect(screen.getByDisplayValue("North Regional Center")).toBeTruthy()
+		})
+	})
+})
