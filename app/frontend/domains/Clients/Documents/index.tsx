@@ -45,7 +45,6 @@ export function ClientDocuments({ client }: ClientDocumentsProps) {
 		<Stack gap="lg">
 			<CollectionPanel
 				title={ t("views.clients.show.documents.files") }
-				count={ documents.length }
 				emptyLabel={ t("views.clients.show.documents.empty_files") }
 				actions={ (
 					<CollectionAddModal
@@ -80,7 +79,6 @@ export function ClientDocuments({ client }: ClientDocumentsProps) {
 			<Stack gap="sm">
 				<GroupHeader
 					title={ t("views.clients.show.documents.images") }
-					count={ images.length }
 					action={ (
 						<CollectionAddModal
 							canUpdate={ canUpdate }
@@ -120,20 +118,14 @@ export function ClientDocuments({ client }: ClientDocumentsProps) {
 
 function GroupHeader({
 	title,
-	count,
 	action,
 }: {
 	title: string
-	count: number
 	action: React.ReactNode
 }) {
 	return (
 		<Group justify="space-between" align="center" gap="sm" wrap="wrap">
-			<Title order={ 4 }>
-				{ title }
-				{ " " }
-				<Text span size="sm" c="dimmed">{ count }</Text>
-			</Title>
+			<Title order={ 4 }>{ title }</Title>
 			{ action }
 		</Group>
 	)

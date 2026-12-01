@@ -40,9 +40,9 @@ describe("RecordFormPage", () => {
 			<MantineProvider theme={ theme } defaultColorScheme="dark">
 				<RecordFormPage
 					title="New Client"
-					description="Add demographics, funding, and communication preferences."
+					description="Add basic info, funding, and communication preferences."
 				>
-					<FormBand title="Demographics" description="Legal name and client number.">
+					<FormBand title="Basic Info" description="Legal name and client number.">
 						<div>Form body</div>
 					</FormBand>
 				</RecordFormPage>

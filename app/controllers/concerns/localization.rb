@@ -5,16 +5,16 @@ module Localization
   extend ActiveSupport::Concern
 
   included do
-    before_action :set_locale
-
+    around_action :apply_locale
     around_action :apply_user_time_zone, if: :current_user
   end
 
   private
 
-  def set_locale
+  def apply_locale(&)
     locale = params[:locale].to_s.strip.to_sym
-    I18n.locale = I18n.available_locales.include?(locale) ? locale : I18n.default_locale
+    locale = I18n.default_locale unless I18n.available_locales.include?(locale)
+    I18n.with_locale(locale, &)
   end
 
   def apply_user_time_zone(&)

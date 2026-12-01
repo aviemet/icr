@@ -158,6 +158,20 @@ RSpec.describe "/clients" do
 
       expect(inertia.props[:client][:regional_center_id]).to eq(regional_center.id)
     end
+
+    it "includes facilitator options from the facilitator roster" do
+      facilitator_title = Employee::JobTitle.find_by!(slug: "facilitator")
+      facilitator = create(:employee, :employed).tap do |employee|
+        employee.assign_job_title(facilitator_title)
+        employee.reload
+      end
+      create(:employee, :employed)
+
+      get new_client_url
+
+      option_ids = inertia.props[:facilitator_options].map { |row| row[:id].to_s }
+      expect(option_ids).to eq([facilitator.id.to_s])
+    end
   end
 
   describe "GET /edit" do
@@ -187,6 +201,22 @@ RSpec.describe "/clients" do
         post clients_url, params: valid_attributes
 
         expect(response).to redirect_to(client_url(Client.last))
+      end
+
+      it "assigns a facilitator when manager_id is provided" do
+        facilitator_title = Employee::JobTitle.find_by!(slug: "facilitator")
+        facilitator = create(:employee, :employed).tap do |employee|
+          employee.assign_job_title(facilitator_title)
+          employee.reload
+        end
+
+        expect {
+          post clients_url, params: valid_attributes.merge(manager_id: facilitator.id)
+        }.to change(Client, :count).by(1)
+          .and change(ClientsManager, :count).by(1)
+
+        client = Client.order(:created_at).last
+        expect(client.current_manager).to eq(facilitator)
       end
     end
 

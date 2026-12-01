@@ -1,16 +1,18 @@
 import { useTranslation } from "react-i18next"
 
-import { Avatar, Badge, Presence, ScheduleButton, Text } from "@/components"
+import { Badge, Presence, ScheduleButton, Text } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
 import {
 	MedicalHospitalVisits,
 	MedicalMedications,
 	MedicalOverview,
 } from "@/domains/Clients/Medical"
+import { ClientPortrait } from "@/domains/Clients/Portrait"
 import { RecordShowShell } from "@/features"
-import { initials, Routes } from "@/lib"
+import { Routes } from "@/lib"
 import { useFeatures, usePermissions } from "@/lib/hooks"
 
+import Attendants from "./Attendants"
 import Care from "./Care"
 import Compliance from "./Compliance"
 import Contacts from "./Contacts"
@@ -28,12 +30,14 @@ export interface ShowClientProps {
 	open_shifts_count?: number
 	trainingOptions?: Schema.EmployeeTrainingsOptions[]
 	regional_center_options?: Schema.RegionalCentersOptions[]
+	facilitator_options?: Schema.CaseloadsFacilitator[]
 }
 
 const ShowClient = ({
 	client,
 	trainingOptions = [],
 	regional_center_options = [],
+	facilitator_options = [],
 }: ShowClientProps) => {
 	const { t } = useTranslation()
 	const { can } = usePermissions()
@@ -51,16 +55,7 @@ const ShowClient = ({
 				{ title: t("views.clients.index.title"), href: Routes.clients() },
 				{ title, href: Routes.client(client.slug) },
 			] }
-			avatar={ (
-				<Avatar
-					src={ client.portrait_url || undefined }
-					radius="xl"
-					size={ 44 }
-					color="brand"
-				>
-					{ initials(title) ?? "?" }
-				</Avatar>
-			) }
+			avatar={ <ClientPortrait client={ client } /> }
 			badge={ isActive
 				? <Badge color="green" variant="light">Active</Badge>
 				: undefined }
@@ -107,7 +102,23 @@ const ShowClient = ({
 						},
 					],
 				},
-				{ id: "care", label: t("views.clients.show.tabs.care"), panel: <Care client={ client } /> },
+				{
+					id: "care",
+					label: t("views.clients.show.tabs.care"),
+					defaultSection: "details",
+					sections: [
+						{
+							id: "details",
+							label: t("views.clients.show.care.sections.details"),
+							panel: <Care client={ client } facilitator_options={ facilitator_options } />,
+						},
+						{
+							id: "attendants",
+							label: t("views.clients.show.care.sections.attendants"),
+							panel: <Attendants client={ client } />,
+						},
+					],
+				},
 				...(showCompliance
 					? [{ id: "compliance", label: t("views.clients.show.tabs.compliance"), panel: <Compliance client={ client } /> }]
 					: []),

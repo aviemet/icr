@@ -7,9 +7,9 @@ alwaysApply: false
 
 Tests live under `app/frontend/tests` mirroring `app/frontend`. Use Vitest + Testing Library. Playwright e2e stays under `app/frontend/tests/e2e` and talks to a real server.
 
-## What to assert
+## What counts
 
-Assert behavior that can break: roles, actions, hrefs that are contracts, callback/wiring payloads, one representative datum, and branches.
+A test must lock a **product invariant**: if the invariant regresses, the test fails. Valid targets: roles/actions the user can take, href/routing contracts, callback or form payloads, one representative rendered datum, and UI branches (reveal/hide, enabled/disabled).
 
 ```tsx
 expect(screen.getByRole("link", { name: /4 Active clients/i }))
@@ -17,14 +17,18 @@ expect(screen.getByRole("link", { name: /4 Active clients/i }))
 expect(screen.getByText("Lawrence Schultz")).toBeInTheDocument()
 ```
 
-Prefer smoke checks for presentational chrome: children render, interactive region exists, accent CSS variable when that variable is the public contract (`tone="alert"`).
+**Litmus:** delete the production line under test in your head. If the assertion would still pass because it only checks that you typed `foo="bar"` at the call site, the test is a tautology - do not write it. Presentational one-liners (e.g. Mantine `defaultLevel`) ship with no new spec; run existing related specs when present.
 
-## Avoid
+Prefer smoke checks for shared chrome only when the chrome has a public contract (children render, interactive region exists, `tone="alert"` sets the accent CSS variable the board relies on).
 
-- Listing every `views.*` i18n key or chrome copy as text (`getByText("views.dashboard.clients.title")`)
-- Pinning CSS-module / Linaria `className` strings unless the class is a behavioral API (e.g. calendar layout math, sidebar active state)
+## Refuse these
+
+- Mocking a child (`DateInput`, `Select`, header, etc.) solely to `expect(props.x).toBe(constantYouJustPassed)`
+- Asserting a label/i18n key/prop string appears because the call site passed that same string
+- Listing every `views.*` key or chrome copy as text
+- Pinning CSS-module / Linaria `className` strings unless the class is a behavioral API (calendar layout math, sidebar active state)
 - Snapshot tests of large UI boards
-- Asserting that prop strings passed into a header equal those same strings on screen
+- Any spec whose only job is to satisfy "must add a test" after a presentational change
 
 ## Form and provider setup
 

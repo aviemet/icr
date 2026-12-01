@@ -37,7 +37,7 @@ class Contact < ApplicationRecord
 
   belongs_to :contactable, polymorphic: true
 
-  accepts_nested_attributes_for :addresses, :phones, allow_destroy: true
+  accepts_nested_attributes_for :addresses, :phones, :emails, allow_destroy: true, reject_if: :all_blank
 
   def primary_address
     super || calculate_primary(:addresses)

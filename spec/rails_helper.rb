@@ -89,6 +89,12 @@ RSpec.configure do |config|
     ActionMailer::Base.deliveries.clear
   end
 
+  config.around do |example|
+    I18n.with_locale(I18n.default_locale) do
+      example.run
+    end
+  end
+
   # Shoulda
   Shoulda::Matchers.configure do |c|
     c.integrate do |with|

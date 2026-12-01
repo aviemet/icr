@@ -1,0 +1,8 @@
+---
+en:
+  caseloads:
+    reassign:
+      manager_required: Choose a facilitator
+      dates_required: Provide both the last day with the current facilitator and the first day with the new facilitator
+      ends_before_starts: Last day must be on or after the current assignment start
+      starts_not_after_ends: First day with the new facilitator must be after the last day with the current facilitator

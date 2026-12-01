@@ -15,7 +15,6 @@ export function ClientIncidents({ client }: ClientIncidentsProps) {
 	return (
 		<CollectionPanel
 			title={ t("views.clients.show.incidents.title") }
-			count={ client.incident_reports.length }
 			emptyLabel={ t("views.clients.show.incidents.empty") }
 		>
 			{ client.incident_reports.map(incident => (

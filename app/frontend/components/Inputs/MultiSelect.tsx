@@ -61,6 +61,8 @@ export function MultiSelect({
 		onDropdownOpen?.()
 	}
 
+	const selectedValues = resolvedValue ?? []
+
 	return (
 		<InputWrapper wrapper={ wrapper } wrapperProps={ wrapperProps }>
 			{ label && <Label required={ required } htmlFor={ `${inputId}-search` }>
@@ -68,13 +70,11 @@ export function MultiSelect({
 			</Label> }
 			<MantineMultiSelect
 				ref={ ref }
-				// Add "search" suffix to prevent password managers trying to autofill dropdowns
 				id={ `${inputId}-search` }
 				autoComplete="off"
-				name={ name }
 				data={ options }
 				required={ required }
-				value={ resolvedValue }
+				value={ selectedValues }
 				error={ error ?? fieldError }
 				maxDropdownHeight={ maxDropdownHeight }
 				onDropdownOpen={ handleDropdownOpen }
@@ -87,6 +87,14 @@ export function MultiSelect({
 					disableAutofill,
 				}) }
 			/>
+			{ name && selectedValues.map(entry => (
+				<input
+					key={ entry }
+					type="hidden"
+					name={ `${name}[]` }
+					value={ entry }
+				/>
+			)) }
 		</InputWrapper>
 	)
 }

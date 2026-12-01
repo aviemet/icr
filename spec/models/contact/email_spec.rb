@@ -30,7 +30,7 @@ RSpec.describe Contact::Email do
     end
 
     it "is invalid with missing attributes" do
-      %i(email).each do |attr|
+      %i(email name).each do |attr|
         expect(build(:email, attr => nil)).not_to be_valid
       end
     end

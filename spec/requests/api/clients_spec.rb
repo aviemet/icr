@@ -53,4 +53,45 @@ RSpec.describe "Api::Clients", type: :request do
       )
     end
   end
+
+  describe "GET /api/clients/:slug/attendant_options" do
+    it "returns facets, candidate employees, and assigned fulfillment" do
+      client = create(:client)
+      training = create(:training, name: "Client Protocol")
+      requirement = create(:requirement, :for_client, scope: client, name: "Protocol")
+      create(:requirement_item, requirement: requirement, fulfillable: training)
+
+      eligible = create(:employee, :employed)
+      create(:employees_training, :completed, employee: eligible, training: training)
+      assigned = create(:employee, :employed)
+      create(:employees_training, :completed, employee: assigned, training: training)
+      create(:clients_attendant, client: client, attendant: assigned)
+      blocked = create(:employee, :employed)
+
+      get api_client_attendant_options_url(client)
+
+      expect(response).to be_successful
+      json = response.parsed_body
+      employee_ids = json.fetch("employees").map { |row| row.fetch("id") }
+      assigned_ids = json.fetch("assigned").map { |row| row.fetch("id") }
+
+      expect(json.dig("facets", "requirements")).to contain_exactly(
+        hash_including("id" => requirement.id.to_s, "name" => "Protocol"),
+      )
+      expect(json.dig("facets", "trainings")).to contain_exactly(
+        hash_including("id" => training.id.to_s, "name" => "Client Protocol"),
+      )
+      expect(employee_ids).to include(eligible.id.to_s)
+      expect(employee_ids).to include(blocked.id.to_s)
+      expect(employee_ids).not_to include(assigned.id.to_s)
+      expect(assigned_ids).to eq([assigned.id.to_s])
+
+      assigned_row = json.fetch("assigned").find { |row| row.fetch("id") == assigned.id.to_s }
+      expect(assigned_row.fetch("met_training_ids")).to eq([training.id.to_s])
+
+      blocked_row = json.fetch("employees").find { |row| row.fetch("id") == blocked.id.to_s }
+      expect(blocked_row.fetch("unmet_names")).to eq(["Protocol"])
+      expect(blocked_row.fetch("met_requirement_ids")).to eq([])
+    end
+  end
 end

@@ -5,7 +5,6 @@ import { Form, Submit } from "@/components/Form"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { DateInput, LanguageInput, NumberInput, Textarea, TextInput } from "@/components/Inputs"
 import { ReferralFields } from "@/domains/Clients/Form/ReferralFields"
-import { ClientPortrait } from "@/domains/Clients/Portrait"
 import {
 	DefinitionItem,
 	DefinitionList,
@@ -32,7 +31,6 @@ export function ClientProfileForm({
 
 	return (
 		<Stack gap="lg">
-			<ClientPortrait client={ client } />
 			<ShowEditToggle canUpdate={ canUpdate }>
 				{ ({ editing, controls }) => editing
 					? (
@@ -75,7 +73,7 @@ export function ClientProfileForm({
 							} }
 						>
 							<FormBandStack>
-								<FormBand title={ t("views.clients.show.profile.demographics") } actions={ controls }>
+								<FormBand title={ t("views.clients.show.profile.basic_info") } actions={ controls }>
 									<Grid>
 										<Grid.Col span={ { xxs: 12, sm: 4 } }>
 											<TextInput
@@ -237,7 +235,7 @@ export function ClientProfileForm({
 					)
 					: (
 						<FormBandStack>
-							<FormBand title={ t("views.clients.show.profile.demographics") } actions={ controls }>
+							<FormBand title={ t("views.clients.show.profile.basic_info") } actions={ controls }>
 								<DefinitionList>
 									<DefinitionItem
 										label={ t("views.common.person.first_name") }

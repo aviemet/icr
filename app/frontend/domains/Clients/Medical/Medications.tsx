@@ -55,7 +55,6 @@ export function MedicalMedications({ client }: MedicalMedicationsProps) {
 		<Stack gap="lg">
 			<CollectionPanel
 				title={ t("views.clients.show.medical.active_prescriptions") }
-				count={ active.length }
 				emptyLabel={ t("views.clients.show.medical.empty_active_prescriptions") }
 				actions={ (
 					<CollectionAddModal
@@ -165,7 +164,6 @@ export function MedicalMedications({ client }: MedicalMedicationsProps) {
 
 			<CollectionPanel
 				title={ t("views.clients.show.medical.historical_prescriptions") }
-				count={ historical.length }
 				emptyLabel={ t("views.clients.show.medical.empty_historical_prescriptions") }
 			>
 				{ historical.map(prescription => (

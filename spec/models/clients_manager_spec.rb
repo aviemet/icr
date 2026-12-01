@@ -12,9 +12,10 @@
 #
 # Indexes
 #
-#  index_clients_managers_on_client_id         (client_id)
-#  index_clients_managers_on_manager_id        (manager_id)
-#  index_clients_managers_unique_relationship  (manager_id,client_id) UNIQUE WHERE (ends_at IS NULL)
+#  index_clients_managers_on_client_id           (client_id)
+#  index_clients_managers_on_manager_id          (manager_id)
+#  index_clients_managers_one_active_per_client  (client_id) UNIQUE WHERE (ends_at IS NULL)
+#  index_clients_managers_unique_relationship    (manager_id,client_id) UNIQUE WHERE (ends_at IS NULL)
 #
 # Foreign Keys
 #
@@ -67,6 +68,20 @@ RSpec.describe ClientsManager do
           expect(duplicate).not_to be_valid
           expect(duplicate.errors[:manager_id]).to include(
             I18n.t("activerecord.errors.models.clients_manager.attributes.manager_id.already_manages"),
+          )
+        end
+      end
+
+      it "allows only one active facilitator per client" do
+        client = create(:client)
+        create(:clients_manager, client: client, manager: create(:employee), ends_at: nil)
+
+        second = build(:clients_manager, client: client, manager: create(:employee), ends_at: nil)
+
+        I18n.with_locale(:en) do
+          expect(second).not_to be_valid
+          expect(second.errors[:client_id]).to include(
+            I18n.t("activerecord.errors.models.clients_manager.attributes.client_id.already_has_facilitator"),
           )
         end
       end

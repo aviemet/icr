@@ -12,9 +12,10 @@
 #
 # Indexes
 #
-#  index_clients_managers_on_client_id         (client_id)
-#  index_clients_managers_on_manager_id        (manager_id)
-#  index_clients_managers_unique_relationship  (manager_id,client_id) UNIQUE WHERE (ends_at IS NULL)
+#  index_clients_managers_on_client_id           (client_id)
+#  index_clients_managers_on_manager_id          (manager_id)
+#  index_clients_managers_one_active_per_client  (client_id) UNIQUE WHERE (ends_at IS NULL)
+#  index_clients_managers_unique_relationship    (manager_id,client_id) UNIQUE WHERE (ends_at IS NULL)
 #
 # Foreign Keys
 #
@@ -38,7 +39,14 @@ class ClientsManager < ApplicationRecord
     message: :already_manages
   }
 
+  validates :client_id, uniqueness: {
+    conditions: -> { where(ends_at: nil) },
+    message: :already_has_facilitator
+  }, if: -> { ends_at.nil? }
+
   scope :current, -> { where("starts_at <= ? AND (ends_at IS NULL OR ends_at >= ?)", Time.current, Time.current) }
+  scope :active, -> { where(ends_at: nil) }
+  scope :ended, -> { where.not(ends_at: nil) }
 
   scope :includes_associated, -> { includes([:manager, :client]) }
 

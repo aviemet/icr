@@ -1,0 +1,59 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+require_relative "../../support/devise"
+
+RSpec.describe "Clients::Attendants", type: :request do
+  login_user(:admin)
+
+  describe "POST /create" do
+    it "assigns an attendant and redirects to the attendants section" do
+      client = create(:client)
+      attendant = create(:employee, :employed)
+
+      expect {
+        post client_attendants_url(client), params: {
+          clients_attendant: {
+            attendant_id: attendant.id,
+            starts_at: Time.current,
+          },
+        }
+      }.to change(ClientsAttendant, :count).by(1)
+
+      expect(response).to redirect_to(client_url(client, tab: "care", section: "attendants"))
+    end
+
+    it "returns inertia errors when assignment is blocked by requirements" do
+      client = create(:client)
+      training = create(:training, name: "Client Protocol")
+      requirement = create(:requirement, :for_client, scope: client, name: "Protocol")
+      create(:requirement_item, requirement: requirement, fulfillable: training)
+      attendant = create(:employee, :employed)
+
+      expect {
+        post client_attendants_url(client), params: {
+          clients_attendant: {
+            attendant_id: attendant.id,
+            starts_at: Time.current,
+          },
+        }
+      }.not_to change(ClientsAttendant, :count)
+
+      expect(response).to redirect_to(client_url(client, tab: "care", section: "attendants"))
+      expect(session[:inertia_errors]).to be_present
+    end
+  end
+
+  describe "DELETE /destroy" do
+    it "removes the assignment and redirects to the attendants section" do
+      client = create(:client)
+      assignment = create(:clients_attendant, client: client)
+
+      expect {
+        delete client_attendant_url(client, assignment)
+      }.to change(ClientsAttendant, :count).by(-1)
+
+      expect(response).to redirect_to(client_url(client, tab: "care", section: "attendants"))
+    end
+  end
+end

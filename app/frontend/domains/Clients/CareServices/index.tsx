@@ -14,8 +14,12 @@ import {
 import { Routes } from "@/lib"
 import { useRecordCanUpdate } from "@/lib/hooks"
 
+import { FacilitatorPanel } from "./FacilitatorPanel"
+import { type FacilitatorOption } from "./FacilitatorTransitionFields"
+
 interface ClientCareServicesProps {
 	client: Schema.ClientsShow
+	facilitatorOptions?: Schema.CaseloadsFacilitator[] | FacilitatorOption[]
 }
 
 function dateRange(
@@ -32,136 +36,39 @@ function dateRange(
 	)
 }
 
-function startsAtMeta(starts: string | Date | null | undefined) {
-	if(!starts) return "-"
-	return <DateTimeFormatter>{ starts }</DateTimeFormatter>
+function toFacilitatorOptions(
+	options: Schema.CaseloadsFacilitator[] | FacilitatorOption[],
+): FacilitatorOption[] {
+	return options.map((option) => {
+		if("value" in option && "label" in option) {
+			return option
+		}
+
+		return {
+			value: option.id,
+			label: option.name,
+		}
+	})
 }
 
-export function ClientCareServices({ client }: ClientCareServicesProps) {
+export function ClientCareServices({
+	client,
+	facilitatorOptions = [],
+}: ClientCareServicesProps) {
 	const { t } = useTranslation()
 	const canUpdate = useRecordCanUpdate()
 	const currentLabel = t("views.clients.show.care.current")
+	const options = toFacilitatorOptions(facilitatorOptions)
 
 	return (
 		<Stack gap="lg">
-			{ client.household && (
-				<MetricTile title={ t("views.clients.show.care.household") }>
-					<Link href={ Routes.household(client.household.slug) }>{ client.household.name }</Link>
-				</MetricTile>
-			) }
-
-			<CollectionPanel
-				title={ t("views.clients.show.care.managers") }
-				count={ client.clients_managers.length }
-				emptyLabel={ t("views.clients.show.care.empty_managers") }
-				actions={ (
-					<CollectionAddModal
-						canUpdate={ canUpdate }
-						label={ t("views.clients.show.care.add_manager") }
-					>
-						<Form
-							action={ Routes.clientManagers(client.slug) }
-							method="post"
-							initialData={ {
-								clients_manager: {
-									manager_id: "",
-									starts_at: "",
-									ends_at: "",
-								},
-							} }
-						>
-							<Stack gap="sm">
-								<TextInput
-									name="clients_manager.manager_id"
-									label={ t("views.clients.show.care.manager_employee_id") }
-									required
-								/>
-								<DateInput
-									name="clients_manager.starts_at"
-									label={ t("views.common.dates.starts") }
-								/>
-								<DateInput
-									name="clients_manager.ends_at"
-									label={ t("views.common.dates.ends") }
-								/>
-								<Submit>{ t("views.clients.show.care.add_manager") }</Submit>
-							</Stack>
-						</Form>
-					</CollectionAddModal>
-				) }
-			>
-				{ client.clients_managers.map(assignment => (
-					<RecordRow
-						key={ assignment.id }
-						title={ assignment.manager.person.name }
-						meta={ dateRange(assignment.starts_at, assignment.ends_at, currentLabel) }
-						actions={ canUpdate
-							? (
-								<DeleteButton
-									href={ Routes.clientManager(client.slug, assignment.id) }
-									label={ assignment.manager.person.name }
-								/>
-							)
-							: undefined }
-					/>
-				)) }
-			</CollectionPanel>
-
-			<CollectionPanel
-				title={ t("views.clients.show.care.attendants") }
-				count={ client.clients_attendants.length }
-				emptyLabel={ t("views.clients.show.care.empty_attendants") }
-				actions={ (
-					<CollectionAddModal
-						canUpdate={ canUpdate }
-						label={ t("views.clients.show.care.add_attendant") }
-					>
-						<Form
-							action={ Routes.clientAttendants(client.slug) }
-							method="post"
-							initialData={ {
-								clients_attendant: {
-									attendant_id: "",
-									starts_at: "",
-								},
-							} }
-						>
-							<Stack gap="sm">
-								<TextInput
-									name="clients_attendant.attendant_id"
-									label={ t("views.clients.show.care.attendant_employee_id") }
-									required
-								/>
-								<DateInput
-									name="clients_attendant.starts_at"
-									label={ t("views.common.dates.starts") }
-								/>
-								<Submit>{ t("views.clients.show.care.add_attendant") }</Submit>
-							</Stack>
-						</Form>
-					</CollectionAddModal>
-				) }
-			>
-				{ client.clients_attendants.map(assignment => (
-					<RecordRow
-						key={ assignment.id }
-						title={ assignment.attendant.person.name }
-						meta={ startsAtMeta(assignment.starts_at) }
-						actions={ canUpdate
-							? (
-								<DeleteButton
-									href={ Routes.clientAttendant(client.slug, assignment.id) }
-									label={ assignment.attendant.person.name }
-								/>
-							)
-							: undefined }
-					/>
-				)) }
-			</CollectionPanel>
+			<FacilitatorPanel
+				client={ client }
+				facilitatorOptions={ options }
+			/>
 
 			<CollectionPanel
 				title={ t("views.clients.show.care.enrollments") }
-				count={ client.enrollments.length }
 				emptyLabel={ t("views.clients.show.care.empty_enrollments") }
 				actions={ (
 					<CollectionAddModal
@@ -222,6 +129,12 @@ export function ClientCareServices({ client }: ClientCareServicesProps) {
 					/>
 				)) }
 			</CollectionPanel>
+
+			{ client.household && (
+				<MetricTile title={ t("views.clients.show.care.household") }>
+					<Link href={ Routes.household(client.household.slug) }>{ client.household.name }</Link>
+				</MetricTile>
+			) }
 		</Stack>
 	)
 }

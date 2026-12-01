@@ -63,3 +63,11 @@
 - Serializer smoke: Identification uses the `id_type` column; serializers must use `:id_type`, not `:type`.
 - TipTap Menu components (BubbleMenu, FloatingMenu) must be imported from the `/menus` subpath, not the main package.
 - Lib specs that register at-exit blocks with doubles: stub the class's `at_exit` so real at-exit is not registered.
+
+### Specs: what counts
+
+A required spec covers a **product invariant** - something that can regress while the call site still "looks right": domain math, authorization, branching UI, form reveal/hide logic, payload shape, routing/href contracts, or lockstep id-keyed props on one screen. The test must fail if that invariant breaks.
+
+**Litmus:** if the assertion only re-reads a value you just hardcoded (prop echo, label echo, mock capturing `defaultLevel="decade"` / `tone="alert"` / the same i18n key you passed), it is a tautology. Do not add it. Shipping a presentational one-liner with no new spec is correct; run existing related specs when they exist.
+
+Mocks exist to isolate collaborators so you can assert outcomes. Mocking a child solely to `expect(props.x).toBe(...)` for a constant at the call site is forbidden. Frontend assertion detail: `.cursor/rules/vitest.mdc`.

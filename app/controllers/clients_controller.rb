@@ -72,6 +72,7 @@ class ClientsController < ApplicationController
         Employee::Training.active.where.not(id: linked_ids).order(:name).render(:options)
       },
       regional_center_options: -> { regional_center_options },
+      facilitator_options: -> { facilitator_options },
     }
   end
 
@@ -84,6 +85,7 @@ class ClientsController < ApplicationController
     render inertia: "Clients/New", props: {
       client: client.render(:form_data),
       regional_center_options: -> { regional_center_options },
+      facilitator_options: -> { facilitator_options },
     }
   end
 
@@ -125,12 +127,25 @@ class ClientsController < ApplicationController
     authorize Client.new
 
     client.assign_attributes(client_params)
+    manager_id = params[:manager_id].presence
 
-    if client.save
+    saved = false
+    ActiveRecord::Base.transaction do
+      saved = client.save
+      raise ActiveRecord::Rollback unless saved
+
+      if manager_id
+        ClientsManager.create!(client: client, manager_id: manager_id)
+      end
+    end
+
+    if saved
       redirect_to client_path(client), notice: t("templates.controllers.notices.created", model: "Client")
     else
       redirect_to new_client_path, inertia: { errors: client.errors }
     end
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to new_client_path, alert: e.record.errors.full_messages.to_sentence
   end
 
   # @route PATCH /clients/:slug (client)
@@ -158,5 +173,9 @@ class ClientsController < ApplicationController
 
   def regional_center_options
     RegionalCenter.active.ordered.includes(contact: :addresses).render(:options)
+  end
+
+  def facilitator_options
+    Caseloads::FacilitatorRoster.call.map { |employee| Caseloads::FacilitatorSerializer.render(employee) }
   end
 end

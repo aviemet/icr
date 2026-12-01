@@ -5,7 +5,7 @@ import {
 import dayjs from "dayjs"
 import React, { useEffect, useState } from "react"
 
-import { useFormFieldError } from "@/components/Form"
+import { useFormField, useFormFieldError } from "@/components/Form"
 import { CalendarIcon } from "@/components/Icons"
 import { isUnset } from "@/lib"
 import { isDate } from "@/lib/dates"
@@ -27,7 +27,7 @@ export interface DateInputProps
 	onChange?: (date: DateInputValue) => void
 }
 
-function toLocalDateInputValue(value: DateInputValue, valueFormat: string): DateInputValue {
+function toLocalDateInputValue(value: unknown, valueFormat: string): DateInputValue {
 	if(isUnset(value)) return undefined
 	if(isDate(value)) return dayjs(value).format(valueFormat)
 	if(Array.isArray(value)) {
@@ -37,7 +37,8 @@ function toLocalDateInputValue(value: DateInputValue, valueFormat: string): Date
 			return ""
 		})
 	}
-	return value
+	if(typeof value === "string") return value
+	return undefined
 }
 
 export function DateInput({
@@ -56,21 +57,26 @@ export function DateInput({
 	...props
 }: DateInputProps) {
 	const fieldError = useFormFieldError(name)
+	const [fieldValue, setFieldValue] = useFormField(name)
 	const inputId = id || name
+	const resolvedValue = value !== undefined ? value : fieldValue
 
-	const [localValue, setLocalValue] = useState<DateInputValue>(() => toLocalDateInputValue(value, valueFormat))
-	const [trackedValue, setTrackedValue] = useState(value)
+	const [localValue, setLocalValue] = useState<DateInputValue>(() => (
+		toLocalDateInputValue(resolvedValue, valueFormat)
+	))
+	const [trackedValue, setTrackedValue] = useState(resolvedValue)
 	const [trackedFormat, setTrackedFormat] = useState(valueFormat)
 	const [datePickerType, setDatePickerType] = useState(type)
 
-	if(value !== trackedValue || valueFormat !== trackedFormat) {
-		setTrackedValue(value)
+	if(resolvedValue !== trackedValue || valueFormat !== trackedFormat) {
+		setTrackedValue(resolvedValue)
 		setTrackedFormat(valueFormat)
-		setLocalValue(toLocalDateInputValue(value, valueFormat))
+		setLocalValue(toLocalDateInputValue(resolvedValue, valueFormat))
 	}
 
 	const handleChange = (changeValue: DateInputValue | undefined) => {
 		setLocalValue(changeValue)
+		setFieldValue(changeValue ?? "")
 		onChange?.(changeValue)
 	}
 

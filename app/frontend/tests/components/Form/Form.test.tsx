@@ -133,6 +133,12 @@ describe("components/Form/Form", () => {
 		await waitFor(() => {
 			expect(screen.getByText("Ada Client")).toBeTruthy()
 		})
+
+		await waitFor(() => {
+			const hiddenInputs = document.querySelectorAll('input[type="hidden"][name="training.client_ids[]"]')
+			expect(hiddenInputs).toHaveLength(1)
+			expect((hiddenInputs[0] as HTMLInputElement).value).toBe("client-1")
+		})
 	})
 
 	it("defaults method to post", () => {

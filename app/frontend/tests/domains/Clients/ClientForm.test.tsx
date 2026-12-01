@@ -134,4 +134,49 @@ describe("ClientForm", () => {
 			expect(screen.getByDisplayValue("North Regional Center")).toBeTruthy()
 		})
 	})
+
+	it("shows facilitator options on create and hides them on edit", async () => {
+		const facilitatorOptions = [{
+			id: "fac-1",
+			slug: "ada-facilitator",
+			name: "Ada Facilitator",
+			first_name: "Ada",
+			last_name: "Facilitator",
+			full_name: "Ada Facilitator",
+			created_at: new Date("2024-01-01"),
+			updated_at: new Date("2024-01-01"),
+			person: {
+				agency_role: "Employee",
+				login_enabled: true,
+				name: "Ada Facilitator",
+				first_name: "Ada",
+				last_name: "Facilitator",
+			},
+		}] as Schema.CaseloadsFacilitator[]
+
+		const { rerender } = render(
+			<MantineProvider theme={ theme }>
+				<ClientForm
+					to="/clients"
+					client={ buildClient() }
+					facilitatorOptions={ facilitatorOptions }
+				/>
+			</MantineProvider>,
+		)
+
+		expect(screen.getByRole("combobox", { name: "views.clients.form.facilitator" })).toBeTruthy()
+
+		rerender(
+			<MantineProvider theme={ theme }>
+				<ClientForm
+					to="/clients/casey"
+					method="put"
+					client={ buildClient({ id: "client-1", slug: "casey" }) }
+					facilitatorOptions={ facilitatorOptions }
+				/>
+			</MantineProvider>,
+		)
+
+		expect(screen.queryByRole("combobox", { name: "views.clients.form.facilitator" })).toBeNull()
+	})
 })

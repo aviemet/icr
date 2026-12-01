@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next"
 
-import { Group, Stack, Table, Text, Link } from "@/components"
+import { Group, Table, Text, Link } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { Form, Submit } from "@/components/Form"
-import { Checkbox, Select } from "@/components/Inputs"
-import { CollectionAddModal, CollectionPanel } from "@/features"
+import { Checkbox } from "@/components/Inputs"
+import { CollectionPanel } from "@/features"
 import { Routes } from "@/lib"
 import { usePermissions, useRecordCanUpdate } from "@/lib/hooks"
 
@@ -20,47 +20,12 @@ export function ClientTrainings({ client, trainingOptions }: ClientTrainingsProp
 	const canCreateTraining = can("employee/trainings", "create")
 	const rows = client.clients_trainings ?? []
 
-	const options = trainingOptions.map(training => ({
-		value: training.id,
-		label: training.name ?? training.id,
-	}))
-
 	return (
 		<CollectionPanel
 			title={ t("views.clients.show.trainings.title") }
-			count={ rows.length }
 			emptyLabel={ t("views.clients.show.trainings.empty") }
 			actions={ (
 				<Group gap="xs">
-					<CollectionAddModal
-						canUpdate={ canUpdate }
-						label={ t("views.clients.show.trainings.associate") }
-					>
-						<Form
-							action={ Routes.clientTrainings(client.slug) }
-							method="post"
-							initialData={ {
-								clients_training: {
-									training_id: "",
-									required: false,
-								},
-							} }
-						>
-							<Stack gap="sm">
-								<Select
-									name="clients_training.training_id"
-									label={ t("views.clients.show.trainings.fields.training") }
-									options={ options }
-									required
-								/>
-								<Checkbox
-									name="clients_training.required"
-									label={ t("views.clients.show.trainings.fields.required") }
-								/>
-								<Submit>{ t("views.clients.show.trainings.associate") }</Submit>
-							</Stack>
-						</Form>
-					</CollectionAddModal>
 					{ canCreateTraining && (
 						<Link
 							as="button"

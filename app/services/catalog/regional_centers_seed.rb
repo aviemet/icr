@@ -39,6 +39,7 @@ module Catalog
 
       address = contact.addresses.first || contact.addresses.build
       address.assign_attributes(
+        name: address.name.presence || "Primary",
         address: address_attrs["address"],
         city: address_attrs["city"],
         region: address_attrs["region"],

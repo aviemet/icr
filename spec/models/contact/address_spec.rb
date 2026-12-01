@@ -35,7 +35,7 @@ RSpec.describe Contact::Address do
     end
 
     it "is invalid with missing attributes" do
-      %i(address).each do |attr|
+      %i(address name).each do |attr|
         expect(build(:address, attr => nil)).not_to be_valid
       end
     end

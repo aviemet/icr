@@ -15,7 +15,7 @@ import { type PopoverContentMap } from "@/components/Calendar/components/Calenda
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { NAVIGATION_ACTION, VIEW_NAMES } from "@/components/Calendar/views"
 import { PlusIcon } from "@/components/Icons"
-import { Modal, useModalContext } from "@/components/Modal"
+import { Modal } from "@/components/Modal"
 import { EventPopoverContent } from "@/domains/Clients/EventPopoverContent"
 import { EventForm } from "@/domains/Clients/schedule/EventForm"
 import { EventCalendarPopover } from "@/domains/Clients/schedule/NewEventCalendarPopover"
@@ -48,16 +48,6 @@ function isScheduleResources(resources: EventResources | undefined): resources i
 
 function hasAssignedEmployee(employee: Schema.ShiftsClient["employee"] | undefined | null): employee is NonNullable<Schema.ShiftsClient["employee"]> {
 	return employee !== undefined && employee !== null && typeof employee.id === "string"
-}
-
-function NewEventModalContent({ client }: { client: Schema.ClientsShow }) {
-	const { close } = useModalContext()
-	return (
-		<EventForm
-			client={ client }
-			onSuccess={ () => close() }
-		/>
-	)
 }
 
 const Schedule = ({ client, schedules: initialSchedules }: ScheduleProps) => {
@@ -163,7 +153,7 @@ const Schedule = ({ client, schedules: initialSchedules }: ScheduleProps) => {
 							}
 							title={ t("views.clients.schedule.new_shift") }
 						>
-							<NewEventModalContent client={ client } />
+							<EventForm client={ client } />
 						</Modal>
 					</Box>
 				) }

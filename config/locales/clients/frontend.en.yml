@@ -5,33 +5,35 @@ en:
       edit:
         action: Edit
         title: Edit %{name}
-        description: Update demographics, funding, and communication preferences.
+        description: Update basic info, funding, and communication preferences.
       index:
         title: Clients
         new: New Client
       new:
         title: New Client
-        description: Add demographics, funding, and communication preferences.
+        description: Add basic info, funding, and communication preferences.
         breadcrumb: New
       form:
-        demographics: Demographics
-        demographics_description: Legal name, client number, and date of birth.
+        basic_info: Basic Info
+        basic_info_description: Legal name, client number, and date of birth.
         funding: Funding
-        funding_description: Referral source and IHSS funding details.
+        funding_description: Referral source and in-home supportive services funding details.
         communication: Communication
         communication_description: Language and care notes.
+        facilitator: Facilitator
+        facilitator_description: Optional caseload facilitator for this client.
         create: Create Client
         update: Update Client
         client_number: "Client #"
-        medi_cal_number: MediCal Number
-        has_ihss: Client has IHSS
-        ihss_authorized_hours: IHSS Monthly Authorized Hours
-        ihss_notes: IHSS Notes
+        medi_cal_number: Medi-Cal Number
+        has_ihss: Client has In-Home Supportive Services
+        ihss_authorized_hours: Monthly Authorized Hours
+        ihss_notes: Notes
       table:
         first_name: First Name
         last_name: Last Name
         number: "Client #"
-        uci: UCI
+        uci: Regional Center ID
         client_since: Client Since
         actions: Actions
       referral:
@@ -39,7 +41,7 @@ en:
         regional_center: Regional Center
         regional_center_option: Regional center
         other: Other / privately funded
-        uci_number: UCI Number
+        uci_number: Regional Center Client ID
       schedule:
         new_shift: New Shift
         title: "%{name}'s Schedule"
@@ -109,7 +111,19 @@ en:
           client_contact: Client Contact
           add_support_contact: Add Support Contact
           add_support_contact_submit: Add Support Contact
-          save_contact: Save Contact Details
+          add_phone: Add Phone Number
+          add_email: Add Email
+          add_address: Add Address
+          edit_phone: Edit Phone Number
+          edit_email: Edit Email
+          edit_address: Edit Address
+          edit_support_contact: Edit Support Contact
+          save_phone: Save Phone Number
+          save_email: Save Email
+          save_address: Save Address
+          save_support_contact: Save Support Contact
+          manage: Manage
+          done: Done
           emergency: Emergency
           relationship: Relationship
           priority: Priority
@@ -131,20 +145,20 @@ en:
           care_team: Care Team
           health_alerts: Health Alerts
           funding: Funding and Plans
-          ihss: IHSS
-          ihss_authorized_hours: IHSS Monthly Authorized Hours
+          ihss: In-Home Supportive Services
+          ihss_authorized_hours: Monthly Authorized Hours
           quick_links: Quick Links
           client_number: "Client #"
-          uci: UCI
+          uci: Regional Center Client ID
           regional_center: Referral
-          ipp_review: IPP Review
+          ipp_review: Individual Program Plan Review
           active_meds: Active medications
           allergies: Active allergies
           incidents: Incidents
           emergency_contacts: Emergency contacts
           open_shifts: Open shifts to fill
           household: Household
-          manager: Manager
+          manager: Facilitator
           attendants: Attendant
           none: None assigned
           face_sheet: Face Sheet
@@ -164,10 +178,10 @@ en:
           lead: Lead
           last_day: Last day %{date}
         profile:
-          demographics: Demographics
-          california: California / Regional Center
-          ihss: IHSS Profile
-          life_details: Life Details
+          basic_info: Basic Info
+          california: Regional Center
+          ihss: In-Home Supportive Services
+          life_details: Daily Living
           communication: Communication
           save: Save Profile
           portrait: Portrait
@@ -178,20 +192,20 @@ en:
           portrait_hint: PNG or JPEG
           fields:
             client_number: "Client #"
-            medi_cal_number: MediCal Number
-            uci_number: UCI Number
+            medi_cal_number: Medi-Cal Number
+            uci_number: Regional Center Client ID
             referral: Referral
-            ipp_start: IPP Start
-            ipp_end: IPP End
-            ipp_review: IPP Review
-            ihss_authorized_hours: IHSS Monthly Authorized Hours
-            ihss_notes: IHSS Notes
+            ipp_start: Individual Program Plan Start
+            ipp_end: Individual Program Plan End
+            ipp_review: Individual Program Plan Review
+            ihss_authorized_hours: Monthly Authorized Hours
+            ihss_notes: Notes
             preferred_hospital: Preferred Hospital
-            adls: ADLs
+            adls: Activities of Daily Living
             adaptive_supports: Adaptive Supports
             behavior_supports: Behavior Supports
             routines: Routines
-            risk_flags: Risk Flags
+            risk_flags: Safety Risks
         medical:
           sections:
             overview: Overview
@@ -204,6 +218,8 @@ en:
           add_allergy: Add Allergy
           add_diagnosis: Add Diagnosis
           link_doctor: Link Doctor
+          new_doctor: New Doctor
+          create_and_link_doctor: Create And Link Doctor
           active_prescriptions: Active Prescriptions
           historical_prescriptions: Historical Prescriptions
           add_prescription: Add Prescription
@@ -264,20 +280,48 @@ en:
             rectal: Rectal
             other: Other
         care:
-          managers: Managers
+          sections:
+            details: Details
+            attendants: Attendants
+          facilitator: Facilitator
           attendants: Attendants
           enrollments: Day Programs / Services
           household: Household
-          add_manager: Assign Manager
+          assign_facilitator: Assign Facilitator
+          change_facilitator: Change Facilitator
+          change_confirm: Change Facilitator
+          change_cancel: Cancel
+          change_hint: "Set %{current}'s last day and %{incoming}'s first day."
+          last_day: "Last day with %{name}"
+          first_day: "First day with %{name}"
+          new_facilitator: the new facilitator
+          end_assignment: End Assignment
+          since: Since
+          past_facilitators: Past Facilitators
+          empty_facilitator: No facilitator assigned.
+          empty_past_facilitators: No past facilitators.
           add_attendant: Assign Attendant
           add_enrollment: Add Enrollment
-          empty_managers: No managers assigned.
           empty_attendants: No attendants assigned.
           empty_enrollments: No enrollments.
-          manager_employee_id: Manager Employee ID
-          attendant_employee_id: Attendant Employee ID
           vendor_id: Vendor ID
           current: Current
+          attendant: Attendant
+          columns:
+            attendant: Attendant
+            starts: Starts
+            actions: Actions
+          filters:
+            title: Filter by requirements
+            requirements: Requirements
+            trainings: Trainings
+            credentials: Credentials
+            meets_all_requirements: Meets all schedule requirements
+            met_only: Met
+            clear: Clear filters
+          fields:
+            attendant: Attendant
+            unmet_suffix: "Missing: %{names}"
         documents:
           title: Documents
           files: Files

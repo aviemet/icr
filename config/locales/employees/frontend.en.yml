@@ -151,7 +151,7 @@ en:
             credentials: IDs and clearances
             change_status: Employment transitions
             payroll_review: Current period
-            profile: Demographics and employment
+            profile: Basic info and employment
             requirements: Fulfillment status
             schedule: Open calendar
             trainings: Completion status
@@ -207,7 +207,7 @@ en:
           view_period_review: View Current Period Review
         profile:
           communication: Communication
-          demographics: Demographics
+          basic_info: Basic Info
           employment: Employment
           fields:
             calendar_color: Default Calendar Color

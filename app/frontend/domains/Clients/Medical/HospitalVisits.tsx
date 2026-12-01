@@ -39,7 +39,6 @@ export function MedicalHospitalVisits({ client }: MedicalHospitalVisitsProps) {
 		<Stack gap="lg">
 			<CollectionPanel
 				title={ t("views.clients.show.medical.hospital_visits") }
-				count={ client.hospital_visits.length }
 				emptyLabel={ t("views.clients.show.medical.empty_hospital_visits") }
 				actions={ (
 					<CollectionAddModal

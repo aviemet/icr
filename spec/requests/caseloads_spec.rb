@@ -94,6 +94,25 @@ RSpec.describe "/caseloads" do
         expect(created.manager_id).to eq(other_facilitator.id)
         expect(created.ends_at).to be_nil
       end
+
+      it "reassigns with explicit last and first days" do
+        expect {
+          patch caseload_url(assignment), params: {
+            clients_manager: {
+              manager_id: other_facilitator.id,
+              ends_at: Date.current.to_s,
+              starts_at: (Date.current + 1.day).to_s,
+            },
+          }
+        }.to change(ClientsManager, :count).by(1)
+
+        expect(response).to redirect_to(caseloads_url)
+        expect(assignment.reload.ends_at.to_date).to eq(Date.current)
+
+        created = ClientsManager.order(:created_at).last
+        expect(created.manager_id).to eq(other_facilitator.id)
+        expect(created.starts_at.to_date).to eq(Date.current + 1.day)
+      end
     end
   end
 

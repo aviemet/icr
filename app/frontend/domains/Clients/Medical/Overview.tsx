@@ -4,7 +4,6 @@ import { Link, Presence, Stack, Text } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { Form, Submit } from "@/components/Form"
 import {
-	Checkbox,
 	DateInput,
 	Select,
 	TextInput,
@@ -19,6 +18,8 @@ import {
 } from "@/features"
 import { Routes } from "@/lib"
 import { useRecordCanUpdate } from "@/lib/hooks"
+
+import { LinkDoctorForm } from "./LinkDoctorForm"
 
 interface MedicalOverviewProps {
 	client: Schema.ClientsShow
@@ -50,28 +51,13 @@ export function MedicalOverview({ client }: MedicalOverviewProps) {
 
 			<CollectionPanel
 				title={ t("views.clients.show.medical.doctors") }
-				count={ client.doctors_clients.length }
 				emptyLabel={ t("views.clients.show.medical.empty_doctors") }
 				actions={ (
 					<CollectionAddModal
 						canUpdate={ canUpdate }
 						label={ t("views.clients.show.medical.link_doctor") }
 					>
-						<Form
-							action={ Routes.clientDoctors(client.slug) }
-							method="post"
-							initialData={ { doctor_id: "", notes: "" } }
-						>
-							<Stack gap="sm">
-								<DoctorsDropdown name="doctor_id" required />
-								<Textarea
-									name="notes"
-									label={ t("views.clients.show.medical.notes") }
-									minRows={ 2 }
-								/>
-								<Submit>{ t("views.clients.show.medical.link_doctor") }</Submit>
-							</Stack>
-						</Form>
+						<LinkDoctorForm clientSlug={ client.slug } />
 					</CollectionAddModal>
 				) }
 			>
@@ -103,7 +89,6 @@ export function MedicalOverview({ client }: MedicalOverviewProps) {
 
 			<CollectionPanel
 				title={ t("views.clients.show.medical.allergies") }
-				count={ client.allergies.length }
 				emptyLabel={ t("views.clients.show.medical.empty_allergies") }
 				actions={ (
 					<CollectionAddModal
@@ -143,10 +128,6 @@ export function MedicalOverview({ client }: MedicalOverviewProps) {
 									label={ t("views.clients.show.medical.notes") }
 									minRows={ 2 }
 								/>
-								<Checkbox
-									name="allergy.active"
-									label={ t("views.common.status.active") }
-								/>
 								<Submit>{ t("views.clients.show.medical.add_allergy") }</Submit>
 							</Stack>
 						</Form>
@@ -178,7 +159,6 @@ export function MedicalOverview({ client }: MedicalOverviewProps) {
 
 			<CollectionPanel
 				title={ t("views.clients.show.medical.diagnoses") }
-				count={ client.diagnoses.length }
 				emptyLabel={ t("views.clients.show.medical.empty_diagnoses") }
 				actions={ (
 					<CollectionAddModal
@@ -218,10 +198,6 @@ export function MedicalOverview({ client }: MedicalOverviewProps) {
 									name="diagnosis.notes"
 									label={ t("views.clients.show.medical.notes") }
 									minRows={ 2 }
-								/>
-								<Checkbox
-									name="diagnosis.active"
-									label={ t("views.common.status.active") }
 								/>
 								<Submit>{ t("views.clients.show.medical.add_diagnosis") }</Submit>
 							</Stack>

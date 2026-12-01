@@ -62,7 +62,7 @@ export function EmployeeProfileForm({ employee }: EmployeeProfileFormProps) {
 				)
 				: (
 					<FormBandStack>
-						<FormBand title={ t("views.employees.show.profile.demographics") } actions={ controls }>
+						<FormBand title={ t("views.employees.show.profile.basic_info") } actions={ controls }>
 							<DefinitionList>
 								<DefinitionItem label={ t("views.common.person.first_name") } value={ employee.person.first_name } />
 								<DefinitionItem label={ t("views.common.person.middle_name") } value={ employee.person.middle_name } />
@@ -139,7 +139,7 @@ function ProfileFields({ actions }: ProfileFieldsProps) {
 
 	return (
 		<FormBandStack>
-			<FormBand title={ t("views.employees.show.profile.demographics") } actions={ actions }>
+			<FormBand title={ t("views.employees.show.profile.basic_info") } actions={ actions }>
 				<Grid>
 					<Grid.Col span={ { xxs: 12, sm: 4 } }>
 						<TextInput name="employee.person.first_name" label={ t("views.common.person.first_name") } />

@@ -26,6 +26,7 @@ namespace :api do
 
   scope :clients do
     get ":slug/schedule" => "clients#schedule", param: :slug, as: "client_schedule"
+    get ":slug/attendant_options" => "clients#attendant_options", param: :slug, as: "client_attendant_options"
   end
 
   scope :employees do

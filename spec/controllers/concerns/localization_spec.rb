@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Localization, type: :controller do
   controller(ApplicationController) do
     def index
-      render plain: "Current time: #{Time.current}"
+      render plain: "locale=#{I18n.locale};zone=#{Time.zone.name}"
     end
   end
 
@@ -17,7 +17,8 @@ RSpec.describe Localization, type: :controller do
       sign_in user
 
       get :index, params: { locale: "es" }
-      expect(I18n.locale).to eq(:es)
+      expect(response.body).to include("locale=es")
+      expect(I18n.locale).to eq(I18n.default_locale)
     end
 
     it "falls back to default locale for invalid locale" do
@@ -25,6 +26,7 @@ RSpec.describe Localization, type: :controller do
       sign_in user
 
       get :index, params: { locale: "invalid" }
+      expect(response.body).to include("locale=#{I18n.default_locale}")
       expect(I18n.locale).to eq(I18n.default_locale)
     end
   end
@@ -35,7 +37,7 @@ RSpec.describe Localization, type: :controller do
       sign_in user
 
       get :index
-      expect(Time.zone.name).to eq("Pacific Time (US & Canada)")
+      expect(response.body).to include("zone=America/Los_Angeles")
     end
   end
 end

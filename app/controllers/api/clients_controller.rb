@@ -21,4 +21,30 @@ class Api::ClientsController < ApplicationController
       view: :client,
     )
   end
+
+  # @route GET /api/clients/:slug/attendant_options {param: :slug} (api_client_attendant_options)
+  def attendant_options
+    authorize client, :show?
+
+    assigned_ids = client.clients_attendants.pluck(:attendant_id)
+    assigned_employees = Employee.where(id: assigned_ids).includes(:person).to_a
+    candidate_employees = policy_scope(Employee)
+      .actively_employed
+      .includes(:person)
+      .where.not(id: assigned_ids)
+      .order(:number)
+      .to_a
+
+    payload = Requirement::ClientAttendantCandidates.call(
+      client: client,
+      employees: assigned_employees + candidate_employees,
+    )
+    employees_by_id = payload[:employees].index_by { |row| row[:id] }
+
+    render json: {
+      facets: payload[:facets],
+      employees: candidate_employees.filter_map { |employee| employees_by_id[employee.id.to_s] },
+      assigned: assigned_employees.filter_map { |employee| employees_by_id[employee.id.to_s] },
+    }
+  end
 end

@@ -31,7 +31,6 @@ export function ClientLinkForm({
 			action={ action }
 			method={ method }
 			initialData={ initialData }
-			onSuccess={ () => close() }
 		>
 			<Stack gap="sm">
 				<TextInput

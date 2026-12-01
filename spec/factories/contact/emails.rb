@@ -23,6 +23,7 @@
 #
 FactoryBot.define do
   factory :email, class: "Contact::Email" do
+    name { Faker::Lorem.word.capitalize }
     email { Faker::Internet.email }
 
     contact

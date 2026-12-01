@@ -6,11 +6,60 @@ import { Routes } from "@/lib"
 
 import { CALENDAR_SCHEDULE_STALE_TIME_MS, ReactQueryFunction } from ".."
 
+export interface AttendantRequirementFacet {
+	id: string
+	name: string
+}
+
+export interface AttendantTrainingFacet {
+	id: string
+	name: string
+	required: boolean
+}
+
+export interface AttendantCredentialFacet {
+	type: string
+	name: string
+}
+
+export interface AttendantCandidate {
+	id: string
+	name: string
+	met_requirement_ids: string[]
+	met_training_ids: string[]
+	met_credential_types: string[]
+	unmet_names: string[]
+}
+
+export interface ClientAttendantOptionsPayload {
+	facets: {
+		requirements: AttendantRequirementFacet[]
+		trainings: AttendantTrainingFacet[]
+		credentials: AttendantCredentialFacet[]
+	}
+	employees: AttendantCandidate[]
+	assigned: AttendantCandidate[]
+}
+
 export const useGetClientsAsOptions: ReactQueryFunction<Schema.ClientsOptions[]> = (options) => {
 	return useQuery({
 		queryKey: ["clients"],
 		queryFn: async () => {
 			const res = await axios.get(Routes.apiClientsOptions())
+			return res.data
+		},
+		...options,
+	})
+}
+
+export const useGetClientAttendantOptions: ReactQueryFunction<
+	ClientAttendantOptionsPayload,
+	{ slug: string }
+> = ({ slug }, options) => {
+	return useQuery({
+		queryKey: ["clients", slug, "attendant_options"],
+		queryFn: async () => {
+			const res = await axios.get(Routes.apiClientAttendantOptions(slug))
 			return res.data
 		},
 		...options,

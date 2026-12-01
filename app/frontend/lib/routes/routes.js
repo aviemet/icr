@@ -636,6 +636,15 @@ export const apiCategoryOptions = /*#__PURE__*/ __route({"category_type":{"r":tr
 
 /**
  * Generates rails route to
+ * /api/clients/:slug/attendant_options(.:format)
+ * @param {any} slug
+ * @param {object | undefined} options
+ * @returns {string} route path
+ */
+export const apiClientAttendantOptions = /*#__PURE__*/ __route({"slug":{"r":true},"format":{}}, [2,[7,"/"],[2,[6,"api"],[2,[7,"/"],[2,[6,"clients"],[2,[7,"/"],[2,[3,"slug"],[2,[7,"/"],[2,[6,"attendant_options"],[1,[2,[8,"."],[3,"format"]]]]]]]]]]]);
+
+/**
+ * Generates rails route to
  * /api/clients/:slug/schedule(.:format)
  * @param {any} slug
  * @param {object | undefined} options

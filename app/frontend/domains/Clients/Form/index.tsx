@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next"
 
 import { Box, Grid, Group } from "@/components"
 import { Form, Submit } from "@/components/Form"
-import { ClientIcon, CoinsIcon, PersonIcon } from "@/components/Icons"
-import { DateInput, LanguageInput, Textarea, TextInput } from "@/components/Inputs"
+import { ClientIcon, CoinsIcon, PersonIcon, UserGroupIcon } from "@/components/Icons"
+import { DateInput, LanguageInput, Select, Textarea, TextInput } from "@/components/Inputs"
 import { pageChrome } from "@/components/PageChrome"
 import { IhssFundingFields } from "@/domains/Clients/Form/IhssFundingFields"
 import { ReferralFields } from "@/domains/Clients/Form/ReferralFields"
@@ -16,6 +16,7 @@ export interface ClientFormProps {
 	method?: HTTPVerb
 	client: Schema.ClientsFormData | Schema.ClientsEdit
 	regionalCenterOptions?: Schema.RegionalCentersOptions[]
+	facilitatorOptions?: Schema.CaseloadsFacilitator[]
 }
 
 export function ClientForm({
@@ -23,9 +24,15 @@ export function ClientForm({
 	to,
 	client,
 	regionalCenterOptions = [],
+	facilitatorOptions = [],
 	...props
 }: ClientFormProps) {
 	const { t } = useTranslation()
+	const isCreate = !client.id
+	const facilitatorSelectOptions = facilitatorOptions.map((facilitator) => ({
+		value: facilitator.id,
+		label: facilitator.name,
+	}))
 
 	return (
 		<Form
@@ -43,13 +50,14 @@ export function ClientForm({
 					preferred_language: client.preferred_language || "en",
 					communication_notes: client.communication_notes ?? "",
 				},
+				manager_id: "",
 			} }
 			{ ...props }
 		>
 			<FormBandStack>
 				<FormBand
-					title={ t("views.clients.form.demographics") }
-					description={ t("views.clients.form.demographics_description") }
+					title={ t("views.clients.form.basic_info") }
+					description={ t("views.clients.form.basic_info_description") }
 					icon={ <PersonIcon size={ 16 } /> }
 				>
 					<Grid>
@@ -87,6 +95,7 @@ export function ClientForm({
 										label={ t("views.common.person.dob") }
 										required
 										clearable={ false }
+										defaultLevel="decade"
 									/>
 								</Grid.Col>
 							</Grid>
@@ -134,6 +143,26 @@ export function ClientForm({
 						</Grid.Col>
 					</Grid>
 				</FormBand>
+
+				{ isCreate && (
+					<FormBand
+						title={ t("views.clients.form.facilitator") }
+						description={ t("views.clients.form.facilitator_description") }
+						icon={ <UserGroupIcon size={ 16 } /> }
+					>
+						<Grid>
+							<Grid.Col span={ { xxs: 12, sm: 6, md: 4 } }>
+								<Select
+									name="manager_id"
+									label={ t("views.clients.form.facilitator") }
+									options={ facilitatorSelectOptions }
+									searchable
+									clearable
+								/>
+							</Grid.Col>
+						</Grid>
+					</FormBand>
+				) }
 
 				<Box className={ clsx(pageChrome.tintedSurface) }>
 					<Group justify="flex-end">

@@ -18,7 +18,7 @@ RSpec.describe "/clients/:client_slug/support_contacts" do
               first_name: "Pat",
               last_name: "Lee",
               contact_attributes: {
-                phones_attributes: [{ number: "555-0100" }],
+                phones_attributes: [{ number: "555-0100", name: "Mobile" }],
               },
             },
           },

@@ -7,7 +7,6 @@ import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { SplitDateTimeInput } from "@/components/Inputs"
 import { ClientsDropdown, ServiceTypesDropdown } from "@/components/Inputs/Dropdowns"
-import { useModalContext } from "@/components/Modal"
 import { categorySlug, Routes } from "@/lib"
 import { nearestHalfHour } from "@/lib/dates"
 import { useCreateCalendarEvent } from "@/queries/calendarEvents/mutations"
@@ -57,7 +56,6 @@ export function AddShiftForm({
 	periodDates,
 }: AddShiftFormProps) {
 	const { t } = useTranslation()
-	const { close } = useModalContext()
 	const [periodStart, periodEnd] = periodDates
 	const createEvent = useCreateCalendarEvent()
 
@@ -91,11 +89,10 @@ export function AddShiftForm({
 					],
 				},
 			}).then(() => {
-				close()
 				router.get(Routes.periodEmployeeReview(payPeriodSlug, employeeSlug))
 			})
 		},
-		[close, createEvent, employeeId, employeeSlug, payPeriodSlug],
+		[createEvent, employeeId, employeeSlug, payPeriodSlug],
 	)
 
 	return (
@@ -114,6 +111,7 @@ export function AddShiftForm({
 						required
 					/>
 				</Grid.Col>
+
 				<Grid.Col span={ 12 }>
 					<ServiceTypesDropdown
 						label={ t("views.timesheets.employee_review.shift_type") }
@@ -123,6 +121,7 @@ export function AddShiftForm({
 						clearable={ false }
 					/>
 				</Grid.Col>
+
 				<Grid.Col span={ 12 }>
 					<SplitDateTimeInput name="starts_at">
 						<Grid>
@@ -142,6 +141,7 @@ export function AddShiftForm({
 						</Grid>
 					</SplitDateTimeInput>
 				</Grid.Col>
+
 				<Grid.Col span={ 12 }>
 					<SplitDateTimeInput name="ends_at">
 						<Grid>
@@ -161,6 +161,7 @@ export function AddShiftForm({
 						</Grid>
 					</SplitDateTimeInput>
 				</Grid.Col>
+
 				<Grid.Col span={ 12 }>
 					<Submit>{ t("views.timesheets.employee_review.add_shift_submit") }</Submit>
 				</Grid.Col>

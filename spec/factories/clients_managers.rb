@@ -12,9 +12,10 @@
 #
 # Indexes
 #
-#  index_clients_managers_on_client_id         (client_id)
-#  index_clients_managers_on_manager_id        (manager_id)
-#  index_clients_managers_unique_relationship  (manager_id,client_id) UNIQUE WHERE (ends_at IS NULL)
+#  index_clients_managers_on_client_id           (client_id)
+#  index_clients_managers_on_manager_id          (manager_id)
+#  index_clients_managers_one_active_per_client  (client_id) UNIQUE WHERE (ends_at IS NULL)
+#  index_clients_managers_unique_relationship    (manager_id,client_id) UNIQUE WHERE (ends_at IS NULL)
 #
 # Foreign Keys
 #

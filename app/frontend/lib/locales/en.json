@@ -5,6 +5,14 @@
     "application": {
       "invalid_authenticity_token_notice": "The page expired, please try again."
     },
+    "caseloads": {
+      "reassign": {
+        "dates_required": "Provide both the last day with the current facilitator and the first day with the new facilitator",
+        "ends_before_starts": "Last day must be on or after the current assignment start",
+        "manager_required": "Choose a facilitator",
+        "starts_not_after_ends": "First day with the new facilitator must be after the last day with the current facilitator"
+      }
+    },
     "categories": {
       "validations": {
         "uniqueness": "Category already exists for that category type"
@@ -642,21 +650,23 @@
       "clients": {
         "edit": {
           "action": "Edit",
-          "description": "Update demographics, funding, and communication preferences.",
+          "description": "Update basic info, funding, and communication preferences.",
           "title": "Edit %{name}"
         },
         "form": {
+          "basic_info": "Basic Info",
+          "basic_info_description": "Legal name, client number, and date of birth.",
           "client_number": "Client #",
           "communication": "Communication",
           "communication_description": "Language and care notes.",
           "create": "Create Client",
-          "demographics": "Demographics",
-          "demographics_description": "Legal name, client number, and date of birth.",
+          "facilitator": "Facilitator",
+          "facilitator_description": "Optional caseload facilitator for this client.",
           "funding": "Funding",
-          "funding_description": "Referral source and IHSS funding details.",
-          "has_ihss": "Client has IHSS",
-          "ihss_authorized_hours": "IHSS Monthly Authorized Hours",
-          "ihss_notes": "IHSS Notes",
+          "funding_description": "Referral source and in-home supportive services funding details.",
+          "has_ihss": "Client has In-Home Supportive Services",
+          "ihss_authorized_hours": "Monthly Authorized Hours",
+          "ihss_notes": "Notes",
           "medi_cal_number": "Medi-Cal Number",
           "update": "Update Client"
         },
@@ -666,7 +676,7 @@
         },
         "new": {
           "breadcrumb": "New",
-          "description": "Add demographics, funding, and communication preferences.",
+          "description": "Add basic info, funding, and communication preferences.",
           "title": "New Client"
         },
         "referral": {
@@ -674,7 +684,7 @@
           "regional_center": "Regional Center",
           "regional_center_option": "Regional center",
           "source": "Referral source",
-          "uci_number": "UCI Number"
+          "uci_number": "Regional Center Client ID"
         },
         "schedule": {
           "event_form": {
@@ -743,17 +753,49 @@
           "care": {
             "add_attendant": "Assign Attendant",
             "add_enrollment": "Add Enrollment",
-            "add_manager": "Assign Manager",
-            "attendant_employee_id": "Attendant Employee ID",
+            "assign_facilitator": "Assign Facilitator",
+            "attendant": "Attendant",
             "attendants": "Attendants",
+            "change_cancel": "Cancel",
+            "change_confirm": "Change Facilitator",
+            "change_facilitator": "Change Facilitator",
+            "change_hint": "Set %{current}'s last day and %{incoming}'s first day.",
+            "columns": {
+              "actions": "Actions",
+              "attendant": "Attendant",
+              "starts": "Starts"
+            },
             "current": "Current",
             "empty_attendants": "No attendants assigned.",
             "empty_enrollments": "No enrollments.",
-            "empty_managers": "No managers assigned.",
+            "empty_facilitator": "No facilitator assigned.",
+            "empty_past_facilitators": "No past facilitators.",
+            "end_assignment": "End Assignment",
             "enrollments": "Day Programs / Services",
+            "facilitator": "Facilitator",
+            "fields": {
+              "attendant": "Attendant",
+              "unmet_suffix": "Missing: %{names}"
+            },
+            "filters": {
+              "clear": "Clear filters",
+              "credentials": "Credentials",
+              "meets_all_requirements": "Meets all schedule requirements",
+              "met_only": "Met",
+              "requirements": "Requirements",
+              "title": "Filter by requirements",
+              "trainings": "Trainings"
+            },
+            "first_day": "First day with %{name}",
             "household": "Household",
-            "manager_employee_id": "Manager Employee ID",
-            "managers": "Managers",
+            "last_day": "Last day with %{name}",
+            "new_facilitator": "the new facilitator",
+            "past_facilitators": "Past Facilitators",
+            "sections": {
+              "attendants": "Attendants",
+              "details": "Details"
+            },
+            "since": "Since",
             "vendor_id": "Vendor ID"
           },
           "compliance": {
@@ -766,14 +808,23 @@
             "view": "View"
           },
           "contacts": {
+            "add_address": "Add Address",
+            "add_email": "Add Email",
+            "add_phone": "Add Phone Number",
             "add_support_contact": "Add Support Contact",
             "add_support_contact_submit": "Add Support Contact",
             "addresses": "Addresses",
             "client_contact": "Client Contact",
+            "done": "Done",
+            "edit_address": "Edit Address",
+            "edit_email": "Edit Email",
+            "edit_phone": "Edit Phone Number",
+            "edit_support_contact": "Edit Support Contact",
             "emails": "Emails",
             "emergency": "Emergency",
             "emergency_contact": "Emergency contact",
             "empty_support": "No support contacts.",
+            "manage": "Manage",
             "notes": "Notes",
             "phone": "Phone",
             "phones": "Phone Numbers",
@@ -788,7 +839,10 @@
               "guardian": "Guardian",
               "other": "Other"
             },
-            "save_contact": "Save Contact Details",
+            "save_address": "Save Address",
+            "save_email": "Save Email",
+            "save_phone": "Save Phone Number",
+            "save_support_contact": "Save Support Contact",
             "support_network": "Support Network"
           },
           "documents": {
@@ -836,6 +890,7 @@
               "unit": "Unit"
             },
             "code": "Code",
+            "create_and_link_doctor": "Create And Link Doctor",
             "diagnosed_on": "Diagnosed On",
             "diagnoses": "Diagnoses",
             "discharged": "Discharged",
@@ -865,6 +920,7 @@
             "link_doctor": "Link Doctor",
             "medication": "Medication",
             "name": "Name",
+            "new_doctor": "New Doctor",
             "notes": "Notes",
             "ongoing": "Ongoing",
             "preferred_hospital": "Preferred Hospital",
@@ -904,16 +960,16 @@
             "health_alerts": "Health Alerts",
             "household": "Household",
             "identity": "Identity",
-            "ihss": "IHSS",
-            "ihss_authorized_hours": "IHSS Monthly Authorized Hours",
+            "ihss": "In-Home Supportive Services",
+            "ihss_authorized_hours": "Monthly Authorized Hours",
             "incidents": "Incidents",
-            "ipp_review": "IPP Review",
+            "ipp_review": "Individual Program Plan Review",
             "last_day": "Last day %{date}",
             "lead": "Lead",
             "link_title": "Title",
             "link_url": "URL",
             "link_url_placeholder": "https://example.com",
-            "manager": "Manager",
+            "manager": "Facilitator",
             "modify_links": "Modify",
             "none": "None assigned",
             "open_shifts": "Open shifts to fill",
@@ -922,31 +978,31 @@
             "save_link": "Save link",
             "schedule": "Schedule",
             "schedule_hint": "Open calendar",
-            "uci": "UCI"
+            "uci": "Regional Center Client ID"
           },
           "profile": {
-            "california": "California / Regional Center",
+            "basic_info": "Basic Info",
+            "california": "Regional Center",
             "communication": "Communication",
-            "demographics": "Demographics",
             "fields": {
               "adaptive_supports": "Adaptive Supports",
-              "adls": "ADLs",
+              "adls": "Activities of Daily Living",
               "behavior_supports": "Behavior Supports",
               "client_number": "Client #",
-              "ihss_authorized_hours": "IHSS Monthly Authorized Hours",
-              "ihss_notes": "IHSS Notes",
-              "ipp_end": "IPP End",
-              "ipp_review": "IPP Review",
-              "ipp_start": "IPP Start",
+              "ihss_authorized_hours": "Monthly Authorized Hours",
+              "ihss_notes": "Notes",
+              "ipp_end": "Individual Program Plan End",
+              "ipp_review": "Individual Program Plan Review",
+              "ipp_start": "Individual Program Plan Start",
               "medi_cal_number": "Medi-Cal Number",
               "preferred_hospital": "Preferred Hospital",
               "referral": "Referral",
-              "risk_flags": "Risk Flags",
+              "risk_flags": "Safety Risks",
               "routines": "Routines",
-              "uci_number": "UCI Number"
+              "uci_number": "Regional Center Client ID"
             },
-            "ihss": "IHSS Profile",
-            "life_details": "Life Details",
+            "ihss": "In-Home Supportive Services",
+            "life_details": "Daily Living",
             "portrait": "Portrait",
             "portrait_current": "Current portrait",
             "portrait_empty": "No portrait uploaded yet",
@@ -994,7 +1050,7 @@
           "first_name": "First Name",
           "last_name": "Last Name",
           "number": "Client #",
-          "uci": "UCI"
+          "uci": "Regional Center ID"
         }
       },
       "common": {
@@ -1511,7 +1567,7 @@
               "change_status": "Employment transitions",
               "credentials": "IDs and clearances",
               "payroll_review": "Current period",
-              "profile": "Demographics and employment",
+              "profile": "Basic info and employment",
               "requirements": "Fulfillment status",
               "schedule": "Open calendar",
               "trainings": "Completion status"
@@ -1548,8 +1604,8 @@
             "view_period_review": "View Current Period Review"
           },
           "profile": {
+            "basic_info": "Basic Info",
             "communication": "Communication",
-            "demographics": "Demographics",
             "employment": "Employment",
             "fields": {
               "calendar_color": "Default Calendar Color",

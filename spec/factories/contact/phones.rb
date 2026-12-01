@@ -24,6 +24,7 @@
 #
 FactoryBot.define do
   factory :phone, class: "Contact::Phone" do
+    name { Faker::Lorem.word.capitalize }
     number { Faker::PhoneNumber.phone_number }
 
     contact

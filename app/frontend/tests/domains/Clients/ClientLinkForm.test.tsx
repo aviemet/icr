@@ -23,19 +23,8 @@ vi.mock("@/components/Modal", () => ({
 }))
 
 vi.mock("@/components/Form", () => ({
-	Form: ({
-		children,
-		onSuccess,
-	}: {
-		children: React.ReactNode
-		onSuccess?: () => void
-	}) => (
-		<form
-			onSubmit={ (event) => {
-				event.preventDefault()
-				onSuccess?.()
-			} }
-		>
+	Form: ({ children }: { children: React.ReactNode }) => (
+		<form onSubmit={ (event) => event.preventDefault() }>
 			{ children }
 		</form>
 	),
@@ -61,23 +50,6 @@ describe("ClientLinkForm", () => {
 				dispatchEvent: () => false,
 			}),
 		})
-	})
-
-
-	it("closes the modal after a successful submit", () => {
-		render(
-			<MantineProvider theme={ theme }>
-				<ClientLinkForm
-					action="/clients/sandee/links"
-					method="post"
-					initialData={ { link: { title: "", url: "" } } }
-					submitLabel="Add link"
-				/>
-			</MantineProvider>,
-		)
-
-		fireEvent.submit(screen.getByRole("button", { name: "Add link" }).closest("form")!)
-		expect(closeModal).toHaveBeenCalledTimes(1)
 	})
 
 	it("closes the modal when cancel is clicked", () => {

@@ -172,14 +172,28 @@ describe("renameObjectWithAttributes", () => {
 		expect(renameObjectWithAttributes("str")).toBe("str")
 	})
 
-	it("appends _attributes to keys whose values are objects or arrays", () => {
+	it("appends _attributes to keys whose values are nested objects", () => {
 		const data = { foo: { bar: {} } }
 		const result = renameObjectWithAttributes(data)
 		expect(result).toEqual({ foo: { bar_attributes: {} } })
 	})
 
-	it("uses custom suffix when provided", () => {
-		const data = { foo: { bar: [] } }
-		expect(renameObjectWithAttributes(data, "_suffix")).toEqual({ foo: { bar_suffix: [] } })
+	it("appends suffix to arrays of nested records", () => {
+		const data = { foo: { phones: [{ number: "555" }] } }
+		expect(renameObjectWithAttributes(data, "_suffix")).toEqual({
+			foo: { phones_suffix: [{ number: "555" }] },
+		})
+	})
+
+	it("leaves scalar id arrays unchanged", () => {
+		const data = { training: { client_ids: ["client-1", "client-2"], name: "Orientation" } }
+		expect(renameObjectWithAttributes(data)).toEqual({
+			training: { client_ids: ["client-1", "client-2"], name: "Orientation" },
+		})
+	})
+
+	it("leaves empty scalar arrays unchanged", () => {
+		const data = { foo: { client_ids: [] } }
+		expect(renameObjectWithAttributes(data)).toEqual({ foo: { client_ids: [] } })
 	})
 })

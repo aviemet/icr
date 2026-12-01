@@ -19,6 +19,31 @@ RSpec.describe "/clients/:client_slug/doctors" do
       expect(response).to redirect_to(client_url(client, tab: "medical"))
       expect(client.doctors_clients.find_by!(doctor_id: doctor.id).notes).to eq("Primary care")
     end
+
+    it "creates and links a new doctor" do
+      client = create(:client)
+
+      expect {
+        post client_doctors_url(client), params: {
+          doctor_id: "new",
+          notes: "New primary care",
+          doctor: {
+            specialty: "Family Medicine",
+            person_attributes: {
+              first_name: "Pat",
+              last_name: "Physician",
+            },
+          },
+        }
+      }.to change(Doctor, :count).by(1)
+        .and change(DoctorsClient, :count).by(1)
+
+      doctor = Doctor.order(:created_at).last
+      expect(doctor.name).to eq("Pat Physician")
+      expect(doctor.specialty).to eq("Family Medicine")
+      expect(response).to redirect_to(client_url(client, tab: "medical"))
+      expect(client.doctors_clients.find_by!(doctor_id: doctor.id).notes).to eq("New primary care")
+    end
   end
 
   describe "DELETE /destroy" do

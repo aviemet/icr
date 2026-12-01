@@ -33,7 +33,7 @@ export const chromeWithSubnav = css`
 export const header = css`
 	display: flex;
 	flex-wrap: wrap;
-	align-items: flex-start;
+	align-items: center;
 	justify-content: space-between;
 	gap: ${ vars.spacing.sm };
 `

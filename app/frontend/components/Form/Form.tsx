@@ -3,6 +3,7 @@ import { Form as InertiaForm, useFormContext } from "@inertiajs/react"
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react"
 
 import { Box } from "@/components"
+import { useModalContext } from "@/components/Modal"
 import { renameObjectWithAttributes } from "@/lib/collections"
 
 import {
@@ -65,12 +66,14 @@ function FormInner<TFormData extends Record<string, unknown>>({
 	method = "post",
 	normalizeSubmitError = defaultNormalizeSubmitError,
 	onBefore,
+	onSuccess,
 	railsAttributes = true,
 	rememberKey,
 	submitWith,
 	transform,
 	...props
 }: FormProps<TFormData>) {
+	const modal = useModalContext(false)
 
 	const composedTransform = useMemo((): ((data: InertiaFormData) => InertiaFormData) | undefined => {
 		if(!railsAttributes && !transform) return undefined
@@ -80,6 +83,24 @@ function FormInner<TFormData extends Record<string, unknown>>({
 			return transform ? transform(next) : next
 		}
 	}, [railsAttributes, transform])
+
+	const modalClosingSubmitWith = useMemo((): SubmitWith<TFormData> | undefined => {
+		if(!submitWith) return undefined
+		if(!modal) return submitWith
+
+		return (data: TFormData) => submitWith(data).then((result) => {
+			modal.close()
+			return result
+		})
+	}, [submitWith, modal])
+
+	const handleSuccess = useCallback(
+		(page: Parameters<NonNullable<FormComponentProps<InertiaFormData>["onSuccess"]>>[0]) => {
+			modal?.close()
+			onSuccess?.(page)
+		},
+		[modal, onSuccess],
+	)
 
 	const wrapperRef = useRef<HTMLDivElement>(null)
 	const appliedInitialDataRef = useRef(false)
@@ -158,13 +179,13 @@ function FormInner<TFormData extends Record<string, unknown>>({
 		(visit: Parameters<NonNullable<FormComponentProps<InertiaFormData>["onBefore"]>>[0]) => {
 			const beforeResult = onBefore?.(visit)
 			if(beforeResult === false) return false
-			if(submitWith) {
+			if(modalClosingSubmitWith) {
 				const payload = visit.data
 				if(!(payload instanceof FormData)) {
 					const base = mergeSlotPropsWithSyntheticFallback(latestSlotPropsRef.current)
 					runSubmitWithIntercept(
 						payload,
-						(data) => submitWith(data as TFormData),
+						(data) => modalClosingSubmitWith(data as TFormData),
 						setSlotProps,
 						normalizeSubmitError,
 						base
@@ -174,7 +195,7 @@ function FormInner<TFormData extends Record<string, unknown>>({
 			}
 			return beforeResult
 		},
-		[submitWith, setSlotProps, normalizeSubmitError, onBefore]
+		[modalClosingSubmitWith, setSlotProps, normalizeSubmitError, onBefore]
 	)
 
 	return (
@@ -182,6 +203,7 @@ function FormInner<TFormData extends Record<string, unknown>>({
 			<InertiaForm<InertiaFormData>
 				method={ method }
 				onBefore={ handleOnBefore }
+				onSuccess={ handleSuccess }
 				transform={ composedTransform }
 				{ ...props }
 			>

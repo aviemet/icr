@@ -9,7 +9,6 @@ import { theme } from "@/lib/theme"
 
 const mutateAsync = vi.fn()
 const routerGet = vi.fn()
-const closeModal = vi.fn()
 
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
@@ -28,20 +27,16 @@ vi.mock("react-i18next", () => ({
 	}),
 }))
 
-vi.mock("@inertiajs/react", () => ({
-	router: {
-		get: (...args: unknown[]) => routerGet(...args),
-	},
-}))
-
-vi.mock("@/components/Modal", () => ({
-	useModalContext: () => ({
-		opened: true,
-		open: vi.fn(),
-		close: closeModal,
-		toggle: vi.fn(),
-	}),
-}))
+vi.mock("@inertiajs/react", async () => {
+	const actual = await vi.importActual<typeof import("@inertiajs/react")>("@inertiajs/react")
+	return {
+		...actual,
+		router: {
+			...actual.router,
+			get: (...args: unknown[]) => routerGet(...args),
+		},
+	}
+})
 
 vi.mock("@/queries/calendarEvents/mutations", () => ({
 	useCreateCalendarEvent: () => ({
@@ -85,7 +80,6 @@ describe("AddShiftForm", () => {
 	beforeEach(() => {
 		mutateAsync.mockReset()
 		routerGet.mockReset()
-		closeModal.mockReset()
 		mutateAsync.mockResolvedValue({ id: "event-1" })
 		Object.defineProperty(window, "matchMedia", {
 			writable: true,
@@ -146,7 +140,6 @@ describe("AddShiftForm", () => {
 			{ participant_type: "Client", participant_id: "client-1" },
 		])
 		expect(payload.calendar_event.category_slug).toBe("calendar-event-shift")
-		expect(closeModal).toHaveBeenCalled()
 		expect(routerGet).toHaveBeenCalledWith("/payroll/periods/2024-03-16/employees/ava-example")
 	})
 })

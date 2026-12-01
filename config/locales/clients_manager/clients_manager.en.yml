@@ -6,4 +6,6 @@ en:
         clients_manager:
           attributes:
             manager_id:
-              already_manages: Already manages
+              already_manages: Already manages this client
+            client_id:
+              already_has_facilitator: Already has an active facilitator

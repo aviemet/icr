@@ -33,7 +33,7 @@ class Contact::Phone < ApplicationRecord
 
   belongs_to :contact
 
-  validates :number, presence: true
+  validates :number, :name, presence: true
 
   private
 

@@ -88,7 +88,7 @@ function recursiveAppendString(data: Record<string, unknown>, str: string): void
 		if(isRecord(value)) {
 			renameKey(data, key, `${key}${str}`)
 			recursiveAppendString(value, str)
-		} else if(Array.isArray(value)) {
+		} else if(Array.isArray(value) && value.some(child => isRecord(child))) {
 			renameKey(data, key, `${key}${str}`)
 		}
 	})

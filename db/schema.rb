@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_021230) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -281,6 +281,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["client_id"], name: "index_clients_managers_on_client_id"
+    t.index ["client_id"], name: "index_clients_managers_one_active_per_client", unique: true, where: "(ends_at IS NULL)"
     t.index ["manager_id", "client_id"], name: "index_clients_managers_unique_relationship", unique: true, where: "(ends_at IS NULL)"
     t.index ["manager_id"], name: "index_clients_managers_on_manager_id"
   end

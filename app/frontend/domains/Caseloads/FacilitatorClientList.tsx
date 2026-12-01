@@ -2,11 +2,11 @@ import { useModals } from "@mantine/modals"
 import { useTranslation } from "react-i18next"
 
 import { Box, Button, Link, Section, Text, Title } from "@/components"
+import { FacilitatorChangeForm } from "@/domains/Clients/CareServices/FacilitatorChangeForm"
 import { RecordRow } from "@/features"
 import { Routes } from "@/lib"
 
 import * as classes from "./Board.css"
-import { ReassignModalBody } from "./ReassignModalBody"
 
 interface FacilitatorClientListProps {
 	facilitator: Schema.CaseloadsFacilitator | null
@@ -33,13 +33,19 @@ export function FacilitatorClientList({
 		modals.openModal({
 			title: t("views.caseloads.clients.reassign_title"),
 			children: (
-				<ReassignModalBody
-					client={ client }
-					facilitator={ facilitator }
-					facilitators={ facilitators }
+				<FacilitatorChangeForm
+					clientSlug={ client.slug }
 					assignmentId={ assignment.id }
+					currentName={ facilitator.name }
+					currentManagerId={ facilitator.id }
+					facilitatorOptions={ facilitators.map((row) => ({
+						value: row.id,
+						label: row.name,
+					})) }
 					onClose={ () => modals.closeAll() }
+					redirectToCaseloads
 				/>
+
 			),
 		})
 	}

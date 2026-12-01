@@ -29,6 +29,7 @@ export {
 	RecordFormPage,
 	StatusDesk,
 	CollectionAddModal,
+	CollectionManageToggle,
 	ShowEditToggle,
 	DefinitionList,
 	DefinitionItem,

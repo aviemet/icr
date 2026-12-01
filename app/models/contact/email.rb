@@ -32,6 +32,7 @@ class Contact::Email < ApplicationRecord
 
   belongs_to :contact
 
+  validates :name, presence: true
   validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
 
   private

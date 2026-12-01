@@ -30,6 +30,10 @@ export { RecordFormPage, type RecordFormPageProps } from "./RecordFormPage"
 export { StatusDesk, type StatusDeskProps, type StatusDeskOption } from "./StatusDesk"
 export { CollectionAddModal, type CollectionAddModalProps } from "./CollectionAddModal"
 export {
+	CollectionManageToggle,
+	type CollectionManageToggleProps,
+} from "./CollectionManageToggle"
+export {
 	ShowEditToggle,
 	type ShowEditToggleProps,
 	type ShowEditToggleRenderArgs,

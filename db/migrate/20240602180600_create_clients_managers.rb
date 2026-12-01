@@ -13,5 +13,10 @@ class CreateClientsManagers < ActiveRecord::Migration[8.0]
       name: "index_clients_managers_unique_relationship",
       unique: true,
       where: "ends_at IS NULL"
+
+    add_index :clients_managers, :client_id,
+      unique: true,
+      where: "ends_at IS NULL",
+      name: "index_clients_managers_one_active_per_client"
   end
 end

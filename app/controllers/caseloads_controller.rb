@@ -1,7 +1,7 @@
 class CaseloadsController < ApplicationController
   expose :clients_manager, model: ClientsManager
 
-  strong_params :clients_manager, permit: [:client_id, :manager_id]
+  strong_params :clients_manager, permit: [:client_id, :manager_id, :starts_at, :ends_at]
 
   # @route GET /caseloads (caseloads)
   def index
@@ -28,7 +28,7 @@ class CaseloadsController < ApplicationController
   def create
     authorize ClientsManager
 
-    clients_manager.assign_attributes(clients_manager_params)
+    clients_manager.assign_attributes(clients_manager_params.except(:ends_at))
 
     if clients_manager.save
       redirect_to caseloads_path, notice: t("templates.controllers.notices.created", model: "Caseload assignment")
@@ -44,33 +44,24 @@ class CaseloadsController < ApplicationController
 
     new_manager_id = params.dig(:clients_manager, :manager_id)
 
-    if new_manager_id.present?
-      reassign_caseload(new_manager_id)
-    elsif clients_manager.update(ends_at: Time.current)
+    result = if new_manager_id.present?
+               Caseloads::Reassign.call(
+                 assignment: clients_manager,
+                 new_manager_id: new_manager_id,
+                 ends_at: params.dig(:clients_manager, :ends_at),
+                 starts_at: params.dig(:clients_manager, :starts_at),
+               )
+             else
+               Caseloads::EndAssignment.call(
+                 assignment: clients_manager,
+                 ends_at: params.dig(:clients_manager, :ends_at),
+               )
+             end
+
+    if result.success?
       redirect_to caseloads_path, notice: t("templates.controllers.notices.updated", model: "Caseload assignment")
     else
-      redirect_to caseloads_path, alert: clients_manager.errors.full_messages.to_sentence
+      redirect_to caseloads_path, alert: result.error_message
     end
-  end
-
-  private
-
-  def reassign_caseload(new_manager_id)
-    if new_manager_id.to_s == clients_manager.manager_id.to_s
-      redirect_to caseloads_path
-      return
-    end
-
-    ActiveRecord::Base.transaction do
-      clients_manager.update!(ends_at: Time.current)
-      ClientsManager.create!(
-        client_id: clients_manager.client_id,
-        manager_id: new_manager_id,
-      )
-    end
-
-    redirect_to caseloads_path, notice: t("templates.controllers.notices.updated", model: "Caseload assignment")
-  rescue ActiveRecord::RecordInvalid => e
-    redirect_to caseloads_path, alert: e.record.errors.full_messages.to_sentence
   end
 end

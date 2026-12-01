@@ -1,11 +1,9 @@
-import { UnstyledButton } from "@mantine/core"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-
-import { Box, Button, Group, Text } from "@/components"
+import { Box, Group, Text } from "@/components"
 import { DeleteButton } from "@/components/Button"
-import { CollectionAddModal, RecordRow } from "@/features"
+import { CollectionAddModal, CollectionManageToggle, RecordRow } from "@/features"
 import { Routes } from "@/lib"
 import { useRecordCanUpdate } from "@/lib/hooks"
 
@@ -29,28 +27,13 @@ export function CustomLinks({ client }: CustomLinksProps) {
 				<Text size="sm" fw={ 600 }>
 					{ t("views.clients.show.overview.custom_links") }
 				</Text>
-				<Group gap="xs">
-					{ showModifyControl && (
-						modifying
-							? (
-								<Button
-									size="xs"
-									variant="light"
-									onClick={ () => setModifying(false) }
-								>
-									{ t("views.clients.show.overview.done_links") }
-								</Button>
-							)
-							: (
-								<UnstyledButton
-									type="button"
-									className={ classes.modifyLink }
-									onClick={ () => setModifying(true) }
-								>
-									{ t("views.clients.show.overview.modify_links") }
-								</UnstyledButton>
-							)
-					) }
+				<CollectionManageToggle
+					canManage={ showModifyControl }
+					managing={ modifying }
+					onManagingChange={ setModifying }
+					manageLabel={ t("views.clients.show.overview.modify_links") }
+					doneLabel={ t("views.clients.show.overview.done_links") }
+				>
 					<CollectionAddModal
 						canUpdate={ canUpdate }
 						label={ t("views.clients.show.overview.add_link") }
@@ -67,7 +50,7 @@ export function CustomLinks({ client }: CustomLinksProps) {
 							submitLabel={ t("views.clients.show.overview.add_link") }
 						/>
 					</CollectionAddModal>
-				</Group>
+				</CollectionManageToggle>
 			</Box>
 
 			{ links.length === 0

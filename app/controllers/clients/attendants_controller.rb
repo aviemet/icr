@@ -8,8 +8,12 @@ class Clients::AttendantsController < Clients::BaseController
     authorize_client_update!
     clients_attendant.assign_attributes(clients_attendant_params)
 
-    clients_attendant.save
-    redirect_to_client_tab("care")
+    if clients_attendant.save
+      redirect_to_client_tab("care", section: "attendants")
+    else
+      redirect_to client_path(client, tab: "care", section: "attendants"),
+        inertia: { errors: clients_attendant.errors }
+    end
   end
 
   # @route PATCH /clients/:client_slug/attendants/:id (client_attendant)
@@ -17,14 +21,18 @@ class Clients::AttendantsController < Clients::BaseController
   def update
     authorize_client_update!
 
-    clients_attendant.update(clients_attendant_params)
-    redirect_to_client_tab("care")
+    if clients_attendant.update(clients_attendant_params)
+      redirect_to_client_tab("care", section: "attendants")
+    else
+      redirect_to client_path(client, tab: "care", section: "attendants"),
+        inertia: { errors: clients_attendant.errors }
+    end
   end
 
   # @route DELETE /clients/:client_slug/attendants/:id (client_attendant)
   def destroy
     authorize_client_update!
     clients_attendant.destroy!
-    redirect_to_client_tab("care")
+    redirect_to_client_tab("care", section: "attendants")
   end
 end

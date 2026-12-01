@@ -31,7 +31,7 @@ RSpec.describe Contact::Phone do
     end
 
     it "is invalid with missing attributes" do
-      %i(number).each do |attr|
+      %i(number name).each do |attr|
         expect(build(:phone, attr => nil)).not_to be_valid
       end
     end

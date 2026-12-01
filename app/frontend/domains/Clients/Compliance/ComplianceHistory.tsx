@@ -20,7 +20,6 @@ export function ComplianceHistory({ client }: ComplianceHistoryProps) {
 	return (
 		<CollectionPanel
 			title={ t("views.clients.show.compliance.title") }
-			count={ submissions.length }
 			emptyLabel={ t("views.clients.show.compliance.empty") }
 			actions={ canCreate
 				? (

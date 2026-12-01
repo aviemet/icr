@@ -126,6 +126,7 @@ class User < ApplicationRecord
       saved_change_to_email?
 
     email_record = person.contact.emails.find_or_initialize_by(email: email)
+    email_record.name = email_record.name.presence || "Account"
     if email_record.new_record? && email_record.category.blank?
       email_record.category = Category.type("Contact::Email").find_or_create_by!(name: "Other") do |category|
         category.system = true
