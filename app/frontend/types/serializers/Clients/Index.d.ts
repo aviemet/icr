@@ -8,10 +8,13 @@ declare global {
     interface ClientsIndex {
       id: string
       active_at?: Date
+      city?: string
       color?: string
       color_mappings: Record<string, Record<string, string>>
       communication_notes?: string
       created_at: Date
+      email_address?: string
+      facilitator_name?: string
       first_name: string
       full_name: string
       household: HouseholdsPersisted
@@ -28,6 +31,7 @@ declare global {
       number?: string
       person: PeoplePersisted
       person_id: string
+      phone_number?: string
       preferred_hospital?: string
       preferred_language?: string
       referral_label?: string
@@ -35,6 +39,7 @@ declare global {
       regional_center?: RegionalCentersOptions
       regional_center_id?: string
       slug: string
+      status: string
       uci_number?: string
       updated_at: Date
     }

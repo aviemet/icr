@@ -6,6 +6,7 @@ import { ColumnsIcon } from "@/components/Icons"
 import { usePageProps } from "@/lib/hooks/usePageProps"
 import { useUpdateTablePreferences } from "@/queries"
 
+import { nextColumnHide, columnIsHidden } from "../columnVisibility"
 import { useTableContext } from "../Provider"
 import * as classes from "./SearchInput.css"
 
@@ -33,14 +34,11 @@ export function ColumnPicker() {
 		? undefined
 		: String(limitValue)
 
-	const toggleColumn = (accessor: string, currentlyHidden: boolean) => {
-		const nextHide: Record<string, boolean> = { ...hide }
+	const toggleColumn = (accessor: string) => {
+		const column = hideableColumns.find(entry => entry.accessor === accessor)
+		if(!column) return
 
-		if(currentlyHidden) {
-			delete nextHide[accessor]
-		} else {
-			nextHide[accessor] = true
-		}
+		const nextHide = nextColumnHide(column, hide)
 
 		mutate.mutate({
 			[model]: {
@@ -55,7 +53,7 @@ export function ColumnPicker() {
 	}
 
 	return (
-		<Menu shadow="md" width={ 220 } position="bottom-end" withinPortal>
+		<Menu shadow="md" width={ 280 } position="bottom-end" withinPortal>
 			<Menu.Target>
 				<Tooltip label={ t("views.common.actions.columns") } withArrow position="bottom">
 					<ActionIcon
@@ -68,14 +66,14 @@ export function ColumnPicker() {
 					</ActionIcon>
 				</Tooltip>
 			</Menu.Target>
-			<Menu.Dropdown>
+			<Menu.Dropdown mah={ 420 } style={ { overflowY: "auto" } }>
 				{ hideableColumns.map(column => {
-					const isHidden = Boolean(hide[column.accessor])
+					const isHidden = columnIsHidden(column, hide)
 					return (
 						<Menu.Item
 							key={ column.accessor }
 							closeMenuOnClick={ false }
-							onClick={ () => toggleColumn(column.accessor, isHidden) }
+							onClick={ () => toggleColumn(column.accessor) }
 							leftSection={ (
 								<Checkbox
 									checked={ !isHidden }

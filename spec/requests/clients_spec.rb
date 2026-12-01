@@ -31,6 +31,42 @@ RSpec.describe "/clients" do
       expect(response.body).to include(CGI.escapeHTML(clients[0].person.first_name), CGI.escapeHTML(clients[1].person.first_name))
     end
 
+    it "serializes roster fields for the clients table" do
+      bare = create(:client, inactive_at: Date.current)
+      leaving = create(:client, inactive_at: Date.tomorrow)
+      client = create(:client, :with_profile)
+      manager = create(:clients_manager, client: client, starts_at: 1.day.ago).manager
+      contact = client.person.contact
+      create(:phone, contact: contact, number: "1111111111")
+      mobile = create(:phone, contact: contact, number: "2222222222")
+      contact.update!(primary_phone: mobile)
+      create(:email, contact: contact, email: "home@example.com")
+      create(:email, contact: contact, email: "work@example.com")
+      contact.update!(primary_email: contact.emails.find_by!(email: "work@example.com"))
+      create(:address, contact: contact, city: "Berkeley", region: "CA")
+      create(:address, contact: contact, city: "Oakland", region: "CA")
+      contact.update!(primary_address: contact.addresses.find_by!(city: "Oakland"))
+
+      get clients_url
+
+      rows = inertia.props[:clients]
+      bare_row = rows.find { |entry| entry[:id] == bare.id }
+      leaving_row = rows.find { |entry| entry[:id] == leaving.id }
+      row = rows.find { |entry| entry[:id] == client.id }
+
+      expect(bare_row[:status]).to eq("inactive")
+      expect(bare_row[:facilitator_name]).to be_nil
+      expect(bare_row[:phone_number]).to be_nil
+      expect(bare_row[:email_address]).to be_nil
+      expect(bare_row[:city]).to be_nil
+      expect(leaving_row[:status]).to eq("active")
+      expect(row[:status]).to eq("active")
+      expect(row[:facilitator_name]).to eq(manager.person.name)
+      expect(row[:phone_number]).to eq("2222222222")
+      expect(row[:email_address]).to eq("work@example.com")
+      expect(row[:city]).to eq("Oakland, CA")
+    end
+
     context "with search params" do
       it "lists only clients matching search params" do
         clients = create_list(:client, 2)

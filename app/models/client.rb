@@ -172,9 +172,9 @@ class Client < ApplicationRecord
       :calendar_customization,
       :household,
       :life_detail,
-      :current_manager,
       :current_attendants,
       :regional_center,
+      current_manager: :person,
       person: { contact: { addresses: :category, emails: :category, phones: :category } },
     )
   }

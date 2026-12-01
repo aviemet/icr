@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 
 import { CheckIcon } from "@/components/Icons"
 import { useTableContext, type TableContextColumn } from "@/components/Table/Provider"
+import { columnIsHidden } from "@/components/Table/columnVisibility"
 import { useLocation } from "@/lib/hooks/useLocation"
 
 import * as classes from "./DataTable.css"
@@ -32,8 +33,12 @@ export type SelectionAvatarProps = {
 	initials: string
 }
 
+export type TableColumn<T extends object = Record<string, unknown>> = DataTableColumn<T> & {
+	defaultHidden?: boolean
+}
+
 export type TableDataTableProps<T extends object = Record<string, unknown>> = {
-	columns?: DataTableColumn<T>[]
+	columns?: TableColumn<T>[]
 	records?: T[]
 	model?: string
 	selectable?: boolean
@@ -85,6 +90,7 @@ export function DataTable<T extends object = Record<string, unknown>>({
 				accessor: String(accessor),
 				title,
 				hideable: column.accessor !== "actions" && title.trim() !== "",
+				defaultHidden: column.defaultHidden === true,
 			}]
 		})
 
@@ -97,7 +103,10 @@ export function DataTable<T extends object = Record<string, unknown>>({
 			.filter(column => {
 				const accessor = column.accessor
 				if(accessor === undefined || accessor === null) return true
-				return !columnHide[String(accessor)]
+				return !columnIsHidden({
+					accessor: String(accessor),
+					defaultHidden: column.defaultHidden,
+				}, columnHide)
 			})
 			.map(column => {
 				const isActionsColumn =

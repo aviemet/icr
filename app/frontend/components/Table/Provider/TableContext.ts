@@ -4,6 +4,7 @@ export type TableContextColumn = {
 	accessor: string
 	title: string
 	hideable?: boolean
+	defaultHidden?: boolean
 }
 
 export interface TableContextValue {

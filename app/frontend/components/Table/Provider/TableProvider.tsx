@@ -21,7 +21,8 @@ function columnsEqual(left: TableContextColumn[], right: TableContextColumn[]) {
 		const other = right[index]
 		return column.accessor === other.accessor &&
 			column.title === other.title &&
-			column.hideable === other.hideable
+			column.hideable === other.hideable &&
+			column.defaultHidden === other.defaultHidden
 	})
 }
 

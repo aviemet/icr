@@ -40,5 +40,23 @@ RSpec.describe "Api::Users", type: :request do
         "limit" => "25",
       )
     end
+
+    it "keeps an explicit show preference" do
+      user = @user
+
+      patch api_update_table_preferences_url(user), params: {
+        user: {
+          table_preferences: {
+            clients: { hide: { "phone_number" => false, "middle_name" => true } },
+          },
+        },
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(user.reload.table_preferences["clients"]["hide"]).to eq(
+        "phone_number" => false,
+        "middle_name" => true,
+      )
+    end
   end
 end
