@@ -9,5 +9,7 @@ class CreateClientSupportContacts < ActiveRecord::Migration[8.0]
       t.text :notes
       t.timestamps
     end
+
+    add_reference :shifts, :support_contact, type: :uuid, null: true, foreign_key: { to_table: :client_support_contacts }
   end
 end

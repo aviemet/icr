@@ -3,6 +3,7 @@ class CreateClientsAttendants < ActiveRecord::Migration[8.0]
     create_table :clients_attendants, id: :uuid do |t|
       t.belongs_to :attendant, type: :uuid, null: false, foreign_key: { to_table: :employees }
       t.belongs_to :client, null: false, foreign_key: true, type: :uuid
+      t.integer :role, null: false, default: 0
       t.datetime :starts_at
 
       t.timestamps
