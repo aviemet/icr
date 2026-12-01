@@ -12,15 +12,17 @@
 #  category_id             :uuid
 #  employee_id             :uuid
 #  service_type_id         :uuid             not null
+#  support_contact_id      :uuid
 #  timesheet_id            :uuid
 #
 # Indexes
 #
-#  index_shifts_on_calendar_event_id  (calendar_event_id) UNIQUE
-#  index_shifts_on_category_id        (category_id)
-#  index_shifts_on_employee_id        (employee_id)
-#  index_shifts_on_service_type_id    (service_type_id)
-#  index_shifts_on_timesheet_id       (timesheet_id)
+#  index_shifts_on_calendar_event_id   (calendar_event_id) UNIQUE
+#  index_shifts_on_category_id         (category_id)
+#  index_shifts_on_employee_id         (employee_id)
+#  index_shifts_on_service_type_id     (service_type_id)
+#  index_shifts_on_support_contact_id  (support_contact_id)
+#  index_shifts_on_timesheet_id        (timesheet_id)
 #
 # Foreign Keys
 #
@@ -28,6 +30,7 @@
 #  fk_rails_...  (category_id => categories.id)
 #  fk_rails_...  (employee_id => employees.id)
 #  fk_rails_...  (service_type_id => service_types.id)
+#  fk_rails_...  (support_contact_id => client_support_contacts.id)
 #  fk_rails_...  (timesheet_id => timesheets.id)
 #
 class Shift < ApplicationRecord
@@ -38,6 +41,7 @@ class Shift < ApplicationRecord
   resourcify
 
   belongs_to :employee, optional: true
+  belongs_to :support_contact, class_name: "Client::SupportContact", optional: true
   belongs_to :calendar_event, class_name: "Calendar::Event"
   belongs_to :timesheet, optional: true
   belongs_to :service_type
@@ -57,6 +61,7 @@ class Shift < ApplicationRecord
   validate :no_overlapping_shifts_for_employee
 
   before_validation :normalize_blank_employee_id
+  before_validation :normalize_blank_support_contact_id
   before_validation :assign_default_service_type
 
   after_create :attach_to_containing_pay_period
@@ -80,10 +85,10 @@ class Shift < ApplicationRecord
   end
 
   def open?
-    employee_id.blank?
+    employee_id.blank? && support_contact_id.blank?
   end
 
-  scope :open, -> { where(employee_id: nil) }
+  scope :open, -> { where(employee_id: nil, support_contact_id: nil) }
   scope :assigned, -> { where.not(employee_id: nil) }
   scope :future, -> {
     joins(:calendar_event).where(calendar_events: { starts_at: Time.current.. })
@@ -129,6 +134,10 @@ class Shift < ApplicationRecord
 
   def normalize_blank_employee_id
     self.employee_id = nil if employee_id.blank?
+  end
+
+  def normalize_blank_support_contact_id
+    self.support_contact_id = nil if support_contact_id.blank?
   end
 
   def assign_default_service_type

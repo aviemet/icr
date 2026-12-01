@@ -111,7 +111,7 @@ class Client < ApplicationRecord
     source: :attendant
 
   has_many :current_clients_attendants,
-    -> { merge(ClientsAttendant.current) },
+    -> { merge(ClientsAttendant.current.attendants) },
     class_name: "ClientsAttendant",
     dependent: nil,
     inverse_of: :client

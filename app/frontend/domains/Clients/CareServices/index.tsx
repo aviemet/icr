@@ -16,6 +16,7 @@ import { useRecordCanUpdate } from "@/lib/hooks"
 
 import { FacilitatorPanel } from "./FacilitatorPanel"
 import { type FacilitatorOption } from "./FacilitatorTransitionFields"
+import { NaturalSupportPanel } from "./NaturalSupportPanel"
 
 interface ClientCareServicesProps {
 	client: Schema.ClientsShow
@@ -66,6 +67,8 @@ export function ClientCareServices({
 				client={ client }
 				facilitatorOptions={ options }
 			/>
+
+			<NaturalSupportPanel client={ client } />
 
 			<CollectionPanel
 				title={ t("views.clients.show.care.enrollments") }

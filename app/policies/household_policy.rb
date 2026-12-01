@@ -8,7 +8,7 @@ class HouseholdPolicy < ApplicationPolicy
         if job_title_allows?(:index, Client)
           scope.all
         else
-          attendant_ids = ClientsAttendant.current.where(attendant_id: employee.id).select(:client_id)
+          attendant_ids = ClientsAttendant.current.attendants.where(attendant_id: employee.id).select(:client_id)
           managed_ids = ClientsManager.current.where(manager_id: employee.id).select(:client_id)
           scope.joins(:current_households_clients)
             .where(households_clients: { client_id: attendant_ids })
@@ -69,7 +69,7 @@ class HouseholdPolicy < ApplicationPolicy
     return false unless current_employee
 
     client_ids = record.current_households_clients.select(:client_id)
-    ClientsAttendant.current.exists?(attendant: current_employee, client_id: client_ids) ||
+    ClientsAttendant.current.attendants.exists?(attendant: current_employee, client_id: client_ids) ||
       ClientsManager.current.exists?(manager: current_employee, client_id: client_ids)
   end
 

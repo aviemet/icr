@@ -12,15 +12,16 @@ alwaysApply: true
    - Run the relevant specs (and any obviously related specs) before finishing. Fix any failures.
    - Prefer a focused spec file for new services/features; run the full suite for the touched area.
    Presentational wiring (library props, labels, chrome defaults) does not get a new spec. Prop-echo / mock-to-assert-the-constant-you-typed tests are forbidden. Follow `.cursor/icr.mdx` (Specs: what counts) and `.cursor/rules/vitest.mdc`.
-4. **Holistic integrity:** Follow `.cursor/rules/holistic-integrity.mdc`. A local unit that passes while the page that consumes it ships mismatched props, queries, or counts is unfinished. Trace one record across load → props → UI keys; keep one loaded set for one screen; lockstep sibling id-keyed maps in specs; keep shared domain numbers consistent across index and show.
-5. When working on payroll or timesheet workflow features (e.g. payroll index, pay periods, timesheet approval), read the Payroll and timesheets lore in .cursor/icr.mdx (Approve-until-finalize and related IA rules).
-6. **`.cursor/icr.mdx` updates (high bar, opt-in):** Add to this file **only** when you learned something **specific to this application or this repo's conventions** that a competent reader would **not** reasonably infer from reading the relevant code paths in a few minutes. When in doubt, **do not** add a note. Silence is correct for most tasks. Product goals belong in `.cursor/project-goals.mdx`, not here.
-7. **Never** put the following in `.cursor/icr.mdx` (these are obvious, universal, or belong in normal code/commits, not project lore):
+4. **Finish checks:** After any file change, run `yarn fix` and resolve every failure before finishing (ESLint, RuboCop, TypeScript). After a plan build completes, run `yarn verify` and resolve every failure before finishing (those checks plus the full Vitest and RSpec suites). Follow `.cursor/rules/finish-checks.mdc`.
+5. **Holistic integrity:** Follow `.cursor/rules/holistic-integrity.mdc`. A local unit that passes while the page that consumes it ships mismatched props, queries, or counts is unfinished. Trace one record across load → props → UI keys; keep one loaded set for one screen; lockstep sibling id-keyed maps in specs; keep shared domain numbers consistent across index and show.
+6. When working on payroll or timesheet workflow features (e.g. payroll index, pay periods, timesheet approval), read the Payroll and timesheets lore in .cursor/icr.mdx (Approve-until-finalize and related IA rules).
+7. **`.cursor/icr.mdx` updates (high bar, opt-in):** Add to this file **only** when you learned something **specific to this application or this repo's conventions** that a competent reader would **not** reasonably infer from reading the relevant code paths in a few minutes. When in doubt, **do not** add a note. Silence is correct for most tasks. Product goals belong in `.cursor/project-goals.mdx`, not here.
+8. **Never** put the following in `.cursor/icr.mdx` (these are obvious, universal, or belong in normal code/commits, not project lore):
    - Language, framework, or package-manager defaults and hygiene (e.g. direct imports need declared dependencies, how Yarn/npm works, generic Vitest/Vite behavior)
    - Anything that restates what the code or `package.json` already says plainly
    - Bug fix or incident play-by-play ("we forgot X, then added Y") unless it encodes a **lasting** domain or integration rule for this repo
    - Variable names, field names, one-off flows, or details that will churn with the next refactor
-8. When you **do** update `.cursor/icr.mdx` (per item 6):
+9. When you **do** update `.cursor/icr.mdx` (per item 7):
    - Document only (a) non-obvious quirks or gotchas tied to **this** codebase, or (b) overarching design/architectural decisions that stabilize how the app is built or operated
    - Only add information not already documented
    - Place information in the appropriate section; if no appropriate section exists, create one

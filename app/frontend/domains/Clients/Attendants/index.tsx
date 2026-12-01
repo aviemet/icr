@@ -35,7 +35,7 @@ export function ClientAttendants({ client }: ClientAttendantsProps) {
 	const location = useLocation()
 	const [filters, setFilters] = useState<AttendantTableFilters>(emptyAttendantTableFilters)
 	const { data } = useGetClientAttendantOptions({ slug: client.slug })
-	const trainingFacets = data?.facets.trainings ?? []
+	const trainingFacets = useMemo(() => data?.facets.trainings ?? [], [data?.facets.trainings])
 	const assignedById = useMemo(() => {
 		const map = new Map<string, string[]>()
 		for(const row of data?.assigned ?? []) {
@@ -50,6 +50,7 @@ export function ClientAttendants({ client }: ClientAttendantsProps) {
 			attendant_id: assignment.attendant_id,
 			name: assignment.attendant.person.name,
 			slug: assignment.attendant.slug,
+			role: assignment.role,
 			starts_at: assignment.starts_at,
 			met_training_ids: assignedById.get(assignment.attendant_id) ?? [],
 		}))
@@ -123,6 +124,12 @@ export function ClientAttendants({ client }: ClientAttendantsProps) {
 						{ row.name }
 					</Link>
 				),
+			},
+			{
+				accessor: "role",
+				title: t("views.clients.show.care.columns.role"),
+				sortable: true,
+				render: (row) => t(`views.clients.show.care.roles.${row.role}`),
 			},
 			{
 				accessor: "starts_at",

@@ -60,6 +60,7 @@ RSpec.describe "Api::CalendarEvents", type: :request do
     it "persists nested shift service_type_id from slug" do
       client = create(:client)
       employee = create(:employee, :employed)
+      create(:clients_attendant, client: client, attendant: employee, starts_at: 1.year.ago)
       event_category = Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
         category.system = true
       }
@@ -94,6 +95,7 @@ RSpec.describe "Api::CalendarEvents", type: :request do
     it "persists mileage on the nested shift" do
       client = create(:client)
       employee = create(:employee, :employed)
+      create(:clients_attendant, client: client, attendant: employee, starts_at: 1.year.ago)
       event_category = Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
         category.system = true
       }
@@ -237,6 +239,7 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       requirement = create(:requirement, :for_client, scope: client, name: "Protocol")
       create(:requirement_item, requirement: requirement, fulfillable: training)
       create(:employees_training, :completed, employee: employee, training: training)
+      create(:clients_attendant, client: client, attendant: employee, starts_at: 1.year.ago)
       shift_category = Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
         category.system = true
       }
@@ -264,6 +267,7 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       travel_to Time.zone.local(2024, 3, 10, 12, 0, 0) do
         client = create(:client)
         employee = create(:employee)
+        create(:clients_attendant, client: client, attendant: employee, starts_at: 1.year.ago)
         shift_category = Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
           category.system = true
         }
@@ -327,6 +331,7 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       travel_to Time.zone.local(2024, 3, 10, 12, 0, 0) do
         client = create(:client)
         employee = create(:employee)
+        create(:clients_attendant, client: client, attendant: employee, starts_at: 1.year.ago)
         existing = create(
           :shift,
           employee: employee,
@@ -363,6 +368,7 @@ RSpec.describe "Api::CalendarEvents", type: :request do
     it "stores recurring patterns without materializing child events" do
       client = create(:client)
       employee = create(:employee)
+      create(:clients_attendant, client: client, attendant: employee, starts_at: 1.year.ago)
       shift_category = Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
         category.system = true
       }
@@ -456,6 +462,7 @@ RSpec.describe "Api::CalendarEvents", type: :request do
         category_id: shift_category.id,
       )
       event.event_participants.build(participant_id: client.id, participant_type: "Client")
+      create(:clients_attendant, client: client, attendant: employee, starts_at: starts_at - 1.day)
       event.build_shift(employee_id: employee.id)
       event.recurring_patterns.build(
         recurring_type: :weekly,

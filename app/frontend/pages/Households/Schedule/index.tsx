@@ -29,6 +29,7 @@ interface ScheduleProps {
 type ScheduleResources = Record<string, object> & {
 	client?: Schema.ClientsPersisted
 	employee?: Schema.EmployeesPersisted
+	support_contact?: Schema.ClientSupportContactsPersisted
 	recurrence: ReturnType<typeof recurrenceResources>
 	shift?: { service_type_id: string, mileage?: string | number | null }
 }
@@ -91,7 +92,9 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 		return data.map((event) => {
 			const client = event.clients?.[0]
 			const employee = event.shift?.employee
-			const isOpenShift = employee === undefined || employee === null
+			const supportContact = event.shift?.support_contact
+			const hasSupportContact = supportContact !== undefined && supportContact !== null
+			const isOpenShift = (employee === undefined || employee === null) && !hasSupportContact
 			const totalClients = event.clients?.length ?? 0
 			const clientInitial = client?.first_name?.trim()?.[0] || client?.full_name?.trim()?.[0] || client?.name?.trim()?.[0]
 			const indicatorLabel = totalClients > 1 ? "+" : (clientInitial ? clientInitial.toUpperCase() : undefined)
@@ -104,12 +107,15 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 			}
 			if(client) resources.client = client
 			if(employee) resources.employee = employee
+			if(hasSupportContact) resources.support_contact = supportContact
 
 			return {
 				id: event.id,
 				title: isOpenShift
 					? (event.name || "Open shift")
-					: (client ? (client.full_name || client.name) : (event.name ?? "")),
+					: hasSupportContact
+						? (supportContact?.name || event.name || "")
+						: (client ? (client.full_name || client.name) : (event.name ?? "")),
 				start: ensureDate(event.starts_at),
 				end: ensureDate(event.ends_at),
 				allDay: event.all_day,
@@ -157,9 +163,17 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 				onNavigate={ handleNavigate }
 				onViewChange={ handleViewChange }
 				defaultTitleBuilder={ (event) => {
-					const client = isScheduleResources(event.resources) ? event.resources.client : undefined
-					const employee = isScheduleResources(event.resources) ? event.resources.employee : undefined
-					return formatEventTitle(event, employee ?? client )
+					if(event.open === true) {
+						return event.title || "Open shift"
+					}
+					const resources = isScheduleResources(event.resources) ? event.resources : undefined
+					const supportContact = resources?.support_contact
+					if(supportContact?.person) {
+						return formatEventTitle(event, supportContact.person)
+					}
+					const employee = resources?.employee
+					const client = resources?.client
+					return formatEventTitle(event, employee ?? client)
 				} }
 				popoverContent={ {
 					event: (event: BaseCalendarEvent, localizer: CalendarLocalizer) => (

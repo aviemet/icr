@@ -10,6 +10,7 @@ declare global {
       mileage?: string | number
       service_type: ServiceType
       service_type_id: string
+      support_contact_id?: string
     }
   }
 }

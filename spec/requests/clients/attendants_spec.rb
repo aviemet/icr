@@ -21,6 +21,23 @@ RSpec.describe "Clients::Attendants", type: :request do
       }.to change(ClientsAttendant, :count).by(1)
 
       expect(response).to redirect_to(client_url(client, tab: "care", section: "attendants"))
+      expect(ClientsAttendant.order(:created_at).last.role).to eq("attendant")
+    end
+
+    it "persists a backup role" do
+      client = create(:client)
+      attendant = create(:employee, :employed)
+
+      post client_attendants_url(client), params: {
+        clients_attendant: {
+          attendant_id: attendant.id,
+          starts_at: Time.current,
+          role: "backup",
+        },
+      }
+
+      expect(response).to redirect_to(client_url(client, tab: "care", section: "attendants"))
+      expect(ClientsAttendant.order(:created_at).last.role).to eq("backup")
     end
 
     it "returns inertia errors when assignment is blocked by requirements" do

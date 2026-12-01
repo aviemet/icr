@@ -8,7 +8,7 @@ class ClientPolicy < ApplicationPolicy
         if job_title_allows?(:index, Client)
           scope.all
         else
-          attendant_ids = ClientsAttendant.current.where(attendant_id: employee.id).select(:client_id)
+          attendant_ids = ClientsAttendant.current.attendants.where(attendant_id: employee.id).select(:client_id)
           managed_ids = ClientsManager.current.where(manager_id: employee.id).select(:client_id)
           scope.where(id: attendant_ids).or(scope.where(id: managed_ids))
         end
@@ -28,7 +28,7 @@ class ClientPolicy < ApplicationPolicy
     when "Employee"
       return true if job_title_allows?(:index, Client)
 
-      current_employee.clients_attendants.current.exists? ||
+      current_employee.clients_attendants.current.attendants.exists? ||
         current_employee.clients_managers.current.exists?
     when "Client"
       user.person.client.present?

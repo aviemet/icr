@@ -3,6 +3,7 @@
 # Table name: clients_attendants
 #
 #  id           :uuid             not null, primary key
+#  role         :integer          default("attendant"), not null
 #  starts_at    :datetime
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
@@ -75,6 +76,13 @@ RSpec.describe ClientsAttendant, type: :model do
 
       expect(record.valid?(:create)).to be(true)
     end
+
+    it "rejects a backup create when client schedule requirements are unmet" do
+      record = build(:clients_attendant, attendant: attendant, client: client, role: :backup)
+
+      expect(record.valid?(:create)).to be(false)
+      expect(record.errors[:base].join).to include("Protocol")
+    end
   end
 
   describe "defaults" do
@@ -82,6 +90,10 @@ RSpec.describe ClientsAttendant, type: :model do
       freeze_time do
         expect(described_class.new.starts_at).to be_within(1.second).of(Time.current)
       end
+    end
+
+    it "defaults role to attendant" do
+      expect(described_class.new.role).to eq("attendant")
     end
   end
 

@@ -3,6 +3,7 @@
 # Table name: clients_attendants
 #
 #  id           :uuid             not null, primary key
+#  role         :integer          default("attendant"), not null
 #  starts_at    :datetime
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null

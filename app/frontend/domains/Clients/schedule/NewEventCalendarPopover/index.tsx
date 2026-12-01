@@ -5,7 +5,11 @@ import { useTranslation } from "react-i18next"
 
 import { BaseCalendarEvent, useCalendarContext } from "@/components/Calendar"
 import { EventForm, type EventData } from "@/domains/Clients/schedule/EventForm"
-import { useGetEmployeesAsOptions } from "@/queries/employees"
+import {
+	findShiftAssigneeOption,
+	shiftAssigneeOptions,
+	shiftAssigneeValue,
+} from "@/domains/Clients/schedule/EventForm/shiftAssigneeOptions"
 
 interface ScheduleResources {
 	[key: string]: object
@@ -15,21 +19,29 @@ interface ScheduleResources {
 
 interface EventCalendarPopoverProps {
 	client: Schema.ClientsShow
+	directors?: Schema.EmployeesPersisted[]
 	selectedDate: Date
 }
 
-export function EventCalendarPopover({ client, selectedDate }: EventCalendarPopoverProps) {
+export function EventCalendarPopover({ client, directors = [], selectedDate }: EventCalendarPopoverProps) {
 	const { t } = useTranslation()
 	const { upsertDraftEvent, patchDraftEvent, removeDraftEvent, closePopover } = useCalendarContext()
 	const draftIdRef = useRef<string>(crypto.randomUUID())
-	const { data: employees = [] } = useGetEmployeesAsOptions({ enabled: true })
 	const newShiftTitle = t("views.clients.schedule.new_shift")
 
 	const handleFormChange = useCallback((data: EventData) => {
+		const assigneeLabels = {
+			attendants: t("views.clients.schedule.event_form.assignee_groups.attendants"),
+			backups: t("views.clients.schedule.event_form.assignee_groups.backups"),
+			facilitator: t("views.clients.schedule.event_form.assignee_groups.facilitator"),
+			directors: t("views.clients.schedule.event_form.assignee_groups.directors"),
+			naturalSupport: t("views.clients.schedule.event_form.assignee_groups.natural_support"),
+		}
 		const calendarEvent = data.calendar_event
 		const startsAt = calendarEvent?.starts_at
 		const endsAt = calendarEvent?.ends_at
-		const employeeId = calendarEvent?.shift?.employee_id
+		const employeeId = calendarEvent?.shift?.employee_id ?? ""
+		const supportContactId = calendarEvent?.shift?.support_contact_id ?? ""
 
 		const draftId = draftIdRef.current
 		const patchData: Partial<BaseCalendarEvent<ScheduleResources>> = {}
@@ -42,24 +54,33 @@ export function EventCalendarPopover({ client, selectedDate }: EventCalendarPopo
 			patchData.end = dayjs(endsAt).toDate()
 		}
 
-		if(employeeId !== undefined) {
-			const selectedEmployee = employees.find(employee => String(employee.id) === employeeId)
+		const selected = findShiftAssigneeOption(
+			shiftAssigneeOptions({
+				client,
+				directors,
+				labels: assigneeLabels,
+			}),
+			shiftAssigneeValue(employeeId, supportContactId),
+		)
 
-			if(selectedEmployee) {
-				patchData.resources = { employee: selectedEmployee, client }
-				patchData.color = selectedEmployee.color || undefined
-				patchData.title = selectedEmployee.name || newShiftTitle
-			} else {
-				patchData.resources = { employee: {}, client }
-				patchData.color = undefined
-				patchData.title = newShiftTitle
-			}
+		if(selected && employeeId !== "") {
+			patchData.resources = { employee: { id: employeeId, name: selected.label }, client }
+			patchData.color = selected.color
+			patchData.title = selected.label || newShiftTitle
+		} else if(selected) {
+			patchData.resources = { employee: {}, client }
+			patchData.color = undefined
+			patchData.title = selected.label || newShiftTitle
+		} else if(employeeId === "" && supportContactId === "") {
+			patchData.resources = { employee: {}, client }
+			patchData.color = undefined
+			patchData.title = newShiftTitle
 		}
 
 		if(Object.keys(patchData).length > 0) {
 			patchDraftEvent(draftId, patchData)
 		}
-	}, [client, employees, newShiftTitle, patchDraftEvent])
+	}, [client, directors, newShiftTitle, patchDraftEvent, t])
 
 	useEffect(() => {
 		const draftId = draftIdRef.current
@@ -81,6 +102,7 @@ export function EventCalendarPopover({ client, selectedDate }: EventCalendarPopo
 	return (
 		<EventForm
 			client={ client }
+			directors={ directors }
 			selectedDate={ selectedDate }
 			onChange={ handleFormChange }
 			onSuccess={ () => {

@@ -24,6 +24,7 @@ declare global {
       service_type_id: string
       shift_id: string
       starts_at: Date
+      support_contact_id?: string
       updated_at: Date
     }
   }

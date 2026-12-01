@@ -13,7 +13,7 @@ class Calendar::EventPolicy < ApplicationPolicy
           participant_sql = scope.joins(:event_participants)
             .joins("INNER JOIN clients_attendants ON event_participants.participant_id = clients_attendants.client_id")
             .where(event_participants: { participant_type: "Client" })
-            .where(clients_attendants: { attendant_id: employee_id })
+            .where(clients_attendants: { attendant_id: employee_id, role: ClientsAttendant.roles.fetch("attendant") })
             .where(clients_attendants: { starts_at: ..Time.current })
             .select(:id)
             .to_sql
@@ -74,7 +74,7 @@ class Calendar::EventPolicy < ApplicationPolicy
     return false unless current_employee
 
     client_ids = record.event_participants.where(participant_type: "Client").select(:participant_id)
-    ClientsAttendant.current.exists?(attendant: current_employee, client_id: client_ids)
+    ClientsAttendant.current.attendants.exists?(attendant: current_employee, client_id: client_ids)
   end
 
   def client_participant?

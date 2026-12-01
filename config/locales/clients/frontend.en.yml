@@ -67,6 +67,13 @@ en:
         new_shift: New Shift
         title: "%{name}'s Schedule"
         event_form:
+          employee: Employee
+          assignee_groups:
+            attendants: Attendants
+            backups: Backups
+            facilitator: Facilitator
+            directors: Directors
+            natural_support: Natural Support
           shift_type: Service Type
           notes: Notes
           mileage: Mileage
@@ -321,6 +328,8 @@ en:
           past_facilitators: Past Facilitators
           empty_facilitator: No facilitator assigned.
           empty_past_facilitators: No past facilitators.
+          natural_support: Natural Support
+          empty_natural_support: No natural support people.
           add_attendant: Assign Attendant
           add_enrollment: Add Enrollment
           empty_attendants: No attendants assigned.
@@ -330,6 +339,7 @@ en:
           attendant: Attendant
           columns:
             attendant: Attendant
+            role: Role
             starts: Starts
             actions: Actions
           filters:
@@ -342,7 +352,11 @@ en:
             clear: Clear filters
           fields:
             attendant: Attendant
+            role: Role
             unmet_suffix: "Missing: %{names}"
+          roles:
+            attendant: Attendant
+            backup: Backup
         documents:
           title: Documents
           files: Files

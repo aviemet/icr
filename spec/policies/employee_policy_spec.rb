@@ -33,6 +33,17 @@ RSpec.describe EmployeePolicy, type: :policy do
       expect(scope).to include(hourly, managed_employee)
       expect(scope).not_to include(other_employee)
     end
+
+    it "returns current attendants to a client and omits backups" do
+      client = create(:client)
+      client_user = create(:user, person: client.person)
+      create(:clients_attendant, client: client, attendant: hourly, starts_at: 1.day.ago)
+      create(:clients_attendant, client: client, attendant: other_employee, starts_at: 1.day.ago, role: :backup)
+
+      scope = Pundit.policy_scope(client_user, Employee)
+      expect(scope).to include(hourly)
+      expect(scope).not_to include(other_employee)
+    end
   end
 
   permissions :update? do

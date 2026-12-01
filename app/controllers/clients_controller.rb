@@ -110,6 +110,7 @@ class ClientsController < ApplicationController
 
     render inertia: "Clients/Schedule", props: {
       client: -> { client_for_show.render(:show) },
+      directors: -> { Employees::DirectorRoster.call.render(:persisted) },
       can_update: -> { policy(client).update? },
       schedules: lambda {
         Calendar::RenderSchedule.call(

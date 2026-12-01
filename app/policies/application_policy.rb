@@ -102,7 +102,7 @@ class ApplicationPolicy
     return false unless current_employee
     return false unless client_record.is_a?(Client)
 
-    client_record.clients_attendants.current.exists?(attendant: current_employee)
+    client_record.clients_attendants.current.attendants.exists?(attendant: current_employee)
   end
 
   def manages_client?(client_record = record)

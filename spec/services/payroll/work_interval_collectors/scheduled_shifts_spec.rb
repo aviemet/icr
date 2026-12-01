@@ -136,4 +136,25 @@ RSpec.describe Payroll::WorkIntervalCollectors::ScheduledShifts do
 
     expect(intervals.map(&:employee_id).uniq).to eq([included.id])
   end
+
+  it "omits a natural support shift from payable client intervals" do
+    pay_period = pay_period_for(Date.new(2026, 11, 16), Date.new(2026, 11, 30))
+    client = create(:client)
+    support_contact = create(:client_support_contact, client: client)
+    event = create(
+      :calendar_event,
+      starts_at: Time.zone.local(2026, 11, 18, 9, 0, 0),
+      ends_at: Time.zone.local(2026, 11, 18, 17, 0, 0),
+    )
+    create(:event_participant, calendar_event: event, participant: client)
+    create(:shift, :open, calendar_event: event, support_contact: support_contact)
+
+    intervals = described_class.new.intervals_for_clients(
+      client_ids: [client.id],
+      range_start: pay_period.starts_at,
+      range_end: pay_period.ends_at,
+    )
+
+    expect(intervals).to eq([])
+  end
 end

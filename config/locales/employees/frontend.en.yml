@@ -180,6 +180,7 @@ en:
           add_manager: Assign Manager
           assign_client: Assign Client
           attended_clients: Attended Clients
+          backup: Backup
           empty_attended: No attended clients.
           empty_managed: No managed clients.
           empty_managers: No managers assigned.
@@ -188,6 +189,7 @@ en:
           managers: Reporting Managers
           primary: Primary
           primary_manager: Primary manager
+          role: Role
         pay:
           add_rate: Add Pay Rate
           empty: No pay rates.

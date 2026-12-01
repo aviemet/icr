@@ -119,6 +119,8 @@ RSpec.describe "/clients" do
       create(:clients_manager, client: client, manager: manager)
       attendant = create(:employee)
       create(:clients_attendant, client: client, attendant: attendant)
+      backup = create(:employee)
+      create(:clients_attendant, client: client, attendant: backup, role: :backup)
       doctor = create(:doctor)
       doctors_client = create(:doctors_client, client: client, doctor: doctor, notes: "PCP")
       medication = create(:medication)

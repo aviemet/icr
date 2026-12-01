@@ -29,12 +29,13 @@ import { useGetClientSchedules } from "@/queries/clients"
 
 interface ScheduleProps {
 	client: Schema.ClientsShow
+	directors: Schema.EmployeesPersisted[]
 	schedules: Schema.CalendarEventsClient[]
 }
 
-interface ScheduleResources {
-	[key: string]: object
+type ScheduleResources = Record<string, object> & {
 	employee: NonNullable<Schema.ShiftsClient["employee"]> | Record<string, never>
+	support_contact?: Schema.ClientSupportContactsPersisted
 	client: Schema.ClientsShow
 	recurrence: ReturnType<typeof recurrenceResources>
 	shift: { service_type_id: string, mileage?: string | number | null }
@@ -50,7 +51,7 @@ function hasAssignedEmployee(employee: Schema.ShiftsClient["employee"] | undefin
 	return employee !== undefined && employee !== null && typeof employee.id === "string"
 }
 
-const Schedule = ({ client, schedules: initialSchedules }: ScheduleProps) => {
+const Schedule = ({ client, directors, schedules: initialSchedules }: ScheduleProps) => {
 	const { t } = useTranslation()
 	const { can } = usePermissions()
 	const canCreateShift = can("calendar/events", "create")
@@ -103,7 +104,9 @@ const Schedule = ({ client, schedules: initialSchedules }: ScheduleProps) => {
 		if(!data) return []
 		return data.map((event) => {
 			const employee = event.shift?.employee
-			const isOpenShift = !hasAssignedEmployee(employee)
+			const supportContact = event.shift?.support_contact
+			const hasSupportContact = supportContact !== undefined && supportContact !== null
+			const isOpenShift = !hasAssignedEmployee(employee) && !hasSupportContact
 			const serviceType = event.shift?.service_type
 			const typedOpenColor = isOpenShift
 				&& serviceType
@@ -122,6 +125,7 @@ const Schedule = ({ client, schedules: initialSchedules }: ScheduleProps) => {
 				borderColor: isOpenShift && !typedOpenColor ? serviceType?.color : undefined,
 				resources: {
 					employee: hasAssignedEmployee(employee) ? employee : {},
+					...(hasSupportContact ? { support_contact: supportContact } : {}),
 					client,
 					recurrence: recurrenceResources(event),
 					shift: {
@@ -153,7 +157,7 @@ const Schedule = ({ client, schedules: initialSchedules }: ScheduleProps) => {
 							}
 							title={ t("views.clients.schedule.new_shift") }
 						>
-							<EventForm client={ client } />
+							<EventForm client={ client } directors={ directors } />
 						</Modal>
 					</Box>
 				) }
@@ -170,6 +174,10 @@ const Schedule = ({ client, schedules: initialSchedules }: ScheduleProps) => {
 						return event.title || "Open shift"
 					}
 					const resources = isScheduleResources(event.resources) ? event.resources : undefined
+					const supportContact = resources?.support_contact
+					if(supportContact?.person) {
+						return formatEventTitle(event, supportContact.person)
+					}
 					const employee = resources?.employee
 					if(employee && "id" in employee && typeof employee.id === "string") {
 						return formatEventTitle(event, employee)
@@ -177,11 +185,21 @@ const Schedule = ({ client, schedules: initialSchedules }: ScheduleProps) => {
 					return formatEventTitle(event)
 				} }
 				popoverContent={ {
-					event: (event: BaseCalendarEvent, localizer: CalendarLocalizer) => <EventPopoverContent event={ event } localizer={ localizer } />,
+					event: (event: BaseCalendarEvent, localizer: CalendarLocalizer) => (
+						<EventPopoverContent
+							event={ event }
+							localizer={ localizer }
+							directors={ directors }
+						/>
+					),
 					...(canCreateShift
 						? {
 							background: (context: { date: Date, time?: Date }) => (
-								<EventCalendarPopover client={ client } selectedDate={ context.time ?? context.date } />
+								<EventCalendarPopover
+									client={ client }
+									directors={ directors }
+									selectedDate={ context.time ?? context.date }
+								/>
 							),
 						}
 						: {}),

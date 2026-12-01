@@ -10,7 +10,7 @@ class DoctorPolicy < ApplicationPolicy
         else
           scope.joins(:doctors_clients)
             .joins("INNER JOIN clients_attendants ON doctors_clients.client_id = clients_attendants.client_id")
-            .where(clients_attendants: { attendant_id: user.person.employee.id })
+            .where(clients_attendants: { attendant_id: user.person.employee.id, role: ClientsAttendant.roles.fetch("attendant") })
             .where(clients_attendants: { starts_at: ..Time.current })
             .distinct
         end

@@ -2,7 +2,8 @@ require "rails_helper"
 
 RSpec.describe ClientPolicy, type: :policy do
   def employee_user_with_client_relationship(attendant: false, manager: false)
-    attendants = double(current: double(exists?: attendant))
+    attendant_rows = double(exists?: attendant)
+    attendants = double(current: double(attendants: attendant_rows))
     managers = double(current: double(exists?: manager))
     employee = instance_double(
       Employee,
@@ -56,6 +57,14 @@ RSpec.describe ClientPolicy, type: :policy do
       expect(scope.count).to eq(1)
     end
 
+    it "omits clients where the employee is only a backup" do
+      backup_client = @clients.first
+      create(:clients_attendant, client: backup_client, attendant: @employee, starts_at: 1.day.ago, role: :backup)
+
+      scope = Pundit.policy_scope(@employee_user, Client)
+      expect(scope).not_to include(backup_client)
+    end
+
     it "returns own client for client users" do
       scope = Pundit.policy_scope(@client_user, Client)
       expect(scope).to include(@client)
@@ -106,15 +115,15 @@ RSpec.describe ClientPolicy, type: :policy do
 
     it "allows employee who is current attendant" do
       client = build_stubbed(:client)
-      current_attendants = double(exists?: true)
+      current_attendants = double(attendants: double(exists?: true))
       allow(client).to receive(:clients_attendants).and_return(double(current: current_attendants))
       expect(described_class.new(stub_employee_user, client)).to authorize(:show)
     end
 
     it "denies employee without permission or attendant relationship" do
       client = build_stubbed(:client)
-      current_relations = double(exists?: false)
-      allow(client).to receive_messages(clients_attendants: double(current: current_relations), clients_managers: double(current: current_relations))
+      current_relations = double(attendants: double(exists?: false))
+      allow(client).to receive_messages(clients_attendants: double(current: current_relations), clients_managers: double(current: double(exists?: false)))
       expect(described_class.new(stub_employee_user, client)).not_to authorize(:show)
     end
 
@@ -141,7 +150,7 @@ RSpec.describe ClientPolicy, type: :policy do
 
     it "allows employee who is current attendant" do
       client = build_stubbed(:client)
-      allow(client).to receive(:clients_attendants).and_return(double(current: double(exists?: true)))
+      allow(client).to receive(:clients_attendants).and_return(double(current: double(attendants: double(exists?: true))))
       expect(described_class.new(stub_employee_user, client)).to authorize(:schedule)
     end
 

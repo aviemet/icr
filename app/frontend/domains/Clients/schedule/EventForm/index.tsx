@@ -7,15 +7,13 @@ import { Box, Button, Grid, Group } from "@/components"
 import { BaseCalendarEvent } from "@/components/Calendar"
 import { Form, Submit, FormConsumer, type FormConsumerState } from "@/components/Form"
 import { TextInput, SplitDateTimeInput } from "@/components/Inputs"
-import { CategoriesDropdown, EmployeesDropdown, ServiceTypesDropdown } from "@/components/Inputs/Dropdowns"
+import { CategoriesDropdown, ServiceTypesDropdown } from "@/components/Inputs/Dropdowns"
 import { type ExpandablePattern, type ScheduleRecurrenceResources } from "@/features/CalendarSchedule"
 import { categorySlug, isSystemCategorySlug, isNonEmptyString } from "@/lib"
 import { type SystemCategorySlugsFor } from "@/lib/categories"
 import { nearestHalfHour } from "@/lib/dates"
 import { type CalendarEventData, type CalendarEventEditScope } from "@/queries/calendarEvents"
 import { useCreateClientCalendarEvent, useUpdateClientCalendarEvent } from "@/queries/clients"
-
-const DEFAULT_SERVICE_TYPE_SLUG = "regular"
 
 import { EventTotalHours } from "./EventTotalHours"
 import {
@@ -26,6 +24,9 @@ import {
 } from "./recurrenceConfig"
 import { RecurringEditScopePrompt } from "./RecurringEditScopePrompt"
 import { RepeatFields } from "./RepeatFields"
+import { ShiftAssigneeSelect } from "./ShiftAssigneeSelect"
+
+const DEFAULT_SERVICE_TYPE_SLUG = "regular"
 
 const CALENDAR_EVENT_SHIFT = categorySlug("Calendar::Event", "Shift")
 const CALENDAR_EVENT_OTHER = categorySlug("Calendar::Event", "Other")
@@ -44,6 +45,20 @@ function getEmployeeIdFromResources(resources: BaseCalendarEvent["resources"]): 
 	const employee = resources.employee
 	if(typeof employee !== "object" || employee === null || !("id" in employee)) return ""
 	return typeof employee.id === "string" ? employee.id : ""
+}
+
+function getSupportContactIdFromResources(resources: BaseCalendarEvent["resources"]): string {
+	if(typeof resources !== "object" || resources === null || !("support_contact" in resources)) return ""
+	const supportContact = resources.support_contact
+	if(typeof supportContact !== "object" || supportContact === null || !("id" in supportContact)) return ""
+	return typeof supportContact.id === "string" ? supportContact.id : ""
+}
+
+function getEmployeeNameFromResources(resources: BaseCalendarEvent["resources"]): string {
+	if(typeof resources !== "object" || resources === null || !("employee" in resources)) return ""
+	const employee = resources.employee
+	if(typeof employee !== "object" || employee === null || !("name" in employee)) return ""
+	return typeof employee.name === "string" ? employee.name : ""
 }
 
 function getShiftServiceTypeIdFromResources(resources: BaseCalendarEvent["resources"]): string {
@@ -100,7 +115,8 @@ function isAbortError(error: unknown) {
 }
 
 interface ClientEventFormProps {
-	client: Schema.ClientsPersisted
+	client: Schema.ClientsPersisted & Partial<Pick<Schema.ClientsShow, "clients_attendants" | "current_manager" | "support_contacts">>
+	directors?: Schema.EmployeesPersisted[]
 	event?: BaseCalendarEvent
 	selectedDate?: Date
 	onSuccess?: () => void
@@ -111,6 +127,7 @@ interface ClientEventFormProps {
 
 export function EventForm({
 	client,
+	directors = [],
 	event: existingEvent,
 	selectedDate = nearestHalfHour(),
 	onSuccess,
@@ -144,6 +161,7 @@ export function EventForm({
 		]
 		if(isEdit && existingEvent) {
 			const employeeId = getEmployeeIdFromResources(existingEvent.resources)
+			const supportContactId = getSupportContactIdFromResources(existingEvent.resources)
 			const serviceTypeId = getShiftServiceTypeIdFromResources(existingEvent.resources)
 			const mileage = getShiftMileageFromResources(existingEvent.resources)
 			return {
@@ -157,6 +175,7 @@ export function EventForm({
 					notes: "",
 					shift: {
 						employee_id: employeeId,
+						support_contact_id: supportContactId,
 						service_type_id: serviceTypeId || DEFAULT_SERVICE_TYPE_SLUG,
 						mileage,
 					},
@@ -171,11 +190,18 @@ export function EventForm({
 				starts_at: dayjs(start).toISOString(),
 				ends_at: dayjs(start).add(8, "hours").toISOString(),
 				notes: "",
-				shift: { employee_id: "", service_type_id: DEFAULT_SERVICE_TYPE_SLUG, mileage: undefined },
+				shift: { employee_id: "", support_contact_id: "", service_type_id: DEFAULT_SERVICE_TYPE_SLUG, mileage: undefined },
 				event_participants: baseParticipants,
 			},
 		}
 	}, [client.id, existingEvent, isEdit, masterEventId, selectedDate])
+
+	const currentEmployee = existingEvent
+		? {
+			id: getEmployeeIdFromResources(existingEvent.resources),
+			name: getEmployeeNameFromResources(existingEvent.resources),
+		}
+		: null
 
 	const handleChange = (state: FormConsumerState) => {
 		const raw = state.getFormData()
@@ -337,10 +363,10 @@ export function EventForm({
 						{ eventType === CALENDAR_EVENT_SHIFT &&
 							<>
 								<Grid.Col>
-									<EmployeesDropdown
-										name="calendar_event.shift.employee_id"
-										clearable={ true }
-										comboboxProps={ { withinPortal: false } }
+									<ShiftAssigneeSelect
+										client={ client }
+										directors={ directors }
+										currentEmployee={ currentEmployee?.id ? currentEmployee : null }
 									/>
 								</Grid.Col>
 								<Grid.Col>

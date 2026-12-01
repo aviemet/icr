@@ -82,6 +82,7 @@ class Calendar::Event < ApplicationRecord
   validate :has_name_or_shift
   validate :pay_period_allows_mutation
   validate :requirement_gates_for_schedule
+  validate :assignee_eligible_for_schedule
 
   accepts_nested_attributes_for :shift
   accepts_nested_attributes_for :event_participants
@@ -176,6 +177,7 @@ class Calendar::Event < ApplicationRecord
               :calendar_customization,
               { person: { contact: { addresses: :category, emails: :category, phones: :category } } },
             ],
+            support_contact: { person: :contact },
           },
         ],
       },
@@ -264,6 +266,16 @@ class Calendar::Event < ApplicationRecord
     return unless saved_change_to_starts_at? || saved_change_to_ends_at?
 
     Shift.find_by(calendar_event_id: id)&.invalidate_approvals!
+  end
+
+  def assignee_eligible_for_schedule
+    shift_record = shift
+    return if shift_record.blank?
+
+    error_key = Shifts::AssigneeEligibility.error_key(shift_record)
+    return if error_key.nil?
+
+    errors.add(:base, I18n.t(error_key))
   end
 
   def requirement_gates_for_schedule

@@ -1,5 +1,5 @@
-import { isEmpty } from "es-toolkit/compat"
 import dayjs from "dayjs"
+import { isEmpty } from "es-toolkit/compat"
 import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -57,6 +57,7 @@ export function AssignAttendantForm({ clientSlug }: AssignAttendantFormProps) {
 			initialData={ {
 				clients_attendant: {
 					attendant_id: "",
+					role: "attendant",
 					starts_at: dayjs().format("YYYY-MM-DD"),
 				},
 			} }
@@ -84,6 +85,15 @@ export function AssignAttendantForm({ clientSlug }: AssignAttendantFormProps) {
 					name="clients_attendant.starts_at"
 					label={ t("views.common.dates.starts") }
 					valueFormat="YYYY-MM-DD"
+				/>
+				<Select
+					name="clients_attendant.role"
+					label={ t("views.clients.show.care.fields.role") }
+					options={ [
+						{ value: "attendant", label: t("views.clients.show.care.roles.attendant") },
+						{ value: "backup", label: t("views.clients.show.care.roles.backup") },
+					] }
+					clearable={ false }
 				/>
 				<Submit>{ t("views.clients.show.care.add_attendant") }</Submit>
 			</Stack>

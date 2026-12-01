@@ -114,6 +114,15 @@ RSpec.describe Requirement::Requirement do
       ids = described_class.applicable_to(employee.reload).pluck(:id)
       expect(ids).to include(company_wide.id, matching_title.id, client_requirement.id)
     end
+
+    it "includes client-scoped requirements for backup assignments" do
+      client = create(:client)
+      create(:clients_attendant, attendant: employee, client: client, role: :backup)
+      client_requirement = create(:requirement, :for_client, name: "Backup Protocol", scope: client)
+
+      ids = described_class.applicable_to(employee.reload).pluck(:id)
+      expect(ids).to include(client_requirement.id)
+    end
   end
 
   describe ".for_employment_gate" do

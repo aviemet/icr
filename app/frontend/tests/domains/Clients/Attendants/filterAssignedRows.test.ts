@@ -12,6 +12,7 @@ const met: AttendantTableRow = {
 	attendant_id: "employee-1",
 	name: "Met Attendant",
 	slug: "met-attendant",
+	role: "attendant",
 	starts_at: "2026-01-15T12:00:00.000Z",
 	met_training_ids: ["training-1", "training-2"],
 }
@@ -21,6 +22,7 @@ const partial: AttendantTableRow = {
 	attendant_id: "employee-2",
 	name: "Partial Attendant",
 	slug: "partial-attendant",
+	role: "backup",
 	starts_at: "2026-03-01T12:00:00.000Z",
 	met_training_ids: ["training-1"],
 }

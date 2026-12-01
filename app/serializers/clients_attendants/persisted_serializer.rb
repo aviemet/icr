@@ -5,6 +5,7 @@ class ClientsAttendants::PersistedSerializer < ApplicationSerializer
   attributes(
     :client_id,
     :attendant_id,
+    :role,
     :starts_at,
   )
 

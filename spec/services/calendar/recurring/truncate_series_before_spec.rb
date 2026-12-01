@@ -17,6 +17,7 @@ RSpec.describe Calendar::Recurring::TruncateSeriesBefore do
       category_id: shift_category.id,
     )
     record.event_participants.build(participant_id: client.id, participant_type: "Client")
+    create(:clients_attendant, client: client, attendant: employee, starts_at: starts_at - 1.day)
     record.build_shift(employee_id: employee.id)
     record.recurring_patterns.build(
       recurring_type: :weekly,

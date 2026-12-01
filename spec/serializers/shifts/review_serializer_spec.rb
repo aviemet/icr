@@ -42,6 +42,7 @@ RSpec.describe Shifts::ReviewSerializer do
       id: SecureRandom.uuid,
       new_record?: false,
       employee_id: nil,
+      support_contact_id: nil,
       calendar_event_id: SecureRandom.uuid,
       service_type_id: SecureRandom.uuid,
       mileage: nil,

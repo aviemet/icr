@@ -32,6 +32,7 @@ data:
     - ["settings.*", "config/locales/settings/settings.%{locale}.yml"]
     - ["users.*", "config/locales/users/users.%{locale}.yml"]
     - ["categories.*", "config/locales/categories/categories.%{locale}.yml"]
+    - ["shifts.*", "config/locales/shifts/shifts.%{locale}.yml"]
     - ["*", "config/locales/%{locale}.yml"]
 
   # External locale data (e.g. gems).

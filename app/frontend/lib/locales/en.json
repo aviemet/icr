@@ -538,6 +538,11 @@
     "shifts": {
       "bulk_facilitator_approved": "%{count} shift(s) reviewed.",
       "category_updated": "Shift type updated.",
+      "errors": {
+        "assignee_not_allowed": "Choose an attendant, backup, facilitator, or director for this client.",
+        "one_assignee": "Choose either an employee or a natural support person.",
+        "support_contact_not_on_client": "Choose a natural support person for this client."
+      },
       "facilitator_approved": "Shift reviewed.",
       "facilitator_unapproved": "Shift review removed.",
       "ihss_no_authorization": "This shift has no client with monthly IHSS authorized hours.",
@@ -688,6 +693,13 @@
         },
         "schedule": {
           "event_form": {
+            "assignee_groups": {
+              "attendants": "Attendants",
+              "backups": "Backups",
+              "directors": "Directors",
+              "facilitator": "Facilitator",
+              "natural_support": "Natural Support"
+            },
             "delete_entire_series": "Entire series",
             "delete_recurring_body": "Delete this occurrence, this and all future events, or the entire series?",
             "delete_recurring_title": "Delete repeating event",
@@ -702,6 +714,7 @@
             "edit_scope_cancel": "Back",
             "edit_this_and_future": "This and all future events",
             "edit_this_occurrence": "Just this event",
+            "employee": "Employee",
             "ends": "Ends",
             "ends_after": "After",
             "ends_never": "Never",
@@ -763,18 +776,21 @@
             "columns": {
               "actions": "Actions",
               "attendant": "Attendant",
+              "role": "Role",
               "starts": "Starts"
             },
             "current": "Current",
             "empty_attendants": "No attendants assigned.",
             "empty_enrollments": "No enrollments.",
             "empty_facilitator": "No facilitator assigned.",
+            "empty_natural_support": "No natural support people.",
             "empty_past_facilitators": "No past facilitators.",
             "end_assignment": "End Assignment",
             "enrollments": "Day Programs / Services",
             "facilitator": "Facilitator",
             "fields": {
               "attendant": "Attendant",
+              "role": "Role",
               "unmet_suffix": "Missing: %{names}"
             },
             "filters": {
@@ -789,8 +805,13 @@
             "first_day": "First day with %{name}",
             "household": "Household",
             "last_day": "Last day with %{name}",
+            "natural_support": "Natural Support",
             "new_facilitator": "the new facilitator",
             "past_facilitators": "Past Facilitators",
+            "roles": {
+              "attendant": "Attendant",
+              "backup": "Backup"
+            },
             "sections": {
               "attendants": "Attendants",
               "details": "Details"
@@ -1460,6 +1481,7 @@
             "add_manager": "Assign Manager",
             "assign_client": "Assign Client",
             "attended_clients": "Attended Clients",
+            "backup": "Backup",
             "empty_attended": "No attended clients.",
             "empty_managed": "No managed clients.",
             "empty_managers": "No managers assigned.",
@@ -1467,7 +1489,8 @@
             "manager": "Manager",
             "managers": "Reporting Managers",
             "primary": "Primary",
-            "primary_manager": "Primary manager"
+            "primary_manager": "Primary manager",
+            "role": "Role"
           },
           "change_status": "Change Status",
           "contacts": {

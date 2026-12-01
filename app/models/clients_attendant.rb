@@ -3,6 +3,7 @@
 # Table name: clients_attendants
 #
 #  id           :uuid             not null, primary key
+#  role         :integer          default("attendant"), not null
 #  starts_at    :datetime
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
@@ -26,6 +27,8 @@ class ClientsAttendant < ApplicationRecord
 
   attribute :starts_at, :datetime, default: -> { Time.current }
 
+  enum :role, { attendant: 0, backup: 1 }, default: :attendant, prefix: :role, validate: true
+
   validates :starts_at, presence: true
 
   validates :attendant_id, uniqueness: {
@@ -36,6 +39,8 @@ class ClientsAttendant < ApplicationRecord
   validate :requirement_gates_for_assignment, if: -> { new_record? || client_id_changed? }
 
   scope :current, -> { where(starts_at: ..Time.current) }
+  scope :attendants, -> { where(role: :attendant) }
+  scope :backups, -> { where(role: :backup) }
 
   scope :includes_associated, -> { includes([:attendant, :client]) }
 

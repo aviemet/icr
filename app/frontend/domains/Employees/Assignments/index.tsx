@@ -4,7 +4,7 @@ import { Stack } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { Form, Submit } from "@/components/Form"
 import { DateTimeFormatter } from "@/components/Formatters"
-import { Checkbox, DateInput } from "@/components/Inputs"
+import { Checkbox, DateInput, Select } from "@/components/Inputs"
 import { ClientsDropdown, EmployeesDropdown } from "@/components/Inputs/Dropdowns"
 import { CollectionAddModal, CollectionPanel, RecordRow } from "@/features"
 import { Routes } from "@/lib"
@@ -116,6 +116,7 @@ export function EmployeeAssignments({ employee }: EmployeeAssignmentsProps) {
 							initialData={ {
 								clients_attendant: {
 									client_id: "",
+									role: "attendant",
 									starts_at: "",
 								},
 							} }
@@ -123,6 +124,15 @@ export function EmployeeAssignments({ employee }: EmployeeAssignmentsProps) {
 							<Stack gap="sm">
 								<ClientsDropdown name="clients_attendant.client_id" />
 								<DateInput name="clients_attendant.starts_at" label={ t("views.common.dates.starts") } />
+								<Select
+									name="clients_attendant.role"
+									label={ t("views.employees.show.assignments.role") }
+									options={ [
+										{ value: "attendant", label: t("views.clients.show.care.roles.attendant") },
+										{ value: "backup", label: t("views.clients.show.care.roles.backup") },
+									] }
+									clearable={ false }
+								/>
 								<Submit>{ t("views.employees.show.assignments.assign_client") }</Submit>
 							</Stack>
 						</Form>
@@ -132,7 +142,9 @@ export function EmployeeAssignments({ employee }: EmployeeAssignmentsProps) {
 				{ employee.clients_attendants.map(assignment => (
 					<RecordRow
 						key={ assignment.id }
-						title={ assignment.client.person.name }
+						title={ assignment.role === "backup"
+							? `${assignment.client.person.name} (${t("views.employees.show.assignments.backup")})`
+							: assignment.client.person.name }
 						meta={ startsAtMeta(assignment.starts_at) }
 						actions={ canUpdate
 							? (

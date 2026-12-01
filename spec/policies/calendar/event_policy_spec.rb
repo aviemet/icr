@@ -51,6 +51,18 @@ RSpec.describe Calendar::EventPolicy, type: :policy do
       scope = Pundit.policy_scope(user, Calendar::Event)
       expect(scope.count).to eq(0)
     end
+
+    it "includes a client event for a current attendant and omits it for a backup" do
+      event = @events.first
+      create(:event_participant, calendar_event: event, participant: @client)
+      assignment = create(:clients_attendant, client: @client, attendant: @employee, starts_at: 1.day.ago)
+
+      expect(Pundit.policy_scope(@employee_user, Calendar::Event)).to include(event)
+
+      assignment.update!(role: :backup)
+
+      expect(Pundit.policy_scope(@employee_user, Calendar::Event)).not_to include(event)
+    end
   end
 
   permissions :index? do

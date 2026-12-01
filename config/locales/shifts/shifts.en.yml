@@ -1,0 +1,6 @@
+en:
+  shifts:
+    errors:
+      one_assignee: Choose either an employee or a natural support person.
+      assignee_not_allowed: Choose an attendant, backup, facilitator, or director for this client.
+      support_contact_not_on_client: Choose a natural support person for this client.

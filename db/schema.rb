@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_101600) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -268,6 +268,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
     t.datetime "starts_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "role", default: 0, null: false
     t.index ["attendant_id", "client_id"], name: "index_clients_attendants_unique_relationship", unique: true
     t.index ["attendant_id"], name: "index_clients_attendants_on_attendant_id"
     t.index ["client_id"], name: "index_clients_attendants_on_client_id"
@@ -1155,10 +1156,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "service_type_id", null: false
+    t.uuid "support_contact_id"
     t.index ["calendar_event_id"], name: "index_shifts_on_calendar_event_id", unique: true
     t.index ["category_id"], name: "index_shifts_on_category_id"
     t.index ["employee_id"], name: "index_shifts_on_employee_id"
     t.index ["service_type_id"], name: "index_shifts_on_service_type_id"
+    t.index ["support_contact_id"], name: "index_shifts_on_support_contact_id"
     t.index ["timesheet_id"], name: "index_shifts_on_timesheet_id"
   end
 
@@ -1400,6 +1403,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
   add_foreign_key "shift_templates", "clients"
   add_foreign_key "shifts", "calendar_events"
   add_foreign_key "shifts", "categories"
+  add_foreign_key "shifts", "client_support_contacts", column: "support_contact_id"
   add_foreign_key "shifts", "employees"
   add_foreign_key "shifts", "service_types"
   add_foreign_key "shifts", "timesheets"

@@ -81,7 +81,7 @@ function renderPhone(number?: string | null) {
 		}
 
 		return <PhoneFormatter>{ number }</PhoneFormatter>
-	} catch {
+	} catch{
 		return <>{ number }</>
 	}
 }

@@ -21,6 +21,7 @@ export interface EventPopoverContentProps {
 	event: BaseCalendarEvent
 	localizer: CalendarLocalizer
 	primaryResource?: "client" | "employee"
+	directors?: Schema.EmployeesPersisted[]
 }
 
 function isEmployeeResource(value: unknown): value is Schema.ShiftsClient["employee"] {
@@ -62,7 +63,7 @@ function getRecurrenceResources(
 	}
 }
 
-export function EventPopoverContent({ event, localizer, primaryResource = "employee" }: EventPopoverContentProps) {
+export function EventPopoverContent({ event, localizer, primaryResource = "employee", directors = [] }: EventPopoverContentProps) {
 	const { t } = useTranslation()
 	const [editing, setEditing] = useState(false)
 	const { closePopover } = useCalendarContext()
@@ -157,6 +158,7 @@ export function EventPopoverContent({ event, localizer, primaryResource = "emplo
 		return (
 			<EventForm
 				client={ client }
+				directors={ directors }
 				event={ event }
 				onSuccess={ () => {
 					closePopover()

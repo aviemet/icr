@@ -8,6 +8,7 @@ export interface AttendantTableRow {
 	attendant_id: string
 	name: string
 	slug: string
+	role: "attendant" | "backup"
 	starts_at?: string | Date | null
 	met_training_ids: string[]
 }
@@ -82,8 +83,10 @@ export function sortAssignedRows(
 	if(!sort || (direction !== "asc" && direction !== "desc")) return rows
 
 	const sorted = [...rows].sort((left, right) => {
-		if(sort === "name") {
-			return left.name.localeCompare(right.name)
+		if(sort === "name" || sort === "role") {
+			const leftValue = sort === "name" ? left.name : left.role
+			const rightValue = sort === "name" ? right.name : right.role
+			return leftValue.localeCompare(rightValue)
 		}
 
 		if(sort === "starts_at") {

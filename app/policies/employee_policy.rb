@@ -62,7 +62,7 @@ class EmployeePolicy < ApplicationPolicy
       when "Client"
         scope.joins(:clients_attendants)
           .where(clients_attendants: { client_id: user.person.client.id })
-          .merge(ClientsAttendant.current)
+          .merge(ClientsAttendant.current.attendants)
           .distinct
       else
         scope.none
@@ -75,6 +75,6 @@ class EmployeePolicy < ApplicationPolicy
   def attendant_for_client?
     return false unless user.person&.client
 
-    record.clients_attendants.current.exists?(client: user.person.client)
+    record.clients_attendants.current.attendants.exists?(client: user.person.client)
   end
 end
