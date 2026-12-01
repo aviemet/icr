@@ -53,10 +53,13 @@ module ErrorHandling
                         }
                       end
 
-      redirect_to error_path(status:), flash: {
-        server_error: error_details,
-        url: request.original_url,
-      }
+      render inertia: "Errors/Show",
+             props: {
+               status: status,
+               server_error: error_details,
+               url: request.original_url,
+             },
+             status: status
     end
   end
 end
