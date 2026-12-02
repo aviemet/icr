@@ -212,8 +212,10 @@ class EmployeesController < ApplicationController
     attrs = employee_params
     job_title_id = attrs.delete(:job_title_id)
     employee.assign_attributes(attrs)
-    if employee.save
+    created = People::CreateWithLogin.call(record: employee, login_email: params[:login_email], invited_by: current_user) do
       assign_job_title_from_param(employee, job_title_id)
+    end
+    if created
       redirect_to employee_path(employee), notice: t("templates.controllers.notices.created", model: "Employee")
     else
       redirect_to new_employee_path, inertia: { errors: employee.errors }

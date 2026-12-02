@@ -51,6 +51,7 @@ export function ClientForm({
 					communication_notes: client.communication_notes ?? "",
 				},
 				manager_id: "",
+				login_email: "",
 			} }
 			{ ...props }
 		>
@@ -98,6 +99,16 @@ export function ClientForm({
 										defaultLevel="decade"
 									/>
 								</Grid.Col>
+								{ isCreate && (
+									<Grid.Col span={ { xxs: 12, sm: 4 } }>
+										<TextInput
+											name="login_email"
+											type="email"
+											label={ t("views.common.person.login_email") }
+											required
+										/>
+									</Grid.Col>
+								) }
 							</Grid>
 						</Grid.Col>
 					</Grid>

@@ -67,6 +67,16 @@ export function Inputs({ employee }: EmployeeInputProps) {
 					<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 						<TextInput name="employee.person.last_name" label={ t("views.common.person.last_name") } />
 					</Grid.Col>
+					{ !employee.id && (
+						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
+							<TextInput
+								name="login_email"
+								type="email"
+								label={ t("views.common.person.login_email") }
+								required
+							/>
+						</Grid.Col>
+					) }
 				</Grid>
 			</FormBand>
 

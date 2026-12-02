@@ -10,6 +10,7 @@ declare global {
       created_at: Date
       dob?: Date
       first_name?: string
+      invitation_pending: boolean
       last_name?: string
       login_enabled: boolean
       middle_name?: string

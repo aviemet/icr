@@ -171,8 +171,19 @@ en:
       people:
         title: People
         description: Person records linked to clients, employees, and login accounts.
-        new: New Person
-        new_description: Create a person record.
+        invite: Invite Person
+        invite_description: Create a person and send a login invitation.
+        invite_details_title: Invitation
+        invite_details_description: Name, login email, and account type for the new person.
+        invite_email: Login Email
+        invite_to_login: Invite to Login
+        invite_to_login_description: Grant this person a login by sending an invitation email.
+        account_type: Account Type
+        account_types:
+          administrator: Administrator
+          employee: Employee
+        send_invite: Send Invitation
+        resend_invite: Resend Invitation
         edit_title: Edit %{name}
         edit_description: Update name details for this person.
         show_description: Person record in settings.
@@ -182,6 +193,5 @@ en:
         details_title: Details
         details_description: Role and identity for this person.
         role: Role
-        create: Create Person
         update: Update Person
         person: Person

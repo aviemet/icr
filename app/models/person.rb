@@ -83,6 +83,10 @@ class Person < ApplicationRecord
   end
 
   def login_enabled?
-    user.present? && user.active?
+    user.present? && user.active? && !user.invitation_pending?
+  end
+
+  def invitation_pending?
+    user.present? && user.invitation_pending?
   end
 end

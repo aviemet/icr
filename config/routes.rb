@@ -40,19 +40,23 @@ Rails.application.routes.draw do
     only: [:sessions],
   )
 
+  devise_scope :user do
+    post "login/two_factor", to: "users/sessions#two_factor", as: :two_factor_user_session
+    post "login/webauthn/options", to: "users/webauthn_sessions#options", as: :webauthn_options_user_session
+    post "login/webauthn", to: "users/webauthn_sessions#create", as: :webauthn_user_session
+    post "login/magic_link", to: "users/magic_links#create", as: :user_magic_link
+    get "login/magic_link/:token", to: "users/magic_links#show", as: :consume_user_magic_link
+  end
+
   devise_for(
     :users,
     controllers: {
       passwords: "users/passwords",
-      registrations: "users/registrations",
       unlocks: "users/unlocks",
       confirmations: "users/confirmations",
-      # omniauth_callbacks: "users/omniauth_callbacks",
+      invitations: "users/invitations",
     },
-    path_names: {
-      sign_up: :register,
-    },
-    skip: [:sessions],
+    skip: [:sessions, :registrations],
   )
 
   # SETTINGS PATHS #
@@ -65,7 +69,16 @@ Rails.application.routes.draw do
     resource :calendars, path: :calendar, only: [:show, :update], as: :calendar
     get "calendar/shift_types", to: redirect("/settings/calendar/service_types")
     resources :service_types, path: "calendar/service_types", param: :slug, only: [:index, :create, :update, :destroy]
-    resources :people, param: :slug
+    resources :people, param: :slug, except: [:new, :create] do
+      collection do
+        get "invite", to: "people/invites#new", as: :invite
+        post "invite", to: "people/invites#create"
+      end
+      member do
+        post "invite", to: "people/invites#create_for_person", as: :invite
+        post "invite/resend", to: "people/invites#resend", as: :resend_invite
+      end
+    end
     resource :company, only: [:show, :update] do
       resource :square_logo, only: [:create, :destroy], module: :company
       resource :banner_logo, only: [:create, :destroy], module: :company
@@ -88,8 +101,41 @@ Rails.application.routes.draw do
     end
     get "notifications", to: "notifications#show"
     match "notifications", to: "notifications#update", via: [:patch, :put]
-    get "user", to: "users#show", as: :user
+    get "security", to: redirect("/settings/security/authentication")
+    scope path: "security", as: "security" do
+      get "authentication", to: "securities#authentication"
+      match "authentication", to: "securities#update_authentication", via: [:patch, :put]
+      get "audit", to: "securities#audit"
+    end
+    get "user", to: redirect("/settings/user/appearance")
+    scope path: "user", as: "user" do
+      get "appearance", to: "users#appearance"
+      get "security", to: "users#security"
+      get "sessions", to: "users#sessions"
+    end
+    resource :user_password, only: [:update], controller: "passwords", path: "user/password", as: :account_password
+    get "user/force_password", to: "force_passwords#edit", as: :edit_force_password
+    match "user/force_password", to: "force_passwords#update", via: [:patch, :put], as: :force_password
+    delete "user/sessions", to: "user_sessions#destroy_all", as: :user_sessions_bulk
+    resources :user_sessions, only: [:destroy], controller: "user_sessions", path: "user/sessions"
+    resource :user_totp, only: [:create, :destroy], controller: "totp_credentials", path: "user/totp" do
+      post :confirm, on: :collection
+    end
+    resources :user_webauthn, only: [:create, :destroy], controller: "webauthn_credentials", path: "user/webauthn", as: :user_webauthn do
+      post :options, on: :collection
+    end
+    resources :user_recovery_codes, only: [:create], controller: "recovery_codes", path: "user/recovery_codes"
     resources :overtime_exemptions, only: [:create, :update]
+
+    namespace :people do
+      scope "/:person_slug" do
+        patch "security/password", to: "securities#update_password", as: :security_password
+        patch "security/force_password_reset", to: "securities#force_password_reset", as: :security_force_password_reset
+        delete "security/sessions/:id", to: "securities#revoke_session", as: :security_session
+        delete "security/sessions", to: "securities#revoke_sessions", as: :security_sessions
+        delete "security/two_factor", to: "securities#clear_two_factor", as: :security_two_factor
+      end
+    end
   end
   resource :settings, param: :slug, except: [:new, :create, :destroy]
 

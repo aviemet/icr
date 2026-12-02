@@ -55,6 +55,18 @@ class Contact < ApplicationRecord
   def calculate_primary_email(*_args) calculate_primary(:emails) end
   def calculate_primary_phone(*_args) calculate_primary(:phones) end
 
+  def ensure_email!(address)
+    email_record = emails.find_or_initialize_by(email: address)
+    email_record.name = email_record.name.presence || "Account"
+    if email_record.new_record? && email_record.category.blank?
+      email_record.category = Category.type("Contact::Email").find_or_create_by!(name: "Other") do |category|
+        category.system = true
+      end
+    end
+    email_record.save!
+    email_record
+  end
+
   private
 
   def calculate_primary(association_name)

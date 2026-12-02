@@ -6,6 +6,8 @@ export {
 	TbAdjustmentsHorizontal as AdjustmentsIcon,
 	TbBell as NotificationIcon,
 	TbBuilding as BuildingIcon,
+	TbCopy as CopyIcon,
+	TbShieldLock as SecurityIcon,
 	TbX as CrossIcon,
 	TbChevronsRight as LastIcon,
 	TbChevronsLeft as FirstIcon,

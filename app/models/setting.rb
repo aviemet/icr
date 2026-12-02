@@ -81,6 +81,7 @@ class Setting < RailsSettings::Base
     notifications_payroll_approval_reminders: true,
     ihss_co_employer: true,
     ihss_assignment_mode: "shift",
+    two_factor_required: false,
   }.freeze
 
   IHSS_ASSIGNMENT_MODES = {
@@ -201,4 +202,6 @@ class Setting < RailsSettings::Base
     presence: true,
     inclusion: { in: IHSS_ASSIGNMENT_MODES.values },
   }
+
+  field :two_factor_required, type: :boolean, default: DEFAULT_SETTINGS[:two_factor_required]
 end

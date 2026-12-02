@@ -14,6 +14,14 @@
 
 ## Domain lore
 
+### Authentication
+
+- Live device sessions and auth audit live in `user_sessions` / `authentication_events`, not PaperTrail `versions`.
+- Sign-in ladder: passkey first, then password, then 2FA when enrolled, magic link last resort. Passkeys never disable password.
+- A platform primary passkey with user verification satisfies 2FA for that sign-in; password and magic-link sign-in still challenge when factors are enrolled.
+- `Setting.two_factor_required` forces enrollment before normal app use; site admins (`:admin`) manage break-glass password/2FA/session actions on People Show and company Security settings.
+- Access is invite-only: public Devise `:registerable` is off. Employee and Client create require a login email and send the invitation in the same transaction (`People::CreateWithLogin`). Settings > People invites create Administrators only; Show "Invite to Login" covers existing Persons without a User (Doctors, support contacts, legacy records).
+
 ### Permissions and caseloads
 
 - Job-title "Grant all listed actions" expands to every catalogued resource action; it is not user `:admin`.

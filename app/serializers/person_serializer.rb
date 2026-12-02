@@ -41,4 +41,9 @@ class PersonSerializer < ApplicationSerializer
   def login_enabled # rubocop:disable Naming/PredicateMethod
     person.login_enabled?
   end
+
+  type :boolean, optional: false
+  def invitation_pending # rubocop:disable Naming/PredicateMethod
+    person.invitation_pending?
+  end
 end

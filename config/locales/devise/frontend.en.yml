@@ -10,7 +10,6 @@ en:
           title: Please check your email
       login:
         password: Password
-        register: Register
         remember_me: Remember Me
         reset_password: Reset Password
         submit: Log In
@@ -19,14 +18,12 @@ en:
         new:
           submit: Send reset password instructions
           title: Forgot your password?
-      register:
-        confirm_password: Confirm Password
-        email: Email
-        errors:
-          passwords_must_match: Passwords must match
-        password: Password
-        submit: Sign Up
-        title: Sign Up
+      invitations:
+        edit:
+          title: Accept Invitation
+          password: Password
+          confirm_password: Confirm Password
+          submit: Set Password And Continue
       shared:
         email: Email
         login: Log In Instead

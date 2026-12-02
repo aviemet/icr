@@ -32,6 +32,7 @@ declare global {
       primary_color: string
       shift_title_format: string
       square_logo_url?: string
+      two_factor_required: boolean
     }
   }
 }

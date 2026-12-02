@@ -1,20 +1,20 @@
 ---
-description: Run yarn fix after every change, and yarn verify after a plan build
+description: Run yarn fix after every file change; run yarn verify once when a plan build completes
 alwaysApply: true
 ---
 
 # Finish checks
 
-## After any change
+## Every file change: `yarn fix`
 
-When a turn edits project files, run `yarn fix` before finishing. Resolve every failure it reports.
+Each turn that edits project files ends with `yarn fix`. Resolve every failure it reports.
 
-`yarn fix` runs ESLint `--fix`, RuboCop autocorrect, and `tsc --noEmit`. The change is done when lint, RuboCop, and TypeScript pass.
+`yarn fix` runs ESLint `--fix`, RuboCop autocorrect, and `tsc --noEmit`. Pair it with the targeted specs for the code you touched.
 
-## After a plan build
+## Plan build: `yarn verify`
 
-When a plan build completes, run `yarn verify` before finishing. Resolve every failure it reports.
+A plan build is one run that works through every to-do in a single `.plan.md` file. It completes when its final to-do is marked completed.
 
-`yarn verify` is the full suite: ESLint, RuboCop, TypeScript, Vitest (`yarn test:once`), and RSpec. A plan build is complete when `yarn verify` exits 0.
+Run `yarn verify` once, at that completion. It is the full suite: ESLint, RuboCop, TypeScript, Vitest (`yarn test:once`), and RSpec. Resolve every failure it reports.
 
-`yarn verify` already runs the `yarn fix` checks, so the completion command for a plan build is `yarn verify`.
+Follow-up fixes and single-bug repairs end with `yarn fix` and the targeted specs. The full suite runs at plan-build completion or when the user asks for it.

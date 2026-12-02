@@ -65,6 +65,7 @@ function buildPerson(name: string): Schema.PeoplePersisted {
 		name,
 		agency_role: "Employee",
 		login_enabled: false,
+		invitation_pending: false,
 		created_at: new Date("2026-01-01"),
 		updated_at: new Date("2026-01-01"),
 	}

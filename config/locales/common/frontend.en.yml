@@ -8,6 +8,7 @@ en:
         last_name: Last Name
         nick_name: Nickname
         dob: Date of Birth
+        login_email: Login Email
       contact:
         phones: Phone Numbers
         emails: Emails

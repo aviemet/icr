@@ -30,6 +30,7 @@ function buildClient(overrides: Partial<Schema.ClientsFormData> = {}): Schema.Cl
 		person: {
 			agency_role: "Client",
 			login_enabled: false,
+			invitation_pending: false,
 			name: "",
 			first_name: "",
 			last_name: "",
@@ -148,6 +149,7 @@ describe("ClientForm", () => {
 			person: {
 				agency_role: "Employee",
 				login_enabled: true,
+				invitation_pending: false,
 				name: "Ada Facilitator",
 				first_name: "Ada",
 				last_name: "Facilitator",

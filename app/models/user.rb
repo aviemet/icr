@@ -12,13 +12,9 @@
 #  email                  :string           not null
 #  encrypted_password     :string           not null
 #  failed_attempts        :integer          default(0), not null
-#  invitation_accepted_at :datetime
-#  invitation_created_at  :datetime
+#  force_password_reset   :boolean          default(FALSE), not null
 #  invitation_limit       :integer
-#  invitation_sent_at     :datetime
-#  invitation_token       :string
 #  invitations_count      :integer          default(0)
-#  invited_by_type        :string
 #  last_sign_in_at        :datetime
 #  last_sign_in_ip        :string
 #  locked_at              :datetime
@@ -34,15 +30,11 @@
 #  user_preferences       :jsonb
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
-#  invited_by_id          :uuid
 #
 # Indexes
 #
 #  index_users_on_confirmation_token    (confirmation_token) UNIQUE
 #  index_users_on_email                 (email) UNIQUE
-#  index_users_on_invitation_token      (invitation_token) UNIQUE
-#  index_users_on_invited_by            (invited_by_type,invited_by_id)
-#  index_users_on_invited_by_id         (invited_by_id)
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
 #  index_users_on_slug                  (slug) UNIQUE
 #  index_users_on_table_preferences     (table_preferences) USING gin
@@ -84,15 +76,30 @@ class User < ApplicationRecord
 
   # Include default devise modules. Others available are:
   #  and :omniauthable
-  devise :database_authenticatable, :registerable, :confirmable, :lockable, :timeoutable, :trackable, :recoverable, :rememberable, :validatable
+  devise :database_authenticatable, :invitable, :confirmable, :lockable, :timeoutable, :trackable, :recoverable, :rememberable, :validatable,
+    create_resource_on_invitation: true
 
   store_accessor :user_preferences, :dark_mode, :dyslexia_font
 
   has_one :person, dependent: :nullify
+  has_many :user_sessions, dependent: :destroy
+  has_many :authentication_events, dependent: :destroy
+  has_many :webauthn_credentials, dependent: :destroy
+  has_one :totp_credential, dependent: :destroy
+  has_many :two_factor_recovery_codes, dependent: :destroy
+  has_many :magic_link_tokens, dependent: :destroy
 
   validates :time_zone, inclusion: { in: TZInfo::Timezone.all_data_zone_identifiers }
   password_complexity_regex = /\A(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-.]).{8,70}\z/
-  validates :password, format: { with: password_complexity_regex }, on: [:create, :update], confirmation: true, if: :password
+  validates :password, format: { with: password_complexity_regex }, on: [:create, :update], confirmation: true, if: :password_required?
+
+  def two_factor_enrolled?
+    Auth::TwoFactor.enrolled?(self)
+  end
+
+  def must_enroll_two_factor?
+    Auth::TwoFactor.must_enroll?(self)
+  end
 
   validates :email, presence: true, uniqueness: true
   validates :email, length: { maximum: 255 }
@@ -125,13 +132,6 @@ class User < ApplicationRecord
       person.contact.present? &&
       saved_change_to_email?
 
-    email_record = person.contact.emails.find_or_initialize_by(email: email)
-    email_record.name = email_record.name.presence || "Account"
-    if email_record.new_record? && email_record.category.blank?
-      email_record.category = Category.type("Contact::Email").find_or_create_by!(name: "Other") do |category|
-        category.system = true
-      end
-    end
-    email_record.save!
+    person.contact.ensure_email!(email)
   end
 end

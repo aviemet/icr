@@ -9,6 +9,7 @@ RSpec.describe "/clients" do
         regional_center_id: create(:regional_center).id,
         person_attributes: attributes_for(:person),
       },
+      login_email: "new.client@example.com",
     }
   end
 
@@ -241,6 +242,18 @@ RSpec.describe "/clients" do
         expect(response).to redirect_to(client_url(Client.last))
       end
 
+      it "provisions a pending login invitation and stores the login email on the person contact" do
+        expect {
+          post clients_url, params: valid_attributes
+        }.to change(User, :count).by(1)
+          .and change { ActionMailer::Base.deliveries.count }.by(1)
+
+        person = Client.last.person
+        expect(person.user).to be_invitation_pending
+        expect(person.user.email).to eq("new.client@example.com")
+        expect(person.contact.emails.pluck(:email)).to eq(["new.client@example.com"])
+      end
+
       it "assigns a facilitator when manager_id is provided" do
         facilitator_title = Employee::JobTitle.find_by!(slug: "facilitator")
         facilitator = create(:employee, :employed).tap do |employee|
@@ -270,6 +283,23 @@ RSpec.describe "/clients" do
         expect(response).to redirect_to(new_client_url)
       end
 
+    end
+
+    context "without a login email" do
+      it "rolls back the client, person, and manager assignment" do
+        facilitator_title = Employee::JobTitle.find_by!(slug: "facilitator")
+        facilitator = create(:employee, :employed).tap do |employee|
+          employee.assign_job_title(facilitator_title)
+          employee.reload
+        end
+        attrs = valid_attributes.merge(manager_id: facilitator.id, login_email: "")
+
+        expect {
+          post clients_url, params: attrs
+        }.not_to(change { [Client.count, Person.count, User.count, ClientsManager.count] })
+
+        expect(response).to redirect_to(new_client_url)
+      end
     end
   end
 

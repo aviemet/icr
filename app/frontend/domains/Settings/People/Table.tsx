@@ -5,18 +5,6 @@ import { Routes } from "@/lib"
 
 import * as classes from "./PeopleTable.css"
 
-const personLink = (person: Schema.PeopleIndex) => {
-	if(person.agency_role === "Client") {
-		return Routes.client(person?.client?.slug)
-	}
-
-	if(person.agency_role === "Employee") {
-		return Routes.employee(person?.employee?.slug)
-	}
-
-	return Routes.settingsPerson(person.slug)
-}
-
 interface PersonTableProps {
 	records: Schema.PeopleIndex[]
 	model?: string
@@ -30,7 +18,7 @@ export function PersonTable({ records, model, pagination }: PersonTableProps) {
 			title: "First Name",
 			sortable: true,
 			render: (person) => (
-				<Link href={ personLink(person) }>
+				<Link href={ Routes.settingsPerson(person.slug) }>
 					<Text fw={ 500 } span>{ person.first_name }</Text>
 				</Link>
 			),
@@ -40,7 +28,7 @@ export function PersonTable({ records, model, pagination }: PersonTableProps) {
 			title: "Last Name",
 			sortable: true,
 			render: (person) => (
-				<Link href={ personLink(person) }>
+				<Link href={ Routes.settingsPerson(person.slug) }>
 					{ person.last_name }
 				</Link>
 			),
@@ -50,7 +38,7 @@ export function PersonTable({ records, model, pagination }: PersonTableProps) {
 			title: "Email",
 			sortable: true,
 			render: (person) => (
-				<Link href={ personLink(person) }>
+				<Link href={ Routes.settingsPerson(person.slug) }>
 					{ person.user?.email || "" }
 				</Link>
 			),
@@ -60,6 +48,12 @@ export function PersonTable({ records, model, pagination }: PersonTableProps) {
 			title: "Login Enabled",
 			sortable: true,
 			render: (person) => person.login_enabled ? <CheckIcon color="green" /> : null,
+		},
+		{
+			accessor: "invitation_pending",
+			title: "Invite Pending",
+			sortable: false,
+			render: (person) => person.invitation_pending ? <CheckIcon color="orange" /> : null,
 		},
 		{
 			accessor: "role",
@@ -102,7 +96,7 @@ export function PersonTable({ records, model, pagination }: PersonTableProps) {
 					height="auto"
 					emptyState={ (
 						<Text size="sm" c="dimmed">
-							No people yet. Create one to get started.
+							No people yet. Invite someone to get started.
 						</Text>
 					) }
 				/>

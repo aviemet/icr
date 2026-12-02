@@ -10,9 +10,10 @@ import { SettingsPageHeader } from "../../SettingsPageHeader"
 interface PersonIndexProps {
 	people: Schema.PeopleIndex[]
 	pagination: Schema.Pagination
+	can_invite: boolean
 }
 
-const PeopleIndex = ({ people, pagination }: PersonIndexProps) => {
+const PeopleIndex = ({ people, pagination, can_invite }: PersonIndexProps) => {
 	const { t } = useTranslation()
 
 	return (
@@ -20,13 +21,13 @@ const PeopleIndex = ({ people, pagination }: PersonIndexProps) => {
 			<SettingsPageHeader
 				title={ t("views.settings.people.title") }
 				description={ t("views.settings.people.description") }
-				actions={ (
+				actions={ can_invite && (
 					<Button
 						component={ Link }
-						href={ Routes.newSettingsPerson() }
+						href={ Routes.inviteSettingsPeople() }
 						leftSection={ <PlusIcon size={ 16 } /> }
 					>
-						{ t("views.settings.people.new") }
+						{ t("views.settings.people.invite") }
 					</Button>
 				) }
 			/>

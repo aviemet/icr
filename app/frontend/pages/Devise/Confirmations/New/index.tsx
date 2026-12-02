@@ -15,9 +15,6 @@ const ConfirmationsNew = ({ user }: IConfirmationsNew) => {
 
 	return (
 		<AuthPaperLayout bottomLinks={ [
-			<Link href={ Routes.newUserRegistration() } key="register">
-				{ t("views.devise.login.register") }
-			</Link>,
 			<Link href={ Routes.newUserSession() } key="login">
 				{ t("views.devise.shared.login") }
 			</Link>,

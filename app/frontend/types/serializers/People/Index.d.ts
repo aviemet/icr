@@ -13,6 +13,7 @@ declare global {
       dob?: Date
       employee: EmployeesPersisted
       first_name?: string
+      invitation_pending: boolean
       last_name?: string
       login_enabled: boolean
       middle_name?: string

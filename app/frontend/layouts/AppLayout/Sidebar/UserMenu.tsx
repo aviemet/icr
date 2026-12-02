@@ -40,7 +40,7 @@ export function UserMenu() {
 					</Menu.Link>
 				) }
 				<Menu.Link
-					href={ Routes.settingsUser() }
+					href={ Routes.settingsUserAppearance() }
 					leftSection={ <UserSettingsIcon /> }
 				>
 					User Settings

@@ -19,7 +19,8 @@ class Settings::PeopleController < ApplicationController
       pagination: -> { {
         count: people.count,
         **pagination_data(paginated_people)
-      } }
+      } },
+      can_invite: -> { policy(:admin_security).update? },
     }
   end
 
@@ -27,18 +28,39 @@ class Settings::PeopleController < ApplicationController
   def show
     authorize person
 
-    render inertia: "Settings/People/Show", props: {
-      person: -> { person.render(:show) }
+    linked_user = person.user
+    props = {
+      person: -> { person.render(:show) },
     }
-  end
 
-  # @route GET /settings/people/new (new_settings_person)
-  def new
-    authorize Person.new
+    if current_user.has_role?(:admin)
+      if linked_user.present?
+        props[:account_security] = -> {
+          {
+            user_id: linked_user.id,
+            email: linked_user.email,
+            invitation_pending: linked_user.invitation_pending?,
+            force_password_reset: linked_user.force_password_reset?,
+            totp_enrolled: linked_user.totp_credential&.confirmed? == true,
+            webauthn_credentials: WebauthnCredentialSerializer.many(linked_user.webauthn_credentials.order(:created_at)),
+            sessions: UserSessionSerializer.many(linked_user.user_sessions.active.order(last_seen_at: :desc)),
+            authentication_events: AuthenticationEventSerializer.many(
+              linked_user.authentication_events.order(created_at: :desc).limit(50),
+            ),
+          }
+        }
+      else
+        props[:login_invite] = -> {
+          {
+            prefill_email: person.contact&.primary_email&.email,
+            needs_account_type: person.employee.blank? && person.client.blank? && person.doctor.blank?,
+            account_types: People::Invite::ACCOUNT_TYPES,
+          }
+        }
+      end
+    end
 
-    render inertia: "Settings/People/New", props: {
-      person: Person.new.render(:form_data)
-    }
+    render inertia: "Settings/People/Show", props: props
   end
 
   # @route GET /settings/people/:slug/edit (edit_settings_person)
@@ -50,24 +72,14 @@ class Settings::PeopleController < ApplicationController
     }
   end
 
-  # @route POST /settings/people (settings_people)
-  def create
-    authorize Person.new
-    if person.save
-      redirect_to person, notice: t("templates.controllers.notices.created", model: "Person")
-    else
-      redirect_to new_person_path, inertia: { errors: person.errors }
-    end
-  end
-
   # @route PATCH /settings/people/:slug (settings_person)
   # @route PUT /settings/people/:slug (settings_person)
   def update
     authorize person
     if person.update(person_params)
-      redirect_to person, notice: t("templates.controllers.notices.updated", model: "Person")
+      redirect_to settings_person_path(person), notice: t("templates.controllers.notices.updated", model: "Person")
     else
-      redirect_to edit_person_path, inertia: { errors: person.errors }
+      redirect_to edit_settings_person_path(person), inertia: { errors: person.errors }
     end
   end
 
@@ -75,6 +87,6 @@ class Settings::PeopleController < ApplicationController
   def destroy
     authorize person
     person.destroy!
-    redirect_to people_url, notice: t("templates.controllers.notices.destroyed", model: "Person")
+    redirect_to settings_people_path, notice: t("templates.controllers.notices.destroyed", model: "Person")
   end
 end

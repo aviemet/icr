@@ -1,0 +1,114 @@
+---
+en:
+  authentication:
+    session_revoked: Your session is no longer valid. Please sign in again.
+    session_revoked_one: Session revoked.
+    sessions_revoked: Sessions revoked.
+    password_changed: Password updated.
+    security_settings_updated: Security settings updated.
+    two_factor_enrollment_required: Enroll a second factor to continue.
+    two_factor_invalid: That verification code is invalid.
+    two_factor_required_first: Enroll a second factor before generating recovery codes.
+    totp_enrolled: Authenticator app enrolled.
+    totp_removed: Authenticator app removed.
+    webauthn_enrolled: Credential saved.
+    webauthn_removed: Credential removed.
+    webauthn_expired: Passkey challenge expired. Try again.
+    webauthn_invalid: Passkey could not be verified.
+    magic_link_sent: If that email is on file, a sign-in link is on its way.
+    magic_link_invalid: That sign-in link is invalid or expired.
+    magic_link_subject: Your sign-in link
+    login_expired: Sign-in challenge expired. Start again.
+    admin_password_set: Password set for user.
+    force_password_reset_updated: Force password reset updated.
+    admin_two_factor_cleared: Two-factor credentials cleared.
+    person_has_no_user: This person has no login account.
+    invitation_sent: Invitation sent.
+    invitation_resent: Invitation resent.
+  views:
+    authentication:
+      sessions:
+        title: Sessions
+        description: Devices signed in to your account.
+        current: This device
+        revoke: Revoke
+        revoke_others: Revoke Other Sessions
+        revoke_all: Revoke All Sessions
+        empty: No active sessions.
+        last_seen: Last seen
+      events:
+        title: Account Activity
+        description: Recent sign-in and security events for your account.
+        empty: No activity yet.
+      password:
+        title: Password
+        description: Change the password for your account.
+        new: New Password
+        confirm: Confirm New Password
+        submit: Update Password
+      force_password:
+        title: Choose a New Password
+        description: An administrator required you to set a new password before continuing.
+        submit: Save Password
+      totp:
+        title: Authenticator App
+        description: Get a 6-digit code from an app on your phone, like Google Authenticator or 1Password.
+        enroll: Set Up Authenticator
+        enrolling: Preparing authenticator setup...
+        enroll_failed: Could not start authenticator setup. Try again.
+        confirm: Confirm Code
+        secret_label: Authenticator Secret
+        secret_hint: Can't scan the QR code? Enter this secret manually, or click to copy it.
+        secret_copy_hint: Copy authenticator secret
+        secret_copied: Copied
+        remove: Remove Authenticator
+        enrolled: Authenticator enrolled
+      passkeys:
+        title: Passkeys
+        description: Sign in with Face ID, Touch ID, or Windows Hello instead of typing your password.
+        add: Add Passkey
+        empty: No passkeys yet. Add one to sign in faster on this device.
+        credential_hint: Signs you in without a password
+        remove: Remove
+      security_keys:
+        title: Security Key
+        description: A physical USB or NFC key you tap after entering your password. This is an extra check, not a password replacement.
+        add: Add Security Key
+        empty: No security keys added.
+        credential_hint: Used as a second step after your password
+        remove: Remove
+      recovery:
+        title: Recovery Codes
+        description: Backup one-time codes if you lose your authenticator app or security key.
+        remaining: "%{count} unused codes"
+        regenerate: Regenerate Codes
+      security_settings:
+        title: Site Security
+        description: Company-wide authentication requirements.
+        authentication_title: Authentication
+        authentication_description: Company-wide authentication requirements.
+        two_factor_required: Require two-factor authentication for all users
+        audit_title: Audit
+        audit_description: Recent sign-in and security events across the company.
+        recent_events: Recent authentication events
+      people_security:
+        title: Account Security
+        description: Manage login security for this person.
+        set_password: Set Password
+        force_reset: Require password reset on next login
+        clear_2fa: Clear Two-Factor Credentials
+        revoke_all_sessions: Revoke All Sessions
+    devise:
+      login:
+        passkey: Sign in with a passkey
+        two_factor_title: Two-Factor Verification
+        otp: Authenticator Code
+        recovery_code: Recovery Code
+        verify: Verify
+        use_password: Use Password Instead
+      passwords:
+        edit:
+          title: Choose a New Password
+          submit: Save Password
+          password: New Password
+          confirm_password: Confirm Password

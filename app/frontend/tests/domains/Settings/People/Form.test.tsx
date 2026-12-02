@@ -25,6 +25,7 @@ function buildPerson(overrides: Partial<Schema.PeopleFormData> = {}): Schema.Peo
 		name: "Ada Lovelace",
 		agency_role: "Employee",
 		login_enabled: true,
+		invitation_pending: false,
 		...overrides,
 	}
 }

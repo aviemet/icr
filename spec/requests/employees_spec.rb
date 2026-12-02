@@ -7,7 +7,8 @@ RSpec.describe "/employees" do
       employee: {
         **attributes_for(:employee),
         person_attributes: attributes_for(:person)
-      }
+      },
+      login_email: "new.hire@example.com",
     }
   end
 
@@ -435,6 +436,18 @@ RSpec.describe "/employees" do
         expect(response).to redirect_to(employee_url(Employee.last))
       end
 
+      it "provisions a pending login invitation and stores the login email on the person contact" do
+        expect {
+          post employees_url, params: valid_attributes
+        }.to change(User, :count).by(1)
+          .and change { ActionMailer::Base.deliveries.count }.by(1)
+
+        person = Employee.last.person
+        expect(person.user).to be_invitation_pending
+        expect(person.user.email).to eq("new.hire@example.com")
+        expect(person.contact.emails.pluck(:email)).to eq(["new.hire@example.com"])
+      end
+
       it "creates an applicant without a start date" do
         attrs = valid_attributes
         attrs[:employee][:status] = "applicant"
@@ -494,6 +507,19 @@ RSpec.describe "/employees" do
 
       it "redirects back to the new employee page" do
         post employees_url, params: invalid_attributes
+        expect(response).to redirect_to(new_employee_url)
+      end
+    end
+
+    context "without a login email" do
+      it "rolls back the employee and person" do
+        attrs = valid_attributes
+        attrs[:login_email] = ""
+
+        expect {
+          post employees_url, params: attrs
+        }.not_to(change { [Employee.count, Person.count, User.count] })
+
         expect(response).to redirect_to(new_employee_url)
       end
     end

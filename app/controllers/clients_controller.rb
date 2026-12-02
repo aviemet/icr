@@ -130,17 +130,11 @@ class ClientsController < ApplicationController
     client.assign_attributes(client_params)
     manager_id = params[:manager_id].presence
 
-    saved = false
-    ActiveRecord::Base.transaction do
-      saved = client.save
-      raise ActiveRecord::Rollback unless saved
-
-      if manager_id
-        ClientsManager.create!(client: client, manager_id: manager_id)
-      end
+    created = People::CreateWithLogin.call(record: client, login_email: params[:login_email], invited_by: current_user) do
+      ClientsManager.create!(client: client, manager_id: manager_id) if manager_id
     end
 
-    if saved
+    if created
       redirect_to client_path(client), notice: t("templates.controllers.notices.created", model: "Client")
     else
       redirect_to new_client_path, inertia: { errors: client.errors }

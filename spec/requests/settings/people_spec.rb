@@ -24,12 +24,12 @@ RSpec.describe "Settings::People", type: :request do
     end
   end
 
-  describe "GET /new" do
+  describe "GET /invite" do
     it "renders a successful response" do
-      get new_settings_person_url
+      get invite_settings_people_url
 
       expect(response).to be_successful
-      expect_inertia.to render_component "Settings/People/New"
+      expect_inertia.to render_component "Settings/People/Invite"
     end
   end
 

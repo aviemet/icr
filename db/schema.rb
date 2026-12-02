@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -80,6 +80,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
     t.uuid "contact_id"
     t.index ["category_id"], name: "index_addresses_on_category_id"
     t.index ["contact_id"], name: "index_addresses_on_contact_id"
+  end
+
+  create_table "authentication_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "user_session_id"
+    t.string "event", null: false
+    t.string "ip"
+    t.string "user_agent"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event"], name: "index_authentication_events_on_event"
+    t.index ["user_id", "created_at"], name: "index_authentication_events_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_authentication_events_on_user_id"
+    t.index ["user_session_id"], name: "index_authentication_events_on_user_session_id"
   end
 
   create_table "calendar_customizations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -423,6 +438,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["slug"], name: "index_departments_on_slug", unique: true
+  end
+
+  create_table "devise_invitations", force: :cascade do |t|
+    t.string "invitation_token"
+    t.datetime "invitation_created_at"
+    t.datetime "invitation_sent_at"
+    t.datetime "invitation_accepted_at"
+    t.datetime "superseded_at"
+    t.string "superseded_reason"
+    t.datetime "revoked_at"
+    t.datetime "resource_created_at"
+    t.json "invite_key", default: {}, null: false
+    t.string "invite_key_digest", null: false
+    t.string "invitable_type"
+    t.uuid "invitable_id"
+    t.string "invited_by_type"
+    t.uuid "invited_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invitable_type", "invitable_id"], name: "index_devise_invitations_on_invitable"
+    t.index ["invitable_type", "invite_key_digest"], name: "index_devise_invitations_on_type_and_invite_key"
+    t.index ["invitation_token"], name: "index_devise_invitations_on_invitation_token", unique: true
+    t.index ["invited_by_type", "invited_by_id"], name: "index_devise_invitations_on_invited_by"
   end
 
   create_table "doctors", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -867,6 +905,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
     t.index ["role_id"], name: "index_job_titles_roles_on_role_id"
   end
 
+  create_table "magic_link_tokens", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "token_digest", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "consumed_at"
+    t.string "ip"
+    t.string "user_agent"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token_digest"], name: "index_magic_link_tokens_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_magic_link_tokens_on_user_id"
+  end
+
   create_table "medications", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
     t.string "generic_name"
@@ -1201,6 +1252,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
     t.index ["pay_period_id"], name: "index_timesheets_on_pay_period_id"
   end
 
+  create_table "totp_credentials", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.text "secret_ciphertext", null: false
+    t.datetime "confirmed_at"
+    t.datetime "last_used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_totp_credentials_on_user_id", unique: true
+  end
+
   create_table "trainings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name"
     t.text "description"
@@ -1208,6 +1269,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
     t.integer "status", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "two_factor_recovery_codes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "code_digest", null: false
+    t.datetime "consumed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "consumed_at"], name: "index_two_factor_recovery_codes_on_user_id_and_consumed_at"
+    t.index ["user_id"], name: "index_two_factor_recovery_codes_on_user_id"
+  end
+
+  create_table "user_sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "token_digest", null: false
+    t.string "ip"
+    t.string "user_agent"
+    t.string "device_label"
+    t.datetime "last_seen_at", null: false
+    t.datetime "revoked_at"
+    t.string "revoked_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token_digest"], name: "index_user_sessions_on_token_digest", unique: true
+    t.index ["user_id", "revoked_at"], name: "index_user_sessions_on_user_id_and_revoked_at"
+    t.index ["user_id"], name: "index_user_sessions_on_user_id"
   end
 
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1230,24 +1317,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
     t.datetime "locked_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "invitation_token"
-    t.datetime "invitation_created_at"
-    t.datetime "invitation_sent_at"
-    t.datetime "invitation_accepted_at"
     t.integer "invitation_limit"
-    t.string "invited_by_type"
-    t.uuid "invited_by_id"
     t.integer "invitations_count", default: 0
     t.boolean "active", default: true, null: false
     t.string "time_zone", default: "America/Los_Angeles"
     t.jsonb "table_preferences", default: {}
     t.jsonb "user_preferences", default: {}
     t.string "slug", null: false
+    t.boolean "force_password_reset", default: false, null: false
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
-    t.index ["invitation_token"], name: "index_users_on_invitation_token", unique: true
-    t.index ["invited_by_id"], name: "index_users_on_invited_by_id"
-    t.index ["invited_by_type", "invited_by_id"], name: "index_users_on_invited_by"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["slug"], name: "index_users_on_slug", unique: true
     t.index ["table_preferences"], name: "index_users_on_table_preferences", using: :gin
@@ -1285,6 +1364,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
     t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
 
+  create_table "webauthn_credentials", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "external_id", null: false
+    t.text "public_key", null: false
+    t.bigint "sign_count", default: 0, null: false
+    t.string "nickname", null: false
+    t.string "authenticator_type", null: false
+    t.string "usage", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["external_id"], name: "index_webauthn_credentials_on_external_id", unique: true
+    t.index ["user_id", "usage"], name: "index_webauthn_credentials_on_user_id_and_usage"
+    t.index ["user_id"], name: "index_webauthn_credentials_on_user_id"
+  end
+
   create_table "websites", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name"
     t.string "url", null: false
@@ -1300,6 +1394,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "addresses", "categories"
   add_foreign_key "addresses", "contacts"
+  add_foreign_key "authentication_events", "user_sessions"
+  add_foreign_key "authentication_events", "users"
   add_foreign_key "calendar_event_exceptions", "calendar_events"
   add_foreign_key "calendar_events", "calendar_events", column: "parent_id"
   add_foreign_key "calendar_events", "categories"
@@ -1380,6 +1476,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
   add_foreign_key "interview_participants", "people"
   add_foreign_key "interviews", "employees"
   add_foreign_key "job_titles", "departments"
+  add_foreign_key "magic_link_tokens", "users"
   add_foreign_key "pay_rates", "employees"
   add_foreign_key "payroll_adjustments", "employees"
   add_foreign_key "payroll_adjustments", "pay_periods"
@@ -1413,7 +1510,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_090000) do
   add_foreign_key "time_off_requests", "shifts"
   add_foreign_key "timesheets", "employees"
   add_foreign_key "timesheets", "pay_periods"
+  add_foreign_key "totp_credentials", "users"
+  add_foreign_key "two_factor_recovery_codes", "users"
+  add_foreign_key "user_sessions", "users"
   add_foreign_key "vendors", "categories"
+  add_foreign_key "webauthn_credentials", "users"
   add_foreign_key "websites", "categories"
   add_foreign_key "websites", "contacts"
 end

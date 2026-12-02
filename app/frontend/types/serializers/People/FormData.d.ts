@@ -9,6 +9,7 @@ declare global {
       agency_role: string
       dob?: Date
       first_name?: string
+      invitation_pending: boolean
       last_name?: string
       login_enabled: boolean
       middle_name?: string

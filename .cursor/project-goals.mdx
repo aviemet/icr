@@ -4,16 +4,24 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 
 ### Phase 1: Core Authentication and Authorization
 - [x] User authentication system
-  - [ ] Passkeys
-  - [ ] Global session invalidation
-  - [ ] Session logs with IPs and timestamps
+  - [x] Passkeys (preferred sign-in with password fallback)
+  - [x] Global session invalidation (per-device and revoke-all)
+  - [x] Session logs with IPs and timestamps (self + site admin)
+  - [x] TOTP authenticators and WebAuthn security keys (2FA)
+  - [x] Recovery codes
+  - [x] Magic link sign-in (last resort)
+  - [x] Site-wide require-2FA setting
+  - [x] Admin set password / force password reset on next login
+  - [x] Invite-only onboarding (closed public register; Employee and Client create send login invitations; Settings > People invites for Administrators)
 - [x] Role-based authorization using Pundit and Rolify
   - [x] Define core roles (admin, manager, facilitator, employee)
   - [x] Job title permission matrix (Rolify resource roles)
   - [x] Implement authorization policies
   - [x] UI visibility controls based on user permissions
-- [ ] Basic user profile management
+- [x] Basic user profile management
   - [x] User settings page
+  - [x] Password change (self-serve) and reset edit UI
+
 
 ### Phase 2: Document Management System
 - [ ] Set up secure file storage system

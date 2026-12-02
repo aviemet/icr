@@ -136,3 +136,7 @@ end
 gem "flipper", "~> 1.4"
 gem "flipper-active_record", "~> 1.4"
 gem "flipper-ui", "~> 1.4"
+
+gem "webauthn", "~> 3.5"
+gem "rotp", "~> 6.4"
+gem "rqrcode", "~> 3.2"

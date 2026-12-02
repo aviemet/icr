@@ -9,7 +9,7 @@ import {
 	CalendarIcon,
 	ClockIcon,
 	NotificationIcon,
-	PeopleIcon,
+	SecurityIcon,
 	UserSettingsIcon,
 } from "@/components/Icons"
 import { pageChrome } from "@/components/PageChrome"
@@ -76,7 +76,6 @@ function buildSettingsLinks(complianceFormsEnabled: boolean): SettingsNavLinkIte
 			matchPrefixes: companyMatchPrefixes,
 			children: companyChildren,
 		},
-		{ label: "People", href: Routes.settingsPeople(), icon: <PeopleIcon /> },
 		{
 			label: "Payroll",
 			href: Routes.settingsPayrollSchedule(),
@@ -89,13 +88,30 @@ function buildSettingsLinks(complianceFormsEnabled: boolean): SettingsNavLinkIte
 			],
 		},
 		{ label: "Notifications", href: Routes.settingsNotifications(), icon: <NotificationIcon /> },
+		{
+			label: "Security",
+			href: Routes.settingsSecurityAuthentication(),
+			icon: <SecurityIcon />,
+			matchPrefixes: ["/settings/security", "/settings/people"],
+			children: [
+				{ label: "Authentication", href: Routes.settingsSecurityAuthentication() },
+				{ label: "People", href: Routes.settingsPeople() },
+				{ label: "Audit", href: Routes.settingsSecurityAudit() },
+			],
+		},
 	]
 }
 
-const userSettingsLink = {
+const userSettingsLink: SettingsNavLinkItem = {
 	label: "User Settings",
-	href: Routes.settingsUser(),
+	href: Routes.settingsUserAppearance(),
 	icon: <UserSettingsIcon />,
+	matchPrefixes: ["/settings/user"],
+	children: [
+		{ label: "Appearance", href: Routes.settingsUserAppearance() },
+		{ label: "Security", href: Routes.settingsUserSecurity() },
+		{ label: "Sessions", href: Routes.settingsUserSessions() },
+	],
 }
 
 function matchesPrefix(prefix: string, path: string) {
@@ -133,8 +149,8 @@ export function SettingsLayout({ children }: SettingsLayoutProps) {
 	const [controlsRefs, setControlsRefs] = useState<Record<string, HTMLAnchorElement | null>>({})
 	const [userControlRef, setUserControlRef] = useState<HTMLAnchorElement | null>(null)
 	const active = links.findIndex(link => isParentActive(link, pathname))
-	const userActive = matchesPrefix(userSettingsLink.href, pathname)
-	const activeLink = userActive ? undefined : links[active]
+	const userActive = isParentActive(userSettingsLink, pathname)
+	const activeLink = userActive ? userSettingsLink : links[active]
 	const subLinks = activeLink?.children
 	const activeSubIndex = subLinks ? activeChildIndex(subLinks, pathname) : -1
 	const indicatorTarget = userActive ? userControlRef : controlsRefs[active]

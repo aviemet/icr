@@ -40,9 +40,7 @@ export function PersonForm({ method = "post", to, person, ...props }: PersonForm
 				</Grid.Col>
 				<Grid.Col span={ 12 }>
 					<Submit>
-						{ person.id
-							? t("views.settings.people.update")
-							: t("views.settings.people.create") }
+						{ t("views.settings.people.update") }
 					</Submit>
 				</Grid.Col>
 			</Grid>
