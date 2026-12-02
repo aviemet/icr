@@ -8,7 +8,7 @@ declare global {
       agency_role: string
       contact: ContactsPersisted
       created_at: Date
-      dob?: Date
+      dob?: string
       first_name?: string
       invitation_pending: boolean
       last_name?: string

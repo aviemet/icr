@@ -9,7 +9,7 @@ require "rails_helper"
 #  discharged_at      :datetime
 #  hospital_name      :string           not null
 #  notes              :text
-#  reason             :string
+#  reason             :text
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #  client_id          :uuid             not null

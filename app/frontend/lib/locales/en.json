@@ -268,6 +268,9 @@
         "unlocked": "Your account has been unlocked successfully. Please sign in to continue."
       }
     },
+    "documents": {
+      "invalid": "The document could not be saved."
+    },
     "ends_at": "Ends At",
     "flash": {
       "actions": {
@@ -686,6 +689,9 @@
           "title": "Security Key"
         },
         "security_settings": {
+          "access_description": "Views of client clinical records and document downloads.",
+          "access_empty": "No sensitive access events yet.",
+          "access_title": "Sensitive Access",
           "audit_description": "Recent sign-in and security events across the company.",
           "audit_title": "Audit",
           "authentication_description": "Company-wide authentication requirements.",
@@ -1543,6 +1549,17 @@
           },
           "title": "Doctor"
         }
+      },
+      "documents": {
+        "add_version": "Add Version",
+        "category": "Category",
+        "download": "Download",
+        "empty_files": "No documents uploaded.",
+        "files": "Files",
+        "hint_document": "PDF, Word, PNG, or JPEG",
+        "upload_document": "Upload Document",
+        "version_label": "Version %{version}",
+        "versions": "Versions"
       },
       "employees": {
         "edit": {

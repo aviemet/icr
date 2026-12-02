@@ -127,7 +127,37 @@ app/
 
 **One loaded set for one page.** Index and show screens that share domain numbers use the same population rules. Sibling id-keyed maps (employees, hours, timesheets) are meant to describe the same people.
 
-**Audit.** Paper Trail `versions` is the audit store. Behavioral timestamps (`approved_at`, `finalized_at`) stay on the model; actor history lives on versions.
+**Audit.** Paper Trail `versions` is the audit store. Behavioral timestamps (`approved_at`, `finalized_at`) stay on the model; actor history lives on versions. Sensitive reads (client clinical show, document download) are recorded in `sensitive_access_events`.
+
+---
+
+## Documents and PHI
+
+Files stay on Active Storage **Disk**. There is no Amazon, S3, or other hosted object store. Set `ACTIVE_STORAGE_ROOT` to a directory outside `public/` (production defaults to `storage/` under the app root when the variable is unset). The process user needs read/write on that directory.
+
+PHI document bytes are encrypted by Lockbox on `DocumentVersion` before they hit disk. Downloads go through an authenticated controller that authorizes the parent record, writes a sensitive access event, and streams the decrypted file. Serializers expose that download path. They do not expose Active Storage blob URLs for those files.
+
+Portrait, gallery images, resumes, and cover letters stay ordinary Disk attachments.
+
+High-sensitivity columns (Medi-Cal and UCI numbers, clinical notes, diagnoses, allergies, life details, hospital visit narrative, incident description and location, identification number and notes, date of birth) use Rails Active Record Encryption. UCI number and identification number are deterministic so exact equality lookup still works. Partial and full-text search does not run on encrypted columns. UCI filtering on the client index is an exact match.
+
+Keys come from the environment or from Rails credentials (`active_record_encryption.primary_key`, `deterministic_key`, `key_derivation_salt`, and `lockbox.master_key`). The app does not ship fallback keys.
+
+Development reads gitignored `.env.development` (start from `.env.example`). Generate a set with `bin/rails db:encryption:init` and `Lockbox.generate_key`, then keep that file off the host that stores real PHI. Test boots mint process-local keys when none are set. Production requires the environment or credentials before it will boot:
+
+- `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY`
+- `ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY`
+- `ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT`
+- `LOCKBOX_MASTER_KEY` (64 hex characters)
+
+Rotation keeps the previous key available while old ciphertext is still read:
+
+- `ACTIVE_RECORD_ENCRYPTION_PREVIOUS_PRIMARY_KEY`
+- `ACTIVE_RECORD_ENCRYPTION_PREVIOUS_DETERMINISTIC_KEY`
+- `ACTIVE_RECORD_ENCRYPTION_PREVIOUS_KEY_DERIVATION_SALT`
+- `LOCKBOX_PREVIOUS_MASTER_KEY` (or `lockbox.previous_master_key` in credentials)
+
+Host requirements for later SOC2 evidence, outside the app: encrypt the OS and Postgres volumes, and connect to Postgres over TLS. Put `sslmode=require` (or `verify-full`) on the production `DATABASE_URL`.
 
 ---
 
@@ -139,7 +169,7 @@ app/
 | Employee and client management | In place |
 | Calendar and scheduling | In place (recurring UI still expanding) |
 | Payroll / timesheet workflow | Active build |
-| Documents | Active Storage in use; deeper versioning planned |
+| Documents | Versioned documents on encrypted self-hosted Disk |
 | IHSS hours engine | In place (co-employer OT + shift/period assignment) |
 
 The app is already the place where staff live day to day. Payroll and hours depth are the current edge of the roadmap.

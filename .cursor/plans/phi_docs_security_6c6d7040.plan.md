@@ -4,22 +4,22 @@ overview: Rewrite Phase 2 in the roadmap for a real Document Management System p
 todos:
   - id: roadmap-phase2
     content: Rewrite Phase 2 in project-goals.mdx for DMS + PHI security; update checkboxes as work ships
-    status: pending
+    status: completed
   - id: secure-storage
     content: Encrypted Disk attachments via Lockbox; authorized streamed downloads only (no Amazon/S3)
-    status: pending
+    status: completed
   - id: document-domain
     content: Document + DocumentVersion models, categories, policies, migrate existing blobs, Identification wiring, UI
-    status: pending
+    status: completed
   - id: phi-encryption
     content: Active Record Encryption keys, encrypt PHI columns, search/query adjustments, data migration, specs
-    status: pending
+    status: completed
   - id: access-audit
     content: SensitiveAccessEvent for client PHI views and document downloads + admin listing
-    status: pending
+    status: completed
   - id: verify
     content: Holistic lockstep specs, README/ops notes, yarn verify, final checkbox sync
-    status: pending
+    status: completed
 isProject: false
 ---
 

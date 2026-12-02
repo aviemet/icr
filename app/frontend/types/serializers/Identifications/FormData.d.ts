@@ -6,7 +6,7 @@ declare global {
     interface IdentificationsFormData {
       id?: string
       expires_at?: Date
-      extra_fields?: Record<string, string>
+      extra_fields?: string
       id_type: "drivers_license" | "passport" | "state_id" | "military_id" | "employee_id" | "other"
       identificationable_id: string
       identificationable_type: string

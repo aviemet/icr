@@ -19,7 +19,7 @@ class Clients::ShowSerializer < Clients::PersistedSerializer
   has_many :incident_reports, serializer: IncidentReports::PersistedSerializer
   has_many :clients_trainings, serializer: ClientsTrainings::ShowRowSerializer
   has_many :compliance_form_submissions, serializer: Compliance::FormSubmissions::PersistedSerializer
-  has_many :documents, serializer: Attachments::FileSerializer
+  has_many :documents, serializer: DocumentSerializer
   has_many :images, serializer: Attachments::FileSerializer
 
   type :string, optional: true

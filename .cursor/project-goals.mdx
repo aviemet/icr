@@ -23,13 +23,17 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
   - [x] Password change (self-serve) and reset edit UI
 
 
-### Phase 2: Document Management System
-- [ ] Set up secure file storage system
-- [ ] Document upload and management
-  - [ ] Define document categories and types
-  - [ ] Version control for documents
-  - [ ] Document access controls
-- [ ] Document association with records (users, clients, etc.)
+### Phase 2: Documents and PHI Security
+- [x] Precursor: Client and Employee file attach, list, and delete on local Disk
+- [x] Secure file storage (self-hosted Disk, application-level file encryption, authorized streamed downloads)
+- [x] Document upload and management
+  - [x] Categories
+  - [x] Version history
+  - [x] Document access control (parent show to read, parent update to mutate)
+- [x] Associations (Client, Employee, Identification) and migration of existing blobs
+- [x] PHI column encryption with key rotation readiness
+- [x] Sensitive access audit (client clinical show and document download)
+- [x] Production volume encryption and database TLS requirements documented
 
 ### Phase 3: Employee Management
 - [x] Employee onboarding workflow

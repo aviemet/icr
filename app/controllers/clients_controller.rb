@@ -9,7 +9,7 @@ class ClientsController < ApplicationController
   filterable_fields :number, :active_at,
     first_name: { column: "people.first_name" },
     last_name: { column: "people.last_name" },
-    uci_number: { column: :uci_number }
+    uci_number: { column: :uci_number, type: :exact }
 
   strong_params :client, permit: [
     :person_id, :active_at, :inactive_at, :number, :color,
@@ -61,6 +61,13 @@ class ClientsController < ApplicationController
     authorize client
 
     client_for_show = Client.includes_show.find(client.id)
+    SensitiveAccessEvent.record!(
+      user: current_user,
+      action: "client_show",
+      record: client,
+      request: request,
+      metadata: { "surface" => "show" },
+    )
 
     render inertia: "Clients/Show", props: {
       client: -> { client_for_show.render(:show) },
@@ -73,6 +80,7 @@ class ClientsController < ApplicationController
       },
       regional_center_options: -> { regional_center_options },
       facilitator_options: -> { facilitator_options },
+      document_categories: -> { Category.type("Document").order(:name).render(:options) },
     }
   end
 

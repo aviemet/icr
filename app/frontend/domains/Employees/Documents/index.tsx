@@ -1,9 +1,9 @@
 import { router } from "@inertiajs/react"
 import { useTranslation } from "react-i18next"
 
-import { Group, Image, Link, Stack, Text, Title } from "@/components"
+import { Group, Image, Stack, Text, Title } from "@/components"
 import { DeleteButton } from "@/components/Button"
-import { CollectionAddModal, CollectionPanel, DropzoneField, RecordRow } from "@/features"
+import { CollectionAddModal, DocumentLibrary, DropzoneField } from "@/features"
 import { Routes } from "@/lib"
 import { useRecordCanUpdate } from "@/lib/hooks"
 
@@ -16,19 +16,7 @@ interface EmployeeDocumentsProps {
 export function EmployeeDocuments({ employee }: EmployeeDocumentsProps) {
 	const { t } = useTranslation()
 	const canUpdate = useRecordCanUpdate()
-	const documents = employee.documents
 	const images = employee.images
-
-	const uploadDocument = (fileList: FileList | null) => {
-		const file = fileList?.[0]
-		if(!file) return
-
-		router.post(Routes.employeeDocuments(employee.slug), {
-			document: file,
-		}, {
-			forceFormData: true,
-		})
-	}
 
 	const uploadImage = (fileList: FileList | null) => {
 		const file = fileList?.[0]
@@ -43,39 +31,13 @@ export function EmployeeDocuments({ employee }: EmployeeDocumentsProps) {
 
 	return (
 		<Stack gap="lg">
-			<CollectionPanel
-				title={ t("views.employees.show.documents.files") }
-				count={ documents.length }
-				emptyLabel={ t("views.employees.show.documents.empty_files") }
-				actions={ (
-					<CollectionAddModal
-						canUpdate={ canUpdate }
-						label={ t("views.employees.show.documents.upload_document") }
-					>
-						<DropzoneField
-							label={ t("views.employees.show.documents.upload_document") }
-							hint={ t("views.employees.show.documents.hint_document") }
-							accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-							onSelect={ uploadDocument }
-						/>
-					</CollectionAddModal>
-				) }
-			>
-				{ documents.map(document => (
-					<RecordRow
-						key={ document.id }
-						title={ <Link href={ document.url } target="_blank">{ document.filename }</Link> }
-						actions={ canUpdate
-							? (
-								<DeleteButton
-									href={ Routes.employeeDocument(employee.slug, document.id) }
-									label={ document.filename }
-								/>
-							)
-							: undefined }
-					/>
-				)) }
-			</CollectionPanel>
+			<DocumentLibrary
+				documents={ employee.documents }
+				canUpdate={ canUpdate }
+				createUrl={ Routes.employeeDocuments(employee.slug) }
+				destroyUrl={ id => Routes.employeeDocument(employee.slug, id) }
+				versionUrl={ id => Routes.versionsEmployeeDocument(employee.slug, id) }
+			/>
 
 			<Stack gap="sm">
 				<Group justify="space-between" align="center" gap="sm" wrap="wrap">

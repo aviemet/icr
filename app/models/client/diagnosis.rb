@@ -4,9 +4,9 @@
 #
 #  id           :uuid             not null, primary key
 #  active       :boolean          default(TRUE), not null
-#  code         :string
+#  code         :text
 #  diagnosed_on :date
-#  name         :string           not null
+#  name         :text             not null
 #  notes        :text
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
@@ -25,6 +25,10 @@
 #
 class Client::Diagnosis < ApplicationRecord
   self.table_name = "client_diagnoses"
+
+  encrypts :name
+  encrypts :code
+  encrypts :notes
 
   belongs_to :client
   belongs_to :doctor, optional: true

@@ -34,3 +34,5 @@ export {
 	DefinitionList,
 	DefinitionItem,
 } from "./RecordShow"
+export { DocumentLibrary } from "./Documents/DocumentLibrary"
+export type { DocumentLibraryRecord } from "./Documents/DocumentLibrary"

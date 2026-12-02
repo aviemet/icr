@@ -262,7 +262,6 @@ class Employee < ApplicationRecord
       :pay_rates,
       :credentials,
       :clearances,
-      :identifications,
       :managed_clients,
       :attended_clients,
       clients_managers: { client: { person: :contact } },
@@ -275,6 +274,8 @@ class Employee < ApplicationRecord
       offers: :job_title,
       desired_job_title: [],
       person: { contact: { addresses: :category, emails: :category, phones: :category } },
+      identifications: { documents: [:category, { document_versions: { file_attachment: :blob } }] },
+      documents: [:category, { document_versions: { file_attachment: :blob } }],
     )
   }
 

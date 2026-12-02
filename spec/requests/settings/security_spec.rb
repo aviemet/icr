@@ -40,6 +40,24 @@ RSpec.describe "Settings security", type: :request do
       expect(inertia.props[:settings]).to include(:company_name)
     end
 
+    it "lists sensitive access events on the audit page" do
+      client = create(:client, uci_number: "UCI-AUDIT-SECRET")
+      SensitiveAccessEvent.record!(
+        user: @admin,
+        action: "client_show",
+        record: client,
+        request: instance_double(ActionDispatch::Request, remote_ip: "10.0.0.8", user_agent: "RSpec"),
+        metadata: { "surface" => "show" },
+      )
+
+      get settings_security_audit_path
+
+      listed = inertia.props[:sensitive_access_events]
+      expect(listed.pluck(:action)).to include("client_show")
+      expect(listed.find { |event| event[:record_id] == client.id }[:metadata]).to eq("surface" => "show")
+      expect(listed.to_json).not_to include("UCI-AUDIT-SECRET")
+    end
+
     it "allows enabling site-wide two-factor" do
       patch settings_security_authentication_path, params: { two_factor_required: true }
 

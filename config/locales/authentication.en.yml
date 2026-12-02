@@ -91,6 +91,9 @@ en:
         audit_title: Audit
         audit_description: Recent sign-in and security events across the company.
         recent_events: Recent authentication events
+        access_title: Sensitive Access
+        access_description: Views of client clinical records and document downloads.
+        access_empty: No sensitive access events yet.
       people_security:
         title: Account Security
         description: Manage login security for this person.

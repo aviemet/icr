@@ -5,7 +5,7 @@ import { DeleteButton } from "@/components/Button"
 import { Form, Submit } from "@/components/Form"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { DateInput, Select, TextInput, Textarea } from "@/components/Inputs"
-import { CollectionAddModal, CollectionPanel, RecordRow } from "@/features"
+import { CollectionAddModal, CollectionPanel, DocumentLibrary, RecordRow } from "@/features"
 import { Routes } from "@/lib"
 import { useRecordCanUpdate } from "@/lib/hooks"
 
@@ -89,22 +89,31 @@ export function EmployeeCredentials({ employee }: EmployeeCredentialsProps) {
 				) }
 			>
 				{ employee.identifications.map(identification => (
-					<RecordRow
-						key={ identification.id }
-						tone={ expiryTone(identification.expires_at) }
-						title={ `${identification.id_type} - ${identification.number}` }
-						meta={ identification.expires_at
-							? <DateTimeFormatter>{ identification.expires_at }</DateTimeFormatter>
-							: "-" }
-						actions={ canUpdate
-							? (
-								<DeleteButton
-									href={ Routes.employeeIdentification(employee.slug, identification.id) }
-									label={ identification.number }
-								/>
-							)
-							: undefined }
-					/>
+					<Stack key={ identification.id } gap="xs">
+						<RecordRow
+							tone={ expiryTone(identification.expires_at) }
+							title={ `${identification.id_type} - ${identification.number}` }
+							meta={ identification.expires_at
+								? <DateTimeFormatter>{ identification.expires_at }</DateTimeFormatter>
+								: "-" }
+							actions={ canUpdate
+								? (
+									<DeleteButton
+										href={ Routes.employeeIdentification(employee.slug, identification.id) }
+										label={ identification.number }
+									/>
+								)
+								: undefined }
+						/>
+						<DocumentLibrary
+							title={ identification.number }
+							documents={ identification.documents ?? [] }
+							canUpdate={ canUpdate }
+							createUrl={ Routes.employeeIdentificationDocuments(employee.slug, identification.id) }
+							destroyUrl={ id => Routes.employeeIdentificationDocument(employee.slug, identification.id, id) }
+							versionUrl={ id => Routes.versionsEmployeeIdentificationDocument(employee.slug, identification.id, id) }
+						/>
+					</Stack>
 				)) }
 			</CollectionPanel>
 

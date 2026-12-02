@@ -43,6 +43,7 @@ class Category < ApplicationRecord
     IncidentReport
     Identification
     Employee::EmploymentStatus
+    Document
   ).freeze
 
   before_update :prevent_system_modification

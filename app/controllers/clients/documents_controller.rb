@@ -1,20 +1,17 @@
 class Clients::DocumentsController < Clients::BaseController
+  include DocumentActions
+
   # @route POST /clients/:client_slug/documents (client_documents)
-  def create
-    authorize_client_update!
+  # @route DELETE /clients/:client_slug/documents/:id (client_document)
+  # @route POST /clients/:client_slug/documents/:id/versions (versions_client_document)
 
-    if params[:document].present?
-      client.documents.attach(params[:document])
-    end
+  private
 
-    redirect_to_client_tab("documents")
+  def documentable
+    client
   end
 
-  # @route DELETE /clients/:client_slug/documents/:id (client_document)
-  def destroy
-    authorize_client_update!
-    document = client.documents.find(params.expect(:id))
-    document.purge
-    redirect_to_client_tab("documents")
+  def redirect_after_document_change(**)
+    redirect_to_client_tab("documents", **)
   end
 end

@@ -10,7 +10,7 @@ declare global {
       agency_role: string
       client: ClientsPersisted
       created_at: Date
-      dob?: Date
+      dob?: string
       employee: EmployeesPersisted
       first_name?: string
       invitation_pending: boolean

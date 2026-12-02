@@ -54,6 +54,12 @@
 - Semi-monthly with "last day of month": first period 1st-14th, second 15th-last day. Monthly with last day: last day of prior month through second-to-last day of current month.
 - OT exemption criteria field is still named `category` and matches `service_type.slug`.
 
+### Documents and PHI
+
+- Document identity is a `Document` plus ordered `DocumentVersion` rows (`version_number`, not `version`: PaperTrail owns that name). The file lives on the version, Lockbox-encrypted on Disk. Serializers publish `download_url` for the authorized stream. Do not put `rails_blob_path` on PHI documents.
+- Client UCI search is exact equality. `uci_number` and identification `number` are deterministic ciphertext. Partial `ILIKE` and pg_search cannot see plaintext in those columns.
+- `SensitiveAccessEvent` records client clinical show and document download. Do not put decrypted field values in `metadata`.
+
 ### Compliance, time off, dashboard
 
 - Compliance template revision column is `form_version` - do not name it `version` (PaperTrail owns that association). Flipper key `compliance_forms` defaults off; no Sidebar or Spotlight entry. Incomplete drafts use `incomplete` scope (draft only); the queue uses `open_statuses` (draft + submitted).

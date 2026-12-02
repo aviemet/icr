@@ -8,10 +8,11 @@ import type EmployeesPersisted from '../Employees/Persisted'
 import type ClientDiagnosesPersisted from '../Client/Diagnoses/Persisted'
 import type DoctorsPersisted from '../Doctors/Persisted'
 import type DoctorsClientsPersisted from '../DoctorsClients/Persisted'
-import type AttachmentsFile from '../Attachments/File'
+import type Document from '../Document'
 import type ClientEnrollmentsPersisted from '../Client/Enrollments/Persisted'
 import type ClientHospitalVisitsPersisted from '../Client/HospitalVisits/Persisted'
 import type HouseholdsPersisted from '../Households/Persisted'
+import type AttachmentsFile from '../Attachments/File'
 import type IncidentReportsPersisted from '../IncidentReports/Persisted'
 import type ClientLifeDetailsPersisted from '../Client/LifeDetails/Persisted'
 import type ClientLinksPersisted from '../Client/Links/Persisted'
@@ -41,7 +42,7 @@ declare global {
       diagnoses: ClientDiagnosesPersisted[]
       doctors: DoctorsPersisted[]
       doctors_clients: DoctorsClientsPersisted[]
-      documents: AttachmentsFile[]
+      documents: Document[]
       emergency_contacts_count: number
       enrollments: ClientEnrollmentsPersisted[]
       first_name: string

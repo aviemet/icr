@@ -1,20 +1,17 @@
 class Employees::DocumentsController < Employees::BaseController
+  include DocumentActions
+
   # @route POST /employees/:employee_slug/documents (employee_documents)
-  def create
-    authorize_employee_update!
+  # @route DELETE /employees/:employee_slug/documents/:id (employee_document)
+  # @route POST /employees/:employee_slug/documents/:id/versions (versions_employee_document)
 
-    if params[:document].present?
-      employee.documents.attach(params[:document])
-    end
+  private
 
-    redirect_to_employee_tab("documents")
+  def documentable
+    employee
   end
 
-  # @route DELETE /employees/:employee_slug/documents/:id (employee_document)
-  def destroy
-    authorize_employee_update!
-    document = employee.documents.find(params.expect(:id))
-    document.purge
-    redirect_to_employee_tab("documents")
+  def redirect_after_document_change(**)
+    redirect_to_employee_tab("documents", **)
   end
 end

@@ -95,6 +95,7 @@ class EmployeesController < ApplicationController
       },
       can_complete_trainings: -> { Employee::TrainingPolicy.new(current_user, Employee::Training).complete? },
       requirement_fulfillments: -> { requirement_fulfillments.to_h },
+      document_categories: -> { Category.type("Document").order(:name).render(:options) },
     }
   end
 

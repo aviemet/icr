@@ -4,4 +4,6 @@ class Identifications::ShowSerializer < IdentificationSerializer
     :updated_at,
     :created_at,
   )
+
+  has_many :documents, serializer: DocumentSerializer
 end

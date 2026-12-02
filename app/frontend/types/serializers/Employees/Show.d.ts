@@ -7,6 +7,7 @@ import type ClientsManagersPersisted from '../ClientsManagers/Persisted'
 import type AttachmentsFile from '../Attachments/File'
 import type EmployeeCredentialsPersisted from '../Employee/Credentials/Persisted'
 import type EmployeeJobTitle from '../Employee/JobTitle'
+import type Document from '../Document'
 import type EmployeeEmployeesTrainingsPersisted from '../Employee/EmployeesTrainings/Persisted'
 import type IdentificationsShow from '../Identifications/Show'
 import type EmployeeInterviewsPersisted from '../Employee/Interviews/Persisted'
@@ -42,7 +43,7 @@ declare global {
       desired_compensation_period: "hourly" | "salary"
       desired_job_title?: EmployeeJobTitle
       desired_job_title_id?: string
-      documents: AttachmentsFile[]
+      documents: Document[]
       eligible_for_hire: boolean
       emergency_contacts_count: number
       employees_trainings: EmployeeEmployeesTrainingsPersisted[]

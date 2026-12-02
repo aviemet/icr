@@ -4,9 +4,9 @@
 #
 #  id         :uuid             not null, primary key
 #  active     :boolean          default(TRUE), not null
-#  name       :string           not null
+#  name       :text             not null
 #  notes      :text
-#  reaction   :string
+#  reaction   :text
 #  severity   :integer          default("mild"), not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
@@ -22,6 +22,10 @@
 #
 class Client::Allergy < ApplicationRecord
   self.table_name = "client_allergies"
+
+  encrypts :name
+  encrypts :reaction
+  encrypts :notes
 
   belongs_to :client
 

@@ -1,0 +1,13 @@
+---
+en:
+  views:
+    documents:
+      add_version: Add Version
+      category: Category
+      download: Download
+      empty_files: No documents uploaded.
+      files: Files
+      hint_document: PDF, Word, PNG, or JPEG
+      upload_document: Upload Document
+      version_label: "Version %{version}"
+      versions: Versions

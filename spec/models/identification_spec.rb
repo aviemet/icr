@@ -4,12 +4,12 @@
 #
 #  id                      :uuid             not null, primary key
 #  expires_at              :date
-#  extra_fields            :jsonb
+#  extra_fields            :text
 #  id_type                 :integer
 #  identificationable_type :string           not null
 #  issued_at               :date
 #  notes                   :text
-#  number                  :string
+#  number                  :text
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  category_id             :uuid             not null

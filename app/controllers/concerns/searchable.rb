@@ -189,6 +189,11 @@ module Searchable
       apply_date_range_filter(relation, key, value, config)
     when :in
       apply_in_filter(relation, key, value, config)
+    when :exact
+      return relation if value.blank?
+
+      column = config[:column].presence || key
+      relation.where(column => value)
     when :cast_ilike
       return relation if value.blank?
 

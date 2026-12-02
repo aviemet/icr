@@ -4,7 +4,7 @@
 #
 #  id              :uuid             not null, primary key
 #  characteristics :jsonb
-#  dob             :date
+#  dob             :text
 #  first_name      :string
 #  last_name       :string
 #  middle_name     :string

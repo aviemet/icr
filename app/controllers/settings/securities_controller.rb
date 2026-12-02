@@ -28,11 +28,20 @@ class Settings::SecuritiesController < ApplicationController
     authorize :admin_security, :show?
 
     events = AuthenticationEvent.includes(:user).order(created_at: :desc).limit(100)
+    access_events = SensitiveAccessEvent.includes(:user).order(created_at: :desc).limit(100)
 
     render inertia: "Settings/Security/Audit", props: {
       authentication_events: -> {
         events.map { |event|
           AuthenticationEventSerializer.one(event).merge(
+            user_email: event.user.email,
+            user_id: event.user_id,
+          )
+        }
+      },
+      sensitive_access_events: -> {
+        access_events.map { |event|
+          SensitiveAccessEventSerializer.one(event).merge(
             user_email: event.user.email,
             user_id: event.user_id,
           )

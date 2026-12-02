@@ -141,6 +141,9 @@ Rails.application.routes.draw do
 
   # RESOURCEFUL PATHS #
 
+  get "documents/:id/download", to: "documents/downloads#show", as: :document_download
+  get "documents/:document_id/versions/:id/download", to: "documents/downloads#version", as: :document_version_download
+
   resources :clients, param: :slug, concerns: :schedulable do
     member do
       get :face_sheet, to: "clients/face_sheets#show"
@@ -155,7 +158,11 @@ Rails.application.routes.draw do
     resources :managers, controller: "clients/managers", only: [:create, :update, :destroy]
     resources :attendants, controller: "clients/attendants", only: [:create, :update, :destroy]
     resources :doctors, controller: "clients/doctors", only: [:create, :destroy]
-    resources :documents, controller: "clients/documents", only: [:create, :destroy]
+    resources :documents, controller: "clients/documents", only: [:create, :destroy] do
+      member do
+        post :versions, action: :create_version
+      end
+    end
     resources :images, controller: "clients/images", only: [:create, :destroy]
     resource :portrait, controller: "clients/portraits", only: [:create, :destroy]
     resources :trainings, controller: "clients/trainings", only: [:create, :update, :destroy]
@@ -184,13 +191,23 @@ Rails.application.routes.draw do
     resources :support_contacts, controller: "employees/support_contacts", only: [:create, :update, :destroy]
     resources :credentials, controller: "employees/credentials", only: [:create, :update, :destroy]
     resources :clearances, controller: "employees/clearances", only: [:create, :update, :destroy]
-    resources :identifications, controller: "employees/identifications", only: [:create, :update, :destroy]
+    resources :identifications, controller: "employees/identifications", only: [:create, :update, :destroy] do
+      resources :documents, controller: "employees/identification_documents", only: [:create, :destroy] do
+        member do
+          post :versions, action: :create_version
+        end
+      end
+    end
     resources :pay_rates, controller: "employees/pay_rates", only: [:create, :update, :destroy]
     resources :managers, controller: "employees/managers", only: [:create, :update, :destroy]
     resources :client_attendants, controller: "employees/client_attendants", only: [:create, :update, :destroy]
     resources :client_managers, controller: "employees/client_managers", only: [:create, :update, :destroy]
     resources :trainings, controller: "employees/trainings", only: [:create, :update, :destroy]
-    resources :documents, controller: "employees/documents", only: [:create, :destroy]
+    resources :documents, controller: "employees/documents", only: [:create, :destroy] do
+      member do
+        post :versions, action: :create_version
+      end
+    end
     resources :images, controller: "employees/images", only: [:create, :destroy]
     resources :offers, controller: "employees/offers", only: [:create, :update, :destroy]
   end

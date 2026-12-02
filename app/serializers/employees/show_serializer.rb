@@ -15,7 +15,7 @@ class Employees::ShowSerializer < Employees::PersistedSerializer
   has_many :offers, serializer: Employee::Offers::PersistedSerializer
   has_many :attended_clients, serializer: Clients::PersistedSerializer
   has_many :managed_clients, serializer: Clients::PersistedSerializer
-  has_many :documents, serializer: Attachments::FileSerializer
+  has_many :documents, serializer: DocumentSerializer
   has_many :images, serializer: Attachments::FileSerializer
 
   type :number, optional: false

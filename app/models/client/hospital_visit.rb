@@ -7,7 +7,7 @@
 #  discharged_at      :datetime
 #  hospital_name      :string           not null
 #  notes              :text
-#  reason             :string
+#  reason             :text
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #  client_id          :uuid             not null
@@ -28,6 +28,9 @@
 #
 class Client::HospitalVisit < ApplicationRecord
   self.table_name = "client_hospital_visits"
+
+  encrypts :reason
+  encrypts :notes
 
   belongs_to :client
   belongs_to :doctor, optional: true

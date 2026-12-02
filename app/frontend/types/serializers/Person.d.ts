@@ -7,7 +7,7 @@ declare global {
       id?: string
       slug?: string
       agency_role: string
-      dob?: Date
+      dob?: string
       first_name?: string
       invitation_pending: boolean
       last_name?: string

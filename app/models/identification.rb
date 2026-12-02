@@ -4,12 +4,12 @@
 #
 #  id                      :uuid             not null, primary key
 #  expires_at              :date
-#  extra_fields            :jsonb
+#  extra_fields            :text
 #  id_type                 :integer
 #  identificationable_type :string           not null
 #  issued_at               :date
 #  notes                   :text
-#  number                  :string
+#  number                  :text
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  category_id             :uuid             not null
@@ -29,8 +29,14 @@ class Identification < ApplicationRecord
   include Attachment::HasImages
   include Attachment::HasDocuments
 
+  attribute :extra_fields, :json
+
+  encrypts :number, deterministic: true
+  encrypts :notes
+  encrypts :extra_fields
+
   include PgSearchable
-  pg_search_config(against: [:id_type, :number, :notes, :issued_at, :expires_at])
+  pg_search_config(against: [:id_type, :issued_at, :expires_at])
 
   resourcify
 

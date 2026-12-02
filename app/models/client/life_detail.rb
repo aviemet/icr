@@ -23,6 +23,12 @@
 class Client::LifeDetail < ApplicationRecord
   self.table_name = "client_life_details"
 
+  encrypts :adls
+  encrypts :adaptive_supports
+  encrypts :behavior_supports
+  encrypts :routines
+  encrypts :risk_flags
+
   belongs_to :client
 
   validates :client_id, uniqueness: true

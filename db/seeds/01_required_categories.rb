@@ -92,6 +92,14 @@ model_category_types = {
     "Private Time",
     "Other",
   ],
+  Document: [
+    "Care Plan",
+    "Medical",
+    "Authorization",
+    "Identification",
+    "HR",
+    "Other",
+  ],
 }
 
 model_category_types.each do |type, categories|

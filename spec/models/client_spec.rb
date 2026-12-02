@@ -13,13 +13,13 @@
 #  ipp_ends_on           :date
 #  ipp_review_on         :date
 #  ipp_starts_on         :date
-#  medi_cal_number       :string
+#  medi_cal_number       :text
 #  number                :string
 #  preferred_hospital    :string
 #  preferred_language    :string
 #  referred_by_other     :string
 #  slug                  :string           not null
-#  uci_number            :string
+#  uci_number            :text
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
 #  person_id             :uuid             not null

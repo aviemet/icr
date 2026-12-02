@@ -13,13 +13,13 @@
 #  ipp_ends_on           :date
 #  ipp_review_on         :date
 #  ipp_starts_on         :date
-#  medi_cal_number       :string
+#  medi_cal_number       :text
 #  number                :string
 #  preferred_hospital    :string
 #  preferred_language    :string
 #  referred_by_other     :string
 #  slug                  :string           not null
-#  uci_number            :string
+#  uci_number            :text
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
 #  person_id             :uuid             not null
@@ -44,6 +44,11 @@ class Client < ApplicationRecord
   include Attachment::HasImages
   include Attachment::HasDocuments
 
+  encrypts :medi_cal_number
+  encrypts :uci_number, deterministic: true
+  encrypts :communication_notes
+  encrypts :ihss_notes
+
   has_one_attached :portrait do |attachable|
     Attachment::Config.image_sizes.each do |name, dimensions|
       attachable.variant name, resize_to_fill: dimensions
@@ -58,7 +63,7 @@ class Client < ApplicationRecord
   include PgSearchable
 
   pg_search_config(
-    against: [:active_at, :inactive_at, :number, :uci_number],
+    against: [:active_at, :inactive_at, :number],
     associated_against: {
       person: [:first_name, :middle_name, :last_name]
     },
@@ -197,6 +202,7 @@ class Client < ApplicationRecord
       incident_reports: [:category, :reported_by, :reported_to, :doctor],
       clients_trainings: :training,
       compliance_form_submissions: [:form_template, :conducted_by, :corrective_actions],
+      documents: [:category, { document_versions: { file_attachment: :blob } }],
     )
   }
 

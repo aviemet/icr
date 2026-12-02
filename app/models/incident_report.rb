@@ -5,7 +5,7 @@
 #  id                 :uuid             not null, primary key
 #  agency_notified_at :datetime
 #  description        :text
-#  location           :string
+#  location           :text
 #  occurred_at        :datetime
 #  reported_at        :datetime
 #  created_at         :datetime         not null
@@ -34,6 +34,9 @@
 #
 class IncidentReport < ApplicationRecord
   include Categorizable
+
+  encrypts :description
+  encrypts :location
 
   include PgSearchable
   pg_search_config(against: [:occurred_at, :reported_at, :agency_notified_at])

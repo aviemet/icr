@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -163,9 +163,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
 
   create_table "client_allergies", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "client_id", null: false
-    t.string "name", null: false
+    t.text "name", null: false
     t.integer "severity", default: 0, null: false
-    t.string "reaction"
+    t.text "reaction"
     t.text "notes"
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
@@ -176,8 +176,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
   create_table "client_diagnoses", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "client_id", null: false
     t.uuid "doctor_id"
-    t.string "name", null: false
-    t.string "code"
+    t.text "name", null: false
+    t.text "code"
     t.date "diagnosed_on"
     t.text "notes"
     t.boolean "active", default: true, null: false
@@ -207,7 +207,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
     t.string "hospital_name", null: false
     t.datetime "admitted_at"
     t.datetime "discharged_at"
-    t.string "reason"
+    t.text "reason"
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -257,10 +257,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
     t.string "number"
     t.string "color"
     t.string "slug", null: false
-    t.string "uci_number"
+    t.text "uci_number"
     t.uuid "regional_center_id"
     t.string "referred_by_other"
-    t.string "medi_cal_number"
+    t.text "medi_cal_number"
     t.date "ipp_starts_on"
     t.date "ipp_ends_on"
     t.date "ipp_review_on"
@@ -485,6 +485,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
     t.index ["client_id"], name: "index_doctors_clients_on_client_id"
     t.index ["doctor_id", "client_id"], name: "index_doctors_clients_on_doctor_and_client", unique: true
     t.index ["doctor_id"], name: "index_doctors_clients_on_doctor_id"
+  end
+
+  create_table "document_versions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "document_id", null: false
+    t.integer "version_number", null: false
+    t.uuid "uploaded_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["document_id", "version_number"], name: "index_document_versions_on_document_id_and_version_number", unique: true
+    t.index ["document_id"], name: "index_document_versions_on_document_id"
+    t.index ["uploaded_by_id"], name: "index_document_versions_on_uploaded_by_id"
+  end
+
+  create_table "documents", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "documentable_type", null: false
+    t.uuid "documentable_id", null: false
+    t.uuid "category_id", null: false
+    t.string "title", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_documents_on_category_id"
+    t.index ["documentable_type", "documentable_id"], name: "index_documents_on_documentable"
   end
 
   create_table "dosages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -809,11 +831,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
     t.string "identificationable_type", null: false
     t.uuid "identificationable_id", null: false
     t.integer "id_type"
-    t.string "number"
+    t.text "number"
     t.text "notes"
     t.date "issued_at"
     t.date "expires_at"
-    t.jsonb "extra_fields"
+    t.text "extra_fields"
     t.uuid "category_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -838,7 +860,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
     t.datetime "occurred_at"
     t.datetime "reported_at"
     t.datetime "agency_notified_at"
-    t.string "location"
+    t.text "location"
     t.text "description"
     t.uuid "client_id", null: false
     t.uuid "doctor_id"
@@ -982,7 +1004,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
     t.string "middle_name"
     t.string "last_name"
     t.string "nick_name"
-    t.date "dob"
+    t.text "dob"
     t.jsonb "characteristics"
     t.uuid "user_id"
     t.string "slug", null: false
@@ -1118,6 +1140,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
     t.datetime "updated_at", null: false
     t.index ["name", "resource_type", "resource_id"], name: "index_roles_on_name_and_resource_type_and_resource_id"
     t.index ["resource_type", "resource_id"], name: "index_roles_on_resource"
+  end
+
+  create_table "sensitive_access_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "action", null: false
+    t.string "record_type", null: false
+    t.uuid "record_id", null: false
+    t.string "ip"
+    t.string "user_agent"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["action"], name: "index_sensitive_access_events_on_action"
+    t.index ["record_type", "record_id"], name: "index_sensitive_access_events_on_record_type_and_record_id"
+    t.index ["user_id", "created_at"], name: "index_sensitive_access_events_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_sensitive_access_events_on_user_id"
   end
 
   create_table "service_types", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1438,6 +1476,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
   add_foreign_key "doctors", "people"
   add_foreign_key "doctors_clients", "clients"
   add_foreign_key "doctors_clients", "doctors"
+  add_foreign_key "document_versions", "documents"
+  add_foreign_key "document_versions", "users", column: "uploaded_by_id"
+  add_foreign_key "documents", "categories"
   add_foreign_key "emails", "categories"
   add_foreign_key "emails", "contacts"
   add_foreign_key "employee_clearances", "employees"
@@ -1494,6 +1535,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_223000) do
   add_foreign_key "report_requests", "users", column: "requested_by_id"
   add_foreign_key "requirement_items", "requirements"
   add_foreign_key "requirements", "requirement_types"
+  add_foreign_key "sensitive_access_events", "users"
   add_foreign_key "shift_occurrence_approvals", "shifts"
   add_foreign_key "shift_occurrence_overrides", "service_types"
   add_foreign_key "shift_occurrence_overrides", "shifts"
