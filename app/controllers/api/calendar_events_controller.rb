@@ -35,7 +35,7 @@ class Api::CalendarEventsController < Api::ApiController
     if calendar_event.save
       render json: calendar_event.render, status: :created
     else
-      render json: { errors: calendar_event_error_messages }, status: :unprocessable_content
+      render json: { errors: record_error_messages(calendar_event) }, status: :unprocessable_content
     end
   end
 
@@ -56,8 +56,7 @@ class Api::CalendarEventsController < Api::ApiController
       )
       render json: calendar_event.reload.render, status: :created
     rescue ActiveRecord::RecordInvalid => e
-      render json: { errors: e.record.errors.to_hash(true).transform_values { |messages| messages.first.to_s } },
-        status: :unprocessable_content
+      render json: { errors: record_error_messages(e.record) }, status: :unprocessable_content
     rescue ArgumentError => e
       render json: { errors: { base: e.message } }, status: :unprocessable_content
     end
@@ -102,8 +101,13 @@ class Api::CalendarEventsController < Api::ApiController
 
   private
 
-  def calendar_event_error_messages
-    calendar_event.errors.to_hash(true).transform_values { |messages| messages.first.to_s }
+  def record_error_messages(record)
+    record.errors.group_by(&:attribute).to_h do |attribute, attribute_errors|
+      error = attribute_errors.first
+      name = attribute.to_s
+      text = name == "base" || name.end_with?(".base") ? error.message : error.full_message
+      [name, text.to_s]
+    end
   end
 
   # rubocop:disable-next Rails/StrongParametersExpect

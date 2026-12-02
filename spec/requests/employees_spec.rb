@@ -151,6 +151,132 @@ RSpec.describe "/employees" do
       expect(inertia.props[:pagination][:count]).to eq(1)
     end
 
+    it "serializes roster fields for the employees table" do
+      bare = create(:employee, :employed)
+      person = create(:person_with_contacts, first_name: "Ada", last_name: "Lovelace")
+      create(:user, email: "ada.roster@example.com", person: person)
+      employee = create(:employee, :employed, person: person)
+      manager = create(
+        :employee,
+        :employed,
+        person: create(:person_with_contacts, first_name: "Grace", last_name: "Hopper"),
+      )
+      create(:employees_manager, employee: employee, manager: manager, primary: true, starts_at: 1.day.ago)
+      department = create(:department, name: "Care Department")
+      create(:employees_job_title, employee: employee, job_title: create(:job_title, name: "Attendant", department: department))
+      contact = person.contact
+      create(:phone, contact: contact, number: "1111111111")
+      mobile = create(:phone, contact: contact, number: "2222222222")
+      contact.update!(primary_phone: mobile)
+      create(:email, contact: contact, email: "home@example.com")
+      create(:email, contact: contact, email: "work@example.com")
+      contact.update!(primary_email: contact.emails.find_by!(email: "work@example.com"))
+      create(:address, contact: contact, city: "Berkeley", region: "CA")
+      create(:address, contact: contact, city: "Oakland", region: "CA")
+      contact.update!(primary_address: contact.addresses.find_by!(city: "Oakland"))
+      create(:pay_rate, :historical, employee: employee, rate_cents: 1800)
+      create(:pay_rate, :active, employee: employee, rate_cents: 2500, period: :hourly)
+
+      get employees_url
+
+      rows = inertia.props[:employees]
+      bare_row = rows.find { |entry| entry[:id] == bare.id }
+      row = rows.find { |entry| entry[:id] == employee.id }
+
+      expect(bare_row[:phone_number]).to be_nil
+      expect(bare_row[:email_address]).to be_nil
+      expect(bare_row[:city]).to be_nil
+      expect(bare_row[:manager_name]).to be_nil
+      expect(bare_row[:login_email]).to be_nil
+      expect(bare_row[:current_pay_rate]).to be_nil
+      expect(row[:phone_number]).to eq("2222222222")
+      expect(row[:email_address]).to eq("work@example.com")
+      expect(row[:city]).to eq("Oakland, CA")
+      expect(row[:manager_name]).to eq("Grace Hopper")
+      expect(row[:login_email]).to eq("ada.roster@example.com")
+      expect(row[:job_title][:department][:name]).to eq("Care Department")
+      expect(row[:current_pay_rate][:rate_cents]).to eq(2500)
+      expect(row[:current_pay_rate][:period]).to eq("hourly")
+    end
+
+    it "sorts by job title, department, and login email" do
+      alpha_department = create(:department, name: "Alpha Department")
+      zeta_department = create(:department, name: "Zeta Department")
+      alpha_title = create(:job_title, name: "Alpha Role", department: alpha_department)
+      zeta_title = create(:job_title, name: "Zeta Role", department: zeta_department)
+      alpha_person = create(:user, email: "alpha.sort@example.com").person
+      zeta_person = create(:user, email: "zeta.sort@example.com").person
+      alpha = create(:employee, :employed, person: alpha_person)
+      zeta = create(:employee, :employed, person: zeta_person)
+      create(:employees_job_title, employee: alpha, job_title: alpha_title)
+      create(:employees_job_title, employee: zeta, job_title: zeta_title)
+
+      get employees_url, params: { sort: "job_titles.name", direction: "asc" }
+      expect(inertia.props[:employees].pluck(:slug)).to eq([alpha.slug, zeta.slug])
+
+      get employees_url, params: { sort: "departments.name", direction: "asc" }
+      expect(inertia.props[:employees].pluck(:slug)).to eq([alpha.slug, zeta.slug])
+
+      get employees_url, params: { sort: "users.email", direction: "asc" }
+      expect(inertia.props[:employees].pluck(:slug)).to eq([alpha.slug, zeta.slug])
+    end
+
+    it "filters by overtime policy and keeps pagination count lockstep" do
+      matching = create(:employee, :employed, overtime_policy: :personal_attendant)
+      create(:employee, :employed, overtime_policy: :standard)
+
+      get employees_url, params: { adv: "true", overtime_policy: ["personal_attendant"] }
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia.props[:employees].pluck(:slug)).to eq([matching.slug])
+      expect(inertia.props[:pagination][:count]).to eq(1)
+    end
+
+    it "filters by login email and keeps pagination count lockstep" do
+      matching = create(:employee, :employed, person: create(:user, email: "filter.login@example.com").person)
+      create(:employee, :employed)
+
+      get employees_url, params: { adv: "true", login_email: "filter.login" }
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia.props[:employees].pluck(:slug)).to eq([matching.slug])
+      expect(inertia.props[:pagination][:count]).to eq(1)
+    end
+
+    it "filters by eligible for rehire and keeps pagination count lockstep" do
+      matching = create(:employee, :employed)
+      matching.update!(eligible_for_hire: false)
+      create(:employee, :employed)
+
+      get employees_url, params: { adv: "true", eligible_for_hire: "false" }
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia.props[:employees].pluck(:slug)).to eq([matching.slug])
+      expect(inertia.props[:pagination][:count]).to eq(1)
+    end
+
+    it "searches by middle name" do
+      matching = create(:employee, :employed, person: create(:person_with_contacts, middle_name: "Zephyrina"))
+      create(:employee, :employed, person: create(:person_with_contacts, middle_name: "Quentin"))
+
+      get employees_url, params: { search: "Zephyrina" }
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia.props[:employees].pluck(:slug)).to eq([matching.slug])
+      expect(inertia.props[:pagination][:count]).to eq(1)
+    end
+
+    it "searches by login email" do
+      matching = create(:employee, :employed, person: create(:user, email: "roster.search@example.com").person)
+      create(:employee, :employed)
+
+      get employees_url, params: { search: "roster.search@example.com" }
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia.props[:employees].pluck(:slug)).to eq([matching.slug])
+      expect(inertia.props[:pagination][:count]).to eq(1)
+    end
+
     it "includes ordered distinct job_title_options" do
       create(:job_title, name: "Zebra Role")
       create(:job_title, name: "Aardvark Role")

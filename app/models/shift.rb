@@ -149,17 +149,10 @@ class Shift < ApplicationRecord
   end
 
   def no_overlapping_shifts_for_employee
-    return if employee_id.blank?
-    return unless calendar_event.present? && start_time.present? && end_time.present?
+    message = Shifts::Overlap.message_for(self)
+    return if message.blank?
 
-    scope = Shift.joins(:calendar_event)
-      .where(employee_id: employee_id)
-      .where("calendar_events.starts_at < ? AND calendar_events.ends_at > ?", end_time, start_time)
-    scope = scope.where.not(id: id) if id.present?
-
-    return unless scope.exists?
-
-    errors.add(:base, "overlaps another shift for the same employee")
+    errors.add(:base, message)
   end
 
   def attach_to_containing_pay_period

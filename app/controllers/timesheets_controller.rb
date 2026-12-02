@@ -3,7 +3,7 @@ class TimesheetsController < ApplicationController
 
   expose :timesheets, -> { search(Timesheet.includes_associated) }
   expose :timesheet, scope: -> { Timesheet.includes_associated }
-  expose :employee, id: -> { params[:employee_slug] }, find_by: :slug, scope: -> { Employee.includes_associated }
+  expose :employee, id: -> { params[:employee_slug] }, find_by: :slug, scope: -> { Employee.includes_roster }
   expose :pay_period, id: -> { params[:period_slug] }, find_by: :slug, model: PayPeriod
 
   sortable_fields %w(employee.name approved_at)

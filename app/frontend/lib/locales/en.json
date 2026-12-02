@@ -791,6 +791,7 @@
           "update": "Update Client"
         },
         "index": {
+          "my_caseload": "My Caseload",
           "new": "New Client",
           "title": "Clients"
         },
@@ -1182,6 +1183,7 @@
         },
         "table": {
           "actions": "Actions",
+          "assigned": "Assigned",
           "city": "City",
           "client_since": "Client Since",
           "communication_notes": "Communication Notes",
@@ -1907,12 +1909,37 @@
         },
         "table": {
           "actions": "Actions",
+          "city": "City",
+          "communication_notes": "Communication Notes",
+          "date_of_birth": "Date of Birth",
+          "department": "Department",
+          "eligible_for_rehire": "Eligible for Rehire",
+          "eligible_for_rehire_no": "Not Eligible",
+          "eligible_for_rehire_yes": "Eligible",
+          "email": "Email",
+          "end_date": "End Date",
           "first_name": "First Name",
           "hire_date": "Hire Date",
           "job_title": "Job Title",
           "job_title_select_all": "Select All",
+          "language": "Language",
           "last_name": "Last Name",
+          "login": "Login",
+          "login_email": "Login Email",
+          "login_enabled": "Enabled",
+          "login_invited": "Invited",
+          "login_none": "None",
+          "manager": "Manager",
+          "middle_name": "Middle Name",
+          "nickname": "Nickname",
           "number": "Employee #",
+          "overtime_policies": {
+            "personal_attendant": "Personal Attendant",
+            "standard": "Standard"
+          },
+          "overtime_policy": "Overtime Policy",
+          "pay_rate": "Pay Rate",
+          "phone": "Phone",
           "status": "Status",
           "status_select_all": "Select All",
           "statuses": {
@@ -1922,7 +1949,8 @@
             "offered": "Offered",
             "terminated": "Terminated",
             "withdrawn": "Withdrawn"
-          }
+          },
+          "termination_reason": "Termination Reason"
         }
       },
       "home": {

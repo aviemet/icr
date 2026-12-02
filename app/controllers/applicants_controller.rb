@@ -44,7 +44,7 @@ class ApplicantsController < ApplicationController
   private
 
   def pipeline_employees
-    relation = policy_scope(Employee.includes_associated.left_joins(:person)).pipeline
+    relation = policy_scope(Employee.includes_roster.left_joins(:person)).pipeline
     unless params.key?(:statuses) || params.key?("statuses")
       relation = relation.where(status: DEFAULT_STATUSES)
     end

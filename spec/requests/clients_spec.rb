@@ -22,6 +22,10 @@ RSpec.describe "/clients" do
   describe "GET /index" do
     login_user(:admin)
 
+    before do
+      @user.update!(user_preferences: { "clients_caseload_only" => false })
+    end
+
     it "lists all clients" do
       clients = create_list(:client, 2)
 
@@ -79,6 +83,112 @@ RSpec.describe "/clients" do
         expect(response.body).to include(CGI.escapeHTML(clients[0].person.first_name))
         expect(response.body).not_to include(CGI.escapeHTML(clients[1].person.first_name))
       end
+    end
+  end
+
+  describe "GET /index caseload" do
+    def named_client(last_name:, first_name:)
+      client = create(:client)
+      client.person.update!(last_name: last_name, first_name: first_name)
+      client
+    end
+
+    def sign_in_with_title(slug)
+      title = Employee::JobTitle.find_by!(slug: slug)
+      user = create(:user, :with_role, role: :employee)
+      employee = create(:employee, :employed, person: user.person)
+      employee.assign_job_title(title)
+      employee.reload
+      sign_in user
+      [user, employee]
+    end
+
+    def client_ids
+      inertia.props[:clients].map { |row| row[:id].to_s }
+    end
+
+    def assigned_to_me
+      inertia.props[:assigned_to_me].transform_keys(&:to_s)
+    end
+
+    it "defaults a facilitator to the clients they manage" do
+      _user, employee = sign_in_with_title("facilitator")
+      managed = named_client(last_name: "Zulu", first_name: "Mia")
+      named_client(last_name: "Alpha", first_name: "Ada")
+      create(:clients_manager, client: managed, manager: employee, starts_at: 1.day.ago)
+
+      get clients_url
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia.props[:can_filter_caseload]).to be(true)
+      expect(inertia.props[:caseload_only]).to be(true)
+      expect(client_ids).to eq([managed.id.to_s])
+      expect(assigned_to_me.keys).to eq(client_ids)
+      expect(assigned_to_me[managed.id.to_s]).to be(true)
+    end
+
+    it "shows the full roster when a facilitator turns the preference off" do
+      user, employee = sign_in_with_title("facilitator")
+      user.update!(user_preferences: { "clients_caseload_only" => false })
+      managed = named_client(last_name: "Zulu", first_name: "Mia")
+      other = named_client(last_name: "Alpha", first_name: "Ada")
+      create(:clients_manager, client: managed, manager: employee, starts_at: 1.day.ago)
+
+      get clients_url
+
+      expect(inertia.props[:caseload_only]).to be(false)
+      expect(client_ids).to contain_exactly(managed.id.to_s, other.id.to_s)
+      expect(assigned_to_me.keys).to match_array(client_ids)
+      expect(assigned_to_me[managed.id.to_s]).to be(true)
+      expect(assigned_to_me[other.id.to_s]).to be(false)
+    end
+
+    it "sorts assigned clients first only when that column is sorted descending" do
+      user, employee = sign_in_with_title("facilitator")
+      user.update!(user_preferences: { "clients_caseload_only" => false })
+      managed = named_client(last_name: "Zulu", first_name: "Mia")
+      other = named_client(last_name: "Alpha", first_name: "Ada")
+      create(:clients_manager, client: managed, manager: employee, starts_at: 1.day.ago)
+
+      get clients_url, params: { sort: "assigned", direction: "desc" }
+
+      expect(client_ids).to eq([managed.id.to_s, other.id.to_s])
+
+      get clients_url, params: { sort: "people.last_name", direction: "asc" }
+
+      expect(client_ids).to eq([other.id.to_s, managed.id.to_s])
+    end
+
+    it "defaults a director to the clients they manage" do
+      _user, employee = sign_in_with_title("director")
+      managed = create(:client)
+      create(:client)
+      create(:clients_manager, client: managed, manager: employee, starts_at: 1.day.ago)
+
+      get clients_url
+
+      expect(inertia.props[:can_filter_caseload]).to be(true)
+      expect(inertia.props[:caseload_only]).to be(true)
+      expect(client_ids).to eq([managed.id.to_s])
+      expect(assigned_to_me[managed.id.to_s]).to be(true)
+    end
+
+    it "limits an attendant to the clients they currently attend" do
+      user, employee = sign_in_with_title("attendant")
+      user.update!(user_preferences: { "clients_caseload_only" => false })
+      attended = create(:client)
+      backup = create(:client)
+      create(:client)
+      create(:clients_attendant, client: attended, attendant: employee, starts_at: 1.day.ago)
+      create(:clients_attendant, client: backup, attendant: employee, starts_at: 1.day.ago, role: :backup)
+
+      get clients_url, params: { sort: "assigned", direction: "desc" }
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia.props[:can_filter_caseload]).to be(false)
+      expect(inertia.props[:caseload_only]).to be(false)
+      expect(inertia.props).not_to have_key(:assigned_to_me)
+      expect(client_ids).to eq([attended.id.to_s])
     end
   end
 

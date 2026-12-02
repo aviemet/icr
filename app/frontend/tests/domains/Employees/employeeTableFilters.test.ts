@@ -40,10 +40,12 @@ describe("employeeServerFilterFields", () => {
 			job_titles: [],
 			active_at: { start: "", end: "" },
 			number: "",
+			login_email: "ada@example.com",
 		})
 
 		expect(url.searchParams.get("page")).toBeNull()
 		expect(url.searchParams.get("first_name")).toBe("Ada")
+		expect(url.searchParams.get("login_email")).toBe("ada@example.com")
 		expect(url.searchParams.get("workforce_view")).toBe("terminated")
 	})
 })

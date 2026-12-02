@@ -59,4 +59,21 @@ RSpec.describe "Api::Users", type: :request do
       )
     end
   end
+
+  describe "PATCH /update_user_preferences" do
+    it "stores an explicit false clients caseload preference" do
+      user = @user
+      user.update!(user_preferences: { "dyslexia_font" => true })
+
+      patch api_update_user_preferences_url(user), params: {
+        user: {
+          user_preferences: { clients_caseload_only: false },
+        },
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(user.reload.clients_caseload_only).to be(false)
+      expect(user.user_preferences["dyslexia_font"]).to be(true)
+    end
+  end
 end

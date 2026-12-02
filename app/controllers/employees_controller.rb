@@ -23,14 +23,28 @@ class EmployeesController < ApplicationController
     scope: -> { policy_scope(Employee.includes_associated) },
     build_params: -> { employee_params.except(:job_title_id) }
 
-  sortable_fields %w(active_at inactive_at number status people.first_name people.last_name)
+  sortable_fields %w(
+    active_at inactive_at number status overtime_policy eligible_for_hire
+    people.first_name people.middle_name people.last_name people.nick_name
+    job_titles.name departments.name users.email
+  )
 
-  filterable_fields :number, :created_at,
+  filterable_fields :number, :created_at, :preferred_language, :communication_notes, :termination_reason,
     active_at: { type: :date_range },
+    inactive_at: { type: :date_range },
     first_name: { column: "people.first_name" },
+    middle_name: { column: "people.middle_name" },
     last_name: { column: "people.last_name" },
+    nick_name: { column: "people.nick_name" },
     job_title: { column: "job_titles.name", joins: :job_title },
-    job_titles: { column: "job_titles.name", joins: :job_title, type: :in }
+    job_titles: { column: "job_titles.name", joins: :job_title, type: :in },
+    department: { column: "departments.name", joins: { job_title: :department } },
+    overtime_policy: {
+      type: :in,
+      values: -> { Employee::OVERTIME_POLICIES.keys.map(&:to_s) },
+    },
+    login_email: { column: "users.email", joins: { person: :user } },
+    eligible_for_hire: { type: :exact }
 
   strong_params :employee, permit: [
     :person_id, :active_at, :inactive_at, :number, :status, :color,
@@ -271,7 +285,9 @@ class EmployeesController < ApplicationController
   end
 
   def workforce_employees
-    relation = policy_scope(Employee.includes_associated.left_joins(:person))
+    relation = policy_scope(
+      Employee.includes_roster.left_joins(person: :user, job_title: :department),
+    )
     relation = case workforce_view_param
                when "all"
                  relation

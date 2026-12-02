@@ -24,7 +24,7 @@ class Settings::JobTitlesController < ApplicationController
     render inertia: "Settings/JobTitles/Show", props: {
       job_title: -> { job_title.render(:show) },
       permissions: -> { job_title.permissions_hash },
-      employees: -> { job_title.active_employees.render(:index) }
+      employees: -> { job_title.active_employees.includes_roster.render(:index) }
     }
   end
 

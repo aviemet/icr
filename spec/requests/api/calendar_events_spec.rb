@@ -232,6 +232,49 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       expect(response.parsed_body["errors"]["base"]).to include("Protocol")
     end
 
+    it "rejects a shift that overlaps another client for the same employee" do
+      employee = create(:employee, :employed)
+      booked_client = create(:client)
+      booked_client.person.update!(first_name: "Casey", last_name: "Nguyen")
+      other_client = create(:client)
+      create(:clients_attendant, client: booked_client, attendant: employee, starts_at: 1.year.ago)
+      create(:clients_attendant, client: other_client, attendant: employee, starts_at: 1.year.ago)
+      shift_category = Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
+        category.system = true
+      }
+      starts_at = Time.zone.parse("2026-11-18 09:00")
+      ends_at = Time.zone.parse("2026-11-18 17:00")
+      booked = Calendar::Event.new(
+        starts_at: starts_at,
+        ends_at: ends_at,
+        category_id: shift_category.id,
+      )
+      booked.event_participants.build(participant: booked_client)
+      booked.build_shift(
+        employee: employee,
+        service_type: ServiceType.find_by!(slug: "regular"),
+      )
+      booked.save!
+      params = {
+        calendar_event: {
+          starts_at: starts_at + 1.hour,
+          ends_at: ends_at,
+          category_id: shift_category.id,
+          shift_attributes: { employee_id: employee.id },
+          event_participants_attributes: [
+            { participant_id: other_client.id, participant_type: "Client" },
+          ],
+        },
+      }
+
+      expect {
+        post api_calendar_events_url, params: params
+      }.not_to change(Shift, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body.dig("errors", "shift.base")).to include("Casey Nguyen")
+    end
+
     it "creates when client schedule requirements are met" do
       client = create(:client)
       employee = create(:employee, :employed)

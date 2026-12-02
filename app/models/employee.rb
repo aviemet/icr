@@ -43,6 +43,7 @@ class Employee < ApplicationRecord
   include Participantable
   include CalendarCustomizable
   include Personable
+  has_one :user, through: :person
   include Attachment::HasImages
   include Attachment::HasDocuments
   include Employee::StateMachine
@@ -63,9 +64,10 @@ class Employee < ApplicationRecord
   include PgSearchable
 
   pg_search_config(
-    against: [:active_at, :inactive_at, :number, :status],
+    against: [:active_at, :inactive_at, :number, :status, :communication_notes],
     associated_against: {
-      person: [:first_name, :last_name],
+      person: [:first_name, :middle_name, :last_name, :nick_name],
+      user: [:email],
     },
   )
 
@@ -101,7 +103,11 @@ class Employee < ApplicationRecord
   has_many :employees_job_titles, class_name: "Employee::EmployeesJobTitle", dependent: :destroy
   has_many :job_titles, through: :employees_job_titles, class_name: "Employee::JobTitle"
   has_one :active_employees_job_title, -> {
-    where("starts_at <= ? AND (ends_at IS NULL OR ends_at >= ?)", 1.second.from_now, 1.second.from_now)
+    where(
+      "employees_job_titles.starts_at <= ? AND (employees_job_titles.ends_at IS NULL OR employees_job_titles.ends_at >= ?)",
+      1.second.from_now,
+      1.second.from_now,
+    )
   }, class_name: "Employee::EmployeesJobTitle", dependent: :destroy, inverse_of: :employee
   has_one :job_title, through: :active_employees_job_title, source: :job_title, class_name: "Employee::JobTitle"
 
@@ -147,6 +153,11 @@ class Employee < ApplicationRecord
   # Pay Rates #
   #############
   has_many :pay_rates, class_name: "Employee::PayRate", dependent: :destroy, inverse_of: :employee
+  has_one :current_pay_rate, -> {
+    where("pay_rates.starts_at IS NULL OR pay_rates.starts_at <= ?", Time.current)
+      .where("pay_rates.ends_at IS NULL OR pay_rates.ends_at >= ?", Time.current)
+      .order(starts_at: :desc)
+  }, class_name: "Employee::PayRate", inverse_of: :employee, dependent: nil
 
   ############
   # Managers #
@@ -166,7 +177,11 @@ class Employee < ApplicationRecord
 
   has_one :primary_manager_assignment, -> {
     where(primary: true)
-      .where("starts_at <= ? AND (ends_at IS NULL OR ends_at >= ?)", Time.current, Time.current)
+      .where(
+        "employees_managers.starts_at <= ? AND (employees_managers.ends_at IS NULL OR employees_managers.ends_at >= ?)",
+        Time.current,
+        Time.current,
+      )
   }, class_name: "Employee::EmployeesManager", dependent: nil, inverse_of: :employee
   has_one :primary_manager, through: :primary_manager_assignment, source: :manager
 
@@ -256,6 +271,15 @@ class Employee < ApplicationRecord
   scope :not_eligible_for_hire, -> { where(eligible_for_hire: false) }
 
   scope :includes_associated, -> { includes([:person, :job_title, :calendar_customization]) }
+
+  scope :includes_roster, -> {
+    includes_associated.includes(
+      :current_pay_rate,
+      job_title: :department,
+      primary_manager: :person,
+      person: [:user, { contact: [:phones, :emails, :addresses] }],
+    )
+  }
 
   scope :includes_show, -> {
     includes_associated.includes(

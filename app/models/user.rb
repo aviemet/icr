@@ -79,7 +79,7 @@ class User < ApplicationRecord
   devise :database_authenticatable, :invitable, :confirmable, :lockable, :timeoutable, :trackable, :recoverable, :rememberable, :validatable,
     create_resource_on_invitation: true
 
-  store_accessor :user_preferences, :dark_mode, :dyslexia_font
+  store_accessor :user_preferences, :dark_mode, :dyslexia_font, :clients_caseload_only
 
   has_one :person, dependent: :nullify
   has_many :user_sessions, dependent: :destroy
@@ -125,6 +125,9 @@ class User < ApplicationRecord
   def coerce_json
     self.dark_mode = ActiveModel::Type::Boolean.new.cast(self.dark_mode) if self.dark_mode
     self.dyslexia_font = ActiveModel::Type::Boolean.new.cast(self.dyslexia_font) if self.dyslexia_font
+    return unless user_preferences&.key?("clients_caseload_only")
+
+    self.clients_caseload_only = ActiveModel::Type::Boolean.new.cast(self.clients_caseload_only)
   end
 
   def synchronize_email_with_contact

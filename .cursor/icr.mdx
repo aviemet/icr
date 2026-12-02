@@ -32,6 +32,7 @@
 ### Calendar
 
 - Recurring events expand-on-read on the models (`Calendar::Event#occurrences_in` / `.schedule_occurrences_in`, engine `Calendar::Recurring::ExpandOccurrences`). The calendar frontend maps serialized occurrence rows; it does not expand recurrence in JS.
+- Employee shift overlap uses `Employee#schedule_events_between` and `Calendar::Event.schedule_occurrences_in`, the same path as the calendars.
 - Recurring edit scopes: `edit_scope` all|future|one. All shifts the master by `(form_starts_at - occurrence_starts_at)`; future truncates and continues; just-this detaches.
 - Gotcha: popover closes on click-outside. Date/time pickers inside the popover must not use a portal.
 - Client schedule: mutations must invalidate the React Query schedule query or the UI shows stale/duplicate events.

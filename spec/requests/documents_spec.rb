@@ -87,6 +87,7 @@ RSpec.describe "document security" do
     end
 
     it "finds a client by exact UCI and ignores a partial UCI" do
+      @admin.update!(user_preferences: { "clients_caseload_only" => false })
       client = create(:client, uci_number: "UCI-EXACT-77")
       create(:client, uci_number: "OTHER-UCI")
 

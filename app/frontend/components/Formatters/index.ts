@@ -1,6 +1,7 @@
 export { AddressFormatter } from "./Address"
 export { EmailFormatter } from "./Email"
 export { PhoneFormatter } from "./PhoneNumber"
+export { SafePhoneFormatter } from "./SafePhone"
 export { CurrencyFormatter } from "./Currency"
 export { DateTimeFormatter } from "./DateTime"
 export { NumberFormatter } from "@mantine/core"

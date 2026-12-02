@@ -9,6 +9,7 @@ en:
       index:
         title: Clients
         new: New Client
+        my_caseload: My Caseload
       new:
         title: New Client
         description: Add basic info, funding, and communication preferences.
@@ -39,6 +40,7 @@ en:
         date_of_birth: Date of Birth
         uci: Regional Center ID
         referral: Referral
+        assigned: Assigned
         facilitator: Facilitator
         language: Language
         household: Household

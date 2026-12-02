@@ -13,6 +13,7 @@ import {
 	type NormalizeSubmitError,
 	type SubmitWith,
 } from "./customSubmit"
+import { FormBaseErrors } from "./FormBaseErrors"
 import { FormFieldProvider, useFormFieldContext } from "./FormFieldContext"
 import { useSlotProps } from "./formFieldUtils"
 
@@ -40,11 +41,22 @@ export interface FormProps<TFormData extends Record<string, unknown> = Record<st
 
 function InertiaFormSlotPropsSync() {
 	const inertiaForm = useFormContext()
-	const { setSlotProps } = useFormFieldContext()
+	const { setSlotProps, slotProps } = useFormFieldContext()
 
 	useLayoutEffect(() => {
-		if(inertiaForm) setSlotProps(inertiaForm)
-	}, [inertiaForm, setSlotProps])
+		if(!inertiaForm) return
+
+		const inertiaErrors = inertiaForm.errors ?? {}
+		const currentErrors = slotProps?.errors ?? {}
+		const inertiaHasErrors = Object.keys(inertiaErrors).length > 0
+		const currentHasErrors = Object.keys(currentErrors).length > 0
+		if(!inertiaHasErrors && currentHasErrors && slotProps) {
+			setSlotProps({ ...inertiaForm, errors: slotProps.errors, hasErrors: true })
+			return
+		}
+
+		setSlotProps(inertiaForm)
+	}, [inertiaForm, setSlotProps, slotProps])
 
 	return null
 }
@@ -208,6 +220,7 @@ function FormInner<TFormData extends Record<string, unknown>>({
 				{ ...props }
 			>
 				<InertiaFormSlotPropsSync />
+				<FormBaseErrors />
 				{ children }
 			</InertiaForm>
 		</Box>

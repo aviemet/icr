@@ -4,7 +4,7 @@ class PayPeriodsController < ApplicationController
   expose :pay_period, id: -> { params[:slug] }, find_by: :slug
   expose :employees, -> {
     search(
-      Employee.includes_associated
+      Employee.includes_roster
         .where(id: PayPeriod.shifts_overlapping_period(pay_period).assigned.select(:employee_id))
         .order("employees.id"),
     )

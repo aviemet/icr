@@ -5,6 +5,7 @@ export {
 } from "./customSubmit"
 export { Field, type FieldProps } from "../Inputs/Field"
 export { Form, type FormProps } from "./Form"
+export { FormBaseErrors } from "./FormBaseErrors"
 export { type FormConsumerState } from "./FormFieldContext"
 export { FormConsumer } from "./FormConsumer"
 export { useFormFieldContext } from "./FormFieldContext"

@@ -1,7 +1,7 @@
 class ClientsController < ApplicationController
   include Searchable
 
-  expose :clients, -> { policy_scope(search(Client.includes_associated)) }
+  expose :clients, -> { index_clients }
   expose :client, id: -> { params[:slug] }, scope: -> { policy_scope(Client.includes_associated) }, find_by: :slug
 
   sortable_fields %w(active_at inactive_at number people.first_name people.last_name)
@@ -44,7 +44,7 @@ class ClientsController < ApplicationController
     paginated_clients = paginate(clients, :clients)
     page_clients = paginated_clients.to_a
 
-    render inertia: "Clients/Index", props: {
+    props = {
       clients: -> { page_clients.map { |record| record.render(:index) } },
       can_updates: -> {
         page_clients.to_h { |record| [record.id, policy(record).update?] }
@@ -52,8 +52,13 @@ class ClientsController < ApplicationController
       pagination: -> { {
         count: clients.count,
         **pagination_data(paginated_clients)
-      } }
+      } },
+      can_filter_caseload: -> { can_filter_caseload? },
+      caseload_only: -> { caseload_only? },
     }
+    props[:assigned_to_me] = -> { assigned_to_viewer(page_clients) } if can_filter_caseload?
+
+    render inertia: "Clients/Index", props: props
   end
 
   # @route GET /clients/:slug (client)
@@ -173,6 +178,90 @@ class ClientsController < ApplicationController
   end
 
   private
+
+  def index_clients
+    relation = policy_scope(Client.includes_associated)
+    relation = basic_search(relation)
+    relation = advanced_search(relation)
+    relation = apply_filterable_defaults(relation)
+    relation = caseload_scope(relation)
+    return assigned_sort(relation) if sorting_by_assigned?
+    return relation if params[:sort] == "assigned"
+
+    sort(relation, Client)
+  end
+
+  def can_filter_caseload?
+    return true if current_user&.has_role?(:admin)
+
+    job_title = current_user&.person&.employee&.job_title
+    job_title&.has_role?(:index, Client) || false
+  end
+
+  def caseload_only?
+    return false unless can_filter_caseload?
+
+    value = current_user.clients_caseload_only
+    value.nil? || ActiveModel::Type::Boolean.new.cast(value)
+  end
+
+  def caseload_scope(relation)
+    return relation unless caseload_only?
+
+    relation.where(id: managed_client_ids)
+  end
+
+  def sort(relation, model)
+    column = people_sort_column
+    return super if column.nil?
+
+    direction = params[:direction].to_s == "desc" ? "DESC" : "ASC"
+    relation.reorder(
+      Arel.sql("(SELECT people.#{column} FROM people WHERE people.id = clients.person_id) #{direction}"),
+    )
+  end
+
+  def people_sort_column
+    sort_param = params[:sort].to_s
+    return unless sort_param.start_with?("people.")
+
+    column = sort_param.delete_prefix("people.")
+    column if %w[first_name last_name].include?(column)
+  end
+
+  def sorting_by_assigned?
+    params[:sort] == "assigned" && can_filter_caseload?
+  end
+
+  def assigned_sort(relation)
+    direction = params[:direction].to_s == "desc" ? "DESC" : "ASC"
+    rank = Arel.sql(
+      "CASE WHEN clients.id IN (#{managed_client_ids.to_sql}) THEN 1 ELSE 0 END #{direction}",
+    )
+
+    relation.joins(:person).reorder(
+      rank,
+      Arel.sql("people.last_name ASC"),
+      Arel.sql("people.first_name ASC"),
+    )
+  end
+
+  def managed_client_ids
+    employee = current_user.person&.employee
+    return ClientsManager.none.select(:client_id) unless employee
+
+    ClientsManager.current.where(manager_id: employee.id).select(:client_id)
+  end
+
+  def assigned_to_viewer(page_clients)
+    managed_ids = ClientsManager.current.where(
+      manager_id: current_user.person&.employee&.id,
+      client_id: page_clients.map(&:id),
+    ).pluck(:client_id)
+    managed_lookup = managed_ids.index_with(true)
+
+    page_clients.to_h { |record| [record.id, managed_lookup.key?(record.id)] }
+  end
 
   def regional_center_options
     RegionalCenter.active.ordered.includes(contact: :addresses).render(:options)

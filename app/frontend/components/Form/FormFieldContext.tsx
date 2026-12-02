@@ -1,6 +1,6 @@
 import { type FormComponentSlotProps, formDataToObject } from "@inertiajs/core"
 import { isEqual, pick } from "es-toolkit"
-import React, { useRef, useState } from "react"
+import React, { useCallback, useRef, useState } from "react"
 
 import { flattenToPaths } from "@/lib"
 import { createContext } from "@/lib/hooks"
@@ -152,12 +152,12 @@ export function FormFieldProvider({ children }: { children: React.ReactNode }) {
 		return apiImpl
 	})
 
-	const setSlotProps = (newProps: FormComponentSlotProps | null) => {
+	const setSlotProps = useCallback((newProps: FormComponentSlotProps | null) => {
 		if(!slotStateEqual(newProps, slotPropsRef.current)) {
 			slotPropsRef.current = newProps
 			setSlotPropsState(newProps)
 		}
-	}
+	}, [])
 
 	const value: FormFieldContextValue = { ...api, slotProps, setSlotProps }
 

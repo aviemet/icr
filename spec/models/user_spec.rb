@@ -89,10 +89,20 @@ RSpec.describe User, type: :model do
         user = create(:user)
         user.dark_mode = 0
         user.dyslexia_font = 1
+        user.clients_caseload_only = false
         user.save
 
         expect(user.dark_mode).to be(false)
         expect(user.dyslexia_font).to be(true)
+        expect(user.clients_caseload_only).to be(false)
+      end
+
+      it "leaves a missing caseload preference unset" do
+        user = create(:user)
+
+        user.update!(time_zone: "America/New_York")
+
+        expect(user.reload.user_preferences.to_h).not_to have_key("clients_caseload_only")
       end
     end
 

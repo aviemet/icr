@@ -1,5 +1,4 @@
 import { TextInput } from "@mantine/core"
-import { PhoneNumberFormat, PhoneNumberUtil } from "google-libphonenumber"
 import { useTranslation } from "react-i18next"
 
 import { Group, Link, Presence, Text, type TableColumn } from "@/components"
@@ -8,8 +7,9 @@ import {
 	CurrencyFormatter,
 	DateTimeFormatter,
 	EmailFormatter,
-	PhoneFormatter,
+	SafePhoneFormatter,
 } from "@/components/Formatters"
+import { Checkbox } from "@/components/Inputs"
 import { Routes } from "@/lib"
 import { languageLabel } from "@/lib/languages"
 
@@ -67,25 +67,6 @@ function renderHours(value: string | number | null | undefined) {
 	return <>{ new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(amount) }</>
 }
 
-const phoneUtil = PhoneNumberUtil.getInstance()
-
-function renderPhone(number?: string | null) {
-	if(!number) return <Presence>{ null }</Presence>
-
-	try {
-		const parsed = phoneUtil.parseAndKeepRawInput(number, "US")
-		const formatted = phoneUtil.format(parsed, PhoneNumberFormat.NATIONAL)
-		const formattedIsDigitsOnly = formatted.replace(/\D/g, "") === formatted
-		if(formattedIsDigitsOnly && /\D/.test(number)) {
-			return <>{ number }</>
-		}
-
-		return <PhoneFormatter>{ number }</PhoneFormatter>
-	} catch{
-		return <>{ number }</>
-	}
-}
-
 function renderMoney(value: string | number | null | undefined) {
 	const amount = numericValue(value)
 	if(amount === null) return <Presence>{ null }</Presence>
@@ -96,11 +77,15 @@ function renderMoney(value: string | number | null | undefined) {
 export function useClientTableColumns({
 	serverFiltered,
 	canUpdates = {},
+	canFilterCaseload = false,
+	assignedToMe = {},
 	filters,
 	setText,
 }: {
 	serverFiltered: boolean
 	canUpdates?: Record<string, boolean>
+	canFilterCaseload?: boolean
+	assignedToMe?: Record<string, boolean>
 	filters: ClientColumnFilters
 	setText: (param: string, value: string) => void
 }) {
@@ -216,6 +201,24 @@ export function useClientTableColumns({
 			sortable: false,
 			render: (client) => <Presence>{ client.referral_label }</Presence>,
 		},
+		...(canFilterCaseload
+			? [{
+				accessor: "assigned",
+				title: t("views.clients.table.assigned"),
+				sortable: true,
+				textAlign: "center" as const,
+				render: (client: Schema.ClientsIndex) => (
+					<Checkbox
+						checked={ assignedToMe[client.id] === true }
+						readOnly
+						tabIndex={ -1 }
+						aria-label={ t("views.clients.table.assigned") }
+						wrapper={ false }
+						style={ { pointerEvents: "none" } }
+					/>
+				),
+			} satisfies TableColumn<Schema.ClientsIndex>]
+			: []),
 		{
 			accessor: "facilitator_name",
 			title: t("views.clients.table.facilitator"),
@@ -240,7 +243,7 @@ export function useClientTableColumns({
 			title: t("views.clients.table.phone"),
 			sortable: false,
 			defaultHidden: true,
-			render: (client) => renderPhone(client.phone_number),
+			render: (client) => <SafePhoneFormatter>{ client.phone_number }</SafePhoneFormatter>,
 		},
 		{
 			accessor: "email_address",
