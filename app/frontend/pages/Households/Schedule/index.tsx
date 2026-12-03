@@ -13,7 +13,7 @@ import { type PopoverContentMap } from "@/components/Calendar/components/Calenda
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { NAVIGATION_ACTION, VIEW_NAMES } from "@/components/Calendar/views"
 import { EventPopoverContent } from "@/domains/Clients/EventPopoverContent"
-import { recurrenceResources } from "@/features/CalendarSchedule"
+import { recurrenceResources, SchedulePage } from "@/features/CalendarSchedule"
 import { ensureViewName, Routes, vars } from "@/lib"
 import { ensureDate } from "@/lib/dates"
 import { datetime } from "@/lib/formatters"
@@ -152,35 +152,37 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 
 	return (
 		<Page title={ `${household.name} Schedule` } breadcrumbs={ breadcrumbs }>
-			<Group justify="space-between">
-				<Title>{ t("views.households.schedule.title", { name: household.name }) }</Title>
-			</Group>
+			<SchedulePage>
+				<Group justify="space-between">
+					<Title>{ t("views.households.schedule.title", { name: household.name }) }</Title>
+				</Group>
 
-			<Calendar
-				defaultDate={ calendarDate }
-				defaultView={ calendarView }
-				events={ processedSchedules }
-				onNavigate={ handleNavigate }
-				onViewChange={ handleViewChange }
-				defaultTitleBuilder={ (event) => {
-					if(event.open === true) {
-						return event.title || "Open shift"
-					}
-					const resources = isScheduleResources(event.resources) ? event.resources : undefined
-					const supportContact = resources?.support_contact
-					if(supportContact?.person) {
-						return formatEventTitle(event, supportContact.person)
-					}
-					const employee = resources?.employee
-					const client = resources?.client
-					return formatEventTitle(event, employee ?? client)
-				} }
-				popoverContent={ {
-					event: (event: BaseCalendarEvent, localizer: CalendarLocalizer) => (
-						<EventPopoverContent event={ event } localizer={ localizer } primaryResource="client" />
-					),
-				} satisfies Partial<PopoverContentMap> }
-			/>
+				<Calendar
+					defaultDate={ calendarDate }
+					defaultView={ calendarView }
+					events={ processedSchedules }
+					onNavigate={ handleNavigate }
+					onViewChange={ handleViewChange }
+					defaultTitleBuilder={ (event) => {
+						if(event.open === true) {
+							return event.title || "Open shift"
+						}
+						const resources = isScheduleResources(event.resources) ? event.resources : undefined
+						const supportContact = resources?.support_contact
+						if(supportContact?.person) {
+							return formatEventTitle(event, supportContact.person)
+						}
+						const employee = resources?.employee
+						const client = resources?.client
+						return formatEventTitle(event, employee ?? client)
+					} }
+					popoverContent={ {
+						event: (event: BaseCalendarEvent, localizer: CalendarLocalizer) => (
+							<EventPopoverContent event={ event } localizer={ localizer } primaryResource="client" />
+						),
+					} satisfies Partial<PopoverContentMap> }
+				/>
+			</SchedulePage>
 		</Page>
 	)
 }

@@ -741,6 +741,24 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       expect(response).to have_http_status(:no_content)
       expect(Calendar::Event.exists?(master.id)).to be(false)
     end
+
+    it "ends a shift series at the first open period when edit_scope is all" do
+      travel_to Time.zone.local(2026, 12, 3, 12, 0, 0) do
+        Setting.payroll_period_type = Setting::PAY_PERIOD_TYPES[:semi_monthly]
+        employee = create(:employee)
+        create(:clients_attendant, client: client, attendant: employee, starts_at: master.starts_at - 1.day)
+        master.create_shift!(employee_id: employee.id, service_type: ServiceType.default)
+        period_start, period_end = Payroll::Period.period_dates(master.starts_at.to_date)
+        PayPeriod.for_period_dates(period_start, period_end).update!(finalized_at: Time.current)
+
+        expect {
+          delete api_calendar_event_url(master), params: { edit_scope: "all" }
+        }.not_to change(Calendar::Event, :count)
+
+        expect(response).to have_http_status(:no_content)
+        expect(master.reload.recurring_patterns.sole.end_date).to eq(Date.new(2026, 11, 30))
+      end
+    end
   end
 
   describe "DELETE /api/calendar_events/:id" do

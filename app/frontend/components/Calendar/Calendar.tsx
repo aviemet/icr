@@ -1,6 +1,6 @@
 import { Box, Overlay } from "@mantine/core"
 import clsx from "clsx"
-import { useMemo, useState, useCallback, useRef, useLayoutEffect } from "react"
+import { useMemo, useState, useCallback } from "react"
 
 import {
 	CalendarProvider,
@@ -115,19 +115,6 @@ export function Calendar({
 
 		return resourcesMap
 	}, [resources])
-
-	/**
-	 * Compensate for toolbar height
-	 */
-	const [minHeight, setMinHeight] = useState("100%")
-	const toolbarRef = useRef<HTMLDivElement>(null)
-
-	useLayoutEffect(() => {
-		if(!toolbarRef.current) return
-
-		const { height } = toolbarRef.current.getBoundingClientRect()
-		setMinHeight(`calc(100% - ${height}px)`)
-	}, [])
 
 	/**
 	 * Dynamically load the currently chosen calendar view type
@@ -246,9 +233,9 @@ export function Calendar({
 	])
 
 	return (
-		<Box className={ clsx(classes.calendarOuterContainer) } style={ { minHeight } }>
+		<Box className={ clsx(classes.calendarOuterContainer) }>
 			<CalendarProvider value={ calendarProviderState }>
-				<Toolbar ref={ toolbarRef } views={ views } view={ currentView } />
+				<Toolbar views={ views } view={ currentView } />
 
 				<div className={ clsx(classes.calendar) }>
 					<div className={ clsx(classes.calendarInnerContainer) }>

@@ -92,6 +92,20 @@ class Api::CalendarEventsController < Api::ApiController
       end
     end
 
+    if edit_scope.to_s == "all" && calendar_event.recurring_patterns.any?
+      result = Calendar::Recurring::DestroySeries.call(calendar_event)
+      if result == :locked
+        calendar_event.errors.add(:base, I18n.t("pay_periods.finalized_locked"))
+        render json: { errors: calendar_event.errors }, status: :unprocessable_content
+        return
+      end
+
+      if result == :truncated
+        head :no_content
+        return
+      end
+    end
+
     if calendar_event.destroy
       head :no_content
     else

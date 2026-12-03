@@ -13,7 +13,7 @@ import { type PopoverContentMap } from "@/components/Calendar/components/Calenda
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { NAVIGATION_ACTION, VIEW_NAMES } from "@/components/Calendar/views"
 import { EventPopoverContent } from "@/domains/Clients/EventPopoverContent"
-import { recurrenceResources } from "@/features/CalendarSchedule"
+import { recurrenceResources, SchedulePage } from "@/features/CalendarSchedule"
 import { ensureViewName, Routes } from "@/lib"
 import { ensureDate } from "@/lib/dates"
 import { datetime } from "@/lib/formatters"
@@ -118,24 +118,26 @@ const Schedule = ({ employee, schedules: initialSchedules }: ScheduleProps) => {
 
 	return (
 		<Page title={ `${employee.full_name} Schedule` } breadcrumbs={ breadcrumbs }>
-			<Group justify="space-between">
-				<Title>{ t("views.employees.schedule.title", { name: employee?.name }) }</Title>
-			</Group>
+			<SchedulePage>
+				<Group justify="space-between">
+					<Title>{ t("views.employees.schedule.title", { name: employee?.name }) }</Title>
+				</Group>
 
-			<Calendar
-				defaultDate={ calendarDate }
-				defaultView={ calendarView }
-				events={ processedSchedules }
-				onNavigate={ handleNavigate }
-				onViewChange={ handleViewChange }
-				defaultTitleBuilder={ (event) => {
-					const client = isScheduleResources(event.resources) ? event.resources.client : undefined
-					return formatEventTitle(event, client)
-				} }
-				popoverContent={ {
-					event: (event: BaseCalendarEvent, localizer: CalendarLocalizer) => <EventPopoverContent event={ event } localizer={ localizer } primaryResource="client" />,
-				} satisfies Partial<PopoverContentMap> }
-			/>
+				<Calendar
+					defaultDate={ calendarDate }
+					defaultView={ calendarView }
+					events={ processedSchedules }
+					onNavigate={ handleNavigate }
+					onViewChange={ handleViewChange }
+					defaultTitleBuilder={ (event) => {
+						const client = isScheduleResources(event.resources) ? event.resources.client : undefined
+						return formatEventTitle(event, client)
+					} }
+					popoverContent={ {
+						event: (event: BaseCalendarEvent, localizer: CalendarLocalizer) => <EventPopoverContent event={ event } localizer={ localizer } primaryResource="client" />,
+					} satisfies Partial<PopoverContentMap> }
+				/>
+			</SchedulePage>
 		</Page>
 	)
 }

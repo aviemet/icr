@@ -13,8 +13,10 @@ const gridColor = `light-dark(${ vars.colors.gray[3] }, ${ vars.colors.dark[4] }
 export const timeGrid = css`
   display: grid;
   grid-template-columns: 1fr;
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto auto minmax(0, 1fr);
   height: 100%;
+  min-height: 0;
+  overflow: hidden;
 `
 
 export const headerArea = css`
@@ -68,13 +70,17 @@ export const allDayEvents = css`
 export const eventsSection = css`
   display: grid;
   grid-template-columns: auto 1fr;
-  grid-template-rows: 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
 `
 
 export const contentArea = css`
   padding-top: 1px;
   overflow-y: auto;
   position: relative;
+  min-height: 0;
+  height: 100%;
 `
 
 export const timeColumn = css`

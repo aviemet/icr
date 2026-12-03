@@ -19,7 +19,7 @@ import { Modal } from "@/components/Modal"
 import { EventPopoverContent } from "@/domains/Clients/EventPopoverContent"
 import { EventForm } from "@/domains/Clients/schedule/EventForm"
 import { EventCalendarPopover } from "@/domains/Clients/schedule/NewEventCalendarPopover"
-import { recurrenceResources } from "@/features/CalendarSchedule"
+import { recurrenceResources, SchedulePage } from "@/features/CalendarSchedule"
 import { ensureViewName, Routes, vars } from "@/lib"
 import { ensureDate } from "@/lib/dates"
 import { datetime } from "@/lib/formatters"
@@ -145,66 +145,68 @@ const Schedule = ({ client, directors, schedules: initialSchedules }: SchedulePr
 
 	return (
 		<Page title={ `${client.full_name} Schedule` } breadcrumbs={ breadcrumbs }>
-			<Group justify="space-between">
-				<Title>{ t("views.clients.schedule.title", { name: client?.person?.name }) }</Title>
-				{ canCreateShift && (
-					<Box>
-						<Modal
-							trigger={
-								<Button leftSection={ <PlusIcon /> }>
-									{ t("views.clients.schedule.new_shift") }
-								</Button>
-							}
-							title={ t("views.clients.schedule.new_shift") }
-						>
-							<EventForm client={ client } directors={ directors } />
-						</Modal>
-					</Box>
-				) }
-			</Group>
+			<SchedulePage>
+				<Group justify="space-between">
+					<Title>{ t("views.clients.schedule.title", { name: client?.person?.name }) }</Title>
+					{ canCreateShift && (
+						<Box>
+							<Modal
+								trigger={
+									<Button leftSection={ <PlusIcon /> }>
+										{ t("views.clients.schedule.new_shift") }
+									</Button>
+								}
+								title={ t("views.clients.schedule.new_shift") }
+							>
+								<EventForm client={ client } directors={ directors } />
+							</Modal>
+						</Box>
+					) }
+				</Group>
 
-			<Calendar
-				defaultDate={ calendarDate }
-				defaultView={ calendarView }
-				events={ processedSchedules }
-				onNavigate={ handleNavigate }
-				onViewChange={ handleViewChange }
-				defaultTitleBuilder={ (event) => {
-					if(event.open === true) {
-						return event.title || "Open shift"
-					}
-					const resources = isScheduleResources(event.resources) ? event.resources : undefined
-					const supportContact = resources?.support_contact
-					if(supportContact?.person) {
-						return formatEventTitle(event, supportContact.person)
-					}
-					const employee = resources?.employee
-					if(employee && "id" in employee && typeof employee.id === "string") {
-						return formatEventTitle(event, employee)
-					}
-					return formatEventTitle(event)
-				} }
-				popoverContent={ {
-					event: (event: BaseCalendarEvent, localizer: CalendarLocalizer) => (
-						<EventPopoverContent
-							event={ event }
-							localizer={ localizer }
-							directors={ directors }
-						/>
-					),
-					...(canCreateShift
-						? {
-							background: (context: { date: Date, time?: Date }) => (
-								<EventCalendarPopover
-									client={ client }
-									directors={ directors }
-									selectedDate={ context.time ?? context.date }
-								/>
-							),
+				<Calendar
+					defaultDate={ calendarDate }
+					defaultView={ calendarView }
+					events={ processedSchedules }
+					onNavigate={ handleNavigate }
+					onViewChange={ handleViewChange }
+					defaultTitleBuilder={ (event) => {
+						if(event.open === true) {
+							return event.title || "Open shift"
 						}
-						: {}),
-				} satisfies Partial<PopoverContentMap> }
-			/>
+						const resources = isScheduleResources(event.resources) ? event.resources : undefined
+						const supportContact = resources?.support_contact
+						if(supportContact?.person) {
+							return formatEventTitle(event, supportContact.person)
+						}
+						const employee = resources?.employee
+						if(employee && "id" in employee && typeof employee.id === "string") {
+							return formatEventTitle(event, employee)
+						}
+						return formatEventTitle(event)
+					} }
+					popoverContent={ {
+						event: (event: BaseCalendarEvent, localizer: CalendarLocalizer) => (
+							<EventPopoverContent
+								event={ event }
+								localizer={ localizer }
+								directors={ directors }
+							/>
+						),
+						...(canCreateShift
+							? {
+								background: (context: { date: Date, time?: Date }) => (
+									<EventCalendarPopover
+										client={ client }
+										directors={ directors }
+										selectedDate={ context.time ?? context.date }
+									/>
+								),
+							}
+							: {}),
+					} satisfies Partial<PopoverContentMap> }
+				/>
+			</SchedulePage>
 		</Page>
 	)
 }
