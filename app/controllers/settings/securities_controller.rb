@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Settings::SecuritiesController < ApplicationController
+  include SettingsAccess
   # @route GET /settings/security/authentication (settings_security_authentication)
   def authentication
     authorize :admin_security, :show?
@@ -9,8 +10,11 @@ class Settings::SecuritiesController < ApplicationController
       security: -> {
         {
           two_factor_required: Setting.two_factor_required,
+          two_factor_grace_days: Setting.two_factor_grace_days,
+          current_user_two_factor_enrolled: current_user.two_factor_enrolled?,
         }
       },
+      can_update: -> { policy(:admin_security).update? },
     }
   end
 
@@ -19,8 +23,16 @@ class Settings::SecuritiesController < ApplicationController
   def update_authentication
     authorize :admin_security, :update?
 
-    Setting.two_factor_required = ActiveModel::Type::Boolean.new.cast(params[:two_factor_required])
+    if enabling_enforcement_without_enrollment?
+      redirect_back_or_to settings_security_authentication_path, alert: I18n.t("authentication.two_factor_enroll_before_enforcing")
+      return
+    end
+
+    apply_two_factor_settings
     redirect_back_or_to settings_security_authentication_path, notice: I18n.t("authentication.security_settings_updated")
+  rescue ActiveRecord::RecordInvalid => e
+    Setting.clear_cache
+    redirect_back_or_to settings_security_authentication_path, alert: e.record.errors.full_messages.to_sentence
   end
 
   # @route GET /settings/security/audit (settings_security_audit)
@@ -48,5 +60,29 @@ class Settings::SecuritiesController < ApplicationController
         }
       },
     }
+  end
+
+  private
+
+  def enabling_enforcement_without_enrollment?
+    return false unless params.key?(:two_factor_required)
+
+    ActiveModel::Type::Boolean.new.cast(params[:two_factor_required]) &&
+      !Setting.two_factor_required &&
+      !current_user.two_factor_enrolled?
+  end
+
+  def apply_two_factor_settings
+    ActiveRecord::Base.transaction do
+      Setting.two_factor_grace_days = params[:two_factor_grace_days].to_i if params.key?(:two_factor_grace_days)
+      apply_two_factor_required if params.key?(:two_factor_required)
+    end
+  end
+
+  def apply_two_factor_required
+    enabling = ActiveModel::Type::Boolean.new.cast(params[:two_factor_required])
+    newly_enabled = enabling && !Setting.two_factor_required
+    Setting.two_factor_required = enabling
+    Auth::TwoFactor.reset_all_grace! if newly_enabled
   end
 end

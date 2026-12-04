@@ -1,4 +1,5 @@
 class SettingsController < ApplicationController
+  include SettingsAccess
   strong_params :settings, permit: Setting.editable_keys
 
   # @route GET /settings/general (settings_general)

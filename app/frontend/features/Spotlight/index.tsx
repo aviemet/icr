@@ -4,7 +4,7 @@ import { Spotlight, type SpotlightActionData } from "@mantine/spotlight"
 import React, { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { SearchIcon, DashboardIcon, ClientIcon, DoctorIcon, EmployeeIcon, SettingsIcon, ClockIcon, HelpingIcon, PeopleIcon, ColumnsIcon, CalendarIcon } from "@/components/Icons"
+import { SearchIcon, DashboardIcon, ClientIcon, DoctorIcon, EmployeeIcon, SettingsIcon, ClockIcon, HelpingIcon, PeopleIcon, ReportIcon, CalendarIcon, UserSettingsIcon } from "@/components/Icons"
 import { Routes } from "@/lib"
 import { useDebouncedValue, useFeatures, usePermissions } from "@/lib/hooks"
 import { useGetSpotlights } from "@/queries"
@@ -111,17 +111,7 @@ export function SpotlightComponent() {
 				label: "Reports",
 				description: "Run reports",
 				onClick: () => router.visit(Routes.reportDefinitions()),
-				leftSection: <ColumnsIcon />,
-			})
-		}
-
-		if(can("report_requests", "index")) {
-			spotlightStaticActions.push({
-				id: "report-queue",
-				label: "Report queue",
-				description: "View report queue",
-				onClick: () => router.visit(Routes.reportRequests()),
-				leftSection: <ColumnsIcon />,
+				leftSection: <ReportIcon />,
 			})
 		}
 
@@ -154,6 +144,14 @@ export function SpotlightComponent() {
 				leftSection: <SettingsIcon />,
 			})
 		}
+
+		spotlightStaticActions.push({
+			id: "user-settings",
+			label: "User Settings",
+			description: "Appearance, security and sessions",
+			onClick: () => router.visit(Routes.settingsUserAppearance()),
+			leftSection: <UserSettingsIcon />,
+		})
 
 		return spotlightStaticActions
 	}, [can, enabled, t])
@@ -188,6 +186,16 @@ export function SpotlightComponent() {
 					label,
 					description,
 					onClick: visit,
+				}
+			}
+
+			if("name" in item && "slug" in item && item.type === "report") {
+				return {
+					id: `report-${item.slug}`,
+					label: item.name,
+					description: "description" in item && item.description ? item.description : "Report",
+					onClick: () => router.visit(Routes.reportDefinition(item.slug)),
+					leftSection: <ReportIcon />,
 				}
 			}
 

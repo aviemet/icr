@@ -5,6 +5,12 @@ import { useTranslation } from "react-i18next"
 import { Button, Group, Stack, Text } from "@/components"
 import { PasswordInput, Switch, TextInput } from "@/components/Inputs"
 import { Routes, formatter } from "@/lib"
+import { type TwoFactorEnforcement } from "@/types"
+
+function enforcementKey(enforcement: TwoFactorEnforcement) {
+	if(!enforcement.deadline) return "grace_not_started"
+	return enforcement.locked_out ? "grace_expired" : "grace_running"
+}
 
 type AccountSecurityProps = {
 	personSlug: string
@@ -12,6 +18,7 @@ type AccountSecurityProps = {
 		email: string
 		force_password_reset: boolean
 		totp_enrolled: boolean
+		two_factor_enforcement: TwoFactorEnforcement | null
 		sessions: Array<{
 			id: string
 			device_label?: string | null
@@ -62,6 +69,23 @@ export function AccountSecurity({ personSlug, account }: AccountSecurityProps) {
 					force_password_reset: event.currentTarget.checked,
 				}) }
 			/>
+			{ account.two_factor_enforcement && (
+				<Group justify="space-between" wrap="nowrap">
+					<Text size="sm" c={ account.two_factor_enforcement.locked_out ? "red" : undefined }>
+						{ t(`views.authentication.people_security.${enforcementKey(account.two_factor_enforcement)}`, {
+							deadline: account.two_factor_enforcement.deadline
+								? formatter.datetime.dateTimeLong(account.two_factor_enforcement.deadline)
+								: "",
+						}) }
+					</Text>
+					<Button
+						variant="light"
+						onClick={ () => router.patch(Routes.settingsPeopleSecurityTwoFactorGrace(personSlug)) }
+					>
+						{ t("views.authentication.people_security.restart_grace") }
+					</Button>
+				</Group>
+			) }
 			<Group>
 				<Button
 					variant="light"

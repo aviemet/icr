@@ -49,5 +49,17 @@ RSpec.describe SettingPolicy, type: :policy do
     it "allows admin to show" do
       expect(described_class.new(stub_admin_user, Setting.new)).to authorize(:show)
     end
+
+    it "allows a title with Setting index to show without a show grant" do
+      user = stub_employee_user(job_title_roles: [[:index, Setting]])
+      policy = described_class.new(user, Setting.new)
+
+      expect(policy).to authorize(:show)
+      expect(policy).not_to authorize(:update)
+    end
+
+    it "denies a title without Setting index" do
+      expect(described_class.new(stub_employee_user, Setting.new)).not_to authorize(:show)
+    end
   end
 end

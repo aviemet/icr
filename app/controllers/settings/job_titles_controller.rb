@@ -1,4 +1,5 @@
 class Settings::JobTitlesController < ApplicationController
+  include SettingsAccess
   expose :job_titles, -> { Employee::JobTitle.includes_associated.order(:name) }
   expose :job_title,
     model: Employee::JobTitle,

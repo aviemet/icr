@@ -6,8 +6,10 @@
 #
 #  id              :uuid             not null, primary key
 #  aggregator_keys :jsonb            not null
+#  category        :string
 #  columns         :jsonb            not null
 #  default_filters :jsonb            not null
+#  description     :text
 #  format          :string           default("xlsx"), not null
 #  grouper_keys    :jsonb            not null
 #  mode            :string           default("list"), not null
@@ -21,6 +23,7 @@
 #
 # Indexes
 #
+#  index_report_definitions_on_category       (category)
 #  index_report_definitions_on_created_by_id  (created_by_id)
 #  index_report_definitions_on_resource_key   (resource_key)
 #  index_report_definitions_on_slug           (slug) UNIQUE
@@ -44,11 +47,30 @@ class ReportDefinition < ApplicationRecord
   validates :resource_key, presence: true
   validates :mode, inclusion: { in: MODES }
   validates :format, inclusion: { in: FORMATS }
+  validates :category, inclusion: { in: Reports::Reportable::CATEGORIES }
   validate :columns_present
   validate :resource_and_columns_in_registry
+  validate :default_filters_known
+
+  before_validation :default_category
 
   scope :system_reports, -> { where(system: true) }
-  scope :catalog, -> { where.not(mode: "custom") }
+
+  def to_param
+    slug
+  end
+
+  def reportable
+    Reports::Catalog.reportable(resource_key)
+  end
+
+  def phi?
+    reportable&.phi? || false
+  end
+
+  def runnable_by?(user)
+    reportable.present? && reportable.authorized?(user)
+  end
 
   def snapshot
     {
@@ -99,5 +121,16 @@ class ReportDefinition < ApplicationRecord
     return if Reports::Custom::Registry.registered?(resource_key)
 
     errors.add(:resource_key, "is not a registered custom report generator")
+  end
+
+  def default_category
+    self.category = reportable&.category if category.blank?
+  end
+
+  def default_filters_known
+    return if reportable.nil?
+
+    unknown = (default_filters || {}).keys.map(&:to_s) - reportable.filter_keys
+    errors.add(:default_filters, "contains unknown keys: #{unknown.join(', ')}") if unknown.any?
   end
 end

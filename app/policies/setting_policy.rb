@@ -1,4 +1,8 @@
 class SettingPolicy < ApplicationPolicy
+  def show?
+    settings_manager?
+  end
+
   class Scope < ApplicationPolicy::Scope
     def resolve
       return scope.all if user.has_role?(:admin)

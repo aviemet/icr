@@ -44,8 +44,8 @@ export class MonthSpanStrategy<TEventResources extends EventResources>
 				className: clsx(
 					"span",
 					{
-						filled: doesSpanMultipleDays,
-						indicator: !doesSpanMultipleDays,
+						filled: doesSpanMultipleDays || event.allDay,
+						indicator: !doesSpanMultipleDays && !event.allDay,
 					},
 					this.getContinuationClasses(index, weekSegments.length)
 				),

@@ -1,7 +1,7 @@
 import { PageProps, Errors, ErrorBag } from "@inertiajs/core"
 import { usePage } from "@inertiajs/react"
 
-import { type FlashMessage } from "@/types"
+import { type AppAlert, type FlashMessage } from "@/types"
 
 export type ActsAsUserSummary = {
 	id: string
@@ -30,6 +30,7 @@ export interface SharedInertiaProps extends PageProps {
 		acts_as?: ActsAsShare
 	}
 	flash: FlashMessage
+	alerts: AppAlert[]
 	errors: Errors & ErrorBag
 	settings: Schema.Setting
 	permissions: Record<string, Record<string, boolean>>

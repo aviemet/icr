@@ -60,10 +60,9 @@ class EmployeePolicy < ApplicationPolicy
           scope.where(id: employee.id).or(scope.where(id: managed_ids))
         end
       when "Client"
-        scope.joins(:clients_attendants)
-          .where(clients_attendants: { client_id: user.person.client.id })
-          .merge(ClientsAttendant.current.attendants)
-          .distinct
+        scope.where(
+          id: ClientsAttendant.current.attendants.where(client_id: user.person.client.id).select(:attendant_id),
+        )
       else
         scope.none
       end

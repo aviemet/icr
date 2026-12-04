@@ -1,4 +1,5 @@
 class Settings::DepartmentsController < ApplicationController
+  include SettingsAccess
   expose :departments, -> { Employee::Department.includes_associated.order(:name) }
   expose :department,
     model: Employee::Department,

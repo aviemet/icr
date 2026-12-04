@@ -7,6 +7,7 @@ declare global {
   namespace Schema {
     interface PeopleIndex {
       id: string
+      administrator: boolean
       agency_role: string
       client: ClientsPersisted
       created_at: Date

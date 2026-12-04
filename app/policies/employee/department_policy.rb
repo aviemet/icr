@@ -1,7 +1,7 @@
 class Employee::DepartmentPolicy < ApplicationPolicy
   class Scope < ApplicationPolicy::Scope
     def resolve
-      return scope.all if user.has_role?(:admin)
+      return scope.all if settings_manager?
 
       case user.person&.agency_role
       when "Employee"
@@ -16,5 +16,11 @@ class Employee::DepartmentPolicy < ApplicationPolicy
         scope.none
       end
     end
+  end
+
+  private
+
+  def standard_auth(action)
+    settings_manager? || super
   end
 end

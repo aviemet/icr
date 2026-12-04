@@ -8,6 +8,10 @@ class ReportDefinitionPolicy < ApplicationPolicy
 
       scope.all
     end
+
+    def runnable_ids
+      resolve.select { |definition| ReportDefinitionPolicy.new(user, definition).show? }.map(&:id)
+    end
   end
 
   def index?
@@ -15,7 +19,7 @@ class ReportDefinitionPolicy < ApplicationPolicy
   end
 
   def show?
-    standard_auth(:show)
+    standard_auth(:show) && runnable?
   end
 
   def create?
@@ -28,5 +32,13 @@ class ReportDefinitionPolicy < ApplicationPolicy
 
   def destroy?
     standard_auth(:destroy)
+  end
+
+  private
+
+  def runnable?
+    return true if record.is_a?(Class)
+
+    record.runnable_by?(user)
   end
 end

@@ -34,6 +34,7 @@
     "@floating-ui/react": "^0.27.20",
     "@formkit/auto-animate": "^0.11.0",
     "@fragaria/address-formatter": "^7.1.2",
+    "@hello-pangea/dnd": "^18.0.1",
     "@inertiajs/react": "^3.11.0",
     "@inertiajs/vite": "^3.11.0",
     "@linaria/core": "8.4.0",

@@ -48,10 +48,8 @@ RSpec.describe "Devise pages", type: :request do
       admin = create(:user, :admin)
       result = People::Invite.call(
         invited_by: admin,
+        person: create(:person),
         email: "accept.page@example.com",
-        account_type: "administrator",
-        first_name: "Accept",
-        last_name: "Page",
       )
 
       get accept_user_invitation_url(invitation_token: result.user.raw_invitation_token)
@@ -66,10 +64,8 @@ RSpec.describe "Devise pages", type: :request do
       admin = create(:user, :admin)
       result = People::Invite.call(
         invited_by: admin,
+        person: create(:person),
         email: "accept.update@example.com",
-        account_type: "administrator",
-        first_name: "Accept",
-        last_name: "Update",
       )
       token = result.user.raw_invitation_token
 

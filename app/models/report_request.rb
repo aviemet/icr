@@ -39,6 +39,45 @@ class ReportRequest < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
 
   scope :expired, -> { where(status: "complete").where(completed_at: ...30.days.ago) }
+  scope :recent_first, -> { order(created_at: :desc) }
+  scope :includes_associated, -> { includes(:report_definition, file_attachment: :blob, requested_by: :person) }
+
+  def reportable
+    Reports::Catalog.reportable(definition_snapshot["resource_key"])
+  end
+
+  def phi?
+    reportable&.phi? || false
+  end
+
+  def output_format
+    Reports::Runner.output_format(definition_snapshot.stringify_keys, params)
+  end
+
+  def downloadable?
+    status == "complete" && file.attached?
+  end
+
+  def filters_summary
+    return [] if reportable.nil?
+
+    filters = (definition_snapshot["default_filters"] || {}).merge(params || {}).except("format")
+    reportable.describe_filters(reportable.cast_filters(filters))
+  rescue Reports::Filters::Invalid
+    []
+  end
+
+  def record_download!(user:, request:)
+    return unless phi?
+
+    SensitiveAccessEvent.record!(
+      user: user,
+      action: :report_download,
+      record: self,
+      request: request,
+      metadata: { "slug" => definition_snapshot["slug"] },
+    )
+  end
 
   def mark_processing!
     update!(status: "processing", error_message: nil)

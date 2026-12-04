@@ -8,7 +8,8 @@ import {
 	Text,
 	Divider,
 } from "@/components"
-import { CalendarIcon, ClientIcon, ClockIcon, ColumnsIcon, DashboardIcon, DoctorIcon, EmployeeIcon, HelpingIcon, PeopleIcon, SettingsIcon } from "@/components/Icons"
+import { CalendarIcon, ClientIcon, ClockIcon, DashboardIcon, DoctorIcon, EmployeeIcon, HelpingIcon, PeopleIcon, ReportIcon, SettingsIcon } from "@/components/Icons"
+import { AlertsBell } from "@/features/Alerts"
 import { IconProvider } from "@/layouts/Providers/IconProvider"
 import { matchesAtPosition, Routes } from "@/lib"
 import { useFeatures, useLocation, usePageProps, usePermissions } from "@/lib/hooks"
@@ -38,10 +39,11 @@ export function Sidebar() {
 					{ sidebarOpen
 						? (
 							<>
-								<Group justify="flex-end">
+								<Group justify="space-between">
+									<AlertsBell />
 									<ToggleSidebarButton />
 								</Group>
-								<Group gap="sm" wrap="nowrap" justify="center" align="center">
+								<Group gap="sm" wrap="nowrap" justify="center" align="center" mt="lg" mb="xs">
 									<UserMenu />
 									<Flex direction="column" wrap="nowrap" className="hidden-when-closed">
 										<Text size="xl" fw={ 700 }>{ siteTitle }</Text>
@@ -53,6 +55,7 @@ export function Sidebar() {
 						: (
 							<Flex direction="column" align="center" gap="xxs">
 								<ToggleSidebarButton />
+								<AlertsBell />
 								<UserMenu />
 							</Flex>
 						) }
@@ -145,21 +148,9 @@ export function Sidebar() {
 							<MenuLink
 								label={ t("views.common.sidebar.reports") }
 								href={ Routes.reportDefinitions() }
-								leftSection={ <ColumnsIcon /> }
-								menuKey="reports"
-								active={
-									matchesAtPosition(paths, [0, "reports"]) ||
-									matchesAtPosition(paths, [0, "report_requests"])
-								}
-							>
-								{ can("report_requests", "index") && (
-									<MenuLink
-										label={ t("views.common.sidebar.report_queue") }
-										href={ Routes.reportRequests() }
-										active={ matchesAtPosition(paths, [0, "report_requests"]) }
-									/>
-								) }
-							</MenuLink>
+								leftSection={ <ReportIcon /> }
+								active={ matchesAtPosition(paths, [0, "reports"]) }
+							/>
 						) }
 						{ enabled("vendors") && can("vendors", "index") && (
 							<MenuLink
@@ -179,18 +170,16 @@ export function Sidebar() {
 						) }
 					</ul>
 				</AppShell.Section>
-				{ can("settings", "index") && (
-					<AppShell.Section p={ 0 } className={ clsx(classes.nav, "nav-section") }>
-						<ul>
-							<MenuLink
-								label={ t("views.common.sidebar.settings") }
-								href={ Routes.settings() }
-								leftSection={ <SettingsIcon /> }
-								active={ matchesAtPosition(paths, [0, "settings"]) }
-							/>
-						</ul>
-					</AppShell.Section>
-				) }
+				<AppShell.Section p={ 0 } className={ clsx(classes.nav, "nav-section") }>
+					<ul>
+						<MenuLink
+							label={ t("views.common.sidebar.settings") }
+							href={ Routes.settings() }
+							leftSection={ <SettingsIcon /> }
+							active={ matchesAtPosition(paths, [0, "settings"]) }
+						/>
+					</ul>
+				</AppShell.Section>
 
 			</AppShell.Navbar>
 		</IconProvider>

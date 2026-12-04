@@ -50,6 +50,7 @@ class Dashboard::Stats
     :my_upcoming_shifts,
     :activity_items,
     :pending_terminations,
+    :on_call,
     keyword_init: true,
   ) do
     def to_h
@@ -66,6 +67,7 @@ class Dashboard::Stats
         my_upcoming_shifts: my_upcoming_shifts.map(&:to_h),
         activity_items: activity_items.map(&:to_h),
         pending_terminations: pending_terminations.map(&:to_h),
+        on_call: on_call,
       }
     end
   end
@@ -88,6 +90,7 @@ class Dashboard::Stats
       my_upcoming_shifts: my_upcoming_shifts_payload,
       activity_items: activity_items_payload,
       pending_terminations: pending_terminations_payload,
+      on_call: OnCall::CurrentAssignment.call,
     )
   end
 

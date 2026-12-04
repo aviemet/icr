@@ -1,0 +1,9 @@
+---
+en:
+  activerecord:
+    errors:
+      models:
+        on_call/log_entry:
+          attributes:
+            on_call_period:
+              no_holder: no on-call holder covers this time

@@ -66,6 +66,11 @@ en:
       calendar:
         title: Calendar Display
         description: Control how multi-day events appear on the calendar.
+        first_day_title: First day of the week
+        first_day_description: Every calendar and date picker starts its weeks on this day.
+        first_day_label: Week Starts On
+        first_day_sunday: Sunday
+        first_day_monday: Monday
         month_layout_title: Month layout
         month_layout_description: How multi-day events are drawn in the Month view. Day and Week views always use a time grid.
         strategy_label: Strategy
@@ -171,18 +176,13 @@ en:
       people:
         title: People
         description: Person records linked to clients, employees, and login accounts.
-        invite: Invite Person
-        invite_description: Create a person and send a login invitation.
-        invite_details_title: Invitation
-        invite_details_description: Name, login email, and account type for the new person.
         invite_email: Login Email
         invite_to_login: Invite to Login
         invite_to_login_description: Grant this person a login by sending an invitation email.
-        account_type: Account Type
-        account_types:
-          administrator: Administrator
-          employee: Employee
-        send_invite: Send Invitation
+        administrator_access: Administrator Access
+        administrator_access_description: Give this employee administrator rights.
+        grant_administrator: Grant Administrator
+        remove_administrator: Remove Administrator
         resend_invite: Resend Invitation
         edit_title: Edit %{name}
         edit_description: Update name details for this person.

@@ -75,6 +75,31 @@ RSpec.describe "Settings people security (admin break-glass)", type: :request do
       expect(WebauthnCredential.exists?(passkey.id)).to be(true)
     end
 
+    it "restarts the two-factor grace period and reopens a locked-out account" do
+      Setting.two_factor_required = true
+      target_user.update_columns(two_factor_grace_started_at: (Setting.two_factor_grace_days + 1).days.ago) # rubocop:disable Rails/SkipsModelValidations
+      expect(target_user.reload.active_for_authentication?).to be(false)
+
+      patch settings_people_security_two_factor_grace_path(person)
+
+      expect(target_user.reload.active_for_authentication?).to be(true)
+      expect(target_user.two_factor_grace_started_at).to be_within(1.minute).of(Time.current)
+      event = target_user.authentication_events.find_by(event: "two_factor_grace_restarted")
+      expect(event.metadata).to include("actor_id" => @admin.id)
+    ensure
+      Setting.two_factor_required = false
+    end
+
+    it "shows the enforcement state on the person page" do
+      Setting.two_factor_required = true
+
+      get settings_person_path(person)
+
+      expect(inertia.props[:account_security][:two_factor_enforcement]).to include(locked_out: false, deadline: nil)
+    ensure
+      Setting.two_factor_required = false
+    end
+
     it "reports a person without a login instead of failing" do
       person_without_login = create(:person)
 
@@ -94,6 +119,15 @@ RSpec.describe "Settings people security (admin break-glass)", type: :request do
 
       expect(target_user.reload.valid_password?("Password1!")).to be(true)
       expect(target_user.authentication_events.where(event: %w[password_set_by_admin two_factor_cleared])).to be_empty
+    end
+
+    it "cannot restart another user's grace period" do
+      Setting.two_factor_required = true
+      patch settings_people_security_two_factor_grace_path(person)
+
+      expect(target_user.reload.two_factor_grace_started_at).to be_nil
+    ensure
+      Setting.two_factor_required = false
     end
   end
 end

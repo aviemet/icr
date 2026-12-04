@@ -22,6 +22,7 @@
 #  fk_rails_...  (employee_id => employees.id)
 #
 class Employee::Credential < ApplicationRecord
+  include OnCall::AutoAddTrigger
   self.table_name = "employee_credentials"
 
   belongs_to :employee, class_name: "Employee", inverse_of: :credentials

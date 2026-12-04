@@ -4,7 +4,6 @@ class Users::WebauthnSessionsController < ApplicationController
   skip_before_action :authenticate_user!
   skip_before_action :enforce_registered_session!
   skip_before_action :enforce_force_password_reset!
-  skip_before_action :enforce_two_factor_enrollment!
 
   # @route POST /login/webauthn/options (webauthn_options_user_session)
   def options

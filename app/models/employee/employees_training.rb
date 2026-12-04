@@ -22,6 +22,7 @@
 #  fk_rails_...  (training_id => trainings.id)
 #
 class Employee::EmployeesTraining < ApplicationRecord
+  include OnCall::AutoAddTrigger
   self.table_name = "employees_trainings"
 
   include PgSearchable

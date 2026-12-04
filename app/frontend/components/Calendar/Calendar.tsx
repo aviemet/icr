@@ -43,6 +43,8 @@ export interface CalendarProps {
 	groupByResource?: boolean
 	maxEvents?: number
 	defaultTitleBuilder?: CalendarEventTitleCallback
+	showDailyTotals?: boolean
+	stickyWeekdays?: boolean
 }
 
 export function Calendar({
@@ -60,6 +62,8 @@ export function Calendar({
 	groupByResource = false,
 	maxEvents = Infinity,
 	defaultTitleBuilder,
+	showDailyTotals,
+	stickyWeekdays,
 }: CalendarProps) {
 	const localLocalizer = useDefaultLocalizer(localizer)
 
@@ -241,6 +245,8 @@ export function Calendar({
 					<div className={ clsx(classes.calendarInnerContainer) }>
 						<CalendarViewComponent
 							displayStrategy={ localDisplayStrategies[currentView] }
+							showDailyTotals={ showDailyTotals }
+							stickyWeekdays={ stickyWeekdays }
 						/>
 					</div>
 

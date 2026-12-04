@@ -23,6 +23,22 @@ class Api::SpotlightsController < Api::ApiController
       results.concat(vendors.render(:spotlight))
     end
 
+    results.concat(runnable_report_definitions(query).render(:spotlight))
+
     render json: results
+  end
+
+  private
+
+  def runnable_report_definitions(query)
+    return ReportDefinition.none unless policy(ReportDefinition).index?
+
+    pattern = "%#{ReportDefinition.sanitize_sql_like(query)}%"
+    runnable_ids = ReportDefinitionPolicy::Scope.new(current_user, ReportDefinition.system_reports).runnable_ids
+
+    ReportDefinition.where(id: runnable_ids)
+      .where("report_definitions.name ILIKE :pattern OR report_definitions.description ILIKE :pattern", pattern: pattern)
+      .order(:name)
+      .limit(10)
   end
 end

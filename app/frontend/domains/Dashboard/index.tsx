@@ -6,6 +6,7 @@ import * as classes from "./Board.css"
 import { Chrome } from "./Chrome"
 import { ClientsPanel } from "./ClientsPanel"
 import { MySchedulePanel } from "./MySchedulePanel"
+import { OnCallPanel } from "./OnCallPanel"
 import { StaffingPanel } from "./StaffingPanel"
 import { TeamPanel } from "./TeamPanel"
 import { TimePanel } from "./TimePanel"
@@ -19,6 +20,8 @@ export function DashboardBoard({ dashboard }: DashboardBoardProps) {
 		<Box className={ classes.viewport }>
 			<Box className={ classes.board }>
 				<Chrome />
+
+				{ dashboard.on_call && <OnCallPanel onCall={ dashboard.on_call } /> }
 
 				<Box className={ classes.tileRow }>
 					<ClientsPanel dashboard={ dashboard } />

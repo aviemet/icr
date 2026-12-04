@@ -6,7 +6,6 @@ en:
     sessions_revoked: Sessions revoked.
     password_changed: Password updated.
     security_settings_updated: Security settings updated.
-    two_factor_enrollment_required: Enroll a second factor to continue.
     two_factor_invalid: That verification code is invalid.
     two_factor_required_first: Enroll a second factor before generating recovery codes.
     totp_enrolled: Authenticator app enrolled.
@@ -22,9 +21,13 @@ en:
     admin_password_set: Password set for user.
     force_password_reset_updated: Force password reset updated.
     admin_two_factor_cleared: Two-factor credentials cleared.
+    admin_two_factor_grace_restarted: Two-factor grace period restarted.
+    two_factor_enroll_before_enforcing: Set up two-factor authentication on your own account before requiring it for everyone.
     person_has_no_user: This person has no login account.
     invitation_sent: Invitation sent.
     invitation_resent: Invitation resent.
+    administrator_granted: Administrator access granted.
+    administrator_removed: Administrator access removed.
   views:
     authentication:
       sessions:
@@ -77,6 +80,16 @@ en:
         empty: No security keys added.
         credential_hint: Used as a second step after your password
         remove: Remove
+      sms:
+        title: Text Message (SMS)
+        description: Get a one-time code by text message when you sign in.
+        coming_soon: Coming Soon
+        empty: Text message verification is not available yet.
+        enroll: Set Up Text Messages
+      enforcement:
+        title: Set up two-factor authentication or you will be locked out of your account
+        body: Your company requires two-factor authentication. Set up an authenticator app or security key before %{deadline}. After that time your account is locked and a manager must unlock it for you.
+        body_pending: Your company requires two-factor authentication. Set up an authenticator app or security key now. After a short grace period your account is locked and a manager must unlock it for you.
       recovery:
         title: Recovery Codes
         description: Backup one-time codes if you lose your authenticator app or security key.
@@ -88,6 +101,11 @@ en:
         authentication_title: Authentication
         authentication_description: Company-wide authentication requirements.
         two_factor_required: Require two-factor authentication for all users
+        two_factor_grace_days: Grace period before lockout (days)
+        enable_blocked_title: Set Up Your Own Two-Factor First
+        enable_blocked_body: Requiring two-factor authentication locks out every user without it when the grace period ends, including you. Set up an authenticator app or security key on your own account first, then come back and turn this on.
+        enable_blocked_link: Go to My Security Settings
+        two_factor_grace_description: Starts at each user's first sign-in or visit after enforcement is enabled. Users without two-factor setup are locked out when it ends.
         audit_title: Audit
         audit_description: Recent sign-in and security events across the company.
         recent_events: Recent authentication events
@@ -100,6 +118,10 @@ en:
         set_password: Set Password
         force_reset: Require password reset on next login
         clear_2fa: Clear Two-Factor Credentials
+        restart_grace: Restart 2FA Grace Period
+        grace_not_started: Two-factor setup is required. The grace period starts on the user's next visit.
+        grace_running: Two-factor setup is required. The account locks at %{deadline}.
+        grace_expired: Locked out since %{deadline} for missing two-factor setup. Restart the grace period to unlock the account.
         revoke_all_sessions: Revoke All Sessions
     devise:
       login:

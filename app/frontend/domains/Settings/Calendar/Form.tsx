@@ -91,6 +91,24 @@ export function CalendarForm({ settings }: CalendarFormProps) {
 				</FormBand>
 
 				<FormBand
+					title={ t("views.settings.calendar.first_day_title") }
+					description={ t("views.settings.calendar.first_day_description") }
+				>
+					<Grid>
+						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
+							<Select
+								name="settings.first_day_of_week"
+								label={ t("views.settings.calendar.first_day_label") }
+								options={ [
+									{ label: t("views.settings.calendar.first_day_sunday"), value: "0" },
+									{ label: t("views.settings.calendar.first_day_monday"), value: "1" },
+								] }
+							/>
+						</Grid.Col>
+					</Grid>
+				</FormBand>
+
+				<FormBand
 					title={ t("views.settings.calendar.shift_title_band_title") }
 					description={ t("views.settings.calendar.shift_title_band_description") }
 				>

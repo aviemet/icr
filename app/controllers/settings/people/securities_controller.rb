@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Settings::People::SecuritiesController < ApplicationController
+  include SettingsAccess
   expose :person, id: -> { params[:person_slug] || params[:slug] }, scope: -> { Person.includes_associated }, find_by: :slug
 
   before_action :require_linked_user!
@@ -74,6 +75,20 @@ class Settings::People::SecuritiesController < ApplicationController
       metadata: { actor_id: current_user.id, admin: true },
     )
     redirect_back_or_to settings_person_path(person), notice: I18n.t("authentication.admin_two_factor_cleared")
+  end
+
+  # @route PATCH /settings/people/:person_slug/security/two_factor_grace (settings_people_security_two_factor_grace)
+  def restart_two_factor_grace
+    authorize :admin_security, :update?
+
+    Auth::TwoFactor.restart_grace!(@user)
+    AuthenticationEvent.record!(
+      user: @user,
+      event: "two_factor_grace_restarted",
+      request: request,
+      metadata: { actor_id: current_user.id },
+    )
+    redirect_back_or_to settings_person_path(person), notice: I18n.t("authentication.admin_two_factor_grace_restarted")
   end
 
   private

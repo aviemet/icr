@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -948,6 +948,54 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "on_call_log_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "occurred_at", null: false
+    t.uuid "on_call_period_id", null: false
+    t.uuid "client_id"
+    t.uuid "incident_report_id"
+    t.string "caller_name", null: false
+    t.text "summary", null: false
+    t.text "action_taken"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id"], name: "index_on_call_log_entries_on_client_id"
+    t.index ["incident_report_id"], name: "index_on_call_log_entries_on_incident_report_id"
+    t.index ["on_call_period_id"], name: "index_on_call_log_entries_on_on_call_period_id"
+  end
+
+  create_table "on_call_overrides", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "employee_id", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.text "reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_id"], name: "index_on_call_overrides_on_employee_id"
+  end
+
+  create_table "on_call_periods", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.uuid "employee_id", null: false
+    t.string "phone"
+    t.string "source", null: false
+    t.uuid "override_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_id"], name: "index_on_call_periods_on_employee_id"
+    t.index ["override_id"], name: "index_on_call_periods_on_override_id"
+    t.index ["source", "starts_at", "ends_at"], name: "index_on_call_periods_on_source_and_span"
+    t.index ["starts_at"], name: "index_on_call_periods_on_starts_at_rotation_unique", unique: true, where: "((source)::text = 'rotation'::text)"
+  end
+
+  create_table "on_call_rotation_members", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "employee_id", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_id"], name: "index_on_call_rotation_members_on_employee_id", unique: true
+  end
+
   create_table "overtime_exemptions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
     t.boolean "active", default: true, null: false
@@ -1076,6 +1124,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
     t.uuid "created_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "description"
+    t.string "category"
+    t.index ["category"], name: "index_report_definitions_on_category"
     t.index ["created_by_id"], name: "index_report_definitions_on_created_by_id"
     t.index ["resource_key"], name: "index_report_definitions_on_resource_key"
     t.index ["slug"], name: "index_report_definitions_on_slug", unique: true
@@ -1363,6 +1414,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
     t.jsonb "user_preferences", default: {}
     t.string "slug", null: false
     t.boolean "force_password_reset", default: false, null: false
+    t.datetime "two_factor_grace_started_at"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
@@ -1518,6 +1570,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120200) do
   add_foreign_key "interviews", "employees"
   add_foreign_key "job_titles", "departments"
   add_foreign_key "magic_link_tokens", "users"
+  add_foreign_key "on_call_log_entries", "clients"
+  add_foreign_key "on_call_log_entries", "incident_reports"
+  add_foreign_key "on_call_log_entries", "on_call_periods"
+  add_foreign_key "on_call_overrides", "employees"
+  add_foreign_key "on_call_periods", "employees"
+  add_foreign_key "on_call_periods", "on_call_overrides", column: "override_id", on_delete: :cascade
+  add_foreign_key "on_call_rotation_members", "employees", on_delete: :cascade
   add_foreign_key "pay_rates", "employees"
   add_foreign_key "payroll_adjustments", "employees"
   add_foreign_key "payroll_adjustments", "pay_periods"

@@ -2,17 +2,17 @@
 
 class ReportRequestsController < ApplicationController
   expose :report_requests, -> {
-    policy_scope(ReportRequest.includes(:report_definition, requested_by: :person).order(created_at: :desc))
+    policy_scope(ReportRequest.includes_associated.recent_first)
   }
   expose :report_request
 
-  # @route GET /report_requests (report_requests)
+  # @route GET /reports/history (report_history)
   def index
     authorize ReportRequest
 
     paginated_report_requests = paginate(report_requests, :report_requests)
 
-    render inertia: "Reports/Queue/Index", props: {
+    render inertia: "Reports/History", props: {
       report_requests: -> { paginated_report_requests.render(:index) },
       pagination: -> { {
         count: report_requests.count,
@@ -30,10 +30,12 @@ class ReportRequestsController < ApplicationController
     Reports::Enqueue.call(
       definition: definition,
       user: current_user,
-      params: request_params,
+      params: request_params(definition),
     )
 
-    redirect_to report_requests_path, notice: t("templates.controllers.notices.created", model: "Report request")
+    redirect_to report_definition_path(definition), notice: t("reports.queued", name: definition.name)
+  rescue Reports::Filters::Invalid => e
+    redirect_to report_definition_path(definition), inertia: { errors: e.errors }
   rescue ActiveRecord::RecordInvalid => e
     redirect_back_or_to report_definition_path(definition), inertia: { errors: e.record.errors }
   end
@@ -42,17 +44,23 @@ class ReportRequestsController < ApplicationController
   def download
     authorize report_request, :download?
 
-    unless report_request.status == "complete" && report_request.file.attached?
-      redirect_to report_requests_path, alert: t("reports.not_ready")
+    unless report_request.downloadable?
+      redirect_to report_history_path, alert: t("reports.not_ready")
       return
     end
 
+    report_request.record_download!(user: current_user, request: request)
     redirect_to rails_blob_path(report_request.file, disposition: "attachment")
   end
 
   private
 
-  def request_params
-    params.fetch(:report_request, {}).permit(:within_days, :include_expired).to_h
+  def request_params(definition)
+    reportable = definition.reportable
+    raw = params.fetch(:report_request, {}).permit(:format, *reportable.permitted_filter_params).to_h
+    format = raw.delete("format")
+    values = reportable.cast_filters(definition.default_filters.merge(raw))
+    dumped = reportable.dump_filters(values)
+    Reports::Runner::TABULAR_FORMATS.include?(format) ? dumped.merge("format" => format) : dumped
   end
 end

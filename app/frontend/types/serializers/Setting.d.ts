@@ -14,6 +14,15 @@ declare global {
       ihss_assignment_mode: string
       ihss_co_employer: boolean
       notifications_payroll_approval_reminders: boolean
+      on_call_auto_add_members: boolean
+      on_call_duration_days: integer
+      on_call_enabled: boolean
+      on_call_job_title_ids: string[]
+      on_call_label: string
+      on_call_phone_mode: string
+      on_call_requirement_ids: string[]
+      on_call_rotation_starts_on?: string
+      on_call_shared_phone?: string
       overtime_daily_double_time_hours: integer
       overtime_daily_hours: integer
       overtime_personal_attendant_daily_hours: integer
@@ -32,6 +41,7 @@ declare global {
       primary_color: string
       shift_title_format: string
       square_logo_url?: string
+      two_factor_grace_days: integer
       two_factor_required: boolean
     }
   }

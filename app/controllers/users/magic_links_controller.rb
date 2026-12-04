@@ -4,7 +4,6 @@ class Users::MagicLinksController < ApplicationController
   skip_before_action :authenticate_user!
   skip_before_action :enforce_registered_session!
   skip_before_action :enforce_force_password_reset!
-  skip_before_action :enforce_two_factor_enrollment!
 
   # @route GET /login/magic_link/:token (consume_user_magic_link)
   def show

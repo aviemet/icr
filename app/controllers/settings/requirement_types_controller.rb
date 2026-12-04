@@ -1,4 +1,5 @@
 class Settings::RequirementTypesController < ApplicationController
+  include SettingsAccess
   include Searchable
 
   expose :requirement_types, -> { policy_scope(search(Requirement::Type.includes_associated)) }

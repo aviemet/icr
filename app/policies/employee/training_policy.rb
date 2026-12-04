@@ -8,9 +8,9 @@ class Employee::TrainingPolicy < ApplicationPolicy
         if user.person.employee&.job_title&.has_role?(:index, Employee::Training)
           scope.all
         else
-          scope.joins(:employees_trainings)
-            .where(employees_trainings: { employee_id: user.person.employee.id })
-            .distinct
+          scope.where(
+            id: Employee::EmployeesTraining.where(employee_id: user.person.employee.id).select(:training_id),
+          )
         end
       when "Client"
         scope.none

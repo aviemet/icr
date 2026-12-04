@@ -1,0 +1,111 @@
+---
+en:
+  views:
+    on_call:
+      dashboard:
+        no_phone: No phone on file
+        on_duty: On duty
+        open_log: Open Log
+        open_log_hint: Review and log E-Pager calls
+        override: Override
+        override_badge: Override
+        phone: Phone
+        rotation_holder: Rotation holder
+      log:
+        columns:
+          caller: Caller
+          client: Client
+          holder: On-call holder
+          incident: Incident
+          occurred_at: Occurred At
+        escalate:
+          client: Client
+          description: Files an incident report from this call. The report is linked back to this log entry.
+          reported_to: Reported To
+          submit: Escalate To Incident Report
+          title: Escalate
+        escalated: Escalated
+        form:
+          action_taken: Action Taken
+          caller_name: Caller Name
+          client: Client (Optional)
+          create: Log Call
+          occurred_at: Call Time
+          save: Save Entry
+          summary: Summary
+        history:
+          empty: No edits yet.
+          title: Edit History
+          unknown_editor: Unknown Editor
+        index:
+          new_entry: Log A Call
+          new_entry_description: After-hours E-Pager calls from attendants. Calls that need reporting can be escalated to an incident report.
+          title: E-Pager Log
+        show:
+          entry_band_description: Edits are saved as new versions. Prior versions are listed below.
+          entry_band_title: Call Entry
+          title: E-Pager Call
+      settings:
+        auto_add:
+          description: Employees with an eligible job title join the end of the rotation on their own. When off, add them yourself below.
+          label: Add new matching employees automatically
+          requirements: Requirements To Join Automatically
+          requirements_hint: New employees must meet all of these before they are added. Leave empty to add everyone who matches. People you add yourself skip this check.
+        current:
+          assigned_shift: Assigned shift
+          heading: On call now
+          no_phone: No phone on file
+          none: Nobody is on call right now.
+          rotation_holder: Rotation holder
+        description: Enable managing an on-call emergency phone number rotation.
+        duration_days: Days Per Handoff
+        enabled:
+          label: Enabled
+        job_titles: Eligible Job Titles
+        label: Label
+        label_placeholder: On-Call Emergency Contact
+        phone_mode:
+          employee: Each Holder's Own Phone
+          label: Phone Source
+          shared: Single Shared Number
+        rotation:
+          add_employee: Add Employee
+          drag: Drag To Reorder
+          empty: No employees in the rotation yet.
+          remove: Remove
+        rotation_starts_on: Rotation Start Date
+        save: Save On-Call Settings
+        save_hint: Saving regenerates the schedule from now on. Shifts you shortened or extended in the future reset; assigned shifts stay.
+        schedule:
+          assign: Assign Shift
+          assign_someone: Assign Someone
+          assign_to: Assign To
+          assigned_label: Assigned
+          change_times: Change Times
+          description: Each bar is one shift. Click a shift to change its times or assign someone else. Click an orange gap or an empty day to assign a shift.
+          ends_at: Ends
+          reason: Reason
+          remove: Remove Shift
+          save_times: Save Times
+          starts_at: Starts
+          title: Shifts
+          unassigned: Unassigned
+          unassigned_hint: Nobody is on call for this time.
+        sections:
+          eligibility:
+            description: Employees holding any of these job titles can join the rotation.
+            title: Who Is On Call
+          name:
+            description: What your agency calls this. It appears on the dashboard and the call log. Leave blank to use the default.
+            title: Name
+          phone:
+            description: The number attendants dial to reach the on-call holder.
+            title: Phone
+          rotation:
+            description: Order sets who is on call at each handoff. Employees you remove stay out until you add them back.
+            title: Rotation Order
+          schedule:
+            description: Handoffs happen at midnight in the agency time zone.
+            title: Schedule
+        shared_phone: Shared On-Call Phone
+        title: On-Call Emergency Contact

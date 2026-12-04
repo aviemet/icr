@@ -1,5 +1,5 @@
 import { ActionIcon, Menu } from "@/components"
-import { LogoutIcon, PersonIcon, UserSettingsIcon } from "@/components/Icons"
+import { DownArrowIcon, LogoutIcon, PersonIcon, UserSettingsIcon } from "@/components/Icons"
 import { SiteLogo } from "@/features"
 import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
@@ -27,6 +27,7 @@ export function UserMenu() {
 					className="user-menu-trigger"
 				>
 					<SiteLogo size={ 54 } />
+					<DownArrowIcon size={ 12 } className="user-menu-chevron" />
 				</ActionIcon>
 			</Menu.Target>
 

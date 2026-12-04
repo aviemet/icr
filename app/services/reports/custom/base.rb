@@ -3,6 +3,8 @@
 module Reports
   module Custom
     class Base
+      extend Reports::Reportable
+
       BLANK = "-"
 
       def self.call(user:, params:, snapshot:)

@@ -135,7 +135,6 @@ export function DateRangeFilterInput({
 				value={ localValue }
 				onChange={ handleChange }
 				allowSingleDateInRange
-				firstDayOfWeek={ 0 }
 			/>
 		</Stack>
 	)

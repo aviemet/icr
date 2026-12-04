@@ -17,6 +17,7 @@ class Settings::UsersController < ApplicationController
       totp_enrolled: -> { current_user.totp_credential&.confirmed? == true },
       recovery_codes_remaining: -> { current_user.two_factor_recovery_codes.unused.count },
       two_factor_required: -> { Setting.two_factor_required },
+      two_factor_enforcement: -> { Auth::TwoFactor.enforcement(current_user) },
       force_password_reset: -> { current_user.force_password_reset? },
     }
   end

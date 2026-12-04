@@ -4,9 +4,11 @@ import { useTranslation } from "react-i18next"
 import { Box, Button, Group, Link, Text } from "@/components"
 import { EditButton } from "@/components/Button"
 import { AccountSecurity } from "@/domains/Settings/People/AccountSecurity"
+import { GrantAdministrator } from "@/domains/Settings/People/GrantAdministrator"
 import { InviteToLogin } from "@/domains/Settings/People/InviteToLogin"
 import { FormBand, FormBandStack } from "@/features"
 import { Routes, withLayout } from "@/lib"
+import { type TwoFactorEnforcement } from "@/types"
 
 import { SettingsPageHeader } from "../../SettingsPageHeader"
 
@@ -17,6 +19,7 @@ interface ShowPersonProps {
 		invitation_pending: boolean
 		force_password_reset: boolean
 		totp_enrolled: boolean
+		two_factor_enforcement: TwoFactorEnforcement | null
 		sessions: Array<{
 			id: string
 			device_label?: string | null
@@ -32,12 +35,11 @@ interface ShowPersonProps {
 	}
 	login_invite?: {
 		prefill_email?: string | null
-		needs_account_type: boolean
-		account_types: string[]
 	}
+	can_grant_administrator: boolean
 }
 
-const ShowPerson = ({ person, account_security, login_invite }: ShowPersonProps) => {
+const ShowPerson = ({ person, account_security, login_invite, can_grant_administrator }: ShowPersonProps) => {
 	const { t } = useTranslation()
 	const title = person?.name || t("views.settings.people.person")
 
@@ -76,9 +78,15 @@ const ShowPerson = ({ person, account_security, login_invite }: ShowPersonProps)
 						<InviteToLogin
 							personSlug={ person.slug }
 							prefillEmail={ login_invite.prefill_email }
-							needsAccountType={ login_invite.needs_account_type }
-							accountTypes={ login_invite.account_types }
 						/>
+					</FormBand>
+				) }
+				{ can_grant_administrator && (
+					<FormBand
+						title={ t("views.settings.people.administrator_access") }
+						description={ t("views.settings.people.administrator_access_description") }
+					>
+						<GrantAdministrator personSlug={ person.slug } />
 					</FormBand>
 				) }
 				{ account_security && (

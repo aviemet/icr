@@ -1,0 +1,6 @@
+---
+en:
+  alerts:
+    two_factor:
+      pending: Your company requires two-factor authentication. Enable 2FA to avoid being locked out of your account.
+      deadline: Your company requires two-factor authentication. Set it up before %{deadline} to avoid being locked out of your account.

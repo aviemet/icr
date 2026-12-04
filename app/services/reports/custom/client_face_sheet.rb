@@ -3,6 +3,24 @@
 module Reports
   module Custom
     class ClientFaceSheet < Base
+      def self.category
+        "clients"
+      end
+
+      def self.phi?
+        true
+      end
+
+      def self.authorized?(user)
+        Pundit.policy!(user, Client).index?
+      end
+
+      def self.filters
+        {
+          "client_id" => { label: "Client", type: :client, required: true },
+        }
+      end
+
       def build
         content = Pdf::Document.build(title: "Face Sheet", user: user) do |pdf|
           render_identity(pdf)

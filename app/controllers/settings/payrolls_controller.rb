@@ -1,4 +1,5 @@
 class Settings::PayrollsController < ApplicationController
+  include SettingsAccess
   strong_params :settings, permit: Setting.editable_keys
 
   # @route GET /settings/payroll/schedule (settings_payroll_schedule)

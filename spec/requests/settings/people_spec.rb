@@ -24,12 +24,20 @@ RSpec.describe "Settings::People", type: :request do
     end
   end
 
-  describe "GET /invite" do
-    it "renders a successful response" do
-      get invite_settings_people_url
+  describe "GET /index administrator flag" do
+    it "marks only rows whose linked user holds the administrator role" do
+      inviter = create(:user, :admin)
+      administrator_person = create(:employee, :employed).person
+      People::Invite.call(invited_by: inviter, person: administrator_person, email: "admin.row@example.com")
+      People::SetAdministrator.call(person: administrator_person.reload, actor: inviter, administrator: true)
+      plain_person = create(:employee, :employed).person
+      People::Invite.call(invited_by: inviter, person: plain_person, email: "plain.row@example.com")
 
-      expect(response).to be_successful
-      expect_inertia.to render_component "Settings/People/Invite"
+      get settings_people_url
+
+      rows = inertia.props[:people]
+      expect(rows.find { |row| row[:id] == administrator_person.id }[:administrator]).to be(true)
+      expect(rows.find { |row| row[:id] == plain_person.id }[:administrator]).to be(false)
     end
   end
 

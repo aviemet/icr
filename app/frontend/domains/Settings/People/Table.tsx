@@ -1,7 +1,11 @@
-import { Group, Link, Paper, Table, DataTable, Text, type TableColumn } from "@/components"
+import { router } from "@inertiajs/react"
+import { useTranslation } from "react-i18next"
+
+import { Button, Group, Link, Paper, Table, DataTable, Text, type TableColumn } from "@/components"
 import { EditButton } from "@/components/Button"
 import { CheckIcon } from "@/components/Icons"
 import { Routes } from "@/lib"
+import { usePageProps } from "@/lib/hooks"
 
 import * as classes from "./PeopleTable.css"
 
@@ -12,6 +16,9 @@ interface PersonTableProps {
 }
 
 export function PersonTable({ records, model, pagination }: PersonTableProps) {
+	const { t } = useTranslation()
+	const { auth } = usePageProps()
+
 	const columns: TableColumn<Schema.PeopleIndex>[] = [
 		{
 			accessor: "first_name",
@@ -70,6 +77,16 @@ export function PersonTable({ records, model, pagination }: PersonTableProps) {
 			render: (person) => (
 				<Group gap="xs" wrap="nowrap">
 					<EditButton href={ Routes.editSettingsPerson(person.slug) } />
+					{ person.administrator && person.user?.id !== auth.user.id && (
+						<Button
+							size="xs"
+							variant="subtle"
+							color="red"
+							onClick={ () => router.delete(Routes.administratorSettingsPerson(person.slug)) }
+						>
+							{ t("views.settings.people.remove_administrator") }
+						</Button>
+					) }
 				</Group>
 			),
 		},
@@ -96,7 +113,7 @@ export function PersonTable({ records, model, pagination }: PersonTableProps) {
 					height="auto"
 					emptyState={ (
 						<Text size="sm" c="dimmed">
-							No people yet. Invite someone to get started.
+							No people yet.
 						</Text>
 					) }
 				/>

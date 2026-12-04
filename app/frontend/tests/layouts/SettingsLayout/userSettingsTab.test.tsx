@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { theme } from "@/lib/theme"
 
+const mockCan = vi.fn((_resource: string, _action: string) => true)
 const mockPathname = vi.fn(() => "/settings/user/appearance")
 
 vi.mock("@/lib/hooks", () => ({
@@ -15,6 +16,7 @@ vi.mock("@/lib/hooks", () => ({
 		enabled: () => false,
 		features: { compliance_forms: false },
 	}),
+	usePermissions: () => ({ can: mockCan }),
 }))
 
 vi.mock("@/layouts/AppLayout", () => ({
@@ -31,6 +33,7 @@ function childRow() {
 describe("SettingsLayout user settings tab", () => {
 	beforeEach(() => {
 		cleanup()
+		mockCan.mockReturnValue(true)
 		mockPathname.mockReturnValue("/settings/user/appearance")
 		Object.defineProperty(window, "matchMedia", {
 			writable: true,
@@ -76,6 +79,40 @@ describe("SettingsLayout user settings tab", () => {
 			"href",
 			"/settings/user/sessions",
 		)
+	})
+
+	it("shows section tabs when the user can manage settings", async () => {
+		const { SettingsLayout } = await import("@/layouts/SettingsLayout")
+
+		render(
+			<MantineProvider theme={ theme } defaultColorScheme="light">
+				<SettingsLayout>
+					<div>content</div>
+				</SettingsLayout>
+			</MantineProvider>,
+		)
+
+		expect(screen.getByRole("link", { name: "General" })).toBeInTheDocument()
+		expect(screen.getByRole("link", { name: "Payroll" })).toBeInTheDocument()
+		expect(screen.getByRole("link", { name: "User Settings" })).toBeInTheDocument()
+	})
+
+	it("shows only User Settings when the user cannot manage settings", async () => {
+		mockCan.mockReturnValue(false)
+		const { SettingsLayout } = await import("@/layouts/SettingsLayout")
+
+		render(
+			<MantineProvider theme={ theme } defaultColorScheme="light">
+				<SettingsLayout>
+					<div>content</div>
+				</SettingsLayout>
+			</MantineProvider>,
+		)
+
+		expect(screen.getByRole("link", { name: "User Settings" })).toHaveAttribute("data-active", "true")
+		expect(screen.queryByRole("link", { name: "General" })).toBeNull()
+		expect(screen.queryByRole("link", { name: "Payroll" })).toBeNull()
+		expect(within(childRow()).getByRole("link", { name: "Sessions" })).toBeInTheDocument()
 	})
 
 	it("marks Security active on the user security page", async () => {

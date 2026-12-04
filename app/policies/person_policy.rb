@@ -17,4 +17,12 @@ class PersonPolicy < ApplicationPolicy
       end
     end
   end
+
+  def index?
+    settings_manager? || super
+  end
+
+  def show?
+    settings_manager? || super
+  end
 end

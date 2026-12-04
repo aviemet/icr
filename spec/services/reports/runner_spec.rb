@@ -40,6 +40,37 @@ RSpec.describe Reports::Runner do
     expect(report_request.file.content_type).to include("spreadsheetml")
   end
 
+  it "honors a per-run csv format override with typed date cells" do
+    create(:employee_credential, employee: employee, expires_on: Date.new(2030, 1, 15), name: "CPR")
+    report_request.update!(params: { "within_days" => 36_500, "include_expired" => true, "format" => "csv" })
+
+    described_class.call(report_request)
+
+    report_request.reload
+    rows = CSV.parse(report_request.file.download)
+    expect(report_request.file.content_type).to include("text/csv")
+    expect(rows.first).to include("Expires On")
+    expect(rows.second).to include("2030-01-15")
+  end
+
+  it "fails the request with the filter error when a filter is invalid" do
+    report_request.update!(params: { "within_days" => 0 })
+
+    described_class.call(report_request)
+
+    expect(report_request.reload.status).to eq("failed")
+    expect(report_request.error_message).to include("Within days")
+  end
+
+  it "sums only total columns for the xlsx totals row" do
+    totals = Reports::Renderers::Xlsx.total_values(
+      [["Ana", 8.5, 1], ["Bo", 4.25, 2]],
+      [false, true, false],
+    )
+
+    expect(totals).to eq([nil, BigDecimal("12.75"), nil])
+  end
+
   it "marks the request failed when the resource is unknown" do
     report_request.update!(
       definition_snapshot: definition.snapshot.merge("resource_key" => "missing_resource"),

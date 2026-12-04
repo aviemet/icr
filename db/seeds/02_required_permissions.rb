@@ -46,6 +46,7 @@ job_title_defaults = [
         "delete" => false,
         "approve" => false,
       },
+      "on_call_log" => { "index" => false, "show" => false, "create" => false, "update" => false, "delete" => false },
     },
   },
   {
@@ -77,6 +78,7 @@ job_title_defaults = [
         "delete" => false,
         "approve" => true,
       },
+      "on_call_log" => { "index" => true, "show" => true, "create" => true, "update" => true, "delete" => false },
     },
   },
   {

@@ -23,6 +23,8 @@
 #
 module Requirement
   class Item < ApplicationRecord
+    include OnCall::AutoAddTrigger
+
     FULFILLABLE_TYPES = ["Employee::Training"].freeze
 
     include PgSearchable
@@ -86,5 +88,10 @@ module Requirement
 
       errors.add(:base, "must include a training or a credential type")
     end
+
+    def on_call_auto_add_relevant?
+      Array(Setting.on_call_requirement_ids).map(&:to_s).include?(requirement_id.to_s)
+    end
+
   end
 end

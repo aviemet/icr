@@ -7,10 +7,13 @@ import { PasskeysSettings } from "@/domains/Settings/User/PasskeysSettings"
 import { PasswordSettings } from "@/domains/Settings/User/PasswordSettings"
 import { RecoveryCodesSettings } from "@/domains/Settings/User/RecoveryCodesSettings"
 import { SecurityKeysSettings } from "@/domains/Settings/User/SecurityKeysSettings"
+import { SmsSettings } from "@/domains/Settings/User/SmsSettings"
 import { TotpSettings } from "@/domains/Settings/User/TotpSettings"
+import { TwoFactorEnforcementBanner } from "@/domains/Settings/User/TwoFactorEnforcementBanner"
 import { FormBand, FormBandStack } from "@/features"
 import { withLayout } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
+import { type TwoFactorEnforcement } from "@/types"
 
 type UserSecurityProps = {
 	webauthn_credentials: Array<{
@@ -22,6 +25,7 @@ type UserSecurityProps = {
 	totp_enrolled: boolean
 	recovery_codes_remaining: number
 	recovery_codes?: string[]
+	two_factor_enforcement?: TwoFactorEnforcement | null
 }
 
 const UserSecuritySettings = () => {
@@ -31,6 +35,7 @@ const UserSecuritySettings = () => {
 		totp_enrolled = false,
 		recovery_codes_remaining = 0,
 		recovery_codes = [],
+		two_factor_enforcement: twoFactorEnforcement = null,
 	} = usePageProps() as Partial<UserSecurityProps>
 
 	const securityKeysEnrolled = webauthn_credentials.some(credential => credential.usage === "second_factor")
@@ -42,6 +47,12 @@ const UserSecuritySettings = () => {
 				title={ t("views.settings.user.security_title") }
 				description={ t("views.settings.user.security_description") }
 			/>
+
+			{ twoFactorEnforcement && (
+				<Box mb="md">
+					<TwoFactorEnforcementBanner enforcement={ twoFactorEnforcement } />
+				</Box>
+			) }
 
 			<FormBandStack>
 				<Grid gap="md">
@@ -82,6 +93,18 @@ const UserSecuritySettings = () => {
 							description={ t("views.authentication.security_keys.description") }
 						>
 							<SecurityKeysSettings credentials={ webauthn_credentials } />
+						</FormBand>
+					</Grid.Col>
+				</Grid>
+
+				<Grid gap="md">
+					<Grid.Col span={ { base: 12, sm: 6 } } className={ factorBandClasses.panelCol }>
+						<FormBand
+							className={ factorBandClasses.panel }
+							title={ t("views.authentication.sms.title") }
+							description={ t("views.authentication.sms.description") }
+						>
+							<SmsSettings />
 						</FormBand>
 					</Grid.Col>
 				</Grid>

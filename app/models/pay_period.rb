@@ -112,6 +112,14 @@ class PayPeriod < ApplicationRecord
     Shift.where(calendar_event_id: event_ids)
   end
 
+  def assigned_shifts
+    self.class.shifts_overlapping_period(self).assigned
+  end
+
+  def employee_ids
+    assigned_shifts.distinct.pluck(:employee_id)
+  end
+
   def shift_occurrences(shifts)
     rows = Array(shifts).flat_map { |shift| shift.occurrences_in(self) }
       .sort_by { |row| [row.starts_at, row.id.to_s] }

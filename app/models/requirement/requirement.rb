@@ -24,6 +24,8 @@
 #
 module Requirement
   class Requirement < ApplicationRecord
+    include OnCall::AutoAddTrigger
+
     self.table_name = "requirements"
 
     ALLOWED_SCOPE_TYPES = ["Employee::JobTitle", "Client"].freeze
@@ -145,6 +147,10 @@ module Requirement
     end
 
     private
+
+    def on_call_auto_add_relevant?
+      Array(Setting.on_call_requirement_ids).map(&:to_s).include?(id.to_s)
+    end
 
     def scope_type_allowed
       if scope_type.blank? && scope_id.blank?

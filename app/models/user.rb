@@ -2,34 +2,35 @@
 #
 # Table name: users
 #
-#  id                     :uuid             not null, primary key
-#  active                 :boolean          default(TRUE), not null
-#  confirmation_sent_at   :datetime
-#  confirmation_token     :string
-#  confirmed_at           :datetime
-#  current_sign_in_at     :datetime
-#  current_sign_in_ip     :string
-#  email                  :string           not null
-#  encrypted_password     :string           not null
-#  failed_attempts        :integer          default(0), not null
-#  force_password_reset   :boolean          default(FALSE), not null
-#  invitation_limit       :integer
-#  invitations_count      :integer          default(0)
-#  last_sign_in_at        :datetime
-#  last_sign_in_ip        :string
-#  locked_at              :datetime
-#  remember_created_at    :datetime
-#  reset_password_sent_at :datetime
-#  reset_password_token   :string
-#  sign_in_count          :integer          default(0), not null
-#  slug                   :string           not null
-#  table_preferences      :jsonb
-#  time_zone              :string           default("America/Los_Angeles")
-#  unconfirmed_email      :string
-#  unlock_token           :string
-#  user_preferences       :jsonb
-#  created_at             :datetime         not null
-#  updated_at             :datetime         not null
+#  id                          :uuid             not null, primary key
+#  active                      :boolean          default(TRUE), not null
+#  confirmation_sent_at        :datetime
+#  confirmation_token          :string
+#  confirmed_at                :datetime
+#  current_sign_in_at          :datetime
+#  current_sign_in_ip          :string
+#  email                       :string           not null
+#  encrypted_password          :string           not null
+#  failed_attempts             :integer          default(0), not null
+#  force_password_reset        :boolean          default(FALSE), not null
+#  invitation_limit            :integer
+#  invitations_count           :integer          default(0)
+#  last_sign_in_at             :datetime
+#  last_sign_in_ip             :string
+#  locked_at                   :datetime
+#  remember_created_at         :datetime
+#  reset_password_sent_at      :datetime
+#  reset_password_token        :string
+#  sign_in_count               :integer          default(0), not null
+#  slug                        :string           not null
+#  table_preferences           :jsonb
+#  time_zone                   :string           default("America/Los_Angeles")
+#  two_factor_grace_started_at :datetime
+#  unconfirmed_email           :string
+#  unlock_token                :string
+#  user_preferences            :jsonb
+#  created_at                  :datetime         not null
+#  updated_at                  :datetime         not null
 #
 # Indexes
 #
@@ -99,6 +100,18 @@ class User < ApplicationRecord
 
   def must_enroll_two_factor?
     Auth::TwoFactor.must_enroll?(self)
+  end
+
+  def two_factor_locked_out?
+    Auth::TwoFactor.locked_out?(self)
+  end
+
+  def active_for_authentication?
+    super && !two_factor_locked_out?
+  end
+
+  def inactive_message
+    two_factor_locked_out? ? :two_factor_locked_out : super
   end
 
   validates :email, presence: true, uniqueness: true

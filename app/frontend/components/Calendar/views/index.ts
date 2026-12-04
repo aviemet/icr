@@ -34,6 +34,8 @@ export interface BaseViewProps<TEventResources extends EventResources = EventRes
 	style?: React.CSSProperties
 	displayStrategy: V extends keyof DisplayStrategyClasses ? ViewStrategyName<V> : never
 	titleBuilder?: ViewTitleBuilder<TEventResources>
+	showDailyTotals?: boolean
+	stickyWeekdays?: boolean
 }
 
 export type DateRange = { start: Date, end: Date }

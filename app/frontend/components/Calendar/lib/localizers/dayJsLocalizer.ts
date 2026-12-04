@@ -31,10 +31,21 @@ type DayjsLib = typeof dayjsLib & {
 	tz?: TZ
 }
 
-export const dayJsLocalizer: CalendarLocalizerFactory<DayjsLib> = (dayjs) => {
+export const dayJsLocalizer: CalendarLocalizerFactory<DayjsLib> = (dayjs, { firstDayOfWeek = 0 } = {}) => {
 	/**
 	 * Date Localizer Functions
 	 */
+
+	const weekOffset = (date: dayjsLib.Dayjs) => (date.day() - firstDayOfWeek + 7) % 7
+
+	const startOfWeek = (date: dayjsLib.Dayjs) => date.startOf("day").subtract(weekOffset(date), "day")
+
+	const endOfWeek = (date: dayjsLib.Dayjs) => startOfWeek(date).add(6, "day").endOf("day")
+
+	const rotatedWeekdays = () => {
+		const names = dayjsLib.weekdays()
+		return [...names.slice(firstDayOfWeek), ...names.slice(0, firstDayOfWeek)]
+	}
 
 	const firstVisibleDay = <T extends boolean = true>(
 		date: Date,
@@ -45,10 +56,10 @@ export const dayJsLocalizer: CalendarLocalizerFactory<DayjsLib> = (dayjs) => {
 
 		switch(view) {
 			case "month":
-				d = dayjs(date).startOf(view).startOf("week").startOf("day")
+				d = startOfWeek(dayjs(date).startOf(view))
 				break
 			case "week":
-				d = dayjs(date).startOf(view).startOf("day")
+				d = startOfWeek(dayjs(date))
 				break
 			case "day":
 				d = dayjs(date).startOf("day")
@@ -72,10 +83,10 @@ export const dayJsLocalizer: CalendarLocalizerFactory<DayjsLib> = (dayjs) => {
 
 		switch(view) {
 			case "month":
-				d = dayjs(date).endOf(view).endOf("week").endOf("day")
+				d = endOfWeek(dayjs(date).endOf(view))
 				break
 			case "week":
-				d = dayjs(date).endOf(view).endOf("day")
+				d = endOfWeek(dayjs(date))
 				break
 			case "day":
 				d = dayjs(date).endOf("day")
@@ -112,6 +123,8 @@ export const dayJsLocalizer: CalendarLocalizerFactory<DayjsLib> = (dayjs) => {
 	}
 
 	const isSame = (date: Date, compareDate: Date, unit: TIME_UNIT) => {
+		if(unit === "week") return startOfWeek(dayjs(date)).isSame(startOfWeek(dayjs(compareDate)))
+
 		return dayjs(date).isSame(compareDate, unit)
 	}
 
@@ -124,20 +137,24 @@ export const dayJsLocalizer: CalendarLocalizerFactory<DayjsLib> = (dayjs) => {
 	}
 
 	const dayOfWeek = (date: Date) => {
-		return dayjs(date).weekday()
+		return weekOffset(dayjs(date))
 	}
 
 	const startOf = (date: Date, unit: TIME_UNIT) => {
+		if(unit === "week") return startOfWeek(dayjs(date)).toDate()
+
 		return dayjs(date).startOf(unit).toDate()
 	}
 
 	const endOf = (date: Date, unit: TIME_UNIT) => {
+		if(unit === "week") return endOfWeek(dayjs(date)).toDate()
+
 		return dayjs(date).endOf(unit).toDate()
 	}
 
 	const dateWithinRange = (view: VIEW_NAMES, date: Date, compareDate: Date = new Date()) => {
 		const timeUnit = view === "agenda" ? "day" : view
-		return dayjs(date).isSame(compareDate, timeUnit)
+		return isSame(date, compareDate, timeUnit)
 	}
 
 	const duration = (start: Date, end: Date, unit: dayjsLib.UnitType = "minute"): number => {
@@ -153,7 +170,7 @@ export const dayJsLocalizer: CalendarLocalizerFactory<DayjsLib> = (dayjs) => {
 	 */
 
 	return new CalendarLocalizer({
-		weekdays: dayjsLib.weekdays,
+		weekdays: rotatedWeekdays,
 		firstVisibleDay: (date: Date, view: VIEW_NAMES): Date => firstVisibleDay(date, view, true),
 		lastVisibleDay: (date: Date, view: VIEW_NAMES): Date => lastVisibleDay(date, view, true),
 		visibleDays,

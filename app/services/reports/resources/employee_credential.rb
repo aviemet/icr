@@ -2,7 +2,7 @@
 
 module Reports
   module Resources
-    class EmployeeCredential < Base
+    class EmployeeCredential < PeopleBase
       def self.key
         "employee_credential"
       end
@@ -23,64 +23,40 @@ module Reports
           },
           "credential_type" => {
             label: "Type",
-            extractor: ->(record) { record.credential_type },
+            extractor: ->(record) { record.credential_type&.humanize },
           },
           "issued_on" => {
             label: "Issued On",
-            extractor: ->(record) { record.issued_on&.iso8601 },
+            type: :date,
+            extractor: ->(record) { record.issued_on },
           },
           "expires_on" => {
             label: "Expires On",
-            extractor: ->(record) { record.expires_on&.iso8601 },
+            type: :date,
+            extractor: ->(record) { record.expires_on },
           },
           "status" => {
             label: "Status",
-            extractor: ->(record) { expiration_status(record) },
+            extractor: ->(record) { expiration_status(record.expires_on) },
           },
         }
       end
 
       def self.filters
         {
-          "within_days" => {
-            label: "Expiring within days",
-            type: :integer,
-            default: 30,
-          },
-          "include_expired" => {
-            label: "Include expired",
-            type: :boolean,
-            default: true,
-          },
+          "within_days" => WITHIN_DAYS_FILTER,
+          "include_expired" => INCLUDE_EXPIRED_FILTER,
         }
       end
 
       def self.policy_scope(user)
-        employee_ids = Pundit.policy_scope!(user, Employee).select(:id)
+        employee_ids = employee_scope(user).select(:id)
         ::Employee::Credential.where(employee_id: employee_ids).includes(employee: :person)
       end
 
       def self.apply_filters(relation, filters)
-        within_days = Integer(filters["within_days"].presence || 30)
-        include_expired = ActiveModel::Type::Boolean.new.cast(filters.fetch("include_expired", true))
-
-        end_date = Date.current + within_days.days
-        scoped = relation.where.not(expires_on: nil)
-
-        if include_expired
-          scoped.where(expires_on: ..end_date)
-        else
-          scoped.where(expires_on: Date.current..end_date)
-        end
+        expiring_window(relation, :expires_on, filters)
       end
-
-      def self.expiration_status(record)
-        return "expired" if record.expired?
-        return "expiring_soon" if record.expiring_soon?
-
-        "valid"
-      end
-      private_class_method :expiration_status
     end
   end
 end

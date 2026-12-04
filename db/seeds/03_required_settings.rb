@@ -32,4 +32,8 @@ unless Setting.unscoped.exists?(var: "overtime_personal_attendant_weekly_hours")
   Setting.overtime_personal_attendant_weekly_hours = 45
 end
 
+unless Setting.unscoped.exists?(var: "first_day_of_week")
+  Setting.first_day_of_week = 0
+end
+
 Rails.logger.info "[seeds] settings defaults"

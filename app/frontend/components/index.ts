@@ -25,6 +25,8 @@ export { Tabs } from "./Tabs"
 export {
 	ActionIcon,
 	type ActionIconProps,
+	Alert,
+	type AlertProps,
 	Anchor,
 	type AnchorProps,
 	AppShell,
@@ -53,6 +55,8 @@ export {
 	type GroupProps,
 	Image,
 	type ImageProps,
+	Indicator,
+	type IndicatorProps,
 	List,
 	type ListProps,
 	Paper,

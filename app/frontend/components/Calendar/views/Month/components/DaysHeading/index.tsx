@@ -6,14 +6,16 @@ import * as classes from "../../MonthView.css"
 
 interface DaysHeadingProps {
 	weekdays: string[]
+	sticky: boolean
 }
 
-export function DaysHeading({ weekdays }: DaysHeadingProps) {
+export function DaysHeading({ weekdays, sticky }: DaysHeadingProps) {
 	const [headerRef, isStuck] = useStickySentinel<HTMLDivElement>()
 
 	return (
 		<div ref={ headerRef } className={ clsx(classes.daysHeading, {
-			stuck: !isStuck,
+			[classes.stickyDaysHeading]: sticky,
+			stuck: sticky && !isStuck,
 		}) }>
 			{ weekdays.map(day => (
 				<div key={ day } className={ clsx(classes.columnHeading) }>

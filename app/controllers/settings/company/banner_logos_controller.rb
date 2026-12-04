@@ -1,4 +1,5 @@
 class Settings::Company::BannerLogosController < ApplicationController
+  include SettingsAccess
   # @route POST /settings/company/banner_logo (settings_company_banner_logo)
   def create
     authorize company, :update?

@@ -110,7 +110,7 @@ export function Toolbar({
 
 						<Menu.Dropdown>{ view === VIEWS.month
 							? <MonthPicker value={ date } onChange={ handlePickDate } />
-							: <DatePicker value={ date } onChange={ handlePickDate } firstDayOfWeek={ 0 } />
+							: <DatePicker value={ date } onChange={ handlePickDate } />
 						}</Menu.Dropdown>
 					</Menu>
 				</div>

@@ -2,6 +2,8 @@ import dayjs from "dayjs"
 import { useMemo } from "react"
 
 import { VIEW_NAMES } from "@/components/Calendar/views"
+import { resolveFirstDayOfWeek, type FirstDayOfWeek } from "@/lib/firstDayOfWeek"
+import { usePageProps } from "@/lib/hooks"
 
 import { CalendarMessages, defaultMessages } from "../messages"
 import { dayJsLocalizer } from "./dayJsLocalizer"
@@ -10,7 +12,11 @@ export { dayJsLocalizer } from "./dayJsLocalizer"
 
 export type TIME_UNIT = "year" | "month" | "week" | "day" | "hour" | "minute" | "second"
 
-export type CalendarLocalizerFactory<TLib extends unknown> = (lib: TLib) => CalendarLocalizer
+export interface CalendarLocalizerOptions {
+	firstDayOfWeek?: FirstDayOfWeek
+}
+
+export type CalendarLocalizerFactory<TLib extends unknown> = (lib: TLib, options?: CalendarLocalizerOptions) => CalendarLocalizer
 
 export interface CalendarLocalizerMethods {
 	weekdays: () => string[]
@@ -73,13 +79,16 @@ export class CalendarLocalizer {
 }
 
 export const useDefaultLocalizer = (localizer?: CalendarLocalizer): CalendarLocalizer => {
+	const { settings } = usePageProps()
+	const firstDayOfWeek = resolveFirstDayOfWeek(settings?.first_day_of_week)
+
 	const resolvedLocalizer = useMemo(() => {
 		if(localizer) {
 			return localizer
 		}
 
-		return dayJsLocalizer(dayjs)
-	}, [localizer])
+		return dayJsLocalizer(dayjs, { firstDayOfWeek })
+	}, [localizer, firstDayOfWeek])
 
 	return resolvedLocalizer
 }

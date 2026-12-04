@@ -14,7 +14,7 @@ import {
 } from "@/components/Icons"
 import { pageChrome } from "@/components/PageChrome"
 import { Routes } from "@/lib"
-import { useFeatures, useLocation } from "@/lib/hooks"
+import { useFeatures, useLocation, usePermissions } from "@/lib/hooks"
 
 import { SettingsNavLink } from "./SettingsNavLink"
 import { AppLayout } from "../AppLayout"
@@ -44,12 +44,14 @@ function buildSettingsLinks(complianceFormsEnabled: boolean): SettingsNavLinkIte
 		"/settings/departments",
 		"/settings/requirements",
 		"/settings/requirement_types",
+		"/settings/on_call",
 	]
 	const companyChildren: SettingsNavChild[] = [
 		{ label: "Details", href: Routes.settingsCompany() },
 		{ label: "Job Titles", href: Routes.settingsJobTitles() },
 		{ label: "Departments", href: Routes.settingsDepartments() },
 		{ label: "Requirements", href: Routes.settingsRequirements() },
+		{ label: "On-Call", href: Routes.settingsOnCall() },
 	]
 
 	if(complianceFormsEnabled) {
@@ -143,7 +145,12 @@ function activeChildIndex(subLinks: SettingsNavChild[], path: string) {
 export function SettingsLayout({ children }: SettingsLayoutProps) {
 	const { pathname } = useLocation()
 	const { enabled } = useFeatures()
-	const links = useMemo(() => buildSettingsLinks(enabled("compliance_forms")), [enabled])
+	const { can } = usePermissions()
+	const canManageSettings = can("settings", "index")
+	const links = useMemo(
+		() => canManageSettings ? buildSettingsLinks(enabled("compliance_forms")) : [],
+		[canManageSettings, enabled],
+	)
 
 	const [rootRef, setRootRef] = useState<HTMLElement | null>(null)
 	const [controlsRefs, setControlsRefs] = useState<Record<string, HTMLAnchorElement | null>>({})
@@ -166,26 +173,28 @@ export function SettingsLayout({ children }: SettingsLayoutProps) {
 				<div className={ classes.shell }>
 					<nav className={ clsx(pageChrome.panelSurface, classes.chrome) }>
 						<Box className="parentRow" ref={ setRootRef }>
-							<div className="companyLinks">
-								{ links.map((link, index) => (
-									<SettingsNavLink
-										ref={ setControlRef(index) }
-										key={ link.label }
-										href={ link.href }
-										icon={ link.icon }
-										className={ clsx("control") }
-										mod={ { active: !userActive && active === index } }
-									>
-										{ link.label }
-									</SettingsNavLink>
-								)) }
-							</div>
+							{ links.length > 0 && (
+								<div className="companyLinks">
+									{ links.map((link, index) => (
+										<SettingsNavLink
+											ref={ setControlRef(index) }
+											key={ link.label }
+											href={ link.href }
+											icon={ link.icon }
+											className={ clsx("control") }
+											mod={ { active: !userActive && active === index } }
+										>
+											{ link.label }
+										</SettingsNavLink>
+									)) }
+								</div>
+							) }
 
 							<SettingsNavLink
 								ref={ setUserControlRef }
 								href={ userSettingsLink.href }
 								icon={ userSettingsLink.icon }
-								className={ clsx("control", "userSettingsLink") }
+								className={ clsx("control", links.length > 0 && "userSettingsLink") }
 								mod={ { active: userActive } }
 							>
 								{ userSettingsLink.label }

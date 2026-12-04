@@ -1,4 +1,5 @@
 class Settings::OvertimeExemptionsController < ApplicationController
+  include SettingsAccess
   expose :overtime_exemption
 
   strong_params :overtime_exemption do

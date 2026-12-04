@@ -1,6 +1,7 @@
 import clsx from "clsx"
 
 import { Box, AppShell, Group } from "@/components"
+import { AlertsBell } from "@/features/Alerts"
 import { useStore } from "@/lib/store"
 
 import { AvatarMenu } from "./AvatarMenu"
@@ -14,6 +15,7 @@ export function Topbar() {
 		<AppShell.Header p="xs" className={ clsx(classes.topbar, { closed: !sidebarOpen }) }>
 			<Group>
 				<ToggleSidebarButton />
+				<AlertsBell onDark />
 				<Box style={ { flex: 1 } }>
 					{ siteTitle }
 				</Box>

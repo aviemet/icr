@@ -50,6 +50,7 @@ class Employee::JobTitle::PermissionsCatalog
     "compliance_form_submission" => Compliance::FormSubmission,
     "service_type" => ServiceType,
     "time_off_request" => TimeOff::Request,
+    "on_call_log" => OnCall::LogEntry,
   }.freeze
 
   def self.resource_keys

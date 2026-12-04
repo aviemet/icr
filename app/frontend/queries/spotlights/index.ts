@@ -12,6 +12,7 @@ export type SpotlightResult =
 	| Schema.EmployeeTrainingsSpotlight
 	| Schema.HouseholdsSpotlight
 	| Schema.VendorsSpotlight
+	| Schema.ReportDefinitionsSpotlight
 
 export const useGetSpotlights: ReactQueryFunction<
 	SpotlightResult[],

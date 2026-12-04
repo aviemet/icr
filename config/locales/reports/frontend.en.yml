@@ -2,22 +2,50 @@
 en:
   views:
     reports:
-      definitions:
+      index:
         title: Reports
+        subtitle: Payroll, IHSS, HR compliance, client, incident, and audit reports. Each run produces a file you can download here.
+        search_placeholder: Search reports
+        search_label: Search reports
+        no_matches: No reports match "%{query}"
         empty: No reports available
-        run: Run report
-        queue: Report queue
+        view_history: View All Runs
+        retention: Completed reports are removed after 30 days.
+      categories:
+        payroll: Payroll and Hours
+        ihss: IHSS and Utilization
+        people: People
+        clients: Clients
+        incidents: Incidents and Health
+        audit: Audit
+      card:
+        phi: PHI
+      show:
+        filters: Filters
+        filters_description: Choose what this run includes.
+        no_filters: This report runs without filters.
+        format: Format
+        run: Run Report
         columns: Columns
+        recent_runs: Recent Runs of This Report
+        phi_notice: Contains protected health information. Every download is logged.
+      runs:
+        title: My Recent Runs
+        empty: No runs yet
+        download: Download
+        requested_at: Requested %{time}
+        statuses:
+          pending: Queued
+          processing: Running
+          complete: Ready
+          failed: Failed
+      history:
+        title: Report History
+        report: Report
+        status: Status
         filters: Filters
         format: Format
-      queue:
-        title: Report Queue
-        empty: No report requests yet
-        name: Report
-        status: Status
-        requested_by: Requested by
+        requested_by: Requested By
         requested_at: Requested
         completed_at: Completed
         download: Download
-        back_to_reports: All reports
-        retention: Completed reports are removed after 30 days

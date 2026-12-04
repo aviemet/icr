@@ -100,3 +100,4 @@ en:
   reports:
     not_ready: Report file is not ready
     export_failed: Could not generate the report export
+    queued: "%{name} is running. Your file will be ready in Recent Runs shortly."

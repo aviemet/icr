@@ -1,5 +1,6 @@
 import { generateColors } from "@mantine/colors-generator"
 import { MantineProvider, createTheme, type CSSVariablesResolver, type MantineColorsTuple } from "@mantine/core"
+import { DatesProvider } from "@mantine/dates"
 import { ModalsProvider } from "@mantine/modals"
 import { Notifications } from "@mantine/notifications"
 import { ContextMenuProvider } from "mantine-contextmenu"
@@ -7,6 +8,7 @@ import { useMemo } from "react"
 
 import { Flash } from "@/components"
 import { BRAND_PALETTE, clampBrandColor, DEFAULT_BRAND_COLOR } from "@/lib/brandColor"
+import { resolveFirstDayOfWeek } from "@/lib/firstDayOfWeek"
 import { useInit, usePageProps } from "@/lib/hooks"
 import { cssVariablesResolver as themeCssVariablesResolver, theme as themeObject } from "@/lib/theme"
 
@@ -25,6 +27,7 @@ import "./global.css"
 export function UiFrameworkProvider({ children }: { children: React.ReactNode }) {
 	const { settings, auth } = usePageProps()
 	const brandHex = clampBrandColor(settings?.primary_color || DEFAULT_BRAND_COLOR)
+	const firstDayOfWeek = resolveFirstDayOfWeek(settings?.first_day_of_week)
 	const dyslexiaFont = auth?.user?.user_preferences?.dyslexia_font === true
 
 	const brandColors = useMemo(
@@ -111,13 +114,15 @@ export function UiFrameworkProvider({ children }: { children: React.ReactNode })
 			defaultColorScheme="dark"
 			cssVariablesResolver={ cssVariablesResolver }
 		>
-			<ContextMenuProvider>
-				<ModalsProvider labels={ { confirm: "Submit", cancel: "Cancel" } }>
-					<Notifications />
-					<Flash />
-					{ children }
-				</ModalsProvider>
-			</ContextMenuProvider>
+			<DatesProvider settings={ { firstDayOfWeek } }>
+				<ContextMenuProvider>
+					<ModalsProvider labels={ { confirm: "Submit", cancel: "Cancel" } }>
+						<Notifications />
+						<Flash />
+						{ children }
+					</ModalsProvider>
+				</ContextMenuProvider>
+			</DatesProvider>
 		</MantineProvider>
 	)
 }

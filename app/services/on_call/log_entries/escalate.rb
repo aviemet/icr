@@ -1,0 +1,44 @@
+class OnCall::LogEntries::Escalate
+  Result = Struct.new(:incident_report, :errors, keyword_init: true) do
+    def success?
+      errors.empty?
+    end
+  end
+
+  def self.call(log_entry:, reporter:, reported_to:, client:)
+    new(log_entry: log_entry, reporter: reporter, reported_to: reported_to, client: client).call
+  end
+
+  def initialize(log_entry:, reporter:, reported_to:, client:)
+    @log_entry = log_entry
+    @reporter = reporter
+    @reported_to = reported_to
+    @client = client
+  end
+
+  def call
+    return Result.new(incident_report: @log_entry.incident_report, errors: []) if @log_entry.escalated?
+
+    resolved_client = @client || @log_entry.client
+    return Result.new(incident_report: nil, errors: ["Choose a client for this incident"]) if resolved_client.nil?
+    return Result.new(incident_report: nil, errors: ["Choose who receives the incident report"]) if @reported_to.nil?
+    return Result.new(incident_report: nil, errors: ["Your user needs an employee record to file an incident report"]) if @reporter.nil?
+
+    incident_report = nil
+    ActiveRecord::Base.transaction do
+      incident_report = IncidentReport.create!(
+        client: resolved_client,
+        occurred_at: @log_entry.occurred_at,
+        reported_at: Time.current,
+        description: @log_entry.summary,
+        reported_by: @reporter,
+        reported_to: @reported_to,
+      )
+      @log_entry.update!(client: resolved_client, incident_report: incident_report)
+    end
+
+    Result.new(incident_report: incident_report, errors: [])
+  rescue ActiveRecord::RecordInvalid => e
+    Result.new(incident_report: nil, errors: e.record.errors.full_messages)
+  end
+end

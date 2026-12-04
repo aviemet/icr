@@ -3,7 +3,7 @@
 class Users::InvitationsController < Devise::InvitationsController
   # @route GET /users/invitation/new (new_user_invitation)
   def new
-    redirect_to invite_settings_people_path
+    redirect_to settings_people_path
   end
 
   # @route GET /users/invitation/accept (accept_user_invitation)

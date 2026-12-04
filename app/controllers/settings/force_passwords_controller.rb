@@ -2,7 +2,6 @@
 
 class Settings::ForcePasswordsController < ApplicationController
   skip_before_action :enforce_force_password_reset!
-  skip_before_action :enforce_two_factor_enrollment!
 
   # @route GET /settings/user/force_password (settings_edit_force_password)
   def edit

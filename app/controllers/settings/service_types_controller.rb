@@ -1,4 +1,5 @@
 class Settings::ServiceTypesController < ApplicationController
+  include SettingsAccess
   # @route GET /settings/calendar/service_types (settings_service_types)
   def index
     authorize ServiceType

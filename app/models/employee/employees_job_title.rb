@@ -27,6 +27,7 @@
 #  fk_rails_...  (job_title_id => job_titles.id)
 #
 class Employee::EmployeesJobTitle < ApplicationRecord
+  include OnCall::AutoAddTrigger
   self.table_name = "employees_job_titles"
 
   resourcify

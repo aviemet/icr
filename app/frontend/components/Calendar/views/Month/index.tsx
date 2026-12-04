@@ -32,6 +32,7 @@ function MonthViewComponent<TEventResources extends EventResources>({
 	style,
 	displayStrategy,
 	showDailyTotals = true,
+	stickyWeekdays = true,
 }: MonthViewProps<TEventResources>) {
 	const { date, localizer, events, maxEvents, onClick, getEventTitle } = useCalendarContext()
 
@@ -75,7 +76,7 @@ function MonthViewComponent<TEventResources extends EventResources>({
 			<style>{ dynamicHoverStyles }</style>
 
 			<CalendarTransitionContainer containerRef={ animationContainerRef }>
-				<DaysHeading weekdays={ weekdays } />
+				<DaysHeading weekdays={ weekdays } sticky={ stickyWeekdays } />
 
 				<div className={ clsx(classes.daysContainer) }>
 

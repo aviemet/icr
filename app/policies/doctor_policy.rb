@@ -8,16 +8,13 @@ class DoctorPolicy < ApplicationPolicy
         if user.person.employee&.job_title&.has_role?(:index, Doctor)
           scope.all
         else
-          scope.joins(:doctors_clients)
-            .joins("INNER JOIN clients_attendants ON doctors_clients.client_id = clients_attendants.client_id")
-            .where(clients_attendants: { attendant_id: user.person.employee.id, role: ClientsAttendant.roles.fetch("attendant") })
-            .where(clients_attendants: { starts_at: ..Time.current })
-            .distinct
+          attended_client_ids = ClientsAttendant.current.attendants
+            .where(attendant_id: user.person.employee.id)
+            .select(:client_id)
+          scope.where(id: DoctorsClient.where(client_id: attended_client_ids).select(:doctor_id))
         end
       when "Client"
-        scope.joins(:doctors_clients)
-          .where(doctors_clients: { client_id: user.person.client.id })
-          .distinct
+        scope.where(id: DoctorsClient.where(client_id: user.person.client.id).select(:doctor_id))
       else
         scope.none
       end

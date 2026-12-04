@@ -6,8 +6,10 @@
 #
 #  id              :uuid             not null, primary key
 #  aggregator_keys :jsonb            not null
+#  category        :string
 #  columns         :jsonb            not null
 #  default_filters :jsonb            not null
+#  description     :text
 #  format          :string           default("xlsx"), not null
 #  grouper_keys    :jsonb            not null
 #  mode            :string           default("list"), not null
@@ -21,6 +23,7 @@
 #
 # Indexes
 #
+#  index_report_definitions_on_category       (category)
 #  index_report_definitions_on_created_by_id  (created_by_id)
 #  index_report_definitions_on_resource_key   (resource_key)
 #  index_report_definitions_on_slug           (slug) UNIQUE

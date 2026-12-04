@@ -14,6 +14,7 @@ class Clients::FaceSheetsController < Clients::BaseController
       return
     end
 
+    report_request.record_download!(user: current_user, request: request)
     send_data(
       report_request.file.download,
       filename: report_request.file.filename.to_s,

@@ -47,6 +47,7 @@ class Employee < ApplicationRecord
   include Attachment::HasImages
   include Attachment::HasDocuments
   include Employee::StateMachine
+  include OnCall::AutoAddTrigger
 
   has_one_attached :resume
   has_one_attached :cover_letter
@@ -344,4 +345,7 @@ class Employee < ApplicationRecord
     end
   end
 
+  def on_call_auto_add_relevant?
+    saved_change_to_status?
+  end
 end

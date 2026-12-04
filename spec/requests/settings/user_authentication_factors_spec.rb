@@ -235,10 +235,10 @@ RSpec.describe "Settings user authentication factors", type: :request do
       Setting.two_factor_required = false
     end
 
-    it "confines an unenrolled user to the security settings" do
-      get settings_general_path
+    it "lets an unenrolled user open other settings pages" do
+      get settings_user_appearance_path
 
-      expect(response).to redirect_to(settings_user_security_path)
+      expect(response).to have_http_status(:ok)
     end
 
     it "lets an enrolled user through" do

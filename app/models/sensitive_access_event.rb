@@ -28,6 +28,8 @@ class SensitiveAccessEvent < ApplicationRecord
   ACTIONS = %w[
     client_show
     document_download
+    on_call_log_entry_show
+    report_download
   ].freeze
 
   belongs_to :user

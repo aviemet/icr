@@ -10,19 +10,13 @@ class HouseholdPolicy < ApplicationPolicy
         else
           attendant_ids = ClientsAttendant.current.attendants.where(attendant_id: employee.id).select(:client_id)
           managed_ids = ClientsManager.current.where(manager_id: employee.id).select(:client_id)
-          scope.joins(:current_households_clients)
-            .where(households_clients: { client_id: attendant_ids })
-            .or(
-              scope.joins(:current_households_clients)
-                .where(households_clients: { client_id: managed_ids }),
-            )
-            .distinct
+          memberships = HouseholdsClient.current.where(client_id: attendant_ids)
+            .or(HouseholdsClient.current.where(client_id: managed_ids))
+          scope.where(id: memberships.select(:household_id))
         end
 
       when "Client"
-        scope.joins(:current_households_clients)
-          .where(households_clients: { client_id: user.person.client.id })
-          .distinct
+        scope.where(id: HouseholdsClient.current.where(client_id: user.person.client.id).select(:household_id))
       else
         scope.none
       end

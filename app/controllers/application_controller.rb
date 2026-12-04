@@ -13,6 +13,7 @@ class ApplicationController < ActionController::Base
 
   include InertiaShare::Auth
   include InertiaShare::Flash
+  include InertiaShare::Alerts
   include InertiaShare::Menu
   include InertiaShare::Settings
   include InertiaShare::Permissions

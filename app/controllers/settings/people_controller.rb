@@ -1,4 +1,5 @@
 class Settings::PeopleController < ApplicationController
+  include SettingsAccess
   include Searchable
 
   expose :people, -> { search(Person.includes_associated) }
@@ -20,7 +21,6 @@ class Settings::PeopleController < ApplicationController
         count: people.count,
         **pagination_data(paginated_people)
       } },
-      can_invite: -> { policy(:admin_security).update? },
     }
   end
 
@@ -31,6 +31,7 @@ class Settings::PeopleController < ApplicationController
     linked_user = person.user
     props = {
       person: -> { person.render(:show) },
+      can_grant_administrator: -> { administrator_grantable?(linked_user) },
     }
 
     if current_user.has_role?(:admin)
@@ -42,6 +43,7 @@ class Settings::PeopleController < ApplicationController
             invitation_pending: linked_user.invitation_pending?,
             force_password_reset: linked_user.force_password_reset?,
             totp_enrolled: linked_user.totp_credential&.confirmed? == true,
+            two_factor_enforcement: Auth::TwoFactor.enforcement(linked_user),
             webauthn_credentials: WebauthnCredentialSerializer.many(linked_user.webauthn_credentials.order(:created_at)),
             sessions: UserSessionSerializer.many(linked_user.user_sessions.active.order(last_seen_at: :desc)),
             authentication_events: AuthenticationEventSerializer.many(
@@ -53,8 +55,6 @@ class Settings::PeopleController < ApplicationController
         props[:login_invite] = -> {
           {
             prefill_email: person.contact&.primary_email&.email,
-            needs_account_type: person.employee.blank? && person.client.blank? && person.doctor.blank?,
-            account_types: People::Invite::ACCOUNT_TYPES,
           }
         }
       end
@@ -88,5 +88,14 @@ class Settings::PeopleController < ApplicationController
     authorize person
     person.destroy!
     redirect_to settings_people_path, notice: t("templates.controllers.notices.destroyed", model: "Person")
+  end
+
+  private
+
+  def administrator_grantable?(linked_user)
+    policy(:admin_security).update? &&
+      person.employee.present? &&
+      linked_user.present? &&
+      !linked_user.has_role?(:admin)
   end
 end

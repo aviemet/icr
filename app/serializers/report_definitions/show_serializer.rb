@@ -7,17 +7,27 @@ class ReportDefinitions::ShowSerializer < ReportDefinitionSerializer
     :updated_at,
   )
 
-  type "Record<string, { label: string, type: string | null, default: unknown }>"
-  def filter_schema
-    resource = Reports::Catalog.resource(@object.resource_key)
-    return {} if resource.nil?
+  attribute :phi, type: :boolean do
+    @object.phi?
+  end
 
-    resource.filters.transform_values do |config|
-      {
-        label: config[:label],
-        type: config[:type]&.to_s,
-        default: config[:default],
-      }
-    end
+  attribute :tabular, type: :boolean do
+    @object.reportable&.tabular? || false
+  end
+
+  type "Record<string, ReportFilterConfig>", optional: false
+  def filter_schema
+    reportable = @object.reportable
+    return {} if reportable.nil?
+
+    Reports::Filters.client_schema(reportable.filters, @object.default_filters)
+  end
+
+  type "string[]", optional: false
+  def column_labels
+    reportable = @object.reportable
+    return [] unless reportable&.tabular?
+
+    reportable.headers(Array(@object.columns).map(&:to_s))
   end
 end

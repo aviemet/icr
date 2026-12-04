@@ -41,6 +41,7 @@ class AuthenticationEvent < ApplicationRecord
     passkey_sign_in
     two_factor_enrolled
     two_factor_cleared
+    two_factor_grace_restarted
     two_factor_challenge_success
     two_factor_challenge_failure
     recovery_codes_regenerated

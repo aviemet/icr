@@ -1,4 +1,5 @@
 class Settings::Company::SquareLogosController < ApplicationController
+  include SettingsAccess
   # @route POST /settings/company/square_logo (settings_company_square_logo)
   def create
     authorize company, :update?

@@ -2,12 +2,21 @@
   "en": {
     "active": "Active",
     "admin": "Admin",
+    "alerts": {
+      "two_factor": {
+        "deadline": "Your company requires two-factor authentication. Set it up before %{deadline} to avoid being locked out of your account.",
+        "pending": "Your company requires two-factor authentication. Enable 2FA to avoid being locked out of your account."
+      }
+    },
     "application": {
       "invalid_authenticity_token_notice": "The page expired, please try again."
     },
     "authentication": {
       "admin_password_set": "Password set for user.",
       "admin_two_factor_cleared": "Two-factor credentials cleared.",
+      "admin_two_factor_grace_restarted": "Two-factor grace period restarted.",
+      "administrator_granted": "Administrator access granted.",
+      "administrator_removed": "Administrator access removed.",
       "force_password_reset_updated": "Force password reset updated.",
       "invitation_resent": "Invitation resent.",
       "invitation_sent": "Invitation sent.",
@@ -23,7 +32,7 @@
       "sessions_revoked": "Sessions revoked.",
       "totp_enrolled": "Authenticator app enrolled.",
       "totp_removed": "Authenticator app removed.",
-      "two_factor_enrollment_required": "Enroll a second factor to continue.",
+      "two_factor_enroll_before_enforcing": "Set up two-factor authentication on your own account before requiring it for everyone.",
       "two_factor_invalid": "That verification code is invalid.",
       "two_factor_required_first": "Enroll a second factor before generating recovery codes.",
       "webauthn_enrolled": "Credential saved.",
@@ -192,6 +201,7 @@
         "locked": "Your account is locked.",
         "not_found_in_database": "Invalid %{authentication_keys} or password.",
         "timeout": "Your session expired. Please sign in again to continue.",
+        "two_factor_locked_out": "Your account is locked because two-factor authentication was not set up before the deadline. Contact a manager to unlock it.",
         "unauthenticated": "You need to sign in or sign up before continuing.",
         "unconfirmed": "You have to confirm your email address before continuing."
       },
@@ -537,7 +547,8 @@
     },
     "reports": {
       "export_failed": "Could not generate the report export",
-      "not_ready": "Report file is not ready"
+      "not_ready": "Report file is not ready",
+      "queued": "%{name} is running. Your file will be ready in Recent Runs shortly."
     },
     "requirements": {
       "gates": {
@@ -647,6 +658,11 @@
         }
       },
       "authentication": {
+        "enforcement": {
+          "body": "Your company requires two-factor authentication. Set up an authenticator app or security key before %{deadline}. After that time your account is locked and a manager must unlock it for you.",
+          "body_pending": "Your company requires two-factor authentication. Set up an authenticator app or security key now. After a short grace period your account is locked and a manager must unlock it for you.",
+          "title": "Set up two-factor authentication or you will be locked out of your account"
+        },
         "events": {
           "description": "Recent sign-in and security events for your account.",
           "empty": "No activity yet.",
@@ -676,6 +692,10 @@
           "clear_2fa": "Clear Two-Factor Credentials",
           "description": "Manage login security for this person.",
           "force_reset": "Require password reset on next login",
+          "grace_expired": "Locked out since %{deadline} for missing two-factor setup. Restart the grace period to unlock the account.",
+          "grace_not_started": "Two-factor setup is required. The grace period starts on the user's next visit.",
+          "grace_running": "Two-factor setup is required. The account locks at %{deadline}.",
+          "restart_grace": "Restart 2FA Grace Period",
           "revoke_all_sessions": "Revoke All Sessions",
           "set_password": "Set Password",
           "title": "Account Security"
@@ -703,8 +723,13 @@
           "authentication_description": "Company-wide authentication requirements.",
           "authentication_title": "Authentication",
           "description": "Company-wide authentication requirements.",
+          "enable_blocked_body": "Requiring two-factor authentication locks out every user without it when the grace period ends, including you. Set up an authenticator app or security key on your own account first, then come back and turn this on.",
+          "enable_blocked_link": "Go to My Security Settings",
+          "enable_blocked_title": "Set Up Your Own Two-Factor First",
           "recent_events": "Recent authentication events",
           "title": "Site Security",
+          "two_factor_grace_days": "Grace period before lockout (days)",
+          "two_factor_grace_description": "Starts at each user's first sign-in or visit after enforcement is enabled. Users without two-factor setup are locked out when it ends.",
           "two_factor_required": "Require two-factor authentication for all users"
         },
         "sessions": {
@@ -716,6 +741,13 @@
           "revoke_all": "Revoke All Sessions",
           "revoke_others": "Revoke Other Sessions",
           "title": "Sessions"
+        },
+        "sms": {
+          "coming_soon": "Coming Soon",
+          "description": "Get a one-time code by text message when you sign in.",
+          "empty": "Text message verification is not available yet.",
+          "enroll": "Set Up Text Messages",
+          "title": "Text Message (SMS)"
         },
         "totp": {
           "confirm": "Confirm Code",
@@ -1234,6 +1266,11 @@
           "search": "Search",
           "update": "Update"
         },
+        "alerts": {
+          "aria_label": "Alerts (%{count})",
+          "empty": "No alerts.",
+          "title": "Alerts"
+        },
         "contact": {
           "address": "Address",
           "address_2": "Address line 2",
@@ -1335,7 +1372,6 @@
           "employees": "Employees",
           "households": "Households",
           "payroll": "Payroll",
-          "report_queue": "Report queue",
           "reports": "Reports",
           "settings": "Settings",
           "training": "Trainings",
@@ -2161,6 +2197,136 @@
           "title": "Interview"
         }
       },
+      "on_call": {
+        "dashboard": {
+          "no_phone": "No phone on file",
+          "on_duty": "On duty",
+          "open_log": "Open Log",
+          "open_log_hint": "Review and log E-Pager calls",
+          "override": "Override",
+          "override_badge": "Override",
+          "phone": "Phone",
+          "rotation_holder": "Rotation holder"
+        },
+        "log": {
+          "columns": {
+            "caller": "Caller",
+            "client": "Client",
+            "holder": "On-call holder",
+            "incident": "Incident",
+            "occurred_at": "Occurred At"
+          },
+          "escalate": {
+            "client": "Client",
+            "description": "Files an incident report from this call. The report is linked back to this log entry.",
+            "reported_to": "Reported To",
+            "submit": "Escalate To Incident Report",
+            "title": "Escalate"
+          },
+          "escalated": "Escalated",
+          "form": {
+            "action_taken": "Action Taken",
+            "caller_name": "Caller Name",
+            "client": "Client (Optional)",
+            "create": "Log Call",
+            "occurred_at": "Call Time",
+            "save": "Save Entry",
+            "summary": "Summary"
+          },
+          "history": {
+            "empty": "No edits yet.",
+            "title": "Edit History",
+            "unknown_editor": "Unknown Editor"
+          },
+          "index": {
+            "new_entry": "Log A Call",
+            "new_entry_description": "After-hours E-Pager calls from attendants. Calls that need reporting can be escalated to an incident report.",
+            "title": "E-Pager Log"
+          },
+          "show": {
+            "entry_band_description": "Edits are saved as new versions. Prior versions are listed below.",
+            "entry_band_title": "Call Entry",
+            "title": "E-Pager Call"
+          }
+        },
+        "settings": {
+          "auto_add": {
+            "description": "Employees with an eligible job title join the end of the rotation on their own. When off, add them yourself below.",
+            "label": "Add new matching employees automatically",
+            "requirements": "Requirements To Join Automatically",
+            "requirements_hint": "New employees must meet all of these before they are added. Leave empty to add everyone who matches. People you add yourself skip this check."
+          },
+          "current": {
+            "assigned_shift": "Assigned shift",
+            "heading": "On call now",
+            "no_phone": "No phone on file",
+            "none": "Nobody is on call right now.",
+            "rotation_holder": "Rotation holder"
+          },
+          "description": "Route after-hours calls from attendants to one on-call employee at a time. The current holder appears on the dashboard.",
+          "duration_days": "Days Per Handoff",
+          "enabled": {
+            "label": "Enabled"
+          },
+          "job_titles": "Eligible Job Titles",
+          "label": "Label",
+          "label_placeholder": "On-Call Emergency Contact",
+          "phone_mode": {
+            "employee": "Each Holder's Own Phone",
+            "label": "Phone Source",
+            "shared": "Single Shared Number"
+          },
+          "rotation": {
+            "add_employee": "Add Employee",
+            "drag": "Drag To Reorder",
+            "empty": "No employees in the rotation yet.",
+            "remove": "Remove"
+          },
+          "rotation_starts_on": "Rotation Start Date",
+          "save": "Save On-Call Settings",
+          "save_hint": "Saving regenerates the schedule from now on. Shifts you shortened or extended in the future reset; assigned shifts stay.",
+          "schedule": {
+            "assign": "Assign Shift",
+            "assign_someone": "Assign Someone",
+            "assign_to": "Assign To",
+            "assigned_label": "Assigned",
+            "change_times": "Change Times",
+            "description": "Each bar is one shift. Click a shift to change its times or assign someone else. Click an orange gap or an empty day to assign a shift.",
+            "ends_at": "Ends",
+            "reason": "Reason",
+            "remove": "Remove Shift",
+            "save_times": "Save Times",
+            "starts_at": "Starts",
+            "title": "Shifts",
+            "unassigned": "Unassigned",
+            "unassigned_hint": "Nobody is on call for this time."
+          },
+          "sections": {
+            "eligibility": {
+              "description": "Employees holding any of these job titles can join the rotation.",
+              "title": "Who Is On Call"
+            },
+            "name": {
+              "description": "What your agency calls this. It appears on the dashboard and the call log. Leave blank to use the default.",
+              "title": "Name"
+            },
+            "phone": {
+              "description": "The number attendants dial to reach the on-call holder.",
+              "title": "Phone"
+            },
+            "rotation": {
+              "description": "Order sets who is on call at each handoff. Employees you remove stay out until you add them back.",
+              "title": "Rotation Order"
+            },
+            "schedule": {
+              "description": "Handoffs happen at midnight in the agency time zone.",
+              "title": "Schedule"
+            }
+          },
+          "shared_phone": "Shared On-Call Phone",
+          "title": "On-Call Emergency Contact"
+        }
+      },
       "pagination": {
         "first": "&laquo; First",
         "last": "Last &raquo;",
@@ -2299,26 +2465,59 @@
         }
       },
       "reports": {
-        "definitions": {
-          "columns": "Columns",
-          "empty": "No reports available",
-          "filters": "Filters",
-          "format": "Format",
-          "queue": "Report queue",
-          "run": "Run report",
-          "title": "Reports"
+        "card": {
+          "phi": "PHI"
         },
-        "queue": {
-          "back_to_reports": "All reports",
+        "categories": {
+          "audit": "Audit",
+          "clients": "Clients",
+          "ihss": "IHSS and Utilization",
+          "incidents": "Incidents and Health",
+          "payroll": "Payroll and Hours",
+          "people": "People"
+        },
+        "history": {
           "completed_at": "Completed",
           "download": "Download",
-          "empty": "No report requests yet",
-          "name": "Report",
+          "filters": "Filters",
+          "format": "Format",
+          "report": "Report",
           "requested_at": "Requested",
-          "requested_by": "Requested by",
-          "retention": "Completed reports are removed after 30 days",
+          "requested_by": "Requested By",
           "status": "Status",
-          "title": "Report Queue"
+          "title": "Report History"
+        },
+        "index": {
+          "empty": "No reports available",
+          "no_matches": "No reports match \"%{query}\"",
+          "retention": "Completed reports are removed after 30 days.",
+          "search_label": "Search reports",
+          "search_placeholder": "Search reports",
+          "subtitle": "Payroll, IHSS, HR compliance, client, incident, and audit reports. Each run produces a file you can download here.",
+          "title": "Reports",
+          "view_history": "View All Runs"
+        },
+        "runs": {
+          "download": "Download",
+          "empty": "No runs yet",
+          "requested_at": "Requested %{time}",
+          "statuses": {
+            "complete": "Ready",
+            "failed": "Failed",
+            "pending": "Queued",
+            "processing": "Running"
+          },
+          "title": "My Recent Runs"
+        },
+        "show": {
+          "columns": "Columns",
+          "filters": "Filters",
+          "filters_description": "Choose what this run includes.",
+          "format": "Format",
+          "no_filters": "This report runs without filters.",
+          "phi_notice": "Contains protected health information. Every download is logged.",
+          "recent_runs": "Recent Runs of This Report",
+          "run": "Run Report"
         }
       },
       "requirement_types": {
@@ -2409,6 +2608,11 @@
       "settings": {
         "calendar": {
           "description": "Control how multi-day events appear on the calendar.",
+          "first_day_description": "Every calendar and date picker starts its weeks on this day.",
+          "first_day_label": "Week Starts On",
+          "first_day_monday": "Monday",
+          "first_day_sunday": "Sunday",
+          "first_day_title": "First day of the week",
           "month_layout_description": "How multi-day events are drawn in the Month view. Day and Week views always use a time grid.",
           "month_layout_title": "Month layout",
           "service_types_add": "Add service type",
@@ -2707,30 +2911,24 @@
           }
         },
         "people": {
-          "account_type": "Account Type",
-          "account_types": {
-            "administrator": "Administrator",
-            "employee": "Employee"
-          },
+          "administrator_access": "Administrator Access",
+          "administrator_access_description": "Give this employee administrator rights.",
           "back": "Back to People",
           "description": "Person records linked to clients, employees, and login accounts.",
           "details_description": "Role and identity for this person.",
           "details_title": "Details",
           "edit_description": "Update name details for this person.",
           "edit_title": "Edit %{name}",
+          "grant_administrator": "Grant Administrator",
           "identity_description": "Legal and preferred names.",
           "identity_title": "Identity",
-          "invite": "Invite Person",
-          "invite_description": "Create a person and send a login invitation.",
-          "invite_details_description": "Name, login email, and account type for the new person.",
-          "invite_details_title": "Invitation",
           "invite_email": "Login Email",
           "invite_to_login": "Invite to Login",
           "invite_to_login_description": "Grant this person a login by sending an invitation email.",
           "person": "Person",
+          "remove_administrator": "Remove Administrator",
           "resend_invite": "Resend Invitation",
           "role": "Role",
-          "send_invite": "Send Invitation",
           "show_description": "Person record in settings.",
           "title": "People",
           "update": "Update Person"

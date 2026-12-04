@@ -1,4 +1,5 @@
 class Settings::CompaniesController < ApplicationController
+  include SettingsAccess
   strong_params :company, permit: [
     :name,
     :regional_center_id,

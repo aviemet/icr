@@ -9,8 +9,12 @@ declare global {
       created_at: Date
       download_path?: string
       error_message?: string
+      filters_summary: { label: string, value: string }[]
       name: string
+      output_format: string
       params: Record<string, string>
+      phi: boolean
+      report_slug: string
       requested_by_name?: string
       status: string
       updated_at: Date

@@ -108,6 +108,12 @@ describe("Sidebar active nav", () => {
 		expect(navRow("Clients")).not.toHaveClass("active")
 	})
 
+	it("highlights the single Reports link on report history", () => {
+		renderSidebar(["reports", "history"])
+
+		expect(navRow("Reports")).toHaveClass("active")
+	})
+
 	it("highlights Doctors as a top-level link on the doctors page", () => {
 		renderSidebar(["doctors"])
 

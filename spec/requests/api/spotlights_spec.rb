@@ -69,5 +69,52 @@ RSpec.describe "Api::Spotlights", type: :request do
       vendor_slugs = response.parsed_body.select { |item| item["type"] == "vendor" }.pluck("slug")
       expect(vendor_slugs).to be_empty
     end
+
+    it "returns system reports matching the query by name or description" do
+      by_name = create(:report_definition, name: "Zebra Spotlight Report", description: "Credentials")
+      by_description = create(:report_definition, name: "Credentials", description: "Zebra spotlight details")
+      unrelated = create(:report_definition, name: "Client Roster", description: "Active clients")
+
+      get api_spotlights_url, params: { q: "zebra spotlight" }
+
+      report_slugs = response.parsed_body.select { |item| item["type"] == "report" }.pluck("slug")
+      expect(report_slugs).to include(by_name.slug, by_description.slug)
+      expect(report_slugs).not_to include(unrelated.slug)
+    end
+
+    context "when signed in as an employee limited to their own clients and trainings" do
+      let(:job_title) { create(:job_title) }
+      let(:employee) { create(:employee, :employed) }
+      let(:attended_client) { create(:client) }
+
+      before do
+        [[:index, ReportDefinition], [:show, ReportDefinition]].each do |action, resource|
+          job_title.add_role(action, resource)
+        end
+        employee.assign_job_title(job_title)
+        create(:clients_attendant, attendant: employee, client: attended_client, starts_at: 1.day.ago)
+        sign_in create(:user, person: employee.person)
+      end
+
+      it "returns only the doctors, trainings, and reports the employee can reach" do
+        attended_doctor = create(:doctor, person: create(:person, first_name: "Spotlight", last_name: "Attended"))
+        other_doctor = create(:doctor, person: create(:person, first_name: "Spotlight", last_name: "Other"))
+        create(:doctors_client, doctor: attended_doctor, client: attended_client)
+        create(:doctors_client, doctor: other_doctor, client: create(:client))
+        assigned_training = create(:training, name: "Spotlight Assigned Training")
+        other_training = create(:training, name: "Spotlight Other Training")
+        create(:employees_training, employee: employee, training: assigned_training)
+        credential_report = create(:report_definition, name: "Spotlight Credentials")
+
+        get api_spotlights_url, params: { q: "Spotlight" }
+
+        expect(response).to be_successful
+        ids_by_type = response.parsed_body.group_by { |item| item["type"] }.transform_values { |items| items.pluck("id") }
+        expect(ids_by_type["doctor"]).to eq([attended_doctor.id])
+        expect(ids_by_type["training"]).to eq([assigned_training.id])
+        expect(ids_by_type["training"]).not_to include(other_training.id)
+        expect(ids_by_type.fetch("report", [])).not_to include(credential_report.id)
+      end
+    end
   end
 end

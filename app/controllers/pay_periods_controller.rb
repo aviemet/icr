@@ -5,7 +5,7 @@ class PayPeriodsController < ApplicationController
   expose :employees, -> {
     search(
       Employee.includes_roster
-        .where(id: PayPeriod.shifts_overlapping_period(pay_period).assigned.select(:employee_id))
+        .where(id: pay_period.assigned_shifts.select(:employee_id))
         .order("employees.id"),
     )
   }
@@ -16,7 +16,7 @@ class PayPeriodsController < ApplicationController
     period_start, period_end = Payroll::Period.period_dates
     current_period = PayPeriod.for_period_dates(period_start, period_end)
     current_period.sync_shifts! unless current_period.finalized?
-    employee_ids = period_employee_ids(current_period)
+    employee_ids = current_period.employee_ids
     current_summary = Payroll::PeriodSummary.call(current_period, employee_ids: employee_ids)
     eligibility = Payroll::FinalizeEligibility.call(current_period, summary: current_summary)
     recent_periods = PayPeriod.recent_first.limit(10)
@@ -29,7 +29,7 @@ class PayPeriodsController < ApplicationController
       can_export: -> { eligibility[:can_export] },
       periods: -> {
         recent_periods.map { |period|
-          Payroll::PeriodSummary.archive_row(period, employee_ids: period_employee_ids(period))
+          Payroll::PeriodSummary.archive_row(period, employee_ids: period.employee_ids)
         }
       },
     }
@@ -83,7 +83,7 @@ class PayPeriodsController < ApplicationController
 
     client_scope = Payroll::ClientScopeForUser.call(user: current_user, period: pay_period)
     client_ids = client_scope.pluck(:id)
-    summary_service = Payroll::PeriodSummary.new(pay_period, employee_ids: period_employee_ids(pay_period))
+    summary_service = Payroll::PeriodSummary.new(pay_period, employee_ids: pay_period.employee_ids)
     summary = summary_service.call
     queue = Payroll::ClientPeriodQueue.call(period: pay_period, client_ids: client_ids)
     ihss = Payroll::ClientPeriodIhssHours.with_month_usage(pay_period: pay_period, client_ids: client_ids)
@@ -324,10 +324,6 @@ class PayPeriodsController < ApplicationController
       hours = allocations.sum { |allocation| allocation.hours_within(window.starts_at, window.ends_at) }
       hash[interval_id] = hours.round(2) if hours.positive?
     end
-  end
-
-  def period_employee_ids(period)
-    PayPeriod.shifts_overlapping_period(period).assigned.distinct.pluck(:employee_id)
   end
 
   def employee_combined_access?

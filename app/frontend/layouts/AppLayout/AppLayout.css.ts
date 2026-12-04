@@ -60,7 +60,19 @@ export const navbar = css`
 	}
 
 	.user-menu-trigger {
+		position: relative;
 		transition: width 200ms ease, height 200ms ease;
+	}
+
+	.user-menu-trigger .user-menu-chevron {
+		position: absolute;
+		right: -2px;
+		bottom: -2px;
+		padding: 2px;
+		border-radius: 50%;
+		background-color: light-dark(${ vars.colors.white }, ${ vars.colors.dark[7] });
+		box-sizing: content-box;
+		opacity: 0.8;
 	}
 
 	&.closed {
@@ -87,6 +99,10 @@ export const navbar = css`
 			height: 1.5rem;
 			min-width: 1.5rem;
 			min-height: 1.5rem;
+		}
+
+		.user-menu-trigger .user-menu-chevron {
+			display: none;
 		}
 
 		.header-section {

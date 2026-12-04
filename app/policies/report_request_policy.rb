@@ -6,11 +6,7 @@ class ReportRequestPolicy < ApplicationPolicy
       return scope.all if admin?
       return scope.none unless job_title_allows?(:index, ReportRequest)
 
-      if job_title_allows?(:index, ReportRequest)
-        scope.all
-      else
-        scope.where(requested_by_id: user.id)
-      end
+      scope.where(requested_by_id: user.id)
     end
   end
 
@@ -20,9 +16,9 @@ class ReportRequestPolicy < ApplicationPolicy
 
   def show?
     return true if admin?
-    return true if record.requested_by_id == user.id
+    return false if record.is_a?(Class)
 
-    standard_auth(:show)
+    record.requested_by_id == user.id
   end
 
   def create?

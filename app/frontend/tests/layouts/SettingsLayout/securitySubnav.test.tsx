@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { theme } from "@/lib/theme"
 
+const mockCan = vi.fn((_resource: string, _action: string) => true)
 const mockPathname = vi.fn(() => "/settings/security/authentication")
 
 vi.mock("@/lib/hooks", () => ({
@@ -15,6 +16,7 @@ vi.mock("@/lib/hooks", () => ({
 		enabled: () => false,
 		features: { compliance_forms: false },
 	}),
+	usePermissions: () => ({ can: mockCan }),
 }))
 
 vi.mock("@/layouts/AppLayout", () => ({
@@ -24,6 +26,7 @@ vi.mock("@/layouts/AppLayout", () => ({
 describe("SettingsLayout security subnav", () => {
 	beforeEach(() => {
 		cleanup()
+		mockCan.mockReturnValue(true)
 		mockPathname.mockReturnValue("/settings/security/authentication")
 		Object.defineProperty(window, "matchMedia", {
 			writable: true,

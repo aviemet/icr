@@ -116,10 +116,13 @@ en:
         caseloads: Caseloads
         payroll: Payroll
         reports: Reports
-        report_queue: Report queue
         vendors: Vendors
         doctors: Doctors
         settings: Settings
+      alerts:
+        title: Alerts
+        aria_label: "Alerts (%{count})"
+        empty: No alerts.
       dev_acts_as:
         title: Act as user
         aria_label: Dev acts as

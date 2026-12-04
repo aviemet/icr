@@ -1,4 +1,5 @@
 class Settings::NotificationsController < ApplicationController
+  include SettingsAccess
   strong_params :settings, permit: Setting.editable_keys
 
   # @route GET /settings/notifications (settings_notifications)

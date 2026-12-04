@@ -78,15 +78,27 @@ class Setting < RailsSettings::Base
     payroll_due_date_day_of_month: "5",
     calendar_layout_style: "split",
     calendar_split_events_show_original_times: false,
+    first_day_of_week: 0,
     notifications_payroll_approval_reminders: true,
     ihss_co_employer: true,
     ihss_assignment_mode: "shift",
     two_factor_required: false,
+    two_factor_grace_days: 7,
+    on_call_enabled: false,
+    on_call_label: "On-Call Emergency Contact",
+    on_call_duration_days: 7,
+    on_call_phone_mode: "shared",
+    on_call_auto_add_members: true,
   }.freeze
 
   IHSS_ASSIGNMENT_MODES = {
     shift: "shift",
     period: "period",
+  }.freeze
+
+  ON_CALL_PHONE_MODES = {
+    shared: "shared",
+    employee: "employee",
   }.freeze
 
   field :company_name, type: :string, default: DEFAULT_SETTINGS[:company_name], validates: { presence: true }
@@ -190,9 +202,9 @@ class Setting < RailsSettings::Base
     inclusion: { in: layout_styles }
   }
   field :calendar_split_events_show_original_times, type: :boolean, default: false
-  field :first_day_of_week, type: :integer, default: 0, validates: {
+  field :first_day_of_week, type: :integer, default: DEFAULT_SETTINGS[:first_day_of_week], validates: {
     presence: true,
-    inclusion: { in: (0..6).to_a }
+    inclusion: { in: [0, 1] }
   }
 
   field :notifications_payroll_approval_reminders, type: :boolean, default: DEFAULT_SETTINGS[:notifications_payroll_approval_reminders]
@@ -204,4 +216,27 @@ class Setting < RailsSettings::Base
   }
 
   field :two_factor_required, type: :boolean, default: DEFAULT_SETTINGS[:two_factor_required]
+  field :two_factor_grace_days, type: :integer, default: DEFAULT_SETTINGS[:two_factor_grace_days], validates: {
+    presence: true,
+    numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 90 },
+  }
+
+  field :on_call_enabled, type: :boolean, default: DEFAULT_SETTINGS[:on_call_enabled]
+  field :on_call_label, type: :string, default: DEFAULT_SETTINGS[:on_call_label], validates: {
+    presence: true,
+  }
+  field :on_call_job_title_ids, type: :array, default: []
+  field :on_call_rotation_starts_on, type: :string
+  field :on_call_duration_days, type: :integer, default: DEFAULT_SETTINGS[:on_call_duration_days], validates: {
+    presence: true,
+    numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 365 },
+  }
+  field :on_call_phone_mode, type: :string, default: DEFAULT_SETTINGS[:on_call_phone_mode], validates: {
+    presence: true,
+    inclusion: { in: ON_CALL_PHONE_MODES.values },
+  }
+  field :on_call_shared_phone, type: :string
+  field :on_call_auto_add_members, type: :boolean, default: DEFAULT_SETTINGS[:on_call_auto_add_members]
+  field :on_call_requirement_ids, type: :array, default: []
+  field :on_call_removed_employee_ids, type: :array, default: []
 end

@@ -16,6 +16,10 @@ Rails.application.configure do
       reports_purge_expired: {
         cron: "15 3 * * *",
         class: "Reports::PurgeExpiredJob"
+      },
+      on_call_ensure_periods: {
+        cron: "5 0 * * *",
+        class: "OnCall::EnsurePeriodsJob"
       }
     }
   }

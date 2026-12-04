@@ -2,9 +2,36 @@
 
 module Reports
   class Catalog
-    RESOURCES = {
-      "employee_credential" => Reports::Resources::EmployeeCredential,
-    }.freeze
+    RESOURCES = [
+      Reports::Resources::PayrollHoursSummary,
+      Reports::Resources::OvertimeDetail,
+      Reports::Resources::TimesheetApprovalStatus,
+      Reports::Resources::ShiftDetailLog,
+      Reports::Resources::OpenShifts,
+      Reports::Resources::MileageLog,
+      Reports::Resources::TimeOffRequests,
+      Reports::Resources::CurrentPayRates,
+      Reports::Resources::IhssMonthlyUtilization,
+      Reports::Resources::IhssHoursByProvider,
+      Reports::Resources::ServiceHoursByClient,
+      Reports::Resources::EmployeeRoster,
+      Reports::Resources::EmployeeCredential,
+      Reports::Resources::HealthClearanceExpiration,
+      Reports::Resources::EmployeeIdentificationExpiration,
+      Reports::Resources::RequirementCompliance,
+      Reports::Resources::TrainingCompletion,
+      Reports::Resources::HiresAndSeparations,
+      Reports::Resources::ApplicantPipeline,
+      Reports::Resources::ClientRoster,
+      Reports::Resources::ClientEmergencyContacts,
+      Reports::Resources::IppReviewDue,
+      Reports::Resources::CaseloadCoverage,
+      Reports::Resources::ActiveMedications,
+      Reports::Resources::IncidentLog,
+      Reports::Resources::Hospitalizations,
+      Reports::Resources::SensitiveAccessLog,
+      Reports::Resources::AuthenticationLog,
+    ].index_by(&:key).freeze
 
     def self.resource_keys
       RESOURCES.keys
@@ -16,6 +43,14 @@ module Reports
 
     def self.fetch!(key)
       resource(key) || raise(ArgumentError, "Unknown reportable resource: #{key}")
+    end
+
+    def self.reportable(key)
+      resource(key) || Custom::Registry.generator(key)
+    end
+
+    def self.fetch_reportable!(key)
+      reportable(key) || raise(ArgumentError, "Unknown reportable resource: #{key}")
     end
   end
 end

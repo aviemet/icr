@@ -6,6 +6,13 @@ RSpec.describe "Settings security", type: :request do
   describe "as admin" do
     login_admin
 
+    def enroll_admin_totp
+      credential = TotpCredential.new(user: @admin)
+      credential.secret = ROTP::Base32.random
+      credential.confirmed_at = Time.current
+      credential.save!
+    end
+
     it "redirects the security root to authentication" do
       get "/settings/security"
 
@@ -58,7 +65,82 @@ RSpec.describe "Settings security", type: :request do
       expect(listed.to_json).not_to include("UCI-AUDIT-SECRET")
     end
 
-    it "allows enabling site-wide two-factor" do
+    it "clears every grace stamp when two-factor enforcement is switched on" do
+      enroll_admin_totp
+      stamped = create(:user)
+      Auth::TwoFactor.restart_grace!(stamped)
+
+      patch settings_security_authentication_path, params: { two_factor_required: true }
+
+      expect(stamped.reload.two_factor_grace_started_at).to be_nil
+    ensure
+      Setting.two_factor_required = false
+    end
+
+    it "refuses to enable enforcement while the admin has no second factor" do
+      stamped = create(:user)
+      Auth::TwoFactor.restart_grace!(stamped)
+
+      patch settings_security_authentication_path, params: { two_factor_required: true }
+
+      expect(response).to redirect_to(settings_security_authentication_path)
+      expect(flash[:alert][:message]).to eq(I18n.t("authentication.two_factor_enroll_before_enforcing"))
+      expect(Setting.two_factor_required).to be(false)
+      expect(stamped.reload.two_factor_grace_started_at).not_to be_nil
+    end
+
+    it "still lets an unenrolled admin turn enforcement off" do
+      Setting.two_factor_required = true
+
+      patch settings_security_authentication_path, params: { two_factor_required: false }
+
+      expect(Setting.two_factor_required).to be(false)
+    ensure
+      Setting.two_factor_required = false
+    end
+
+    it "reports whether the admin has a second factor so the page can warn before enabling" do
+      get settings_security_authentication_path
+      expect(inertia.props[:security]).to include(current_user_two_factor_enrolled: false)
+
+      enroll_admin_totp
+      get settings_security_authentication_path
+      expect(inertia.props[:security]).to include(current_user_two_factor_enrolled: true)
+    end
+
+    it "keeps grace stamps when enforcement is already on" do
+      Setting.two_factor_required = true
+      stamped = create(:user)
+      Auth::TwoFactor.restart_grace!(stamped)
+
+      patch settings_security_authentication_path, params: { two_factor_required: true }
+
+      expect(stamped.reload.two_factor_grace_started_at).not_to be_nil
+    ensure
+      Setting.two_factor_required = false
+    end
+
+    it "updates the grace days without touching the enforcement switch" do
+      Setting.two_factor_required = true
+
+      patch settings_security_authentication_path, params: { two_factor_grace_days: 14 }
+
+      expect(Setting.two_factor_grace_days).to eq(14)
+      expect(Setting.two_factor_required).to be(true)
+    ensure
+      Setting.two_factor_required = false
+      Setting.two_factor_grace_days = Setting::DEFAULT_SETTINGS[:two_factor_grace_days]
+    end
+
+    it "rejects grace days below one" do
+      patch settings_security_authentication_path, params: { two_factor_grace_days: 0 }
+
+      expect(Setting.two_factor_grace_days).to eq(Setting::DEFAULT_SETTINGS[:two_factor_grace_days])
+    end
+
+    it "allows enabling site-wide two-factor once the admin has a second factor" do
+      enroll_admin_totp
+
       patch settings_security_authentication_path, params: { two_factor_required: true }
 
       expect(response).to redirect_to(settings_security_authentication_path)

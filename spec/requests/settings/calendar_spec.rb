@@ -34,6 +34,13 @@ RSpec.describe "Settings::Calendars", type: :request do
       expect(Setting.calendar_split_events_show_original_times).to be(true)
     end
 
+    it "accepts only Sunday or Monday as the first day of the week" do
+      patch settings_calendar_url, params: { settings: { first_day_of_week: 2 } }
+
+      expect(flash[:alert]).to be_present
+      expect(Setting.first_day_of_week).to eq(0)
+    end
+
     it "keeps earlier values unchanged when a later value is invalid" do
       patch settings_calendar_url, params: { settings: { calendar_layout_style: "span", first_day_of_week: 9 } }
 

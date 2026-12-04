@@ -8,8 +8,10 @@ require "rails_helper"
 #
 #  id              :uuid             not null, primary key
 #  aggregator_keys :jsonb            not null
+#  category        :string
 #  columns         :jsonb            not null
 #  default_filters :jsonb            not null
+#  description     :text
 #  format          :string           default("xlsx"), not null
 #  grouper_keys    :jsonb            not null
 #  mode            :string           default("list"), not null
@@ -23,6 +25,7 @@ require "rails_helper"
 #
 # Indexes
 #
+#  index_report_definitions_on_category       (category)
 #  index_report_definitions_on_created_by_id  (created_by_id)
 #  index_report_definitions_on_resource_key   (resource_key)
 #  index_report_definitions_on_slug           (slug) UNIQUE
@@ -73,11 +76,17 @@ RSpec.describe ReportDefinition do
     expect(definition.errors[:resource_key]).to be_present
   end
 
-  it "excludes custom definitions from the catalog scope" do
-    list_definition = create(:report_definition)
-    custom_definition = create(:report_definition, :client_face_sheet)
+  it "takes its category from the registered reportable when none is given" do
+    definition = build(:report_definition, :client_face_sheet, category: nil)
 
-    expect(described_class.catalog).to include(list_definition)
-    expect(described_class.catalog).not_to include(custom_definition)
+    expect(definition).to be_valid
+    expect(definition.category).to eq("clients")
+  end
+
+  it "rejects default filters the reportable does not declare" do
+    definition = build(:report_definition, default_filters: { "not_a_filter" => 1 })
+
+    expect(definition).not_to be_valid
+    expect(definition.errors[:default_filters].join).to include("not_a_filter")
   end
 end

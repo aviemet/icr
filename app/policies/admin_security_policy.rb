@@ -2,7 +2,7 @@
 
 class AdminSecurityPolicy < ApplicationPolicy
   def show?
-    admin?
+    settings_manager?
   end
 
   def update?

@@ -21,6 +21,7 @@ export {
 	TbEye as ViewIcon,
 	TbAlertTriangle as WarningTriangleIcon,
 	TbStethoscope as DoctorIcon,
+	TbReportAnalytics as ReportIcon,
 } from "react-icons/tb"
 
 export {
@@ -32,6 +33,7 @@ export {
 	MdOutlineSearch as SearchIcon,
 	MdViewColumn as ColumnsIcon,
 	MdAdd as NewIcon,
+	MdDragIndicator as DragHandleIcon,
 	// MdOutlineDelete as TrashIcon,
 	MdOutlineContactMail as EmployeeIcon,
 	MdOutlineFileDownload as DownloadIcon,

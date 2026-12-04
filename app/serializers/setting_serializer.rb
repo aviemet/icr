@@ -13,7 +13,7 @@
 #  index_settings_on_var  (var) UNIQUE
 #
 class SettingSerializer < BaseSerializer
-  keys_to_ignore = %w[payroll_period_type]
+  keys_to_ignore = %w[payroll_period_type on_call_job_title_ids on_call_requirement_ids on_call_removed_employee_ids]
 
   filtered_fields = Setting.defined_fields.reject do |field|
     keys_to_ignore.include?(field.key)
@@ -29,6 +29,8 @@ class SettingSerializer < BaseSerializer
 
   attributes(
     payroll_period_type: { type: "PayrollPeriodType" },
+    on_call_job_title_ids: { type: "string[]" },
+    on_call_requirement_ids: { type: "string[]" },
   )
 
   type :string, optional: true

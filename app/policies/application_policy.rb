@@ -30,6 +30,10 @@ class ApplicationPolicy
     def job_title_allows?(action, resource_class)
       job_title&.has_role?(action, resource_class) || false
     end
+
+    def settings_manager?
+      admin? || job_title_allows?(:index, Setting)
+    end
   end
 
   def initialize(user, record)
@@ -92,6 +96,10 @@ class ApplicationPolicy
 
   def job_title_allows?(action, resource_class = resource_class_for_record)
     @job_title&.has_role?(action, resource_class) || false
+  end
+
+  def settings_manager?
+    admin? || job_title_allows?(:index, Setting)
   end
 
   def current_employee

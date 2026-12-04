@@ -18,6 +18,7 @@ RSpec.describe Dashboard::StatsSerializer do
       open_shifts: [],
       activity_items: [],
       pending_terminations: [],
+      on_call: nil,
     )
   end
 

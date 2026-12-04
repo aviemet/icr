@@ -65,18 +65,16 @@ Rails.application.routes.draw do
 
   get "settings/general", to: "settings#show"
   namespace :settings do
-    get "", to: redirect("/settings/general")
+    get "", to: "landings#show"
     resource :calendars, path: :calendar, only: [:show, :update], as: :calendar
     get "calendar/shift_types", to: redirect("/settings/calendar/service_types")
     resources :service_types, path: "calendar/service_types", param: :slug, only: [:index, :create, :update, :destroy]
     resources :people, param: :slug, except: [:new, :create] do
-      collection do
-        get "invite", to: "people/invites#new", as: :invite
-        post "invite", to: "people/invites#create"
-      end
       member do
         post "invite", to: "people/invites#create_for_person", as: :invite
         post "invite/resend", to: "people/invites#resend", as: :resend_invite
+        post "administrator", to: "people/administrators#create", as: :administrator
+        delete "administrator", to: "people/administrators#destroy"
       end
     end
     resource :company, only: [:show, :update] do
@@ -126,6 +124,9 @@ Rails.application.routes.draw do
     end
     resources :user_recovery_codes, only: [:create], controller: "recovery_codes", path: "user/recovery_codes"
     resources :overtime_exemptions, only: [:create, :update]
+    get "on_call", to: "on_call#show", as: :on_call
+    match "on_call", to: "on_call#update", via: [:patch, :put]
+    resources :on_call_shifts, path: "on_call/shifts", controller: "on_call/shifts", only: [:create, :update, :destroy]
 
     namespace :people do
       scope "/:person_slug" do
@@ -134,10 +135,19 @@ Rails.application.routes.draw do
         delete "security/sessions/:id", to: "securities#revoke_session", as: :security_session
         delete "security/sessions", to: "securities#revoke_sessions", as: :security_sessions
         delete "security/two_factor", to: "securities#clear_two_factor", as: :security_two_factor
+        patch "security/two_factor_grace", to: "securities#restart_two_factor_grace", as: :security_two_factor_grace
       end
     end
   end
   resource :settings, param: :slug, except: [:new, :create, :destroy]
+
+  namespace :on_call do
+    resources :log_entries, path: "log", only: [:index, :show, :create, :update] do
+      member do
+        post :escalate
+      end
+    end
+  end
 
   # RESOURCEFUL PATHS #
 
@@ -290,8 +300,9 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :report_definitions, only: [:index, :show], path: "reports"
-  resources :report_requests, only: [:index, :create], path: "report_requests" do
+  get "reports/history", to: "report_requests#index", as: :report_history
+  resources :report_definitions, only: [:index, :show], path: "reports", param: :slug
+  resources :report_requests, only: [:create], path: "report_requests" do
     member do
       get :download
     end

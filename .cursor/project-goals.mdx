@@ -10,9 +10,11 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
   - [x] TOTP authenticators and WebAuthn security keys (2FA)
   - [x] Recovery codes
   - [x] Magic link sign-in (last resort)
-  - [x] Site-wide require-2FA setting
+  - [ ] SMS challenges as a 2FA method (placeholder band on user security shipped)
+  - [x] Site-wide require-2FA setting (grace period, lockout, admin restart)
+  - [x] In-app alerts bell (derived alerts; 2FA enrollment is the first source)
   - [x] Admin set password / force password reset on next login
-  - [x] Invite-only onboarding (closed public register; Employee and Client create send login invitations; Settings > People invites for Administrators)
+  - [x] Invite-only onboarding (closed public register; Employee and Client create send login invitations; Settings > People grants Administrator to employees only)
 - [x] Role-based authorization using Pundit and Rolify
   - [x] Define core roles (admin, manager, facilitator, employee)
   - [x] Job title permission matrix (Rolify resource roles)
@@ -109,6 +111,7 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 - [x] Client authorization hours ledger (authorized vs delivered)
 
 - [ ] Authorization and utilization reporting
+  - [x] IHSS monthly utilization, IHSS hours by provider, and service hours by client stock reports
 
 ### Phase 10: Care Planning and Client Clinical Depth
 - [ ] Emergency Assistance Plan (EAP) structured fields and printable face/EAP sheets
@@ -131,7 +134,8 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 - [ ] Enable `compliance_forms` Flipper flag by default once builder + Client-tab UX are ready
 - [x] Definition-driven report engine (ReportDefinition + ReportRequest queue, registry whitelist, list runner, caxlsx/CSV, 30-day purge)
 - [x] Stock report: Employee Requirement Expiration (employee_credential resource)
-- [ ] Additional stock reports (contacts, timesheets, IHSS/OT/auth utilization, payroll processing variants)
+- [x] Additional stock reports (contacts, timesheets, IHSS/OT/auth utilization, payroll processing variants)
+- [x] Reports hub: categorized searchable catalog, per-report run page, run history, own-runs visibility, Spotlight report search
 - [ ] ADP-style and condensed payroll processing report variants as needed
 - [ ] B-lite builder UI (definitions already support it; no UI yet)
 
