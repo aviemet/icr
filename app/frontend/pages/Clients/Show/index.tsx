@@ -28,14 +28,14 @@ export interface ShowClientProps {
 	can_update?: boolean
 	can_view_open_shifts?: boolean
 	open_shifts_count?: number
-	trainingOptions?: Schema.EmployeeTrainingsOptions[]
+	training_options?: Schema.EmployeeTrainingsOptions[]
 	regional_center_options?: Schema.RegionalCentersOptions[]
 	facilitator_options?: Schema.CaseloadsFacilitator[]
 }
 
 const ShowClient = ({
 	client,
-	trainingOptions = [],
+	training_options = [],
 	regional_center_options = [],
 	facilitator_options = [],
 }: ShowClientProps) => {
@@ -125,7 +125,7 @@ const ShowClient = ({
 				{
 					id: "trainings",
 					label: t("views.clients.show.tabs.trainings"),
-					panel: <Trainings client={ client } trainingOptions={ trainingOptions } />,
+					panel: <Trainings client={ client } training_options={ training_options } />,
 				},
 				{ id: "documents", label: t("views.clients.show.tabs.documents"), panel: <Documents client={ client } /> },
 				{ id: "incidents", label: t("views.clients.show.tabs.incidents"), panel: <Incidents client={ client } /> },

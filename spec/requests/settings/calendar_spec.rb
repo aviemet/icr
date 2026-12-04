@@ -19,4 +19,28 @@ RSpec.describe "Settings::Calendars", type: :request do
       expect_inertia.to render_component "Settings/Calendar/ServiceTypes"
     end
   end
+
+  describe "PATCH /update" do
+    before do
+      Setting.first_day_of_week = 0
+      Setting.calendar_layout_style = "split"
+    end
+
+    it "persists every submitted setting" do
+      patch settings_calendar_url, params: { settings: { first_day_of_week: 1, calendar_split_events_show_original_times: true } }
+
+      expect(response).to redirect_to(settings_calendar_path)
+      expect(Setting.first_day_of_week).to eq(1)
+      expect(Setting.calendar_split_events_show_original_times).to be(true)
+    end
+
+    it "keeps earlier values unchanged when a later value is invalid" do
+      patch settings_calendar_url, params: { settings: { calendar_layout_style: "span", first_day_of_week: 9 } }
+
+      expect(response).to redirect_to(settings_calendar_path)
+      expect(flash[:alert]).to be_present
+      expect(Setting.first_day_of_week).to eq(0)
+      expect(Setting.calendar_layout_style).to eq("split")
+    end
+  end
 end

@@ -240,4 +240,23 @@ RSpec.describe "/households" do
       expect(schedule_ids).not_to include(outside_event.id)
     end
   end
+
+  describe "GET /api/households/:slug/schedule" do
+    it "returns the schedule json for an admin" do
+      household = create(:household)
+
+      get api_household_schedule_url(household.slug), params: { start: 1.week.ago.iso8601, end: 1.week.from_now.iso8601 }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq("application/json")
+    end
+
+    it "hides a household from a user outside its scope" do
+      sign_in create(:user)
+
+      get api_household_schedule_url(create(:household).slug)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end

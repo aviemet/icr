@@ -214,4 +214,89 @@ RSpec.describe Shifts::Overlap do
     expect(message).to include("Casey Nguyen")
     expect(message).to include("1 more overlapping shift")
   end
+
+  describe "recurring candidates" do
+    let(:employee) { create(:employee, :employed) }
+    let(:other_client) { create(:client) }
+    let(:starts_at) { Time.zone.parse("2026-11-16 09:00") }
+    let(:ends_at) { Time.zone.parse("2026-11-16 17:00") }
+
+    def existing_shift_at(start_time, **)
+      build_shift_event(
+        employee: employee,
+        client: create(:client),
+        starts_at: start_time,
+        ends_at: start_time + 8.hours,
+        **,
+      ).save!
+    end
+
+    def candidate_with(patterns)
+      build_shift_event(employee: employee, client: other_client, starts_at: starts_at, ends_at: ends_at, patterns: patterns)
+    end
+
+    it "finds a one-off several weeks after an open-ended weekly candidate begins" do
+      existing_shift_at(starts_at + 1.week)
+      candidate = candidate_with([{ recurring_type: :weekly, offset: 1, day_of_week: starts_at.wday }])
+
+      expect(described_class.message_for(candidate.shift)).to be_present
+    end
+
+    it "finds a one-off one month after a monthly candidate begins" do
+      existing_shift_at(starts_at + 1.month)
+      candidate = candidate_with([{ recurring_type: :monthly, offset: 1, day_of_month: starts_at.day }])
+
+      expect(described_class.message_for(candidate.shift)).to be_present
+    end
+
+    it "finds a one-off one year after a yearly candidate begins" do
+      existing_shift_at(starts_at + 1.year)
+      candidate = candidate_with([{ recurring_type: :yearly, offset: 1, month_of_year: starts_at.month, day_of_month: starts_at.day }])
+
+      expect(described_class.message_for(candidate.shift)).to be_present
+    end
+
+    it "ignores conflicts after a candidate series ends" do
+      existing_shift_at(starts_at + 3.weeks)
+      candidate = candidate_with([{ recurring_type: :weekly, offset: 1, day_of_week: starts_at.wday, end_date: (starts_at + 1.week).to_date }])
+
+      expect(described_class.message_for(candidate.shift)).to be_nil
+    end
+
+    it "ignores conflicts after a candidate series reaches max_occurrences" do
+      existing_shift_at(starts_at + 3.weeks)
+      candidate = candidate_with([{ recurring_type: :weekly, offset: 1, day_of_week: starts_at.wday, max_occurrences: 2 }])
+
+      expect(described_class.message_for(candidate.shift)).to be_nil
+    end
+
+    it "finds conflicts inside a candidate series that has max_occurrences" do
+      existing_shift_at(starts_at + 1.week)
+      candidate = candidate_with([{ recurring_type: :weekly, offset: 1, day_of_week: starts_at.wday, max_occurrences: 3 }])
+
+      expect(described_class.message_for(candidate.shift)).to be_present
+    end
+
+    it "finds a recurring series that overlaps a recurring candidate" do
+      existing_shift_at(starts_at + 2.hours, patterns: [{ recurring_type: :weekly, offset: 1, day_of_week: starts_at.wday }])
+      candidate = candidate_with([{ recurring_type: :weekly, offset: 1, day_of_week: starts_at.wday }])
+
+      expect(described_class.message_for(candidate.shift)).to be_present
+    end
+  end
+
+  describe "incomplete shifts" do
+    it "reports nothing for a shift without an employee" do
+      shift = Shift.new(calendar_event: Calendar::Event.new(starts_at: 1.hour.ago, ends_at: Time.current))
+
+      expect(described_class.message_for(shift)).to be_nil
+    end
+
+    it "reports nothing for a shift whose event has no end time" do
+      employee = create(:employee, :employed)
+      shift = Shift.new(employee: employee, calendar_event: Calendar::Event.new(starts_at: Time.current, ends_at: nil))
+
+      expect(described_class.message_for(shift)).to be_nil
+    end
+  end
 end

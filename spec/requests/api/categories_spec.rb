@@ -23,4 +23,50 @@ RSpec.describe "Api::Categories", type: :request do
       expect(json.pluck("slug")).to match_array(categories.pluck(:slug))
     end
   end
+
+  describe "mutations" do
+    let(:category_type) { "Contact::Email" }
+
+    it "creates a category and returns it" do
+      expect {
+        post api_categories_url, params: { category: { name: "Billing", categorizable_type: category_type } }
+      }.to change(Category, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body).to include("name" => "Billing")
+    end
+
+    it "returns validation errors for an unknown categorizable type" do
+      expect {
+        post api_categories_url, params: { category: { name: "Billing", categorizable_type: "Bogus" } }
+      }.not_to change(Category, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["errors"]).to have_key("categorizable_type")
+    end
+
+    it "renames a category by slug" do
+      category = create(:category, categorizable_type: category_type, name: "Before")
+
+      patch api_category_url(category.slug), params: { category: { name: "After" } }
+
+      expect(response).to have_http_status(:ok)
+      expect(category.reload.name).to eq("After")
+    end
+
+    it "destroys a category" do
+      category = create(:category, categorizable_type: category_type)
+
+      expect { delete api_category_url(category.slug) }.to change(Category, :count).by(-1)
+      expect(response).to have_http_status(:no_content)
+    end
+
+    it "reports unprocessable when the category is protected" do
+      category = create(:category, categorizable_type: category_type)
+      category.update_columns(system: true) # rubocop:disable Rails/SkipsModelValidations
+
+      expect { delete api_category_url(category.slug) }.not_to change(Category, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
 end

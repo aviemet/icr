@@ -148,4 +148,35 @@ RSpec.describe "Employees::Offers" do
       expect(offer.reload).to be_accepted
     end
   end
+
+  describe "failure and removal" do
+    let(:employee) { create(:employee) }
+
+    it "surfaces a validation failure on the status page without creating an offer" do
+      expect {
+        post employee_offers_url(employee), params: {
+          return_to: "status",
+          offer: { job_title_id: job_title.id, rate: "25.00", period: "hourly", commit: "apply" },
+        }
+      }.not_to change(Employee::Offer, :count)
+
+      expect(response).to redirect_to(status_employee_url(employee))
+    end
+
+    it "returns to the hiring tab with errors when an update is invalid" do
+      offer = create(:employee_offer, :extended, employee: employee, job_title: job_title)
+
+      patch employee_offer_url(employee, offer), params: { offer: { proposed_start_on: "" } }
+
+      expect(response).to redirect_to(employee_url(employee, tab: "hiring"))
+      expect(offer.reload.proposed_start_on).to be_present
+    end
+
+    it "destroys an offer" do
+      offer = create(:employee_offer, :extended, employee: employee, job_title: job_title)
+
+      expect { delete employee_offer_url(employee, offer) }.to change(Employee::Offer, :count).by(-1)
+      expect(response).to redirect_to(employee_url(employee, tab: "hiring"))
+    end
+  end
 end

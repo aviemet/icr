@@ -570,6 +570,12 @@
       "errors": {
         "assignee_not_allowed": "Choose an attendant, backup, facilitator, or director for this client.",
         "one_assignee": "Choose either an employee or a natural support person.",
+        "overlap_more": {
+          "one": " %{count} more overlapping shift.",
+          "other": " %{count} more overlapping shifts."
+        },
+        "overlap_with_clients": "%{employee} is already scheduled with %{clients} from %{start_time} to %{end_time} on %{date}.",
+        "overlap_without_client": "%{employee} is already scheduled for %{event_name} from %{start_time} to %{end_time} on %{date}.",
         "support_contact_not_on_client": "Choose a natural support person for this client."
       },
       "facilitator_approved": "Shift reviewed.",
@@ -1281,6 +1287,44 @@
           "login_email": "Login Email",
           "middle_name": "Middle Name",
           "nick_name": "Nickname"
+        },
+        "person_contact": {
+          "add_address": "Add Address",
+          "add_email": "Add Email",
+          "add_phone": "Add Phone Number",
+          "add_support_contact": "Add Support Contact",
+          "add_support_contact_submit": "Add Support Contact",
+          "addresses": "Addresses",
+          "done": "Done",
+          "edit_address": "Edit Address",
+          "edit_email": "Edit Email",
+          "edit_phone": "Edit Phone Number",
+          "edit_support_contact": "Edit Support Contact",
+          "emails": "Emails",
+          "emergency": "Emergency",
+          "emergency_contact": "Emergency contact",
+          "empty_support": "No support contacts.",
+          "manage": "Manage",
+          "notes": "Notes",
+          "phone": "Phone",
+          "phones": "Phone Numbers",
+          "priority": "Priority",
+          "priority_meta": "%{relationship} - priority %{priority}",
+          "relationship": "Relationship",
+          "relationships": {
+            "authorized_rep": "Authorized Rep",
+            "conservator": "Conservator",
+            "emergency": "Emergency",
+            "family": "Family",
+            "guardian": "Guardian",
+            "other": "Other"
+          },
+          "save": "Save Contact Details",
+          "save_address": "Save Address",
+          "save_email": "Save Email",
+          "save_phone": "Save Phone Number",
+          "save_support_contact": "Save Support Contact",
+          "support_network": "Support Network"
         },
         "sidebar": {
           "applicants": "Applicants",

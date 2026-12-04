@@ -1,0 +1,42 @@
+import dayjs from "dayjs"
+import { describe, expect, it } from "vitest"
+
+import { BaseCalendarEvent } from "@/components/Calendar"
+import { calculateDailyHours } from "@/components/Calendar/lib/calculateDailyHours"
+import { dayJsLocalizer } from "@/components/Calendar/lib/localizers"
+
+const localizer = dayJsLocalizer(dayjs)
+
+const buildEvent = (id: number, start: Date, end: Date): BaseCalendarEvent => ({ id, title: `Event ${id}`, start, end })
+
+const dayKey = (year: number, month: number, day: number) => new Date(year, month, day).toISOString()
+
+describe("calculateDailyHours", () => {
+	it("totals minutes for events that share a day", () => {
+		const totals = calculateDailyHours([
+			buildEvent(1, new Date(2026, 10, 9, 8, 0), new Date(2026, 10, 9, 12, 0)),
+			buildEvent(2, new Date(2026, 10, 9, 13, 0), new Date(2026, 10, 9, 15, 30)),
+		], localizer)
+
+		expect(totals.get(dayKey(2026, 10, 9))).toBe(240 + 150)
+	})
+
+	it("splits an overnight event across both days at midnight", () => {
+		const totals = calculateDailyHours([
+			buildEvent(1, new Date(2026, 10, 9, 22, 0), new Date(2026, 10, 10, 6, 0)),
+		], localizer)
+
+		const firstDay = totals.get(dayKey(2026, 10, 9))
+		const secondDay = totals.get(dayKey(2026, 10, 10))
+
+		expect(firstDay).toBeGreaterThanOrEqual(119)
+		expect(firstDay).toBeLessThanOrEqual(120)
+		expect(secondDay).toBe(360)
+		expect((firstDay ?? 0) + (secondDay ?? 0)).toBeGreaterThanOrEqual(479)
+		expect((firstDay ?? 0) + (secondDay ?? 0)).toBeLessThanOrEqual(480)
+	})
+
+	it("returns an empty map without events", () => {
+		expect(calculateDailyHours([], localizer).size).toBe(0)
+	})
+})

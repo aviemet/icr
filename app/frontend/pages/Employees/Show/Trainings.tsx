@@ -4,13 +4,13 @@ import { type ShowEmployeeProps } from "."
 
 const Trainings = ({
 	employee,
-	trainingOptions = [],
+	training_options = [],
 	can_complete_trainings = false,
 }: ShowEmployeeProps) => {
 	return (
 		<EmployeeTrainings
 			employee={ employee }
-			trainingOptions={ trainingOptions }
+			trainingOptions={ training_options }
 			canCompleteTrainings={ can_complete_trainings }
 		/>
 	)

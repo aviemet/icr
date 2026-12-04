@@ -32,6 +32,7 @@ class Users::SessionsController < Devise::SessionsController
     end
 
     if Auth::TwoFactor.challenge_needed_after_password?(resource)
+      warden.logout(resource_name)
       stash_pending_login!(resource, methods: pending_two_factor_methods_for(resource))
       redirect_to new_user_session_path
       return

@@ -1,0 +1,78 @@
+require "rails_helper"
+
+RSpec.describe PayPeriod, type: :model do
+  let(:user) { create(:user) }
+  let(:pay_period) { create(:pay_period, finalized_at: nil) }
+
+  describe "#finalize!" do
+    it "stamps the period and snapshots the finalized summary" do
+      pay_period.finalize!(user)
+
+      expect(pay_period.reload).to be_finalized
+      expect(pay_period.config_snapshot).to include("finalized_summary", "payroll_period_type")
+    end
+
+    it "refuses to finalize twice and keeps the first finalized_at" do
+      pay_period.finalize!(user)
+      stamped_at = pay_period.reload.finalized_at
+
+      expect { pay_period.finalize!(user) }.to raise_error(ActiveRecord::RecordInvalid, /already finalized/)
+      expect(pay_period.reload.finalized_at).to eq(stamped_at)
+    end
+  end
+
+  describe "#record_export!" do
+    it "refuses to export an open period" do
+      expect { pay_period.record_export!(user) }.to raise_error(ActiveRecord::RecordInvalid, /must be finalized/)
+      expect(pay_period.versions.where(event: "export")).to be_empty
+    end
+
+    it "records the exporting user on a finalized period" do
+      pay_period.finalize!(user)
+
+      pay_period.record_export!(user)
+
+      expect(pay_period.versions.where(event: "export").pluck(:whodunnit)).to eq([user.id.to_s])
+    end
+  end
+
+  describe "#record_adjustment!" do
+    it "refuses adjustments on an open period" do
+      expect {
+        pay_period.record_adjustment!(user: user, reason: "typo", change_set: {})
+      }.to raise_error(ActiveRecord::RecordInvalid, /must be finalized/)
+      expect(pay_period.adjustments).to be_empty
+    end
+  end
+
+  describe "#reattach_out_of_range_shifts!" do
+    it "moves a shift whose date left the period into the period that contains it" do
+      Setting.payroll_period_type = Setting::PAY_PERIOD_TYPES[:weekly]
+      Setting.payroll_period_day = "monday"
+      employee = create(:employee, :employed)
+      first_period = described_class.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
+      timesheet = create(:timesheet, pay_period: first_period, employee: employee)
+      event = create(:calendar_event, starts_at: Time.zone.local(2024, 3, 12, 9), ends_at: Time.zone.local(2024, 3, 12, 17))
+      shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: event)
+      event.update_columns(starts_at: Time.zone.local(2024, 3, 19, 9), ends_at: Time.zone.local(2024, 3, 19, 17)) # rubocop:disable Rails/SkipsModelValidations
+
+      first_period.reattach_out_of_range_shifts!
+
+      expect(shift.reload.timesheet.pay_period.starts_at.to_date).to eq(Date.new(2024, 3, 18))
+    end
+
+    it "leaves shifts that are still inside the period" do
+      Setting.payroll_period_type = Setting::PAY_PERIOD_TYPES[:weekly]
+      Setting.payroll_period_day = "monday"
+      employee = create(:employee, :employed)
+      period = described_class.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
+      timesheet = create(:timesheet, pay_period: period, employee: employee)
+      event = create(:calendar_event, starts_at: Time.zone.local(2024, 3, 12, 9), ends_at: Time.zone.local(2024, 3, 12, 17))
+      shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: event)
+
+      period.reattach_out_of_range_shifts!
+
+      expect(shift.reload.timesheet).to eq(timesheet)
+    end
+  end
+end

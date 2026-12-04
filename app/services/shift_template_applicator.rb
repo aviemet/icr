@@ -32,23 +32,19 @@ class ShiftTemplateApplicator
       week_start = start_date.beginning_of_week
 
       shift_template.shift_template_entries.each do |template_entry|
-        shift_date = week_start + template_entry.day_of_week.days
+        shift_date = (week_start + template_entry.day_of_week.days).in_time_zone
 
-        event = Calendar::Event.create!(
-          start_time: shift_date.change(
-            hour: template_entry.start_time.hour,
-            min: template_entry.start_time.min,
+        Calendar::Event.create!(
+          starts_at: shift_date.change(
+            hour: template_entry.starts_at.hour,
+            min: template_entry.starts_at.min,
           ),
-          end_time: shift_date.change(
-            hour: template_entry.end_time.hour,
-            min: template_entry.end_time.min,
+          ends_at: shift_date.change(
+            hour: template_entry.ends_at.hour,
+            min: template_entry.ends_at.min,
           ),
-          client_id: shift_template.client_id,
-        )
-
-        Shift.create!(
-          calendar_event: event,
-          employee: template_entry.employee,
+          event_participants_attributes: [{ participant: shift_template.client }],
+          shift_attributes: { employee: template_entry.employee },
         )
       end
     end

@@ -19,10 +19,11 @@ class Settings::CalendarsController < ApplicationController
       settings_params.each_key do |key|
         Setting.send("#{key}=", settings_params[key]) unless settings_params[key].nil?
       end
-
-      redirect_to settings_calendar_path, success: t("settings.notices.updated")
-    rescue StandardError
-      redirect_to settings_calendar_path, alert: t("settings.errors.update_failed"), inertia: { errors: ["There were errors"] }
     end
+
+    redirect_to settings_calendar_path, success: t("settings.notices.updated")
+  rescue StandardError
+    Setting.clear_cache
+    redirect_to settings_calendar_path, alert: t("settings.errors.update_failed"), inertia: { errors: ["There were errors"] }
   end
 end

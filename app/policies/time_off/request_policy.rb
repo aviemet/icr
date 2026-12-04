@@ -59,6 +59,7 @@ module TimeOff
       return false unless user.person&.employee?
       return false unless job_title_allows?(:approve, TimeOff::Request)
       return true if job_title_allows?(:index, TimeOff::Request)
+      return true if record.is_a?(Class)
 
       primary_manager_of?(record.employee)
     end

@@ -2,8 +2,8 @@ import { ClientTrainings } from "@/domains/Clients/Trainings"
 
 import { type ShowClientProps } from "."
 
-const Trainings = ({ client, trainingOptions = [] }: ShowClientProps) => {
-	return <ClientTrainings client={ client } trainingOptions={ trainingOptions } />
+const Trainings = ({ client, training_options = [] }: ShowClientProps) => {
+	return <ClientTrainings client={ client } trainingOptions={ training_options } />
 }
 
 export default Trainings

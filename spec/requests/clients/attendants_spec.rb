@@ -73,4 +73,27 @@ RSpec.describe "Clients::Attendants", type: :request do
       expect(response).to redirect_to(client_url(client, tab: "care", section: "attendants"))
     end
   end
+
+  describe "PATCH /update" do
+    it "changes the role and redirects to the attendants section" do
+      client = create(:client)
+      assignment = create(:clients_attendant, client: client)
+
+      patch client_attendant_url(client, assignment), params: { clients_attendant: { role: "backup" } }
+
+      expect(response).to redirect_to(client_url(client, tab: "care", section: "attendants"))
+      expect(assignment.reload.role).to eq("backup")
+    end
+
+    it "returns inertia errors for an invalid role" do
+      client = create(:client)
+      assignment = create(:clients_attendant, client: client)
+
+      patch client_attendant_url(client, assignment), params: { clients_attendant: { role: "bogus" } }
+
+      expect(response).to redirect_to(client_url(client, tab: "care", section: "attendants"))
+      expect(session[:inertia_errors]).to be_present
+      expect(assignment.reload.role).to eq("attendant")
+    end
+  end
 end

@@ -32,4 +32,6 @@ RSpec.describe ClientsManagerPolicy, type: :policy do
       expect(described_class.new(facilitator_user, ClientsManager.new)).not_to authorize(:update)
     end
   end
+
+  it_behaves_like "an index-role scope", ClientsManager
 end

@@ -39,4 +39,24 @@ RSpec.describe PayrollPolicy, type: :policy do
       expect(described_class.new(employee_user, record)).not_to authorize(:update)
     end
   end
+
+  {
+    index?: :index,
+    show?: :show,
+    create?: :create,
+    new?: :create,
+    edit?: :update,
+    update?: :update,
+    destroy?: :destroy,
+  }.each do |predicate, timesheet_action|
+    describe "##{predicate} grant mapping" do
+      it "follows the Timesheet #{timesheet_action} grant and no other" do
+        granted = stub_employee_user(job_title_roles: [[timesheet_action, Timesheet]])
+        others = stub_employee_user(job_title_roles: (%i[index show create update destroy] - [timesheet_action]).map { |action| [action, Timesheet] })
+
+        expect(described_class.new(granted, record).public_send(predicate)).to be(true)
+        expect(described_class.new(others, record).public_send(predicate)).to be(false)
+      end
+    end
+  end
 end

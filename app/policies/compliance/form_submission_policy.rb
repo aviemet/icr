@@ -65,9 +65,9 @@ class Compliance::FormSubmissionPolicy < ApplicationPolicy
   private
 
   def in_caseload?
-    return false if employee.blank?
+    return false if current_employee.blank?
 
-    client_ids = ClientsManager.current.where(manager_id: employee.id).pluck(:client_id)
+    client_ids = ClientsManager.current.where(manager_id: current_employee.id).pluck(:client_id)
     return true if record.client_id.present? && client_ids.include?(record.client_id)
     return false if record.household_id.blank?
 

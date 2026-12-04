@@ -1,10 +1,12 @@
 import { MantineProvider } from "@mantine/core"
 import { ModalsProvider } from "@mantine/modals"
 import { cleanup, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { EmployeeTrainings } from "@/domains/Employees/Trainings"
 import { theme } from "@/lib/theme"
+import EmployeeShowTrainings from "@/pages/Employees/Show/Trainings"
 
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
@@ -120,7 +122,12 @@ describe("EmployeeTrainings", () => {
 		)
 
 		expect(screen.getByText("Orientation")).toBeTruthy()
-		expect(screen.getByRole("button", { name: "views.employees.show.trainings.mark_complete" })).toBeTruthy()
+		const markComplete = screen.getByRole("button", { name: "views.employees.show.trainings.mark_complete" })
+		const form = markComplete.closest("form")
+		const completedAt = form?.elements.namedItem("employees_training.completed_at")
+		expect(completedAt).toBeInstanceOf(HTMLInputElement)
+		if(!(completedAt instanceof HTMLInputElement)) return
+		expect(completedAt.value).not.toBe("")
 	})
 
 	it("hides mark complete when canCompleteTrainings is false", () => {
@@ -138,5 +145,34 @@ describe("EmployeeTrainings", () => {
 
 		expect(screen.getByText("Orientation")).toBeTruthy()
 		expect(screen.queryByRole("button", { name: "views.employees.show.trainings.mark_complete" })).toBeNull()
+	})
+
+	it("lists an unassigned training from the show page training_options prop", async () => {
+		const user = userEvent.setup()
+
+		render(
+			<MantineProvider theme={ theme }>
+				<ModalsProvider>
+					<EmployeeShowTrainings
+						employee={ buildEmployee() }
+						training_options={ [{
+							id: "tr-open",
+							name: "CPR",
+							created_at: new Date("2024-01-01"),
+							updated_at: new Date("2024-01-01"),
+						}] }
+					/>
+				</ModalsProvider>
+			</MantineProvider>,
+		)
+
+		await user.click(screen.getByRole("button", { name: "views.employees.show.trainings.assign" }))
+		const trainingField = await screen.findByRole("combobox", {
+			name: "views.employees.show.trainings.fields.training",
+			hidden: true,
+		})
+		await user.click(trainingField)
+
+		expect(await screen.findByRole("option", { name: "CPR", hidden: true })).toBeTruthy()
 	})
 })

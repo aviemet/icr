@@ -24,6 +24,42 @@ en:
         region: State / Region
         postal: Postal code
         notes: Notes
+      person_contact:
+        phones: Phone Numbers
+        emails: Emails
+        addresses: Addresses
+        support_network: Support Network
+        add_support_contact: Add Support Contact
+        add_support_contact_submit: Add Support Contact
+        add_phone: Add Phone Number
+        add_email: Add Email
+        add_address: Add Address
+        edit_phone: Edit Phone Number
+        edit_email: Edit Email
+        edit_address: Edit Address
+        edit_support_contact: Edit Support Contact
+        save_phone: Save Phone Number
+        save_email: Save Email
+        save_address: Save Address
+        save_support_contact: Save Support Contact
+        save: Save Contact Details
+        manage: Manage
+        done: Done
+        emergency: Emergency
+        relationship: Relationship
+        priority: Priority
+        emergency_contact: Emergency contact
+        phone: Phone
+        notes: Notes
+        empty_support: No support contacts.
+        priority_meta: "%{relationship} - priority %{priority}"
+        relationships:
+          emergency: Emergency
+          family: Family
+          guardian: Guardian
+          conservator: Conservator
+          authorized_rep: Authorized Rep
+          other: Other
       actions:
         save: Save
         saving: Saving...

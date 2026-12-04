@@ -22,7 +22,7 @@ export interface ShowEmployeeProps {
 	employee: Schema.EmployeesShow
 	can_update?: boolean
 	can_complete_trainings?: boolean
-	trainingOptions?: Schema.EmployeeTrainingsOptions[]
+	training_options?: Schema.EmployeeTrainingsOptions[]
 	requirement_fulfillments?: RequirementFulfillmentsPayload
 }
 
@@ -37,7 +37,7 @@ const ShowEmployee = ({
 	employee,
 	can_update = false,
 	can_complete_trainings = false,
-	trainingOptions = [],
+	training_options = [],
 	requirement_fulfillments = emptyFulfillments,
 }: ShowEmployeeProps) => {
 	const { t } = useTranslation()
@@ -114,7 +114,7 @@ const ShowEmployee = ({
 					panel: (
 						<Trainings
 							employee={ employee }
-							trainingOptions={ trainingOptions }
+							training_options={ training_options }
 							can_complete_trainings={ can_complete_trainings }
 						/>
 					),

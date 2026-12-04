@@ -7,8 +7,9 @@ class Settings::UserSessionsController < ApplicationController
   def destroy
     authorize current_user, :update?
 
+    revoking_current_session = current_user_session&.id == user_session.id
     Auth::SessionRegistry.revoke!(user_session, request: request, reason: "user_revoke", actor: current_user)
-    if current_user_session&.id == user_session.id
+    if revoking_current_session
       sign_out(current_user)
       redirect_to new_user_session_path, notice: I18n.t("authentication.session_revoked")
       return

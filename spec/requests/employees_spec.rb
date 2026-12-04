@@ -311,6 +311,7 @@ RSpec.describe "/employees" do
       client = create(:client)
       create(:clients_attendant, attendant: employee, client: client)
       training = create(:training)
+      available_training = create(:training, name: "Available Course")
       create(:employees_training, employee: employee, training: training, completed_at: nil, started_at: Time.current)
       create(:pay_rate, :active, employee: employee)
 
@@ -331,6 +332,7 @@ RSpec.describe "/employees" do
       expect(props[:primary_manager][:id]).to eq(manager.id)
       expect(props[:pay_rates].size).to eq(1)
       expect(inertia.props[:can_complete_trainings]).to be(true)
+      expect(inertia.props[:training_options].pluck(:id)).to include(available_training.id)
       expect(inertia.props[:training_options].pluck(:id)).not_to include(training.id)
     end
 

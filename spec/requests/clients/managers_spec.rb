@@ -61,4 +61,53 @@ RSpec.describe "/clients/:client_slug/managers" do
       expect(ClientsManager.order(:created_at).last.manager_id).to eq(incoming.id)
     end
   end
+
+  describe "PATCH /update without a new manager" do
+    it "ends the assignment on the given day" do
+      client = create(:client)
+      assignment = create(:clients_manager, client: client, starts_at: 1.week.ago.beginning_of_day)
+
+      patch client_manager_url(client, assignment), params: { clients_manager: { ends_at: Date.current.to_s } }
+
+      expect(response).to redirect_to(client_url(client, tab: "care"))
+      expect(assignment.reload.ends_at.to_date).to eq(Date.current)
+    end
+
+    it "keeps the assignment open when the end date precedes its start" do
+      client = create(:client)
+      assignment = create(:clients_manager, client: client, starts_at: 1.week.ago.beginning_of_day)
+
+      patch client_manager_url(client, assignment), params: { clients_manager: { ends_at: 2.weeks.ago.to_date.to_s } }
+
+      expect(response).to redirect_to(client_url(client, tab: "care"))
+      expect(flash[:alert]).to be_present
+      expect(assignment.reload.ends_at).to be_nil
+    end
+
+    it "keeps the current facilitator when the reassignment dates are incomplete" do
+      client = create(:client)
+      assignment = create(:clients_manager, client: client, starts_at: 1.week.ago.beginning_of_day)
+
+      expect {
+        patch client_manager_url(client, assignment), params: {
+          clients_manager: { manager_id: create(:employee).id, ends_at: Date.current.to_s },
+        }
+      }.not_to change(ClientsManager, :count)
+
+      expect(flash[:alert]).to be_present
+      expect(assignment.reload.ends_at).to be_nil
+    end
+  end
+
+  describe "DELETE /destroy" do
+    it "ends the assignment and keeps its history" do
+      client = create(:client)
+      assignment = create(:clients_manager, client: client, starts_at: 1.week.ago.beginning_of_day)
+
+      expect { delete client_manager_url(client, assignment) }.not_to change(ClientsManager, :count)
+
+      expect(response).to redirect_to(client_url(client, tab: "care"))
+      expect(assignment.reload.ends_at).to be_present
+    end
+  end
 end

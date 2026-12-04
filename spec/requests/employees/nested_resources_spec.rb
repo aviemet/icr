@@ -35,6 +35,86 @@ RSpec.describe "Employees nested resources" do
       }.to change(Employee::SupportContact, :count).by(-1)
       expect(response).to redirect_to(employee_url(employee, tab: "contacts"))
     end
+
+    it "updates a support contact" do
+      support_contact = create(:employee_support_contact, employee: employee, relationship: :emergency, notes: "Before")
+
+      put employee_support_contact_url(employee, support_contact), params: {
+        support_contact: {
+          relationship: "family",
+          priority: 2,
+          is_emergency: false,
+          notes: "After",
+          person_attributes: {
+            id: support_contact.person.id,
+            first_name: "Pat",
+            last_name: "Lee",
+          },
+        },
+      }
+
+      expect(response).to redirect_to(employee_url(employee, tab: "contacts"))
+      support_contact.reload
+      expect(support_contact.relationship).to eq("family")
+      expect(support_contact.priority).to eq(2)
+      expect(support_contact.is_emergency).to be(false)
+      expect(support_contact.notes).to eq("After")
+      expect(support_contact.person.first_name).to eq("Pat")
+      expect(support_contact.person.last_name).to eq("Lee")
+    end
+  end
+
+  describe "contact phones" do
+    it "updates one phone and leaves the sibling phone in place" do
+      contact = employee.person.contact
+      kept = create(:phone, contact: contact, number: "555-0100", name: "Home")
+      changed = create(:phone, contact: contact, number: "555-0199", name: "Mobile")
+
+      put employee_url(employee), params: {
+        tab: "contacts",
+        employee: {
+          person_attributes: {
+            id: employee.person.id,
+            contact_attributes: {
+              id: contact.id,
+              phones_attributes: [{
+                id: changed.id,
+                number: "555-0111",
+                name: "Mobile",
+                category_id: changed.category_id,
+              }],
+            },
+          },
+        },
+      }
+
+      expect(response).to redirect_to(employee_url(employee, tab: "contacts"))
+      expect(changed.reload.number).to eq("555-0111")
+      expect(kept.reload.number).to eq("555-0100")
+    end
+
+    it "destroys only the targeted phone" do
+      contact = employee.person.contact
+      kept = create(:phone, contact: contact, number: "555-0100", name: "Home")
+      removed = create(:phone, contact: contact, number: "555-0199", name: "Mobile")
+
+      put employee_url(employee), params: {
+        tab: "contacts",
+        employee: {
+          person_attributes: {
+            id: employee.person.id,
+            contact_attributes: {
+              id: contact.id,
+              phones_attributes: [{ id: removed.id, _destroy: true }],
+            },
+          },
+        },
+      }
+
+      expect(response).to redirect_to(employee_url(employee, tab: "contacts"))
+      expect(Contact::Phone.exists?(removed.id)).to be(false)
+      expect(kept.reload.number).to eq("555-0100")
+    end
   end
 
   describe "credentials" do
