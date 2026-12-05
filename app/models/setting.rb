@@ -79,7 +79,11 @@ class Setting < RailsSettings::Base
     calendar_layout_style: "split",
     calendar_split_events_show_original_times: false,
     first_day_of_week: 0,
+    schedule_gap_alerts_enabled: false,
+    schedule_gap_alert_minutes: 120,
+    schedule_overtime_alerts_enabled: false,
     notifications_payroll_approval_reminders: true,
+    notifications_schedule_alerts: true,
     ihss_co_employer: true,
     ihss_assignment_mode: "shift",
     two_factor_required: false,
@@ -208,7 +212,15 @@ class Setting < RailsSettings::Base
     inclusion: { in: [0, 1] }
   }
 
+  field :schedule_gap_alerts_enabled, type: :boolean, default: DEFAULT_SETTINGS[:schedule_gap_alerts_enabled]
+  field :schedule_gap_alert_minutes, type: :integer, default: DEFAULT_SETTINGS[:schedule_gap_alert_minutes], validates: {
+    presence: true,
+    numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 24 * 60 },
+  }
+  field :schedule_overtime_alerts_enabled, type: :boolean, default: DEFAULT_SETTINGS[:schedule_overtime_alerts_enabled]
+
   field :notifications_payroll_approval_reminders, type: :boolean, default: DEFAULT_SETTINGS[:notifications_payroll_approval_reminders]
+  field :notifications_schedule_alerts, type: :boolean, default: DEFAULT_SETTINGS[:notifications_schedule_alerts]
 
   field :ihss_co_employer, type: :boolean, default: DEFAULT_SETTINGS[:ihss_co_employer]
   field :ihss_assignment_mode, type: :string, default: DEFAULT_SETTINGS[:ihss_assignment_mode], validates: {

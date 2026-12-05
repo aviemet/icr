@@ -4,7 +4,7 @@ import { Avatar, Box, Link, Text } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { CalendarIcon, CheckIcon, UserGroupIcon, WarningTriangleIcon } from "@/components/Icons"
 import { PendingTerminationBanner } from "@/domains/Employees/PendingTermination"
-import { type RequirementFulfillmentsPayload } from "@/domains/Employees/Requirements/types"
+import { type RequirementFulfillmentsPayload } from "@/domains/Employees/Requirements"
 import {
 	BoardActionGrid,
 	BoardActionTile,

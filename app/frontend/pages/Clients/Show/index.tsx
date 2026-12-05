@@ -135,8 +135,8 @@ const ShowClient = ({
 					panel: <Trainings client={ client } training_options={ training_options } />,
 				},
 				{ id: "documents", label: t("views.clients.show.tabs.documents"), panel: <Documents client={ client } /> },
-				{ id: "templates", label: t("views.clients.show.tabs.templates"), panel: <Templates client={ client } /> },
 				{ id: "incidents", label: t("views.clients.show.tabs.incidents"), panel: <Incidents client={ client } /> },
+				{ id: "templates", label: t("views.clients.show.tabs.templates"), panel: <Templates client={ client } /> },
 			] }
 		/>
 	)

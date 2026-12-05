@@ -26,11 +26,11 @@ describe("ScheduleButton", () => {
 	it("renders a compact icon control matching other row actions", () => {
 		render(
 			<MantineProvider theme={ theme } defaultColorScheme="dark">
-				<ScheduleButton href="/employees/ada/schedule" label="Ada" />
+				<ScheduleButton href="/employees/ada/schedule" label="Ada Schedule" />
 			</MantineProvider>,
 		)
 
-		const button = screen.getByLabelText("Schedule Ada")
+		const button = screen.getByLabelText("Ada Schedule")
 		expect(button).toBeInTheDocument()
 		expect(button.tagName).toBe("A")
 		expect(button).toHaveAttribute("href", "/employees/ada/schedule")

@@ -69,6 +69,7 @@ function buildSettingsLinks(complianceFormsEnabled: boolean): SettingsNavLinkIte
 			children: [
 				{ label: "Display", href: Routes.settingsCalendar() },
 				{ label: "Service Types", href: Routes.settingsServiceTypes() },
+				{ label: "Scheduling Alerts", href: Routes.settingsCalendarSchedulingAlerts() },
 			],
 		},
 		{

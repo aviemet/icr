@@ -1,3 +1,5 @@
+import { type ReactNode } from "react"
+
 import { ActionIcon, Link, Tooltip } from "@/components"
 import { CalendarIcon } from "@/components/Icons"
 
@@ -7,10 +9,16 @@ interface ScheduleButtonProps {
 	href: string
 	label?: string
 	appearance?: "icon" | "button"
+	icon?: ReactNode
 }
 
-export function ScheduleButton({ href, label, appearance = "icon" }: ScheduleButtonProps) {
-	const usedLabel = `Schedule${label ? ` ${label}` : ""}`
+export function ScheduleButton({
+	href,
+	label = "Schedule",
+	appearance = "icon",
+	icon = <CalendarIcon size={ 14 } />,
+}: ScheduleButtonProps) {
+	const usedLabel = label
 
 	if(appearance === "button") {
 		return (
@@ -20,7 +28,7 @@ export function ScheduleButton({ href, label, appearance = "icon" }: ScheduleBut
 				buttonProps={ {
 					variant: "light",
 					size: "sm",
-					leftSection: <CalendarIcon size={ 14 } />,
+					leftSection: icon,
 				} }
 			>
 				{ usedLabel }
@@ -42,7 +50,7 @@ export function ScheduleButton({ href, label, appearance = "icon" }: ScheduleBut
 				aria-label={ usedLabel }
 				className={ classes.iconAction }
 			>
-				<CalendarIcon size={ 14 } />
+				{ icon }
 			</ActionIcon>
 		</Tooltip>
 	)

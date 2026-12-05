@@ -3,6 +3,10 @@
     "active": "Active",
     "admin": "Admin",
     "alerts": {
+      "scheduling_overtime": {
+        "message": "Overtime scheduling notice for %{attendant} (%{window})",
+        "unknown_attendant": "an attendant"
+      },
       "two_factor": {
         "deadline": "Your company requires two-factor authentication. Set it up before %{deadline} to avoid being locked out of your account.",
         "pending": "Your company requires two-factor authentication. Enable 2FA to avoid being locked out of your account."
@@ -559,6 +563,20 @@
     },
     "role": "Role",
     "save": "Save",
+    "schedule_mailer": {
+      "scheduling_alert": {
+        "body": "%{attendant} was scheduled for %{window} with %{clients}. Alert: %{kinds}.",
+        "cta": "Review schedule",
+        "explanation_label": "Facilitator explanation:",
+        "greeting": "Hello,",
+        "kinds": {
+          "gap": "short drive gap",
+          "overtime": "overtime impact"
+        },
+        "no_clients": "no clients listed",
+        "subject": "Scheduling alert (%{kinds}) for %{attendant}"
+      }
+    },
     "service_types": {
       "errors": {
         "multi_client_not_allowed": "This service type allows only one client.",
@@ -596,6 +614,10 @@
       "ihss_shift_mode_required": "Shift IHSS flags are only available when assignment mode is Assign by shift.",
       "ihss_updated": "IHSS shift flag updated.",
       "occurrence_required": "Choose a specific shift occurrence.",
+      "scheduling_notices": {
+        "acknowledged": "Overtime scheduling notice acknowledged.",
+        "explanation_required": "A short explanation is required when this schedule triggers a gap or overtime alert."
+      },
       "service_type_updated": "Service type updated."
     },
     "starts_at": "Starts At",
@@ -906,10 +928,12 @@
             "weekday_wed": "Wed",
             "weekdays": "Repeat on"
           },
+          "household_schedule": "%{name} Household Schedule",
           "new_shift": "New Shift",
           "popover": {
             "all_day": "All day event",
             "end": "End",
+            "event": "event",
             "hours": "Hours",
             "open_shift": "Open shift",
             "shift": "shift",
@@ -1233,6 +1257,8 @@
           "facilitator": "Facilitator",
           "first_name": "First Name",
           "household": "Household",
+          "household_membership": "%{name} household",
+          "household_schedule": "Household Schedule",
           "ihss_hours": "IHSS Hours",
           "ihss_notes": "IHSS Notes",
           "ihss_share_of_cost": "IHSS Share of Cost",
@@ -2068,6 +2094,7 @@
           "title": "New Household"
         },
         "schedule": {
+          "member_schedules": "Client schedules",
           "title": "%{name}'s Schedule"
         },
         "show": {
@@ -2672,6 +2699,22 @@
           "type": "Type"
         }
       },
+      "schedule_alerts": {
+        "cancel": "Cancel",
+        "confirm": "Save With Explanation",
+        "explanation_label": "Explanation",
+        "gap_summary": "%{position} shift leaves %{minutes} minutes of gap (%{clients})",
+        "modal_description": "This shift triggers a scheduling alert. Add a short explanation before saving.",
+        "modal_title": "Scheduling Alert",
+        "overtime_summary": "Adds %{overtime} overtime hours and %{doubleTime} double-time hours",
+        "position": {
+          "next": "Next",
+          "previous": "Previous"
+        },
+        "template_explanation_description": "Required when any applied shift triggers a gap or overtime alert.",
+        "template_explanation_label": "Scheduling explanation",
+        "unknown_clients": "another client"
+      },
       "settings": {
         "calendar": {
           "description": "Control how multi-day events appear on the calendar.",
@@ -2746,6 +2789,26 @@
           "strategy_stack": "Stack",
           "strategy_stack_help": "Multi-day events within a week appear as a single bar across those days. Single-day events appear as a small label or dot in their start column. Good balance of detail and space.",
           "title": "Calendar Display"
+        },
+        "calendar_scheduling_alerts": {
+          "description": "Warn facilitators when a shift leaves too little travel time or creates overtime.",
+          "gap_band_description": "Alert when consecutive shifts for the same attendant are closer than the threshold.",
+          "gap_band_title": "Drive gap",
+          "gap_enabled": {
+            "description": "Require an explanation when consecutive assigned shifts are under the gap threshold.",
+            "label": "Enable gap alerts"
+          },
+          "gap_minutes": {
+            "description": "Warn when the free time between consecutive shifts is shorter than this many minutes.",
+            "label": "Gap threshold (minutes)"
+          },
+          "overtime_band_description": "Alert when a draft shift increases overtime or double time for the pay period.",
+          "overtime_band_title": "Overtime",
+          "overtime_enabled": {
+            "description": "Require an explanation when saving a shift that increases overtime or double time.",
+            "label": "Enable overtime alerts"
+          },
+          "title": "Scheduling Alerts"
         },
         "company": {
           "add_entry": "Add",
@@ -2850,6 +2913,10 @@
           "payroll_approval_reminders": {
             "description": "Daily email when a closed pay period still has timesheets waiting for approval.",
             "label": "Payroll approval reminders"
+          },
+          "schedule_alerts": {
+            "description": "Email directors when a facilitator saves a shift with a gap or overtime explanation.",
+            "label": "Schedule gap and overtime alerts"
           },
           "title": "Notifications"
         },

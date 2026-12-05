@@ -9,6 +9,11 @@ import { Form, Submit, FormConsumer, type FormConsumerState } from "@/components
 import { TextInput, SplitDateTimeInput } from "@/components/Inputs"
 import { CategoriesDropdown, ServiceTypesDropdown } from "@/components/Inputs/Dropdowns"
 import { type ExpandablePattern, type ScheduleRecurrenceResources } from "@/features/CalendarSchedule"
+import {
+	ExplanationModal,
+	previewScheduleAlerts,
+	useScheduleAlertExplanation,
+} from "@/features/ScheduleAlerts"
 import { categorySlug, isSystemCategorySlug, isNonEmptyString } from "@/lib"
 import { type SystemCategorySlugsFor } from "@/lib/categories"
 import { nearestHalfHour } from "@/lib/dates"
@@ -66,6 +71,13 @@ function getShiftServiceTypeIdFromResources(resources: BaseCalendarEvent["resour
 	const shift = resources.shift
 	if(typeof shift !== "object" || shift === null || !("service_type_id" in shift)) return ""
 	return typeof shift.service_type_id === "string" ? shift.service_type_id : ""
+}
+
+function getShiftIdFromResources(resources: BaseCalendarEvent["resources"]): string {
+	if(typeof resources !== "object" || resources === null || !("shift" in resources)) return ""
+	const shift = resources.shift
+	if(typeof shift !== "object" || shift === null || !("id" in shift)) return ""
+	return typeof shift.id === "string" ? shift.id : ""
 }
 
 function getRecurrenceResources(
@@ -145,6 +157,7 @@ export function EventForm({
 	const updateEvent = useUpdateClientCalendarEvent({
 		params: { slug: client.slug, id: masterEventId },
 	})
+	const scheduleAlertExplanation = useScheduleAlertExplanation()
 
 	const initialData = useMemo<EventData>(() => {
 		const baseParticipants = [
@@ -279,9 +292,12 @@ export function EventForm({
 			"recurring_patterns_attributes",
 		])
 
+		const allDay = isShiftEvent ? false : Boolean(calendarEvent.all_day)
+
 		const nextCalendarEvent: EventData["calendar_event"] = usesRailsAttributes
 			? {
 				...baseCalendarEvent,
+				all_day: allDay,
 				event_participants_attributes: participants,
 				...(calendarEvent.shift_attributes
 					? { shift_attributes: calendarEvent.shift_attributes }
@@ -295,6 +311,7 @@ export function EventForm({
 			}
 			: {
 				...baseCalendarEvent,
+				all_day: allDay,
 				event_participants: participants,
 				...(calendarEvent.shift ? { shift: calendarEvent.shift } : {}),
 				...(recurringPatterns !== undefined
@@ -307,6 +324,29 @@ export function EventForm({
 			...data,
 			calendar_event: nextCalendarEvent,
 		}
+
+		const isShiftAssignee = Boolean(
+			nextCalendarEvent.shift_attributes?.employee_id ||
+			nextCalendarEvent.shift?.employee_id,
+		)
+		if(isShiftEvent && isShiftAssignee && !payload.scheduling_explanation) {
+			const preview = await previewScheduleAlerts(payload, {
+				excludeEventId: isEdit ? masterEventId : undefined,
+				excludeShiftId: isEdit && existingEvent
+					? getShiftIdFromResources(existingEvent.resources) || undefined
+					: undefined,
+			})
+			if(preview.requires_explanation) {
+				const explanation = await scheduleAlertExplanation.promptForExplanation(preview.alerts)
+				if(explanation === null) {
+					const abortError = new Error("Aborted")
+					abortError.name = "AbortError"
+					throw abortError
+				}
+				payload.scheduling_explanation = explanation
+			}
+		}
+
 		const mutation = isEdit ? updateEvent.mutateAsync(payload) : createEvent.mutateAsync(payload)
 
 		return mutation
@@ -325,36 +365,37 @@ export function EventForm({
 	const repeatMinDate = dayjs(existingEvent?.start ?? selectedDate).startOf("day").toDate()
 
 	return (
-		<Form<EventData>
-			initialData={ initialData }
-			railsAttributes={ true }
-			submitWith={ submitWith }
-		>
-			<FormConsumer onChange={ handleChange } />
+		<>
+			<Form<EventData>
+				initialData={ initialData }
+				railsAttributes={ true }
+				submitWith={ submitWith }
+			>
+				<FormConsumer onChange={ handleChange } />
 
-			{ choosingScope
-				? (
-					<RecurringEditScopePrompt
-						onChoose={ resolveEditScope }
-						onCancel={ () => resolveEditScope(null) }
-					/>
-				)
-				: (
-					<Grid>
+				{ choosingScope
+					? (
+						<RecurringEditScopePrompt
+							onChoose={ resolveEditScope }
+							onCancel={ () => resolveEditScope(null) }
+						/>
+					)
+					: (
+						<Grid>
 
-						<Grid.Col>
-							<CategoriesDropdown
-								label={ t("views.clients.schedule.event_form.event_type") }
-								name="calendar_event.category_slug"
-								categoryType="Calendar::Event"
-								valueKey="slug"
-								defaultValue={ CALENDAR_EVENT_SHIFT }
-								comboboxProps={ { withinPortal: false } }
-								clearable={ false }
-							/>
-						</Grid.Col>
+							<Grid.Col>
+								<CategoriesDropdown
+									label={ t("views.clients.schedule.event_form.event_type") }
+									name="calendar_event.category_slug"
+									categoryType="Calendar::Event"
+									valueKey="slug"
+									defaultValue={ CALENDAR_EVENT_SHIFT }
+									comboboxProps={ { withinPortal: false } }
+									clearable={ false }
+								/>
+							</Grid.Col>
 
-						{ eventType === CALENDAR_EVENT_SHIFT &&
+							{ eventType === CALENDAR_EVENT_SHIFT &&
 							<>
 								<Grid.Col>
 									<ShiftAssigneeSelect
@@ -380,59 +421,66 @@ export function EventForm({
 									/>
 								</Grid.Col>
 							</>
-						}
+							}
 
-						{ eventType === CALENDAR_EVENT_OTHER &&
+							{ eventType === CALENDAR_EVENT_OTHER &&
 							<Grid.Col>
 								<TextInput
 									label={ t("views.clients.schedule.event_form.event_title") }
 									name="calendar_event.name"
 								/>
 							</Grid.Col>
-						}
+							}
 
-						<SplitDateTimeInput name="calendar_event.starts_at">
-							<Grid.Col span={ 6 }>
-								<SplitDateTimeInput.Date label={ t("views.common.dates.start_date") } />
+							<SplitDateTimeInput name="calendar_event.starts_at">
+								<Grid.Col span={ 6 }>
+									<SplitDateTimeInput.Date label={ t("views.common.dates.start_date") } />
+								</Grid.Col>
+								<Grid.Col span={ 6 }>
+									<SplitDateTimeInput.Time label={ t("views.common.dates.start_time") } />
+								</Grid.Col>
+							</SplitDateTimeInput>
+
+							<SplitDateTimeInput name="calendar_event.ends_at">
+								<Grid.Col span={ 6 }>
+									<SplitDateTimeInput.Date label={ t("views.common.dates.end_date") } />
+								</Grid.Col>
+								<Grid.Col span={ 6 }>
+									<SplitDateTimeInput.Time label={ t("views.common.dates.end_time") } />
+								</Grid.Col>
+							</SplitDateTimeInput>
+
+							<EventTotalHours />
+
+							{ eventType === CALENDAR_EVENT_OTHER && (
+								<RepeatFields
+									value={ repeatConfig }
+									onChange={ handleRepeatChange }
+									minDate={ repeatMinDate }
+								/>
+							) }
+
+							<Grid.Col>
+								<Group style={ { width: "100%" } }>
+									<Box style={ { flex: 1, minWidth: 0 } }>
+										<Submit>{ t("views.clients.schedule.event_form.save_shift") }</Submit>
+									</Box>
+									{ isEdit && onCancel && (
+										<Button variant="default" onClick={ onCancel } type="button">
+											{ t("views.common.actions.cancel") }
+										</Button>
+									) }
+								</Group>
 							</Grid.Col>
-							<Grid.Col span={ 6 }>
-								<SplitDateTimeInput.Time label={ t("views.common.dates.start_time") } />
-							</Grid.Col>
-						</SplitDateTimeInput>
-
-						<SplitDateTimeInput name="calendar_event.ends_at">
-							<Grid.Col span={ 6 }>
-								<SplitDateTimeInput.Date label={ t("views.common.dates.end_date") } />
-							</Grid.Col>
-							<Grid.Col span={ 6 }>
-								<SplitDateTimeInput.Time label={ t("views.common.dates.end_time") } />
-							</Grid.Col>
-						</SplitDateTimeInput>
-
-						<EventTotalHours />
-
-						{ eventType === CALENDAR_EVENT_OTHER && (
-							<RepeatFields
-								value={ repeatConfig }
-								onChange={ handleRepeatChange }
-								minDate={ repeatMinDate }
-							/>
-						) }
-
-						<Grid.Col>
-							<Group style={ { width: "100%" } }>
-								<Box style={ { flex: 1, minWidth: 0 } }>
-									<Submit>{ t("views.clients.schedule.event_form.save_shift") }</Submit>
-								</Box>
-								{ isEdit && onCancel && (
-									<Button variant="default" onClick={ onCancel } type="button">
-										{ t("views.common.actions.cancel") }
-									</Button>
-								) }
-							</Group>
-						</Grid.Col>
-					</Grid>
-				) }
-		</Form>
+						</Grid>
+					) }
+			</Form>
+			<ExplanationModal
+				opened={ scheduleAlertExplanation.opened }
+				alerts={ scheduleAlertExplanation.alerts }
+				onConfirm={ scheduleAlertExplanation.confirm }
+				onCancel={ scheduleAlertExplanation.cancel }
+			/>
+		</>
 	)
 }

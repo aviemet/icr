@@ -1,7 +1,7 @@
 import clsx from "clsx"
 
 import { EventResources, BaseCalendarEvent } from "@/components/Calendar"
-import { TimeGridDisplayProperties } from "@/components/Calendar/lib/displayStrategies/types"
+import { TimeGridDisplayProperties } from "@/components/Calendar/lib/displayStrategies/DisplayProperties"
 
 import * as classes from "./Event.css"
 

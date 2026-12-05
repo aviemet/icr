@@ -57,6 +57,91 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       expect(shift.calendar_event.clients).to contain_exactly(client)
     end
 
+    it "rejects a gap alert without a scheduling explanation" do
+      Setting.schedule_gap_alerts_enabled = true
+      Setting.schedule_gap_alert_minutes = 120
+      client = create(:client)
+      employee = create(:employee, :employed)
+      create(:clients_attendant, client: client, attendant: employee, starts_at: 1.year.ago)
+      shift_category = Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
+        category.system = true
+      }
+      ends_at = Time.zone.parse("2026-11-16 17:00")
+      Calendar::Event.create!(
+        starts_at: ends_at - 8.hours,
+        ends_at: ends_at,
+        category_id: shift_category.id,
+        event_participants_attributes: [{ participant: client }],
+        shift_attributes: {
+          employee: employee,
+          service_type: ServiceType.find_by(slug: "regular") || create(:service_type, :system),
+        },
+      )
+
+      expect {
+        post api_calendar_events_url, params: {
+          calendar_event: {
+            starts_at: ends_at + 15.minutes,
+            ends_at: ends_at + 4.hours,
+            category_id: shift_category.id,
+            shift_attributes: { employee_id: employee.id },
+            event_participants_attributes: [
+              { participant_id: client.id, participant_type: "Client" },
+            ],
+          },
+        }
+      }.not_to change(Shift, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body.dig("errors", "scheduling_explanation")).to be_present
+    ensure
+      Setting.schedule_gap_alerts_enabled = false
+    end
+
+    it "saves a gap alert shift when a scheduling explanation is provided" do
+      Setting.schedule_gap_alerts_enabled = true
+      Setting.schedule_gap_alert_minutes = 120
+      Setting.notifications_schedule_alerts = false
+      client = create(:client)
+      employee = create(:employee, :employed)
+      create(:clients_attendant, client: client, attendant: employee, starts_at: 1.year.ago)
+      shift_category = Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
+        category.system = true
+      }
+      ends_at = Time.zone.parse("2026-11-16 17:00")
+      Calendar::Event.create!(
+        starts_at: ends_at - 8.hours,
+        ends_at: ends_at,
+        category_id: shift_category.id,
+        event_participants_attributes: [{ participant: client }],
+        shift_attributes: {
+          employee: employee,
+          service_type: ServiceType.find_by(slug: "regular") || create(:service_type, :system),
+        },
+      )
+
+      expect {
+        post api_calendar_events_url, params: {
+          scheduling_explanation: "Client requested continuity",
+          calendar_event: {
+            starts_at: ends_at + 15.minutes,
+            ends_at: ends_at + 4.hours,
+            category_id: shift_category.id,
+            shift_attributes: { employee_id: employee.id },
+            event_participants_attributes: [
+              { participant_id: client.id, participant_type: "Client" },
+            ],
+          },
+        }
+      }.to change(ShiftSchedulingNotice, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+      expect(ShiftSchedulingNotice.order(:created_at).last.explanation).to eq("Client requested continuity")
+    ensure
+      Setting.schedule_gap_alerts_enabled = false
+      Setting.notifications_schedule_alerts = true
+    end
+
     it "persists nested shift service_type_id from slug" do
       client = create(:client)
       employee = create(:employee, :employed)

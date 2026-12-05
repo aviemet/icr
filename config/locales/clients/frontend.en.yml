@@ -40,10 +40,11 @@ en:
         date_of_birth: Date of Birth
         uci: Regional Center ID
         referral: Referral
-        assigned: Assigned
         facilitator: Facilitator
         language: Language
         household: Household
+        household_membership: "%{name} household"
+        household_schedule: Household Schedule
         phone: Phone
         email: Email
         city: City
@@ -68,6 +69,7 @@ en:
       schedule:
         new_shift: New Shift
         title: "%{name}'s Schedule"
+        household_schedule: "%{name} Household Schedule"
         event_form:
           employee: Employee
           assignee_groups:
@@ -132,6 +134,7 @@ en:
           hours: Hours
           all_day: All day event
           shift: shift
+          event: event
       show:
         contacts:
           addresses: Addresses

@@ -9,7 +9,7 @@ import { ensureDate } from "@/lib/dates"
 import { AdjustShiftTimesForm } from "./AdjustShiftTimesForm"
 import { AssignShiftForm } from "./AssignShiftForm"
 import { RestoreRotationButton } from "./RestoreRotationButton"
-import { ON_CALL_PERIOD_SOURCE, type OnCallSettingsPanel } from "./types"
+import { ON_CALL_PERIOD_SOURCE, type OnCallSettingsPanel } from "./settingsPanel"
 
 interface ShiftPopoverContentProps {
 	localizer: Pick<CalendarLocalizer, "format">

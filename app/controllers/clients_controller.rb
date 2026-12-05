@@ -57,7 +57,6 @@ class ClientsController < ApplicationController
       can_filter_caseload: -> { can_filter_caseload? },
       caseload_only: -> { caseload_only? },
     }
-    props[:assigned_to_me] = -> { assigned_to_viewer(page_clients) } if can_filter_caseload?
 
     render inertia: "Clients/Index", props: props
   end
@@ -187,8 +186,6 @@ class ClientsController < ApplicationController
     relation = advanced_search(relation)
     relation = apply_filterable_defaults(relation)
     relation = caseload_scope(relation)
-    return assigned_sort(relation) if sorting_by_assigned?
-    return relation if params[:sort] == "assigned"
 
     sort(relation, Client)
   end
@@ -240,38 +237,11 @@ class ClientsController < ApplicationController
     column if %w[first_name last_name].include?(column)
   end
 
-  def sorting_by_assigned?
-    params[:sort] == "assigned" && can_filter_caseload?
-  end
-
-  def assigned_sort(relation)
-    direction = params[:direction].to_s == "desc" ? "DESC" : "ASC"
-    rank = Arel.sql(
-      "CASE WHEN clients.id IN (#{managed_client_ids.to_sql}) THEN 1 ELSE 0 END #{direction}",
-    )
-
-    relation.joins(:person).reorder(
-      rank,
-      Arel.sql("people.last_name ASC"),
-      Arel.sql("people.first_name ASC"),
-    )
-  end
-
   def managed_client_ids
     employee = current_user.person&.employee
     return ClientsManager.none.select(:client_id) unless employee
 
     ClientsManager.current.where(manager_id: employee.id).select(:client_id)
-  end
-
-  def assigned_to_viewer(page_clients)
-    managed_ids = ClientsManager.current.where(
-      manager_id: current_user.person&.employee&.id,
-      client_id: page_clients.map(&:id),
-    ).pluck(:client_id)
-    managed_lookup = managed_ids.index_with(true)
-
-    page_clients.to_h { |record| [record.id, managed_lookup.key?(record.id)] }
   end
 
   def regional_center_options

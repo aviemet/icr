@@ -2,10 +2,6 @@ class CreateShiftTemplates < ActiveRecord::Migration[8.0]
   def change
     create_table :shift_templates, id: :uuid do |t|
       t.string :name
-      t.date :start_date
-      t.date :end_date
-      t.integer :frequency
-      t.boolean :active, default: true, null: false
 
       t.belongs_to :client, null: false, foreign_key: true, type: :uuid
 

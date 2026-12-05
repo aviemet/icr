@@ -81,6 +81,7 @@ class Calendar::Event < ApplicationRecord
   validate :starts_at_before_ends_at
   validate :has_name_or_shift
   validate :shifts_cannot_recur
+  validate :shifts_cannot_be_all_day
   validate :pay_period_allows_mutation
   validate :requirement_gates_for_schedule
   validate :assignee_eligible_for_schedule
@@ -210,6 +211,13 @@ class Calendar::Event < ApplicationRecord
     errors.add(:base, :shifts_cannot_recur)
   end
 
+  def shifts_cannot_be_all_day
+    return if shift.blank?
+    return unless all_day
+
+    errors.add(:all_day, :shifts_cannot_be_all_day)
+  end
+
   def pay_period_allows_mutation
     return if starts_at.blank?
     return if shift.blank?
@@ -261,6 +269,7 @@ class Calendar::Event < ApplicationRecord
   end
 
   def sanitize_all_day_times
+    return if shift.present?
     return unless all_day && starts_at.present?
 
     self.starts_at = starts_at.beginning_of_day

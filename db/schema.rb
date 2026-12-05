@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_191237) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1255,24 +1255,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_191237) do
     t.datetime "occurrence_starts_at", null: false
     t.boolean "ihss"
     t.decimal "ihss_hours", precision: 6, scale: 2
+    t.decimal "mileage", precision: 8, scale: 2
     t.uuid "service_type_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.decimal "mileage", precision: 8, scale: 2
     t.index ["service_type_id"], name: "index_shift_occurrence_overrides_on_service_type_id"
     t.index ["shift_id", "occurrence_starts_at"], name: "index_shift_occurrence_overrides_uniqueness", unique: true
     t.index ["shift_id"], name: "index_shift_occurrence_overrides_on_shift_id"
   end
 
+  create_table "shift_scheduling_notices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "shift_id", null: false
+    t.string "kinds", default: [], null: false, array: true
+    t.text "explanation", null: false
+    t.integer "gap_minutes"
+    t.decimal "overtime_hours", precision: 8, scale: 2
+    t.decimal "double_time_hours", precision: 8, scale: 2
+    t.uuid "created_by_id", null: false
+    t.datetime "acknowledged_at"
+    t.uuid "acknowledged_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["acknowledged_at"], name: "index_shift_scheduling_notices_on_acknowledged_at"
+    t.index ["acknowledged_by_id"], name: "index_shift_scheduling_notices_on_acknowledged_by_id"
+    t.index ["created_by_id"], name: "index_shift_scheduling_notices_on_created_by_id"
+    t.index ["kinds"], name: "index_shift_scheduling_notices_on_kinds", using: :gin
+    t.index ["shift_id"], name: "index_shift_scheduling_notices_on_shift_id", unique: true
+  end
+
   create_table "shift_template_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "shift_template_id", null: false
     t.uuid "employee_id"
+    t.uuid "service_type_id", null: false
     t.integer "day_of_week"
     t.time "starts_at"
     t.time "ends_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "service_type_id", null: false
     t.index ["employee_id"], name: "index_shift_template_entries_on_employee_id"
     t.index ["service_type_id"], name: "index_shift_template_entries_on_service_type_id"
     t.index ["shift_template_id"], name: "index_shift_template_entries_on_shift_template_id"
@@ -1600,6 +1619,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_191237) do
   add_foreign_key "shift_occurrence_approvals", "shifts"
   add_foreign_key "shift_occurrence_overrides", "service_types"
   add_foreign_key "shift_occurrence_overrides", "shifts"
+  add_foreign_key "shift_scheduling_notices", "shifts"
+  add_foreign_key "shift_scheduling_notices", "users", column: "acknowledged_by_id"
+  add_foreign_key "shift_scheduling_notices", "users", column: "created_by_id"
   add_foreign_key "shift_template_entries", "employees"
   add_foreign_key "shift_template_entries", "service_types"
   add_foreign_key "shift_template_entries", "shift_templates"

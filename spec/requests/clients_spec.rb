@@ -107,10 +107,6 @@ RSpec.describe "/clients" do
       inertia.props[:clients].map { |row| row[:id].to_s }
     end
 
-    def assigned_to_me
-      inertia.props[:assigned_to_me].transform_keys(&:to_s)
-    end
-
     it "defaults a facilitator to the clients they manage" do
       _user, employee = sign_in_with_title("facilitator")
       managed = named_client(last_name: "Zulu", first_name: "Mia")
@@ -123,8 +119,6 @@ RSpec.describe "/clients" do
       expect(inertia.props[:can_filter_caseload]).to be(true)
       expect(inertia.props[:caseload_only]).to be(true)
       expect(client_ids).to eq([managed.id.to_s])
-      expect(assigned_to_me.keys).to eq(client_ids)
-      expect(assigned_to_me[managed.id.to_s]).to be(true)
     end
 
     it "shows the full roster when a facilitator turns the preference off" do
@@ -138,25 +132,6 @@ RSpec.describe "/clients" do
 
       expect(inertia.props[:caseload_only]).to be(false)
       expect(client_ids).to contain_exactly(managed.id.to_s, other.id.to_s)
-      expect(assigned_to_me.keys).to match_array(client_ids)
-      expect(assigned_to_me[managed.id.to_s]).to be(true)
-      expect(assigned_to_me[other.id.to_s]).to be(false)
-    end
-
-    it "sorts assigned clients first only when that column is sorted descending" do
-      user, employee = sign_in_with_title("facilitator")
-      user.update!(user_preferences: { "clients_caseload_only" => false })
-      managed = named_client(last_name: "Zulu", first_name: "Mia")
-      other = named_client(last_name: "Alpha", first_name: "Ada")
-      create(:clients_manager, client: managed, manager: employee, starts_at: 1.day.ago)
-
-      get clients_url, params: { sort: "assigned", direction: "desc" }
-
-      expect(client_ids).to eq([managed.id.to_s, other.id.to_s])
-
-      get clients_url, params: { sort: "people.last_name", direction: "asc" }
-
-      expect(client_ids).to eq([other.id.to_s, managed.id.to_s])
     end
 
     it "defaults a director to the full roster" do
@@ -170,9 +145,6 @@ RSpec.describe "/clients" do
       expect(inertia.props[:can_filter_caseload]).to be(true)
       expect(inertia.props[:caseload_only]).to be(false)
       expect(client_ids).to contain_exactly(managed.id.to_s, other.id.to_s)
-      expect(assigned_to_me.keys).to match_array(client_ids)
-      expect(assigned_to_me[managed.id.to_s]).to be(true)
-      expect(assigned_to_me[other.id.to_s]).to be(false)
     end
 
     it "defaults an admin to the full roster" do
@@ -197,12 +169,11 @@ RSpec.describe "/clients" do
       create(:clients_attendant, client: attended, attendant: employee, starts_at: 1.day.ago)
       create(:clients_attendant, client: backup, attendant: employee, starts_at: 1.day.ago, role: :backup)
 
-      get clients_url, params: { sort: "assigned", direction: "desc" }
+      get clients_url
 
       expect(response).to have_http_status(:ok)
       expect(inertia.props[:can_filter_caseload]).to be(false)
       expect(inertia.props[:caseload_only]).to be(false)
-      expect(inertia.props).not_to have_key(:assigned_to_me)
       expect(client_ids).to eq([attended.id.to_s])
     end
   end

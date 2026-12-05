@@ -1,0 +1,13 @@
+---
+en:
+  schedule_mailer:
+    scheduling_alert:
+      subject: "Scheduling alert (%{kinds}) for %{attendant}"
+      greeting: Hello,
+      body: "%{attendant} was scheduled for %{window} with %{clients}. Alert: %{kinds}."
+      explanation_label: "Facilitator explanation:"
+      cta: Review schedule
+      no_clients: no clients listed
+      kinds:
+        gap: short drive gap
+        overtime: overtime impact

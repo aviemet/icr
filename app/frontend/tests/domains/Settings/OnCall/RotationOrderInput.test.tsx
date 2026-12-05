@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { RotationOrderInput } from "@/domains/Settings/OnCall/RotationOrderInput"
-import { type OnCallSettingsPanel } from "@/domains/Settings/OnCall/types"
+import { type OnCallSettingsPanel } from "@/domains/Settings/OnCall/settingsPanel"
 import { theme } from "@/lib/theme"
 
 vi.mock("react-i18next", () => ({

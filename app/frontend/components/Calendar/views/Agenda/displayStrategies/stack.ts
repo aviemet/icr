@@ -7,7 +7,7 @@ import {
 import {
 	EventDisplayDetails,
 	AgendaDisplayProperties,
-} from "@/components/Calendar/lib/displayStrategies/types"
+} from "@/components/Calendar/lib/displayStrategies/DisplayProperties"
 
 /**
  * Agenda Stack Strategy

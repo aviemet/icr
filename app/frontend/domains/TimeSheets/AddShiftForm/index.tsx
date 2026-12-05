@@ -7,6 +7,11 @@ import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { SplitDateTimeInput } from "@/components/Inputs"
 import { ClientsDropdown, ServiceTypesDropdown } from "@/components/Inputs/Dropdowns"
+import {
+	ExplanationModal,
+	previewScheduleAlerts,
+	useScheduleAlertExplanation,
+} from "@/features/ScheduleAlerts"
 import { categorySlug, Routes } from "@/lib"
 import { nearestHalfHour } from "@/lib/dates"
 import { useCreateCalendarEvent } from "@/queries/calendarEvents/mutations"
@@ -58,6 +63,7 @@ export function AddShiftForm({
 	const { t } = useTranslation()
 	const [periodStart, periodEnd] = periodDates
 	const createEvent = useCreateCalendarEvent()
+	const scheduleAlertExplanation = useScheduleAlertExplanation()
 
 	const initialData = useMemo<AddShiftFormData>(() => {
 		const times = defaultShiftTimes(periodStart, periodEnd)
@@ -70,12 +76,12 @@ export function AddShiftForm({
 	}, [periodStart, periodEnd])
 
 	const submitWith = useCallback(
-		(data: AddShiftFormData) => {
+		async (data: AddShiftFormData) => {
 			if(!data.client_id) {
 				return Promise.reject(new Error("Client is required"))
 			}
 
-			return createEvent.mutateAsync({
+			const payload = {
 				calendar_event: {
 					category_slug: categorySlug("Calendar::Event", "Shift"),
 					starts_at: data.starts_at,
@@ -88,84 +94,109 @@ export function AddShiftForm({
 						{ participant_type: "Client", participant_id: data.client_id },
 					],
 				},
+			}
+
+			const preview = await previewScheduleAlerts(payload)
+			let schedulingExplanation: string | undefined
+			if(preview.requires_explanation) {
+				const explanation = await scheduleAlertExplanation.promptForExplanation(preview.alerts)
+				if(explanation === null) {
+					const abortError = new Error("Aborted")
+					abortError.name = "AbortError"
+					throw abortError
+				}
+				schedulingExplanation = explanation
+			}
+
+			return createEvent.mutateAsync({
+				...payload,
+				scheduling_explanation: schedulingExplanation,
 			}).then(() => {
 				router.get(Routes.periodEmployeeReview(payPeriodSlug, employeeSlug))
 			})
 		},
-		[createEvent, employeeId, employeeSlug, payPeriodSlug],
+		[createEvent, employeeId, employeeSlug, payPeriodSlug, scheduleAlertExplanation],
 	)
 
 	return (
-		<Form<AddShiftFormData>
-			action={ Routes.periodEmployeeReview(payPeriodSlug, employeeSlug) }
-			method="post"
-			initialData={ initialData }
-			submitWith={ submitWith }
-			railsAttributes={ false }
-		>
-			<Grid>
-				<Grid.Col span={ 12 }>
-					<ClientsDropdown
-						name="client_id"
-						label={ t("views.timesheets.employee_review.client") }
-						required
-					/>
-				</Grid.Col>
+		<>
+			<Form<AddShiftFormData>
+				action={ Routes.periodEmployeeReview(payPeriodSlug, employeeSlug) }
+				method="post"
+				initialData={ initialData }
+				submitWith={ submitWith }
+				railsAttributes={ false }
+			>
+				<Grid>
+					<Grid.Col span={ 12 }>
+						<ClientsDropdown
+							name="client_id"
+							label={ t("views.timesheets.employee_review.client") }
+							required
+						/>
+					</Grid.Col>
 
-				<Grid.Col span={ 12 }>
-					<ServiceTypesDropdown
-						label={ t("views.timesheets.employee_review.shift_type") }
-						name="service_type_id"
-						valueKey="slug"
-						defaultValue={ DEFAULT_SERVICE_TYPE_SLUG }
-						clearable={ false }
-					/>
-				</Grid.Col>
+					<Grid.Col span={ 12 }>
+						<ServiceTypesDropdown
+							label={ t("views.timesheets.employee_review.shift_type") }
+							name="service_type_id"
+							valueKey="slug"
+							defaultValue={ DEFAULT_SERVICE_TYPE_SLUG }
+							clearable={ false }
+						/>
+					</Grid.Col>
 
-				<Grid.Col span={ 12 }>
-					<SplitDateTimeInput name="starts_at">
-						<Grid>
-							<Grid.Col span={ 7 }>
-								<SplitDateTimeInput.Date
-									label={ t("views.timesheets.employee_review.start_date") }
-									popoverProps={ modalPickerPopoverProps }
-								/>
-							</Grid.Col>
-							<Grid.Col span={ 5 }>
-								<SplitDateTimeInput.Time
-									label={ t("views.timesheets.employee_review.start_time") }
-									minutesStep={ 1 }
-									popoverProps={ modalPickerPopoverProps }
-								/>
-							</Grid.Col>
-						</Grid>
-					</SplitDateTimeInput>
-				</Grid.Col>
+					<Grid.Col span={ 12 }>
+						<SplitDateTimeInput name="starts_at">
+							<Grid>
+								<Grid.Col span={ 7 }>
+									<SplitDateTimeInput.Date
+										label={ t("views.timesheets.employee_review.start_date") }
+										popoverProps={ modalPickerPopoverProps }
+									/>
+								</Grid.Col>
+								<Grid.Col span={ 5 }>
+									<SplitDateTimeInput.Time
+										label={ t("views.timesheets.employee_review.start_time") }
+										minutesStep={ 1 }
+										popoverProps={ modalPickerPopoverProps }
+									/>
+								</Grid.Col>
+							</Grid>
+						</SplitDateTimeInput>
+					</Grid.Col>
 
-				<Grid.Col span={ 12 }>
-					<SplitDateTimeInput name="ends_at">
-						<Grid>
-							<Grid.Col span={ 7 }>
-								<SplitDateTimeInput.Date
-									label={ t("views.timesheets.employee_review.end_date") }
-									popoverProps={ modalPickerPopoverProps }
-								/>
-							</Grid.Col>
-							<Grid.Col span={ 5 }>
-								<SplitDateTimeInput.Time
-									label={ t("views.timesheets.employee_review.end_time") }
-									minutesStep={ 1 }
-									popoverProps={ modalPickerPopoverProps }
-								/>
-							</Grid.Col>
-						</Grid>
-					</SplitDateTimeInput>
-				</Grid.Col>
+					<Grid.Col span={ 12 }>
+						<SplitDateTimeInput name="ends_at">
+							<Grid>
+								<Grid.Col span={ 7 }>
+									<SplitDateTimeInput.Date
+										label={ t("views.timesheets.employee_review.end_date") }
+										popoverProps={ modalPickerPopoverProps }
+									/>
+								</Grid.Col>
+								<Grid.Col span={ 5 }>
+									<SplitDateTimeInput.Time
+										label={ t("views.timesheets.employee_review.end_time") }
+										minutesStep={ 1 }
+										popoverProps={ modalPickerPopoverProps }
+									/>
+								</Grid.Col>
+							</Grid>
+						</SplitDateTimeInput>
+					</Grid.Col>
 
-				<Grid.Col span={ 12 }>
-					<Submit>{ t("views.timesheets.employee_review.add_shift_submit") }</Submit>
-				</Grid.Col>
-			</Grid>
-		</Form>
+					<Grid.Col span={ 12 }>
+						<Submit>{ t("views.timesheets.employee_review.add_shift_submit") }</Submit>
+					</Grid.Col>
+				</Grid>
+			</Form>
+			<ExplanationModal
+				opened={ scheduleAlertExplanation.opened }
+				alerts={ scheduleAlertExplanation.alerts }
+				onConfirm={ scheduleAlertExplanation.confirm }
+				onCancel={ scheduleAlertExplanation.cancel }
+			/>
+		</>
 	)
 }

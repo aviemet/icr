@@ -43,6 +43,29 @@ RSpec.describe Calendar::Event do
         ends_at: 1.hour.ago,
       })).not_to be_valid
     end
+
+    it "rejects all-day on shift events" do
+      shift = create(:shift)
+      event = described_class.find(shift.calendar_event_id)
+      event.all_day = true
+
+      expect(event).not_to be_valid
+      expect(event.errors[:all_day]).to include(
+        I18n.t("activerecord.errors.models.calendar/event.attributes.all_day.shifts_cannot_be_all_day"),
+      )
+    end
+
+    it "allows all-day on non-shift events" do
+      event = build(
+        :calendar_event,
+        all_day: true,
+        starts_at: Time.zone.local(2026, 3, 20, 9, 0, 0),
+        ends_at: Time.zone.local(2026, 3, 20, 17, 0, 0),
+      )
+
+      expect(event).to be_valid
+      expect(event.all_day).to be(true)
+    end
   end
 
   describe "Associations" do

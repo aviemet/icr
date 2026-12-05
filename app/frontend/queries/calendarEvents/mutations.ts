@@ -35,6 +35,7 @@ export type CalendarEventParticipantAttributes = {
 }
 
 export type CalendarEventData = {
+	scheduling_explanation?: string
 	calendar_event: {
 		id?: string
 		category_slug?: string

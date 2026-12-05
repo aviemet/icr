@@ -5,6 +5,9 @@ en:
       models:
         calendar/event:
           shifts_cannot_recur: Shifts cannot use repeating patterns
+          attributes:
+            all_day:
+              shifts_cannot_be_all_day: Shifts cannot be all-day events
         calendar/recurring_pattern:
           monthly_anchor_required: must include a day of month or weekday of month
           yearly_anchor_required: must include a month and day

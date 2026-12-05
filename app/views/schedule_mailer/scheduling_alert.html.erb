@@ -1,0 +1,22 @@
+<p><%= t("schedule_mailer.scheduling_alert.greeting") %></p>
+
+<p>
+  <%= t(
+    "schedule_mailer.scheduling_alert.body",
+    attendant: @attendant_name,
+    window: @shift_window,
+    kinds: @alert_kinds.map { |kind| t("schedule_mailer.scheduling_alert.kinds.#{kind}") }.to_sentence,
+    clients: @client_names.to_sentence.presence || t("schedule_mailer.scheduling_alert.no_clients"),
+  ) %>
+</p>
+
+<p>
+  <strong><%= t("schedule_mailer.scheduling_alert.explanation_label") %></strong>
+  <%= @explanation %>
+</p>
+
+<% if @schedule_url.present? %>
+  <p>
+    <%= link_to t("schedule_mailer.scheduling_alert.cta"), @schedule_url %>
+  </p>
+<% end %>

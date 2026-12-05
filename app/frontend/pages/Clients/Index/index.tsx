@@ -13,7 +13,6 @@ interface ClientIndexProps {
 	pagination: Schema.Pagination
 	can_filter_caseload?: boolean
 	caseload_only?: boolean
-	assigned_to_me?: Record<string, boolean>
 }
 
 const ClientsIndex = ({
@@ -22,7 +21,6 @@ const ClientsIndex = ({
 	pagination,
 	can_filter_caseload = false,
 	caseload_only = false,
-	assigned_to_me = {},
 }: ClientIndexProps) => {
 	const { t } = useTranslation()
 	const { can } = usePermissions()
@@ -47,8 +45,6 @@ const ClientsIndex = ({
 			<ClientTable
 				records={ clients }
 				canUpdates={ can_updates }
-				canFilterCaseload={ can_filter_caseload }
-				assignedToMe={ assigned_to_me }
 				model="clients"
 				serverFiltered
 			/>

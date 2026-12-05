@@ -7,7 +7,7 @@ import {
 import {
 	EventDisplayDetails,
 	TimeGridDisplayProperties,
-} from "@/components/Calendar/lib/displayStrategies/types"
+} from "@/components/Calendar/lib/displayStrategies/DisplayProperties"
 
 /**
  * Day Overlap Strategy:

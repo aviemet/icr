@@ -7,7 +7,7 @@ import { MonthView } from "./Month"
 import { WeekView } from "./Week"
 import { WeekStripView } from "./WeekStrip"
 import { ViewStrategyName, DisplayStrategyClasses } from "../lib/displayStrategies"
-import { BaseDisplayProperties } from "../lib/displayStrategies/types"
+import { BaseDisplayProperties } from "../lib/displayStrategies/DisplayProperties"
 
 export const VIEWS = {
 	month: "month",

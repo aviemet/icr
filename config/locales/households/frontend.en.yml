@@ -71,3 +71,4 @@ en:
 
       schedule:
         title: "%{name}'s Schedule"
+        member_schedules: Client schedules

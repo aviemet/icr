@@ -7,6 +7,7 @@ class CreateShiftOccurrenceOverrides < ActiveRecord::Migration[8.0]
       t.datetime :occurrence_starts_at, null: false
       t.boolean :ihss, null: true # rubocop:disable Rails/ThreeStateBooleanColumn
       t.decimal :ihss_hours, precision: 6, scale: 2
+      t.decimal :mileage, precision: 8, scale: 2
       t.references :service_type, null: true, foreign_key: true, type: :uuid
       t.timestamps
     end

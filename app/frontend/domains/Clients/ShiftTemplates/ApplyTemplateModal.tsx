@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Box, Button, Group, Stack, Text } from "@/components"
+import { Textarea } from "@/components/Inputs"
 import { Modal, TriggerComponent, useModalContext } from "@/components/Modal"
 import { Routes } from "@/lib"
 
@@ -53,6 +54,7 @@ function ApplyTemplateModalBody({
 	const { close } = useModalContext()
 	const [month, setMonth] = useState(() => dayjs().startOf("month").toDate())
 	const [selectedWeeks, setSelectedWeeks] = useState<Set<string>>(() => new Set())
+	const [schedulingExplanation, setSchedulingExplanation] = useState("")
 
 	const weeks = useMemo(() => monthWeeks(month), [month])
 	const weekdayLabels = useMemo(() => {
@@ -76,10 +78,12 @@ function ApplyTemplateModalBody({
 
 		router.post(Routes.applyClientShiftTemplate(clientSlug, templateId), {
 			week_starts: weekStarts,
+			scheduling_explanation: schedulingExplanation.trim() || undefined,
 		}, {
 			onSuccess: () => {
 				close()
 				setSelectedWeeks(new Set())
+				setSchedulingExplanation("")
 			},
 		})
 	}
@@ -158,6 +162,14 @@ function ApplyTemplateModalBody({
 					)
 				}) }
 			</Stack>
+
+			<Textarea
+				label={ t("views.schedule_alerts.template_explanation_label") }
+				description={ t("views.schedule_alerts.template_explanation_description") }
+				value={ schedulingExplanation }
+				onChange={ event => setSchedulingExplanation(event.currentTarget.value) }
+				minRows={ 2 }
+			/>
 
 			<Group justify="flex-end">
 				<Button variant="default" onClick={ close }>

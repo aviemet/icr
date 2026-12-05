@@ -8,7 +8,7 @@ import { DragHandleIcon } from "@/components/Icons"
 import { Select } from "@/components/Inputs"
 
 import { RotationOrderItem } from "./RotationOrderItem"
-import { type OnCallSettingsPanel } from "./types"
+import { type OnCallSettingsPanel } from "./settingsPanel"
 
 interface RotationOrderInputProps {
 	members: OnCallSettingsPanel["members"]

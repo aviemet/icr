@@ -1,31 +1,31 @@
 ---
 name: Schedule pay alerts
-overview: "Add configurable drive-gap and overtime scheduling alerts with a shared email notification path, required facilitator explanation, and admin bell items for unacknowledged overtime. v1 uses gap thresholds only (no geocoding)."
+overview: Add configurable drive-gap and overtime scheduling alerts with a shared email notification path, required facilitator explanation, and admin bell items for unacknowledged overtime. v1 uses gap thresholds only (no geocoding).
 todos:
   - id: notifications-infra
     content: Build shared Notifications delivery helpers + mailer defaults; ScheduleMailer uses them; wire Notifications settings toggles
-    status: pending
+    status: completed
   - id: settings
     content: Add Setting fields + Calendar Scheduling Alerts page + Notifications toggles
-    status: pending
+    status: completed
   - id: gap-service
     content: Implement Shifts::ConsecutiveGap against single-interval shifts
-    status: pending
+    status: completed
   - id: ot-service
     content: Implement Shifts::OvertimeImpact via Hours::Engine + synthetic collector
-    status: pending
+    status: completed
   - id: notices
     content: Add ShiftSchedulingNotice model (with OT acknowledge), gate, preview API, email deliver
-    status: pending
+    status: completed
   - id: bell-alerts
     content: Alerts::Sources::SchedulingOvertime for admins + acknowledge action from bell/href target
-    status: pending
+    status: completed
   - id: ui
     content: Wire EventForm and AddShiftForm preview + explanation modal; template apply explanation
-    status: pending
+    status: completed
   - id: specs-verify
     content: Add invariant specs; yarn fix during work; yarn verify at plan completion; update project-goals checkboxes
-    status: pending
+    status: in_progress
 isProject: false
 ---
 

@@ -32,7 +32,15 @@ class Api::CalendarEventsController < Api::ApiController
   def create
     authorize Calendar::Event.new
 
+    begin
+      gate_result = run_scheduling_gate(exclude_event_id: nil, exclude_shift_id: nil)
+    rescue Shifts::SchedulingNotices::GateError => e
+      render json: { errors: { scheduling_explanation: e.message } }, status: :unprocessable_content
+      return
+    end
+
     if calendar_event.save
+      record_scheduling_notice!(calendar_event.shift, gate_result)
       render json: calendar_event.render, status: :created
     else
       render json: { errors: record_error_messages(calendar_event) }, status: :unprocessable_content
@@ -48,13 +56,20 @@ class Api::CalendarEventsController < Api::ApiController
     occurrence_starts_at = params.dig(:calendar_event, :occurrence_starts_at)
 
     begin
+      gate_result = run_scheduling_gate(
+        exclude_event_id: calendar_event.id,
+        exclude_shift_id: calendar_event.shift&.id,
+      )
       Calendar::Recurring::ApplyOccurrenceEdit.call(
         calendar_event,
         attrs: calendar_event_params.to_h.deep_symbolize_keys,
         edit_scope: edit_scope,
         occurrence_starts_at: occurrence_starts_at,
       )
-      render json: calendar_event.reload.render, status: :created
+      record_scheduling_notice!(calendar_event.reload.shift, gate_result)
+      render json: calendar_event.render, status: :created
+    rescue Shifts::SchedulingNotices::GateError => e
+      render json: { errors: { scheduling_explanation: e.message } }, status: :unprocessable_content
     rescue ActiveRecord::RecordInvalid => e
       render json: { errors: record_error_messages(e.record) }, status: :unprocessable_content
     rescue ArgumentError => e
@@ -122,6 +137,60 @@ class Api::CalendarEventsController < Api::ApiController
       text = name == "base" || name.end_with?(".base") ? error.message : error.full_message
       [name, text.to_s]
     end
+  end
+
+  def scheduling_explanation
+    params[:scheduling_explanation].presence ||
+      params.dig(:calendar_event, :scheduling_explanation).presence
+  end
+
+  def run_scheduling_gate(exclude_event_id:, exclude_shift_id:)
+    attrs = scheduling_attrs_from_params(exclude_event_id: exclude_event_id, exclude_shift_id: exclude_shift_id)
+    return Shifts::SchedulingNotices::Result.new(alerts: [], requires_explanation: false) if attrs[:employee_id].blank?
+
+    Shifts::SchedulingNotices.gate!(
+      **attrs,
+      scheduling_explanation: scheduling_explanation,
+    )
+  end
+
+  def record_scheduling_notice!(shift, gate_result)
+    return if shift.blank? || gate_result.blank? || gate_result.alerts.empty?
+    return if scheduling_explanation.blank?
+
+    Shifts::SchedulingNotices.record!(
+      shift: shift,
+      explanation: scheduling_explanation,
+      created_by: current_user,
+      alerts: gate_result.alerts,
+    )
+  end
+
+  def scheduling_attrs_from_params(exclude_event_id:, exclude_shift_id:)
+    shift = params.dig(:calendar_event, :shift_attributes).presence ||
+      params.dig(:calendar_event, :shift).presence ||
+      {}
+    participants = Array(
+      params.dig(:calendar_event, :event_participants_attributes).presence ||
+      params.dig(:calendar_event, :event_participants),
+    )
+    client_ids = participants.filter_map { |row|
+      next unless row[:participant_type].to_s == "Client"
+
+      row[:participant_id]
+    }
+    employee_id = shift[:employee_id].presence || calendar_event&.shift&.employee_id
+    service_type_id = shift[:service_type_id].presence || calendar_event&.shift&.service_type_id
+
+    {
+      employee_id: employee_id,
+      starts_at: params.dig(:calendar_event, :starts_at).presence || calendar_event&.starts_at,
+      ends_at: params.dig(:calendar_event, :ends_at).presence || calendar_event&.ends_at,
+      service_type_id: service_type_id,
+      client_ids: client_ids.presence || calendar_event&.clients&.map(&:id) || [],
+      exclude_event_id: exclude_event_id,
+      exclude_shift_id: exclude_shift_id,
+    }
   end
 
   # rubocop:disable-next Rails/StrongParametersExpect

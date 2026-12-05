@@ -9,8 +9,8 @@ import { FormBandSection } from "@/features"
 import { Routes } from "@/lib"
 
 import { RotationOrderInput } from "./RotationOrderInput"
+import { ON_CALL_PHONE_MODE, type OnCallSettingsPanel, type OnCallSettingValues } from "./settingsPanel"
 import { toPayload } from "./toPayload"
-import { ON_CALL_PHONE_MODE, type OnCallSettingsPanel, type OnCallSettingValues } from "./types"
 
 type OnCallSettingsFormData = {
 	on_call: OnCallSettingValues & { employee_ids?: string[] }

@@ -92,7 +92,12 @@ class Clients::ShiftTemplatesController < Clients::BaseController
       return
     end
 
-    if ShiftTemplateApplicator.apply(shift_template, week_starts:)
+    if ShiftTemplateApplicator.apply(
+      shift_template,
+      week_starts:,
+      scheduling_explanation: params[:scheduling_explanation],
+      created_by: current_user,
+    )
       redirect_to schedule_client_path(client),
         notice: t("views.shift_templates.apply.success")
     else

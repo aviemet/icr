@@ -1,0 +1,12 @@
+---
+description: Never create standalone types.ts files; colocate types with the module that owns them.
+alwaysApply: true
+---
+
+# No `types.ts` files
+
+Do not create `types.ts` (or `types.tsx`) files under `app/frontend`.
+
+Put shared types in the module that owns them (the API helper, component, or barrel that exports the runtime API). Rename a shared module only when it also holds runtime values, and give it a domain name (`monthUsage.ts`, `settingsPanel.ts`, `DisplayProperties.ts`).
+
+`@/types` (the app-wide barrel for Money, AppAlert, etc.) stays as-is.

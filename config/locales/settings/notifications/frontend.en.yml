@@ -10,3 +10,6 @@ en:
         payroll_approval_reminders:
           label: Payroll approval reminders
           description: Daily email when a closed pay period still has timesheets waiting for approval.
+        schedule_alerts:
+          label: Schedule gap and overtime alerts
+          description: Email directors when a facilitator saves a shift with a gap or overtime explanation.

@@ -1,0 +1,61 @@
+import { MantineProvider } from "@mantine/core"
+import { cleanup, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { ExplanationModal } from "@/features/ScheduleAlerts"
+import { theme } from "@/lib/theme"
+
+vi.mock("react-i18next", () => ({
+	useTranslation: () => ({
+		t: (key: string, options?: Record<string, unknown>) => {
+			if(key === "views.schedule_alerts.gap_summary") {
+				return `gap ${options?.minutes}`
+			}
+			if(key === "views.schedule_alerts.overtime_summary") {
+				return `ot ${options?.overtime}`
+			}
+			return key
+		},
+	}),
+}))
+
+describe("ExplanationModal", () => {
+	beforeEach(() => {
+		cleanup()
+	})
+
+	it("requires an explanation before confirming", async () => {
+		const onConfirm = vi.fn()
+		const onCancel = vi.fn()
+
+		render(
+			<MantineProvider theme={ theme }>
+				<ExplanationModal
+					opened={ true }
+					alerts={ [{
+						kind: "gap",
+						gap_minutes: 15,
+						neighbor_starts_at: "2026-11-16T09:00:00Z",
+						neighbor_ends_at: "2026-11-16T17:00:00Z",
+						neighbor_client_names: ["Casey"],
+						position: "previous",
+					}] }
+					onConfirm={ onConfirm }
+					onCancel={ onCancel }
+				/>
+			</MantineProvider>,
+		)
+
+		expect(screen.getByText("gap 15")).toBeInTheDocument()
+		expect(screen.getByRole("button", { name: "views.schedule_alerts.confirm" })).toBeDisabled()
+
+		await userEvent.type(
+			screen.getByLabelText("views.schedule_alerts.explanation_label"),
+			"Client requested this attendant",
+		)
+		await userEvent.click(screen.getByRole("button", { name: "views.schedule_alerts.confirm" }))
+
+		expect(onConfirm).toHaveBeenCalledWith("Client requested this attendant")
+	})
+})

@@ -1,12 +1,12 @@
 import { EventResources } from "../.."
 import { StrategyConfig, BaseDisplayStrategy } from "./BaseDisplayStrategy"
-import { BaseDisplayProperties } from "./types"
+import { BaseDisplayProperties } from "./DisplayProperties"
 import { agendaDisplayStrategies } from "../../views/Agenda/displayStrategies"
 import { dayDisplayStrategies } from "../../views/Day/displayStrategies"
 import { monthDisplayStrategies } from "../../views/Month/displayStrategies"
 import { weekDisplayStrategies } from "../../views/Week/displayStrategies"
 
-export * from "./types"
+export * from "./DisplayProperties"
 export * from "./BaseDisplayStrategy"
 export * from "./useDisplayStrategy"
 

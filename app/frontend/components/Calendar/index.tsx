@@ -19,6 +19,7 @@ export interface BaseCalendarEvent<TEventResources extends EventResources = Even
 	start: Date
 	end: Date
 	allDay?: boolean
+	countsTowardDailyTotal?: boolean
 	color?: string
 	open?: boolean
 	borderColor?: string

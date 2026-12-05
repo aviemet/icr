@@ -1,5 +1,5 @@
 import { OnCallSettings } from "@/domains/Settings/OnCall/OnCallSettings"
-import { type OnCallSettingsPanel } from "@/domains/Settings/OnCall/types"
+import { type OnCallSettingsPanel } from "@/domains/Settings/OnCall/settingsPanel"
 import { withLayout } from "@/lib"
 
 interface OnCallSettingsPageProps {

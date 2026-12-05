@@ -4,7 +4,7 @@ import { EventResources, BaseCalendarEvent } from "@/components/Calendar"
 import { SortedArray } from "@/lib/Collections/SortedArray"
 
 import { CalendarLocalizer } from "../localizers"
-import { EventDisplayDetails, TimeGridDisplayProperties, BaseDisplayProperties } from "./types"
+import { EventDisplayDetails, TimeGridDisplayProperties, BaseDisplayProperties } from "./DisplayProperties"
 import { TimeGridHeading } from "../../components/TimeGrid"
 import { VIEW_NAMES } from "../../views"
 

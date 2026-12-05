@@ -40,6 +40,13 @@ export function NotificationsForm({ settings }: NotificationsFormProps) {
 								description={ t("views.settings.notifications.payroll_approval_reminders.description") }
 							/>
 						</Grid.Col>
+						<Grid.Col span={ { xs: 12, sm: 8, md: 6 } }>
+							<Switch
+								name="settings.notifications_schedule_alerts"
+								label={ t("views.settings.notifications.schedule_alerts.label") }
+								description={ t("views.settings.notifications.schedule_alerts.description") }
+							/>
+						</Grid.Col>
 					</Grid>
 				</FormBand>
 			</FormBandStack>

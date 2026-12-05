@@ -65,6 +65,8 @@ Rails.application.routes.draw do
     resource :calendars, path: :calendar, only: [:show, :update], as: :calendar
     get "calendar/shift_types", to: redirect("/settings/calendar/service_types")
     resources :service_types, path: "calendar/service_types", param: :slug, only: [:index, :create, :update, :destroy]
+    get "calendar/scheduling_alerts", to: "calendar_scheduling_alerts#show", as: :calendar_scheduling_alerts
+    match "calendar/scheduling_alerts", to: "calendar_scheduling_alerts#update", via: [:patch, :put]
     resources :people, param: :slug, except: [:new, :create] do
       member do
         post "invite", to: "people/invites#create_for_person", as: :invite
@@ -150,6 +152,13 @@ Rails.application.routes.draw do
 
   get "documents/:id/download", to: "documents/downloads#show", as: :document_download
   get "documents/:document_id/versions/:id/download", to: "documents/downloads#version", as: :document_version_download
+
+  resources :shift_scheduling_notices, only: [] do
+    member do
+      get :acknowledge
+      post :acknowledge
+    end
+  end
 
   resources :clients, param: :slug, concerns: :schedulable do
     member do

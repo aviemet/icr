@@ -10,9 +10,9 @@ import { parseTimeString } from "@/lib/dates"
 import { AssignPopoverContent } from "./AssignPopoverContent"
 import { buildOnCallCalendarEvents } from "./buildOnCallCalendarEvents"
 import { buildOnCallGaps } from "./buildOnCallGaps"
+import { type OnCallSettingsPanel } from "./settingsPanel"
 import { ShiftInfoContent } from "./ShiftInfoContent"
 import { ShiftPopoverContent } from "./ShiftPopoverContent"
-import { type OnCallSettingsPanel } from "./types"
 
 interface OnCallScheduleCalendarProps {
 	periods: Schema.OnCallPeriod[]

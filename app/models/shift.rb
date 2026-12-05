@@ -59,6 +59,11 @@ class Shift < ApplicationRecord
     dependent: :delete_all,
     inverse_of: :shift
 
+  has_one :scheduling_notice,
+    class_name: "ShiftSchedulingNotice",
+    dependent: :destroy,
+    inverse_of: :shift
+
   validates :calendar_event_id, uniqueness: true
   validate :no_overlapping_shifts_for_employee
   validate :event_must_not_recur

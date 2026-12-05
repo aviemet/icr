@@ -8,7 +8,7 @@ import { OnCallCurrentHolder } from "./OnCallCurrentHolder"
 import { OnCallEnabledSwitch } from "./OnCallEnabledSwitch"
 import { OnCallScheduleCalendar } from "./OnCallScheduleCalendar"
 import { OnCallSettingsForm } from "./OnCallSettingsForm"
-import { type OnCallSettingsPanel, type OnCallSettingValues } from "./types"
+import { type OnCallSettingsPanel, type OnCallSettingValues } from "./settingsPanel"
 
 interface OnCallSettingsProps {
 	settings: OnCallSettingValues

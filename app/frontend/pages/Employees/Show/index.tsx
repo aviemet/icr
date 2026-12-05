@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Avatar, Badge, Link, Presence, ScheduleButton, Text } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { employeeStatusBadgeColor } from "@/domains/Employees/employeeStatusBadgeColor"
-import { type RequirementFulfillmentsPayload } from "@/domains/Employees/Requirements/types"
+import { type RequirementFulfillmentsPayload } from "@/domains/Employees/Requirements"
 import { RecordShowShell } from "@/features"
 import { initials, Routes } from "@/lib"
 

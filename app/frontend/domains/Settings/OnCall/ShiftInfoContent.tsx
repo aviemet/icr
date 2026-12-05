@@ -2,7 +2,7 @@ import { Stack, Text, Title } from "@/components"
 import { type CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { ensureDate } from "@/lib/dates"
 
-import { ON_CALL_PERIOD_SOURCE } from "./types"
+import { ON_CALL_PERIOD_SOURCE } from "./settingsPanel"
 
 interface ShiftInfoContentProps {
 	localizer: CalendarLocalizer

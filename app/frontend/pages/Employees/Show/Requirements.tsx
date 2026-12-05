@@ -1,5 +1,5 @@
 import { EmployeeRequirements } from "@/domains/Employees/Requirements"
-import { type RequirementFulfillmentsPayload } from "@/domains/Employees/Requirements/types"
+import { type RequirementFulfillmentsPayload } from "@/domains/Employees/Requirements"
 
 interface RequirementsProps {
 	fulfillments: RequirementFulfillmentsPayload

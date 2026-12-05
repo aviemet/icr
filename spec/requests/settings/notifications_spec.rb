@@ -24,6 +24,17 @@ RSpec.describe "Settings::Notifications", type: :request do
       expect(Setting.notifications_payroll_approval_reminders).to be(false)
     end
 
+    it "updates the schedule alerts email toggle" do
+      Setting.notifications_schedule_alerts = true
+
+      patch settings_notifications_url, params: {
+        settings: { notifications_schedule_alerts: false },
+      }
+
+      expect(response).to redirect_to(settings_notifications_path)
+      expect(Setting.notifications_schedule_alerts).to be(false)
+    end
+
     it "rolls back the update when persistence raises" do
       Setting.notifications_payroll_approval_reminders = true
       allow(Setting).to receive(:notifications_payroll_approval_reminders=).and_raise(StandardError, "boom")

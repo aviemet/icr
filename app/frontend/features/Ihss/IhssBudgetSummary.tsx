@@ -4,7 +4,7 @@ import { Box, Text } from "@/components"
 import { MetricLine } from "@/features/RecordShow"
 import { formatter } from "@/lib"
 
-import { type IhssMonthBudget } from "./types"
+import { type IhssMonthBudget } from "./monthUsage"
 
 export interface IhssBudgetSummaryProps {
 	budget: IhssMonthBudget | null

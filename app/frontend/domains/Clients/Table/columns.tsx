@@ -1,17 +1,18 @@
 import { TextInput } from "@mantine/core"
 import { useTranslation } from "react-i18next"
 
-import { Group, Link, Presence, Text, type TableColumn } from "@/components"
-import { EditButton, ScheduleButton } from "@/components/Button"
+import { Link, Presence, Text, type TableColumn } from "@/components"
 import {
 	CurrencyFormatter,
 	DateTimeFormatter,
 	EmailFormatter,
 	SafePhoneFormatter,
 } from "@/components/Formatters"
-import { Checkbox } from "@/components/Inputs"
 import { Routes } from "@/lib"
 import { languageLabel } from "@/lib/languages"
+
+import { ClientTableActions } from "./ClientTableActions"
+import { HouseholdMembershipIndicator } from "./HouseholdMembershipIndicator"
 
 type ClientColumnFilters = {
 	firstName: string
@@ -77,15 +78,11 @@ function renderMoney(value: string | number | null | undefined) {
 export function useClientTableColumns({
 	serverFiltered,
 	canUpdates = {},
-	canFilterCaseload = false,
-	assignedToMe = {},
 	filters,
 	setText,
 }: {
 	serverFiltered: boolean
 	canUpdates?: Record<string, boolean>
-	canFilterCaseload?: boolean
-	assignedToMe?: Record<string, boolean>
 	filters: ClientColumnFilters
 	setText: (param: string, value: string) => void
 }) {
@@ -201,24 +198,6 @@ export function useClientTableColumns({
 			sortable: false,
 			render: (client) => <Presence>{ client.referral_label }</Presence>,
 		},
-		...(canFilterCaseload
-			? [{
-				accessor: "assigned",
-				title: t("views.clients.table.assigned"),
-				sortable: true,
-				textAlign: "center" as const,
-				render: (client: Schema.ClientsIndex) => (
-					<Checkbox
-						checked={ assignedToMe[client.id] === true }
-						readOnly
-						tabIndex={ -1 }
-						aria-label={ t("views.clients.table.assigned") }
-						wrapper={ false }
-						style={ { pointerEvents: "none" } }
-					/>
-				),
-			} satisfies TableColumn<Schema.ClientsIndex>]
-			: []),
 		{
 			accessor: "facilitator_name",
 			title: t("views.clients.table.facilitator"),
@@ -235,8 +214,8 @@ export function useClientTableColumns({
 			accessor: "household",
 			title: t("views.clients.table.household"),
 			sortable: false,
-			defaultHidden: true,
-			render: (client) => <Presence>{ client.household?.name }</Presence>,
+			textAlign: "center",
+			render: (client) => <HouseholdMembershipIndicator household={ client.household } />,
 		},
 		{
 			accessor: "phone_number",
@@ -346,12 +325,10 @@ export function useClientTableColumns({
 			cellsClassName: "actionsCell",
 			sortable: false,
 			render: (client) => (
-				<Group wrap="nowrap" gap="xs">
-					{ canUpdates[client.id] && (
-						<EditButton href={ Routes.editClient(client.slug) } />
-					) }
-					<ScheduleButton href={ Routes.scheduleClient(client.slug) } />
-				</Group>
+				<ClientTableActions
+					client={ client }
+					canUpdate={ canUpdates[client.id] === true }
+				/>
 			),
 		},
 	]

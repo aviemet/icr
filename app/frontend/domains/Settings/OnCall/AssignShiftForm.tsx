@@ -6,8 +6,8 @@ import { Form, Submit } from "@/components/Form"
 import { Select, TextInput } from "@/components/Inputs"
 import { Routes } from "@/lib"
 
+import { type OnCallSettingsPanel } from "./settingsPanel"
 import { ShiftWindowFields } from "./ShiftWindowFields"
-import { type OnCallSettingsPanel } from "./types"
 
 interface AssignShiftFormProps {
 	startsAt: string | Date

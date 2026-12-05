@@ -14,6 +14,7 @@ declare global {
       ihss_assignment_mode: string
       ihss_co_employer: boolean
       notifications_payroll_approval_reminders: boolean
+      notifications_schedule_alerts: boolean
       on_call_auto_add_members: boolean
       on_call_duration_days: integer
       on_call_enabled: boolean
@@ -40,6 +41,9 @@ declare global {
       payroll_period_day: string
       payroll_period_type: PayrollPeriodType
       primary_color: string
+      schedule_gap_alert_minutes: integer
+      schedule_gap_alerts_enabled: boolean
+      schedule_overtime_alerts_enabled: boolean
       shift_title_format: string
       square_logo_url?: string
       two_factor_grace_days: integer

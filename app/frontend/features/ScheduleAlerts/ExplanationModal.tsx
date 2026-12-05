@@ -1,0 +1,84 @@
+import { Modal as MantineModal } from "@mantine/core"
+import { useState } from "react"
+import { useTranslation } from "react-i18next"
+
+import { Button, Group, Stack, Text } from "@/components"
+import { Textarea } from "@/components/Inputs"
+
+import { type ScheduleAlert } from "./previewScheduleAlerts"
+
+interface ExplanationModalProps {
+	opened: boolean
+	alerts: ScheduleAlert[]
+	onConfirm: (explanation: string) => void
+	onCancel: () => void
+}
+
+export function ExplanationModal({
+	opened,
+	alerts,
+	onConfirm,
+	onCancel,
+}: ExplanationModalProps) {
+	const { t } = useTranslation()
+	const [explanation, setExplanation] = useState("")
+
+	const handleConfirm = () => {
+		const trimmed = explanation.trim()
+		if(!trimmed) return
+		onConfirm(trimmed)
+		setExplanation("")
+	}
+
+	const handleCancel = () => {
+		setExplanation("")
+		onCancel()
+	}
+
+	return (
+		<MantineModal
+			opened={ opened }
+			onClose={ handleCancel }
+			title={ t("views.schedule_alerts.modal_title") }
+			centered
+			zIndex={ 500 }
+		>
+			<Stack gap="md">
+				<Text size="sm">{ t("views.schedule_alerts.modal_description") }</Text>
+				<Stack gap="xs">
+					{ alerts.map((alert, index) => (
+						<Text key={ `${alert.kind}-${index}` } size="sm">
+							{ alert.kind === "gap"
+								? t("views.schedule_alerts.gap_summary", {
+									minutes: alert.gap_minutes,
+									clients: alert.neighbor_client_names.join(", ") ||
+										t("views.schedule_alerts.unknown_clients"),
+									position: t(`views.schedule_alerts.position.${alert.position}`),
+								})
+								: t("views.schedule_alerts.overtime_summary", {
+									overtime: alert.overtime_hours,
+									doubleTime: alert.double_time_hours,
+								}) }
+						</Text>
+					)) }
+				</Stack>
+				<Textarea
+					id="schedule-alert-explanation"
+					label={ t("views.schedule_alerts.explanation_label") }
+					value={ explanation }
+					onChange={ event => setExplanation(event.currentTarget.value) }
+					minRows={ 3 }
+					required
+				/>
+				<Group justify="flex-end">
+					<Button variant="default" onClick={ handleCancel }>
+						{ t("views.schedule_alerts.cancel") }
+					</Button>
+					<Button onClick={ handleConfirm } disabled={ explanation.trim().length === 0 }>
+						{ t("views.schedule_alerts.confirm") }
+					</Button>
+				</Group>
+			</Stack>
+		</MantineModal>
+	)
+}

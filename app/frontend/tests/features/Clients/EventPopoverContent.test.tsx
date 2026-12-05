@@ -84,6 +84,39 @@ vi.mock("react-i18next", () => ({
 }))
 
 describe("EventPopoverContent", () => {
+	it("shows the event title for all-day non-shift events", () => {
+		render(
+			<EventPopoverContent
+				event={ {
+					id: "all-day-1",
+					title: "All Day Event #1",
+					start: new Date("2026-01-01T00:00:00.000Z"),
+					end: new Date("2026-01-01T23:59:59.000Z"),
+					allDay: true,
+					open: false,
+					countsTowardDailyTotal: false,
+					resources: {
+						client: {
+							id: "client-id",
+							slug: "client-slug",
+							name: "Client Name",
+							full_name: "Client Full Name",
+						},
+						employee: {},
+					},
+				} }
+				localizer={ localizer }
+			/>,
+			{ wrapper: TestWrapper }
+		)
+
+		expect(screen.getByText("All Day Event #1")).toBeInTheDocument()
+		expect(screen.getByText("views.clients.schedule.popover.all_day")).toBeInTheDocument()
+		expect(screen.queryByText("views.clients.schedule.popover.open_shift")).not.toBeInTheDocument()
+		expect(screen.getByRole("button", { name: "Edit views.clients.schedule.popover.event" })).toBeInTheDocument()
+		expect(screen.queryByRole("button", { name: "Edit views.clients.schedule.popover.shift" })).not.toBeInTheDocument()
+	})
+
 	it("shows both client and employee when client is primary", () => {
 		render(
 			<EventPopoverContent

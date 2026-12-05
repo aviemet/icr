@@ -38,6 +38,14 @@ function isClientResource(value: unknown): value is Schema.ClientsPersisted {
 	return typeof value.id === "string" && typeof value.slug === "string"
 }
 
+function isShiftPopoverEvent(event: BaseCalendarEvent): boolean {
+	if(event.open === true) return true
+	if(event.countsTowardDailyTotal === true) return true
+	if(isEmployeeResource(event.resources?.employee)) return true
+	const supportContact = event.resources?.support_contact
+	return typeof supportContact === "object" && supportContact !== null
+}
+
 function getRecurrenceResources(
 	resources: BaseCalendarEvent["resources"],
 ): ScheduleRecurrenceResources | undefined {
@@ -71,6 +79,9 @@ export function EventPopoverContent({ event, localizer, primaryResource = "emplo
 
 	const color = event.color || "#000000"
 	const isOpenShift = event.open === true
+	const recordLabel = isShiftPopoverEvent(event)
+		? t("views.clients.schedule.popover.shift")
+		: t("views.clients.schedule.popover.event")
 
 	const employee = isEmployeeResource(event.resources?.employee) ? event.resources?.employee : undefined
 	const client = isClientResource(event.resources?.client) ? event.resources.client : undefined
@@ -184,15 +195,15 @@ export function EventPopoverContent({ event, localizer, primaryResource = "emplo
 					<Title order={ 4 }>
 						{ isOpenShift
 							? t("views.clients.schedule.popover.open_shift")
-							: (primaryLink && (
-								<Link href={ primaryLink.href }>{ primaryLink.label }</Link>
-							)) }
+							: primaryLink
+								? <Link href={ primaryLink.href }>{ primaryLink.label }</Link>
+								: event.title }
 					</Title>
 				</Group>
 				{ client && (
 					<Group gap="xs">
 						<EditButton
-							label={ t("views.clients.schedule.popover.shift") }
+							label={ recordLabel }
 							onClick={ () => setEditing(true) }
 						/>
 						{ recurrence?.isRecurring
@@ -210,7 +221,7 @@ export function EventPopoverContent({ event, localizer, primaryResource = "emplo
 							)
 							: (
 								<DeleteButton
-									label={ t("views.clients.schedule.popover.shift") }
+									label={ recordLabel }
 									onDelete={ () => {
 										deleteEvent.mutate(undefined, {
 											onSuccess: () => closePopover(),

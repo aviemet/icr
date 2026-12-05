@@ -1,0 +1,20 @@
+---
+en:
+  views:
+    settings:
+      calendar_scheduling_alerts:
+        title: Scheduling Alerts
+        description: Warn facilitators when a shift leaves too little travel time or creates overtime.
+        gap_band_title: Drive gap
+        gap_band_description: Alert when consecutive shifts for the same attendant are closer than the threshold.
+        overtime_band_title: Overtime
+        overtime_band_description: Alert when a draft shift increases overtime or double time for the pay period.
+        gap_enabled:
+          label: Enable gap alerts
+          description: Require an explanation when consecutive assigned shifts are under the gap threshold.
+        gap_minutes:
+          label: Gap threshold (minutes)
+          description: Warn when the free time between consecutive shifts is shorter than this many minutes.
+        overtime_enabled:
+          label: Enable overtime alerts
+          description: Require an explanation when saving a shift that increases overtime or double time.

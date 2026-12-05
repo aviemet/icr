@@ -7,6 +7,7 @@ import {
 	Calendar,
 	Group,
 	Page,
+	Stack,
 	Title,
 } from "@/components"
 import { Breadcrumb } from "@/components/Breadcrumbs"
@@ -18,6 +19,7 @@ import { PlusIcon } from "@/components/Icons"
 import { Modal } from "@/components/Modal"
 import { EventPopoverContent } from "@/domains/Clients/EventPopoverContent"
 import { EventForm } from "@/domains/Clients/schedule/EventForm"
+import { HouseholdScheduleLink } from "@/domains/Clients/schedule/HouseholdScheduleLink"
 import { EventCalendarPopover } from "@/domains/Clients/schedule/NewEventCalendarPopover"
 import { recurrenceResources, SchedulePage } from "@/features/CalendarSchedule"
 import { ensureViewName, Routes, vars } from "@/lib"
@@ -103,10 +105,11 @@ const Schedule = ({ client, directors, schedules: initialSchedules }: SchedulePr
 	const processedSchedules = useMemo((): BaseCalendarEvent<ScheduleResources>[] => {
 		if(!data) return []
 		return data.map((event) => {
+			const hasShift = Boolean(event.shift)
 			const employee = event.shift?.employee
 			const supportContact = event.shift?.support_contact
 			const hasSupportContact = supportContact !== undefined && supportContact !== null
-			const isOpenShift = !hasAssignedEmployee(employee) && !hasSupportContact
+			const isOpenShift = hasShift && !hasAssignedEmployee(employee) && !hasSupportContact
 			const serviceType = event.shift?.service_type
 			const typedOpenColor = isOpenShift
 				&& serviceType
@@ -120,6 +123,7 @@ const Schedule = ({ client, directors, schedules: initialSchedules }: SchedulePr
 				start: ensureDate(event.starts_at),
 				end: ensureDate(event.ends_at),
 				allDay: event.all_day,
+				countsTowardDailyTotal: hasShift,
 				color: isOpenShift ? (typedOpenColor || OPEN_SHIFT_COLOR) : employee?.color,
 				open: isOpenShift,
 				borderColor: isOpenShift && !typedOpenColor ? serviceType?.color : undefined,
@@ -146,8 +150,13 @@ const Schedule = ({ client, directors, schedules: initialSchedules }: SchedulePr
 	return (
 		<Page width="full" title={ `${client.full_name} Schedule` } breadcrumbs={ breadcrumbs }>
 			<SchedulePage>
-				<Group justify="space-between">
-					<Title>{ t("views.clients.schedule.title", { name: client?.person?.name }) }</Title>
+				<Group justify="space-between" align="flex-start">
+					<Stack gap="xs">
+						<Title>{ t("views.clients.schedule.title", { name: client?.person?.name }) }</Title>
+						{ client.household && (
+							<HouseholdScheduleLink household={ client.household } />
+						) }
+					</Stack>
 					<Group gap="sm">
 						<Button
 							component="a"

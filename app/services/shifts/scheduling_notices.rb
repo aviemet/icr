@@ -1,0 +1,189 @@
+# frozen_string_literal: true
+
+module Shifts
+  class SchedulingNotices
+    Result = Struct.new(:alerts, :requires_explanation, keyword_init: true)
+
+    def self.preview(**attrs)
+      new(**attrs).preview
+    end
+
+    def self.gate!(**attrs)
+      new(**attrs).gate!
+    end
+
+    def self.record!(shift:, explanation:, created_by:, alerts: nil)
+      new(
+        employee_id: shift.employee_id,
+        starts_at: shift.starts_at,
+        ends_at: shift.ends_at,
+        service_type_id: shift.service_type_id,
+        client_ids: shift.calendar_event&.clients&.map(&:id),
+        exclude_event_id: shift.calendar_event_id,
+        exclude_shift_id: shift.id,
+      ).record!(shift: shift, explanation: explanation, created_by: created_by, alerts: alerts)
+    end
+
+    def initialize(
+      employee_id:,
+      starts_at:,
+      ends_at:,
+      service_type_id: nil,
+      client_ids: [],
+      exclude_event_id: nil,
+      exclude_shift_id: nil,
+      scheduling_explanation: nil
+    )
+      @employee_id = employee_id
+      @starts_at = parse_time(starts_at)
+      @ends_at = parse_time(ends_at)
+      @service_type_id = service_type_id
+      @client_ids = Array(client_ids)
+      @exclude_event_id = exclude_event_id
+      @exclude_shift_id = exclude_shift_id
+      @scheduling_explanation = scheduling_explanation.to_s.strip.presence
+    end
+
+    def preview
+      alerts = collect_alerts
+      Result.new(alerts: alerts, requires_explanation: alerts.any?)
+    end
+
+    def gate!
+      result = preview
+      return result if result.alerts.empty?
+      return result if scheduling_explanation.present?
+
+      raise GateError, I18n.t("shifts.scheduling_notices.explanation_required")
+    end
+
+    def record!(shift:, explanation:, created_by:, alerts: nil)
+      alerts ||= collect_alerts
+      return if alerts.empty?
+
+      kinds = alerts.map { |alert| alert[:kind] || alert.try(:kind) }.uniq
+      gap = alerts.find { |alert| (alert[:kind] || alert.try(:kind)) == "gap" }
+      overtime = alerts.find { |alert| (alert[:kind] || alert.try(:kind)) == "overtime" }
+
+      notice = ShiftSchedulingNotice.find_or_initialize_by(shift_id: shift.id)
+      was_new_ot = notice.new_record? || notice.kinds.exclude?("overtime")
+      notice.assign_attributes(
+        kinds: kinds,
+        explanation: explanation.to_s.strip,
+        gap_minutes: gap_value(gap, :gap_minutes),
+        overtime_hours: gap_value(overtime, :overtime_hours),
+        double_time_hours: gap_value(overtime, :double_time_hours),
+        created_by: created_by,
+      )
+      if kinds.include?("overtime") && (was_new_ot || notice.acknowledged_at.present?)
+        notice.acknowledged_at = nil
+        notice.acknowledged_by_id = nil
+      end
+      notice.save!
+
+      deliver_email!(notice, shift) if Setting.notifications_schedule_alerts
+      notice
+    end
+
+    class GateError < StandardError; end
+
+    private
+
+    attr_reader :employee_id, :starts_at, :ends_at, :service_type_id, :client_ids,
+      :exclude_event_id, :exclude_shift_id, :scheduling_explanation
+
+    def collect_alerts
+      alerts = Shifts::ConsecutiveGap.call(
+        employee_id: employee_id,
+        starts_at: starts_at,
+        ends_at: ends_at,
+        exclude_event_id: exclude_event_id,
+      ).map { |warning| serialize_gap(warning) }
+
+      overtime = Shifts::OvertimeImpact.call(
+        employee_id: employee_id,
+        starts_at: starts_at,
+        ends_at: ends_at,
+        service_type_id: service_type_id,
+        client_ids: client_ids,
+        exclude_shift_id: exclude_shift_id,
+      )
+      alerts << serialize_overtime(overtime) if overtime
+      alerts
+    end
+
+    def serialize_gap(warning)
+      {
+        kind: "gap",
+        gap_minutes: warning.gap_minutes,
+        neighbor_starts_at: warning.neighbor_starts_at,
+        neighbor_ends_at: warning.neighbor_ends_at,
+        neighbor_client_names: warning.neighbor_client_names,
+        position: warning.position,
+      }
+    end
+
+    def serialize_overtime(warning)
+      {
+        kind: "overtime",
+        overtime_hours: warning.overtime_hours,
+        double_time_hours: warning.double_time_hours,
+        baseline_overtime_hours: warning.baseline_overtime_hours,
+        baseline_double_time_hours: warning.baseline_double_time_hours,
+      }
+    end
+
+    def gap_value(alert, key)
+      return if alert.blank?
+
+      alert.is_a?(Hash) ? alert[key] : alert.public_send(key)
+    end
+
+    def parse_time(value)
+      return if value.blank?
+      return value if value.acts_like?(:time)
+
+      Time.zone.parse(value.to_s)
+    end
+
+    def deliver_email!(notice, shift)
+      attendant = shift.employee
+      event = shift.calendar_event
+      client = event&.clients&.first
+      schedule_url = if client
+                       Rails.application.routes.url_helpers.schedule_client_url(
+                         client,
+                         **url_options,
+                       )
+                     end
+
+      Notifications::Deliver.call(recipients: Notifications::Recipients.directors) do |user|
+        ScheduleMailer.with(
+          user: user,
+          attendant_name: attendant&.name,
+          shift_window: window_label(event),
+          alert_kinds: notice.kinds,
+          explanation: notice.explanation,
+          schedule_url: schedule_url,
+          client_names: event&.clients&.map(&:name) || [],
+        ).scheduling_alert
+      end
+    end
+
+    def window_label(event)
+      return "" if event.blank? || event.starts_at.blank? || event.ends_at.blank?
+
+      [
+        I18n.l(event.starts_at, format: :long),
+        I18n.l(event.ends_at, format: :long),
+      ].join(" - ")
+    end
+
+    def url_options
+      options = ActionMailer::Base.default_url_options.dup
+      options[:host] ||= "localhost"
+      options[:protocol] ||= "http"
+      options
+    end
+  end
+end

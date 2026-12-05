@@ -1,5 +1,8 @@
 en:
   shifts:
+    scheduling_notices:
+      explanation_required: A short explanation is required when this schedule triggers a gap or overtime alert.
+      acknowledged: Overtime scheduling notice acknowledged.
     errors:
       one_assignee: Choose either an employee or a natural support person.
       assignee_not_allowed: Choose an attendant, backup, facilitator, or director for this client.

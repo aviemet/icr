@@ -7,7 +7,7 @@ import {
 import {
 	EventDisplayDetails,
 	GridDisplayProperties,
-} from "@/components/Calendar/lib/displayStrategies/types"
+} from "@/components/Calendar/lib/displayStrategies/DisplayProperties"
 
 /**
  * Month Span Strategy:

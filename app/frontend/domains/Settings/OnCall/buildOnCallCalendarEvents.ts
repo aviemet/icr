@@ -5,7 +5,7 @@ import { vars } from "@/lib"
 import { ensureDate } from "@/lib/dates"
 
 import { buildOnCallGaps } from "./buildOnCallGaps"
-import { ON_CALL_PERIOD_SOURCE } from "./types"
+import { ON_CALL_PERIOD_SOURCE } from "./settingsPanel"
 
 interface BuildOnCallCalendarEventsOptions {
 	assignedLabel: string

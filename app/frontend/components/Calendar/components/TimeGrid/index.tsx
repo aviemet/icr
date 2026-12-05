@@ -19,7 +19,7 @@ import { CalendarTransitionContainer } from "../../lib/CalendarTransitionContain
 import { useDisplayStrategy, ViewStrategyName } from "../../lib/displayStrategies"
 import {
 	TimeGridDisplayProperties,
-} from "../../lib/displayStrategies/types"
+} from "../../lib/displayStrategies/DisplayProperties"
 import * as baseEventClasses from "../Event/Event.css"
 
 export interface TimeGridHeading {

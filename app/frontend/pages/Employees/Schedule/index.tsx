@@ -104,6 +104,7 @@ const Schedule = ({ employee, schedules: initialSchedules }: ScheduleProps) => {
 				start: ensureDate(event.starts_at),
 				end: ensureDate(event.ends_at),
 				allDay: event.all_day,
+				countsTowardDailyTotal: Boolean(event.shift),
 				color: client?.color ?? DEFAULT_EVENT_COLOR,
 				resources,
 			}

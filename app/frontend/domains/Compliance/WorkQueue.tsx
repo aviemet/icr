@@ -6,7 +6,15 @@ import { Button, Group, Link, Stack, Table, DataTable, Text, type TableColumn } 
 import { DateTimeFormatter } from "@/components/Formatters"
 import { Routes } from "@/lib"
 
-import { type ComplianceQueueCounts, type ComplianceQueueTab } from "./types"
+export type ComplianceQueueTab = "due" | "overdue" | "open_actions" | "submitted" | "all"
+
+export interface ComplianceQueueCounts {
+	due: number
+	overdue: number
+	open_actions: number
+	submitted: number
+	all: number
+}
 
 interface WorkQueueProps {
 	formSubmissions: Schema.ComplianceFormSubmissionsIndex[]

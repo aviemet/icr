@@ -1,11 +1,11 @@
 import { Link, router } from "@inertiajs/react"
 import { useTranslation } from "react-i18next"
 
-import { Button, Group } from "@/components"
+import { Box, Button, Group, Stack } from "@/components"
 import { CollectionPanel, RecordRow } from "@/features"
 import { Routes } from "@/lib"
 
-import { ApplyTemplateModal } from "./ApplyTemplateModal"
+import { TemplatePatternPreview } from "./TemplatePatternPreview"
 
 type TemplatesPanelProps = {
 	client: Schema.ClientsShow
@@ -27,42 +27,37 @@ export function TemplatesPanel({ client }: TemplatesPanelProps) {
 			}
 		>
 			{ templates.map(template => (
-				<RecordRow
-					key={ template.id }
-					title={ template.name }
-					meta={ t("views.shift_templates.index.entries", { count: template.entries_count }) }
-					actions={
-						<Group gap="xs" wrap="nowrap">
-							<Button
-								component={ Link }
-								href={ Routes.editClientShiftTemplate(client.slug, template.id) }
-								variant="light"
-								size="compact-sm"
-							>
-								{ t("views.shift_templates.index.edit") }
-							</Button>
-							<ApplyTemplateModal
-								clientSlug={ client.slug }
-								templateId={ template.id }
-								trigger={
-									<Button variant="light" size="compact-sm">
-										{ t("views.shift_templates.index.apply") }
-									</Button>
-								}
-							/>
-							<Button
-								variant="subtle"
-								color="red"
-								size="compact-sm"
-								onClick={ () => {
-									router.delete(Routes.clientShiftTemplate(client.slug, template.id))
-								} }
-							>
-								{ t("views.shift_templates.index.delete") }
-							</Button>
-						</Group>
-					}
-				/>
+				<Stack key={ template.id } gap="sm">
+					<RecordRow
+						title={ template.name }
+						meta={ t("views.shift_templates.index.entries", { count: template.entries_count }) }
+						actions={
+							<Group gap="xs" wrap="nowrap">
+								<Button
+									component={ Link }
+									href={ Routes.editClientShiftTemplate(client.slug, template.id) }
+									variant="light"
+									size="compact-sm"
+								>
+									{ t("views.shift_templates.index.edit") }
+								</Button>
+								<Button
+									variant="subtle"
+									color="red"
+									size="compact-sm"
+									onClick={ () => {
+										router.delete(Routes.clientShiftTemplate(client.slug, template.id))
+									} }
+								>
+									{ t("views.shift_templates.index.delete") }
+								</Button>
+							</Group>
+						}
+					/>
+					<Box>
+						<TemplatePatternPreview entries={ template.shift_template_entries } />
+					</Box>
+				</Stack>
 			)) }
 		</CollectionPanel>
 	)

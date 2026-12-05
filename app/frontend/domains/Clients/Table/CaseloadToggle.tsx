@@ -16,7 +16,6 @@ const reloadProps = [
 	"can_updates",
 	"can_filter_caseload",
 	"caseload_only",
-	"assigned_to_me",
 ]
 
 export function CaseloadToggle({ checked }: CaseloadToggleProps) {

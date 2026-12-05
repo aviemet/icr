@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next"
 
 import {
 	Calendar,
-	Group,
 	Page,
+	Stack,
 	Title,
 } from "@/components"
 import { Breadcrumb } from "@/components/Breadcrumbs"
@@ -13,6 +13,7 @@ import { type PopoverContentMap } from "@/components/Calendar/components/Calenda
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { NAVIGATION_ACTION, VIEW_NAMES } from "@/components/Calendar/views"
 import { EventPopoverContent } from "@/domains/Clients/EventPopoverContent"
+import { MemberScheduleLinks } from "@/domains/Households/schedule/MemberScheduleLinks"
 import { recurrenceResources, SchedulePage } from "@/features/CalendarSchedule"
 import { ensureViewName, Routes, vars } from "@/lib"
 import { ensureDate } from "@/lib/dates"
@@ -91,10 +92,11 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 		if(!data) return []
 		return data.map((event) => {
 			const client = event.clients?.[0]
+			const hasShift = Boolean(event.shift)
 			const employee = event.shift?.employee
 			const supportContact = event.shift?.support_contact
 			const hasSupportContact = supportContact !== undefined && supportContact !== null
-			const isOpenShift = (employee === undefined || employee === null) && !hasSupportContact
+			const isOpenShift = hasShift && (employee === undefined || employee === null) && !hasSupportContact
 			const totalClients = event.clients?.length ?? 0
 			const clientInitial = client?.first_name?.trim()?.[0] || client?.full_name?.trim()?.[0] || client?.name?.trim()?.[0]
 			const indicatorLabel = totalClients > 1 ? "+" : (clientInitial ? clientInitial.toUpperCase() : undefined)
@@ -115,10 +117,13 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 					? (event.name || "Open shift")
 					: hasSupportContact
 						? (supportContact?.name || event.name || "")
-						: (client ? (client.full_name || client.name) : (event.name ?? "")),
+						: hasShift && client
+							? (client.full_name || client.name)
+							: (event.name ?? ""),
 				start: ensureDate(event.starts_at),
 				end: ensureDate(event.ends_at),
 				allDay: event.all_day,
+				countsTowardDailyTotal: hasShift,
 				color: isOpenShift
 					? (
 						event.shift?.service_type
@@ -153,9 +158,10 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 	return (
 		<Page width="full" title={ `${household.name} Schedule` } breadcrumbs={ breadcrumbs }>
 			<SchedulePage>
-				<Group justify="space-between">
+				<Stack gap="xs">
 					<Title>{ t("views.households.schedule.title", { name: household.name }) }</Title>
-				</Group>
+					<MemberScheduleLinks memberships={ household.current_memberships } />
+				</Stack>
 
 				<Calendar
 					defaultDate={ calendarDate }

@@ -1,7 +1,7 @@
 import { Stack, Text, Title } from "@/components"
 
 import { AssignShiftForm } from "./AssignShiftForm"
-import { type OnCallSettingsPanel } from "./types"
+import { type OnCallSettingsPanel } from "./settingsPanel"
 
 interface AssignPopoverContentProps {
 	title: string

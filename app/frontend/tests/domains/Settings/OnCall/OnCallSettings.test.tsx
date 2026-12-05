@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { OnCallSettings } from "@/domains/Settings/OnCall/OnCallSettings"
-import { type OnCallSettingsPanel, type OnCallSettingValues } from "@/domains/Settings/OnCall/types"
+import { type OnCallSettingsPanel, type OnCallSettingValues } from "@/domains/Settings/OnCall/settingsPanel"
 import { theme } from "@/lib/theme"
 
 vi.mock("react-i18next", () => ({
