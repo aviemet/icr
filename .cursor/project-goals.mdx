@@ -55,8 +55,11 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 - [x] Workflow for assigning an Employee to a client
 - [x] Mark employees as backup options for a client
 - [x] Allow the use of requirements and/or trainings to gate allowing employee to be scheduled with client
-- [x] Applicants, interviews, offers, and offboarding flows
+- [ ] Applicants, interviews, offers, and offboarding flows
+  - [ ] Different show page for applicants than a normal employee
+  - [ ] Track interviews
 - [x] Employee trainings catalog and completion tracking
+- [ ] Attendant color unique per client/household
 
 ### Phase 4: Client Management
 - [x] Client onboarding workflow
@@ -83,6 +86,19 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 - [x] Schedule any person associated with the client: directors, that client's facilitator, approved attendants, natural support, and backup employees
 - [x] Calendar access controls based on roles
 - [x] Caseloads board for facilitator assignment and review
+- [ ] Remove mileage from shift form
+- [ ] Drive time alert feature if an attendant is scheduled with clients too close together
+  - [ ] Calculate distance and estimate drive time
+  - [ ] Conditional (configurable) alert system for time between back to back shifts (shifts less than 2 hours apart e.g.) 
+- [ ] Copy/paste shift
+- [ ] Gaps in repeating series need to show as an open shift
+- [ ] Remove repeating events for shifts, allow repeating for non-shift events only
+- [ ] Add a weekly shift template in client show page as a subnav page
+  - [ ] Support multiple weekly templates
+  - [ ] Link from schedule to edit template page
+  - [ ] Apply template button shows a modal with a month calendar to select the weeks to apply it to
+- [ ] Overtime alerts when scheduling an attendant
+  - [ ] Optional alerting and/or blocking of overtime schedule, requiring approval from a facilitator 
 
 ### Phase 6: Timesheet Management
 - [x] Timesheet generation system
@@ -100,13 +116,15 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 
 ### Phase 7: IHSS Hours Management
 - [x] IHSS hours tracking system
-  - [x] Manual hour assignment (by shift or by period, per Settings)
+  - [ ] Manual hour assignment (by shift or by period, per Settings)
+  - [ ] Apply by week option
   - [ ] Automated assignment rules
 - [x] Hours calculation engine
   - [x] Standard hours tracking
   - [x] IHSS hours tracking
   - [x] Overtime calculation for both types (co-employer setting)
 - [x] Co-employment settings and rules
+   - [ ] Clarify overtime rules for co-employment
 
 ### Phase 8: Customization
 - [x] Color choice for site accent color
@@ -126,6 +144,9 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 - [ ] Service planning: Client Connect logs, QA, assessments, client training guides
 - [ ] Appointments worksheet (staff + clinician sections; link to doctors and incidents)
 - [ ] Deepen incident reporting: FIR (incl. med-error) and SIR (RC-style categories, witnesses, treatment, finalize) on top of existing `IncidentReport`
+  - [ ] Export SIR as a formatted version for the unique regional center SIR format
+    - [ ] Scrape current SIR formats from regional center online locations?
+    - [ ] Some kind of editor for the custom format?
 
 ### Phase 11: Medication Administration (MAR)
 - [ ] Administration logs, missed-med tracking, notifications (expands Phase 4 MAR item)
@@ -150,6 +171,7 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 - [ ] Expenses / mileage / holiday and sick-time preferences
 - [ ] Employee timesheet attestation and sign-off
 - [x] Time-off requests
+  - [ ] Configurable time off types
 - [ ] Internal messaging and announcements
 - [ ] LMS-style training lessons/quizzes (beyond catalog + completion dates)
 
@@ -158,6 +180,8 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 - [x] On-call rotation, overrides, and call log
   - [x] button in the e-pager section on dashboard to show the e-pager schedule
   - [x] current e-pager details panel in the e-pager log page, also with a button to show the schedule
+  - [ ] multi-client dropdown on log form
+  - [ ] detect facilitator of clients when a client is chosen, show them near the client input. send a notification to the facilitators when an e-pager log is saved for one of their clients
 - [x] Vendors (flag-gated)
 
 ### Phase 14: Clock and EVV (back burner)
