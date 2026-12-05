@@ -3,9 +3,12 @@ en:
   activerecord:
     errors:
       models:
+        calendar/event:
+          shifts_cannot_recur: Shifts cannot use repeating patterns
         calendar/recurring_pattern:
           monthly_anchor_required: must include a day of month or weekday of month
           yearly_anchor_required: must include a month and day
+          shifts_cannot_recur: Shifts cannot use repeating patterns
           attributes:
             end_date:
               before_start: must be on or after the event start date

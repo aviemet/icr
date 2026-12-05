@@ -4,7 +4,9 @@ if Rails.env.development?
   test_timezone = "America/Los_Angeles"
   seed_anchor_date = Date.current.prev_month.beginning_of_month
   seed_anchor_date += 1 until (1..5).cover?(seed_anchor_date.wday)
+  seed_weeks = 6
   attendant_job = Employee::JobTitle.find_by(slug: "attendant")
+  regular_service_type = ServiceType.find_by(slug: "regular") || ServiceType.find_by(name: "Regular")
 
   fulfill_client_schedule_requirements = lambda do |employee:, client:|
     Requirement::Requirement.for_client_schedule_gate(employee, client).includes_associated.each do |requirement|
@@ -29,7 +31,7 @@ if Rails.env.development?
     employee
   end
 
-  create_recurring_shift = lambda do |client:, employee:, starts_at:, duration:, patterns:, service_type: nil, name: nil|
+  create_shift = lambda do |client:, employee:, starts_at:, duration:, service_type: nil, name: nil|
     event_attrs = {
       starts_at: starts_at,
       ends_at: starts_at + duration,
@@ -44,20 +46,30 @@ if Rails.env.development?
     else
       FactoryBot.create(:shift, shift_attrs.merge(employee: employee))
     end
-    patterns.each do |pattern_attrs|
-      calendar_event.recurring_patterns.create!(pattern_attrs)
-    end
     client.calendar_events << calendar_event
     calendar_event
   end
 
-  weekday_patterns = (1..5).map { |day_of_week|
-    {
-      recurring_type: :weekly,
-      offset: 1,
-      day_of_week: day_of_week,
-    }
-  }
+  each_weekly_date = lambda do |anchor:, weeks:, ruby_weekdays:|
+    week_start = anchor.to_date.beginning_of_week
+    weeks.times do |week_index|
+      current_week = week_start + week_index.weeks
+      ruby_weekdays.each do |ruby_wday|
+        offset = (ruby_wday - 1) % 7
+        yield current_week + offset.days
+      end
+    end
+  end
+
+  each_daily_date = lambda do |anchor:, days:|
+    days.times do |day_index|
+      yield anchor.to_date + day_index.days
+    end
+  end
+
+  clock_on = lambda do |date:, hour:, minute: 0|
+    Time.zone.local(date.year, date.month, date.day, hour, minute, 0)
+  end
 
   if Client.first.calendar_events.empty?
     ActiveRecord::Base.transaction do
@@ -73,19 +85,14 @@ if Rails.env.development?
 
         first_attendant = employee if index == 1
 
-        starts_at = Time.zone.local(
-          seed_anchor_date.year,
-          seed_anchor_date.month,
-          seed_anchor_date.day,
-        ) + (index * shift_length)
-
-        create_recurring_shift.call(
-          client: client,
-          employee: employee,
-          starts_at: starts_at,
-          duration: shift_length,
-          patterns: weekday_patterns,
-        )
+        each_weekly_date.call(anchor: seed_anchor_date, weeks: seed_weeks, ruby_weekdays: (1..5).to_a) do |day|
+          create_shift.call(
+            client: client,
+            employee: employee,
+            starts_at: clock_on.call(date: day, hour: 0) + (index * shift_length),
+            duration: shift_length,
+          )
+        end
       end
 
       unless User.exists?(email: "attendant@gmail.com")
@@ -99,7 +106,7 @@ if Rails.env.development?
       end
     end
 
-    Rails.logger.info "[seeds] recurring weekday shifts: client 1 + attendant user"
+    Rails.logger.info "[seeds] weekday shifts: client 1 + attendant user"
   end
 
   if Shift.open.none? && Client.first.present?
@@ -107,21 +114,18 @@ if Rails.env.development?
       client = Client.first
       open_anchor = seed_anchor_date
       open_anchor += 1 until open_anchor.monday? || open_anchor.wednesday?
-      starts_at = Time.zone.local(open_anchor.year, open_anchor.month, open_anchor.day, 18, 0, 0)
 
-      create_recurring_shift.call(
-        client: client,
-        employee: nil,
-        starts_at: starts_at,
-        duration: 6.hours,
-        patterns: [
-          { recurring_type: :weekly, offset: 1, day_of_week: 1 },
-          { recurring_type: :weekly, offset: 1, day_of_week: 3 },
-        ],
-      )
+      each_weekly_date.call(anchor: open_anchor, weeks: seed_weeks, ruby_weekdays: [1, 3]) do |day|
+        create_shift.call(
+          client: client,
+          employee: nil,
+          starts_at: clock_on.call(date: day, hour: 18),
+          duration: 6.hours,
+        )
+      end
     end
 
-    Rails.logger.info "[seeds] recurring open shifts: client 1"
+    Rails.logger.info "[seeds] open shifts: client 1 (Mon/Wed evenings)"
   end
 
   if Client.second.calendar_events.empty? && Client.third.calendar_events.empty?
@@ -131,35 +135,31 @@ if Rails.env.development?
 
       shift_length = 8.hours
       shifts_per_day = 3
-      daily_pattern = [{ recurring_type: :daily, offset: 1 }]
+      seed_days = seed_weeks * 7
 
       employees_for_client_2 = shifts_per_day.times.map { create_shift_attendant.call(client: client_2) }
       employees_for_client_3 = shifts_per_day.times.map { create_shift_attendant.call(client: client_3) }
 
-      day_start = Time.zone.local(seed_anchor_date.year, seed_anchor_date.month, seed_anchor_date.day)
+      each_daily_date.call(anchor: seed_anchor_date, days: seed_days) do |day|
+        shifts_per_day.times do |shift_index|
+          create_shift.call(
+            client: client_2,
+            employee: employees_for_client_2[shift_index],
+            starts_at: clock_on.call(date: day, hour: shift_index * 8),
+            duration: shift_length,
+          )
 
-      shifts_per_day.times do |shift_index|
-        base_shift_start = day_start + (shift_index * shift_length)
-
-        create_recurring_shift.call(
-          client: client_2,
-          employee: employees_for_client_2[shift_index],
-          starts_at: base_shift_start,
-          duration: shift_length,
-          patterns: daily_pattern,
-        )
-
-        create_recurring_shift.call(
-          client: client_3,
-          employee: employees_for_client_3[shift_index],
-          starts_at: base_shift_start + 1.hour,
-          duration: shift_length,
-          patterns: daily_pattern,
-        )
+          create_shift.call(
+            client: client_3,
+            employee: employees_for_client_3[shift_index],
+            starts_at: clock_on.call(date: day, hour: (shift_index * 8) + 1),
+            duration: shift_length,
+          )
+        end
       end
     end
 
-    Rails.logger.info "[seeds] recurring daily shifts: household clients 2/3"
+    Rails.logger.info "[seeds] daily shifts: household clients 2/3"
   end
 
   if Client.fourth.calendar_events.empty?
@@ -177,37 +177,28 @@ if Rails.env.development?
       end
 
       primary_employees.each_with_index do |employee, employee_index|
-        starts_at = Time.zone.local(
-          seed_anchor_date.year,
-          seed_anchor_date.month,
-          seed_anchor_date.day,
-        ) + (employee_index * shift_length)
-
-        create_recurring_shift.call(
-          client: client,
-          employee: employee,
-          starts_at: starts_at,
-          duration: shift_length,
-          patterns: weekday_patterns,
-        )
+        each_weekly_date.call(anchor: seed_anchor_date, weeks: seed_weeks, ruby_weekdays: (1..5).to_a) do |day|
+          create_shift.call(
+            client: client,
+            employee: employee,
+            starts_at: clock_on.call(date: day, hour: 0) + (employee_index * shift_length),
+            duration: shift_length,
+          )
+        end
       end
 
       overlap_date = seed_anchor_date + 14.days
       overlap_date += 1 until (1..5).cover?(overlap_date.wday)
-      overlap_start = Time.zone.local(overlap_date.year, overlap_date.month, overlap_date.day, 8, 0, 0)
       overlap_employee = create_shift_attendant.call(client: client)
-      overlap_event = FactoryBot.create(:calendar_event, {
-        starts_at: overlap_start,
-        ends_at: overlap_start + 8.hours,
-      })
-      FactoryBot.create(:shift, {
+      create_shift.call(
+        client: client,
         employee: overlap_employee,
-        calendar_event: overlap_event,
-      })
-      client.calendar_events << overlap_event
+        starts_at: clock_on.call(date: overlap_date, hour: 8),
+        duration: 8.hours,
+      )
     end
 
-    Rails.logger.info "[seeds] recurring weekday shifts: client 4 + one-off overlap"
+    Rails.logger.info "[seeds] weekday shifts: client 4 + one-off overlap"
   end
 
   training = ServiceType.find_by(name: "Training")
@@ -220,52 +211,92 @@ if Rails.env.development?
       special_anchor = seed_anchor_date
       special_anchor += 1 until special_anchor.tuesday?
 
-      day_program_start = Time.zone.local(special_anchor.year, special_anchor.month, special_anchor.day, 9, 0, 0)
-      create_recurring_shift.call(
-        client: client,
-        employee: nil,
-        starts_at: day_program_start,
-        duration: 6.hours,
-        service_type: regular,
-        name: "Day Program",
-        patterns: [{ recurring_type: :weekly, offset: 1, day_of_week: 2 }],
-      )
+      each_weekly_date.call(anchor: special_anchor, weeks: seed_weeks, ruby_weekdays: [2]) do |day|
+        create_shift.call(
+          client: client,
+          employee: nil,
+          starts_at: clock_on.call(date: day, hour: 9),
+          duration: 6.hours,
+          service_type: regular,
+          name: "Day Program",
+        )
+      end
 
-      natural_start = Time.zone.local(special_anchor.year, special_anchor.month, special_anchor.day, 14, 0, 0)
-      create_recurring_shift.call(
-        client: client,
-        employee: nil,
-        starts_at: natural_start,
-        duration: 3.hours,
-        service_type: regular,
-        name: "Natural Support",
-        patterns: [{ recurring_type: :weekly, offset: 1, day_of_week: 4 }],
-      )
+      each_weekly_date.call(anchor: special_anchor, weeks: seed_weeks, ruby_weekdays: [4]) do |day|
+        create_shift.call(
+          client: client,
+          employee: nil,
+          starts_at: clock_on.call(date: day, hour: 14),
+          duration: 3.hours,
+          service_type: regular,
+          name: "Natural Support",
+        )
+      end
 
-      training_start = Time.zone.local(special_anchor.year, special_anchor.month, special_anchor.day, 10, 0, 0) + 1.day
-      create_recurring_shift.call(
-        client: client,
-        employee: nil,
-        starts_at: training_start,
-        duration: 4.hours,
-        service_type: training,
-        name: "Training",
-        patterns: [{ recurring_type: :weekly, offset: 1, day_of_week: 3 }],
-      )
+      each_weekly_date.call(anchor: special_anchor, weeks: seed_weeks, ruby_weekdays: [3]) do |day|
+        create_shift.call(
+          client: client,
+          employee: nil,
+          starts_at: clock_on.call(date: day, hour: 10),
+          duration: 4.hours,
+          service_type: training,
+          name: "Training",
+        )
+      end
     end
 
     Rails.logger.info "[seeds] special events: day program, natural support, training"
   end
 
+  if ShiftTemplate.none? && Client.any? && regular_service_type.present?
+    ActiveRecord::Base.transaction do
+      Client.find_each do |client|
+        attendant = client.current_attendants.first || client.attendants.first
+        template = ShiftTemplate.create!(
+          client: client,
+          name: "Weekly Schedule",
+        )
+
+        (0..4).each do |day_of_week|
+          ShiftTemplateEntry.create!(
+            shift_template: template,
+            day_of_week: day_of_week,
+            starts_at: "09:00:00",
+            ends_at: "15:00:00",
+            employee: attendant,
+            service_type: regular_service_type,
+          )
+        end
+
+        ShiftTemplateEntry.create!(
+          shift_template: template,
+          day_of_week: 0,
+          starts_at: "18:00:00",
+          ends_at: "22:00:00",
+          employee: nil,
+          service_type: regular_service_type,
+        )
+        ShiftTemplateEntry.create!(
+          shift_template: template,
+          day_of_week: 2,
+          starts_at: "18:00:00",
+          ends_at: "22:00:00",
+          employee: nil,
+          service_type: regular_service_type,
+        )
+      end
+    end
+
+    Rails.logger.info "[seeds] shift templates: one weekly pattern per client"
+  end
+
   admin_user = User.find_by(email: "aviemet@gmail.com") || User.with_role(:admin).first
   if admin_user.present?
     stamped_at = Time.current
-    recurring_shift_ids = Shift.joins(calendar_event: :recurring_patterns).select(:id)
     closed_periods = PayPeriod.where(ends_at: ...stamped_at).where(finalized_at: nil)
     closed_periods.find_each do |period|
       Shift.where(timesheet_id: period.timesheet_ids)
         .assigned
-        .where.not(id: recurring_shift_ids)
         .includes(:calendar_event, :occurrence_approvals)
         .find_each do |shift|
           next if shift.calendar_event&.starts_at.blank?

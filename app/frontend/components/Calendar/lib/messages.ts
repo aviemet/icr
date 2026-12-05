@@ -10,8 +10,10 @@ export interface CalendarMessages {
 	formats: {
 		monthTitle: string
 		weekTitle: string
+		weekColumn: string
 		dayTitle: string
 		agendaTitle: string
+		weekStripTitle: string
 	}
 	labels: {
 		allDay: string
@@ -24,6 +26,7 @@ export const defaultMessages: CalendarMessages = {
 	views: {
 		month: "Month",
 		week: "Week",
+		weekStrip: "Month",
 		day: "Day",
 		agenda: "Agenda",
 	},
@@ -35,8 +38,10 @@ export const defaultMessages: CalendarMessages = {
 	formats: {
 		monthTitle: "MMMM YYYY",
 		weekTitle: "[Week of] MMM D, YYYY",
+		weekColumn: "ddd, MMM D",
 		dayTitle: "dddd, MMMM D, YYYY",
 		agendaTitle: "MMM D, YYYY",
+		weekStripTitle: "dddd",
 	},
 	labels: {
 		allDay: "All Day",

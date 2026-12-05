@@ -177,7 +177,7 @@ RSpec.describe Payroll::PeriodSummary do
       end
     end
 
-    it "counts facilitator-pending occurrences for recurring masters that expand into the period" do
+    it "counts facilitator-pending discrete shifts that fall in the period" do
       travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
         Setting.payroll_period_type = Setting::PAY_PERIOD_TYPES[:weekly]
         Setting.payroll_period_day = "monday"
@@ -192,23 +192,15 @@ RSpec.describe Payroll::PeriodSummary do
         employee = create(:employee)
         create(:timesheet, pay_period: pay_period, employee: employee, approved_at: nil)
 
-        master_starts = Time.zone.local(2024, 2, 12, 9, 0, 0)
-        shift = create(
+        create(
           :shift,
           employee: employee,
           facilitator_approved_at: nil,
           calendar_event: create(
             :calendar_event,
-            starts_at: master_starts,
-            ends_at: master_starts + 8.hours,
+            starts_at: Time.zone.local(2024, 3, 11, 9, 0, 0),
+            ends_at: Time.zone.local(2024, 3, 11, 17, 0, 0),
           ),
-        )
-        create(
-          :calendar_recurring_pattern,
-          calendar_event: shift.calendar_event,
-          recurring_type: :weekly,
-          day_of_week: 1,
-          end_date: nil,
         )
 
         counts = described_class.new(pay_period, employee_ids: [employee.id]).show_counts

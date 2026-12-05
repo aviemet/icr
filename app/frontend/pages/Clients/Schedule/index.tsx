@@ -148,20 +148,29 @@ const Schedule = ({ client, directors, schedules: initialSchedules }: SchedulePr
 			<SchedulePage>
 				<Group justify="space-between">
 					<Title>{ t("views.clients.schedule.title", { name: client?.person?.name }) }</Title>
-					{ canCreateShift && (
-						<Box>
-							<Modal
-								trigger={
-									<Button leftSection={ <PlusIcon /> }>
-										{ t("views.clients.schedule.new_shift") }
-									</Button>
-								}
-								title={ t("views.clients.schedule.new_shift") }
-							>
-								<EventForm client={ client } directors={ directors } />
-							</Modal>
-						</Box>
-					) }
+					<Group gap="sm">
+						<Button
+							component="a"
+							href={ Routes.client(client.slug, { tab: "templates" }) }
+							variant="default"
+						>
+							{ t("views.shift_templates.index.title") }
+						</Button>
+						{ canCreateShift && (
+							<Box>
+								<Modal
+									trigger={
+										<Button leftSection={ <PlusIcon /> }>
+											{ t("views.clients.schedule.new_shift") }
+										</Button>
+									}
+									title={ t("views.clients.schedule.new_shift") }
+								>
+									<EventForm client={ client } directors={ directors } />
+								</Modal>
+							</Box>
+						) }
+					</Group>
 				</Group>
 
 				<Calendar

@@ -51,14 +51,6 @@ RSpec.describe "/payroll/shifts", type: :request do
         expect(ShiftOccurrenceApproval.where(shift_id: shift.id).count).to eq(1)
       end
 
-      it "requires an occurrence for a recurring shift" do
-        create(:calendar_recurring_pattern, calendar_event: event, recurring_type: :daily, offset: 1, end_date: nil)
-
-        post approve_shift_url(shift.reload), params: { pay_period_id: pay_period.id }
-
-        expect(alert_message).to eq(I18n.t("shifts.occurrence_required"))
-        expect(ShiftOccurrenceApproval.where(shift_id: shift.id)).to be_empty
-      end
     end
 
     describe "PATCH ihss" do
@@ -87,15 +79,6 @@ RSpec.describe "/payroll/shifts", type: :request do
         expect(response.parsed_body["ihss"]).to be(false)
       end
 
-      it "requires an occurrence for a recurring shift" do
-        Setting.ihss_assignment_mode = "shift"
-        create(:calendar_recurring_pattern, calendar_event: event, recurring_type: :daily, offset: 1, end_date: nil)
-
-        patch ihss_shift_url(shift.reload), params: ihss_params.except(:occurrence_starts_at), as: :json
-
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body["error"]).to eq(I18n.t("shifts.occurrence_required"))
-      end
     end
 
     describe "PATCH service_type" do
@@ -128,13 +111,6 @@ RSpec.describe "/payroll/shifts", type: :request do
         expect(ShiftOccurrenceOverride.where(shift_id: shift.id)).to be_empty
       end
 
-      it "requires an occurrence for a recurring shift" do
-        create(:calendar_recurring_pattern, calendar_event: event, recurring_type: :daily, offset: 1, end_date: nil)
-
-        patch service_type_shift_url(shift.reload), params: { service_type_id: overnight.id, pay_period_id: pay_period.id }
-
-        expect(alert_message).to eq(I18n.t("shifts.occurrence_required"))
-      end
     end
 
     describe "POST bulk_approve" do

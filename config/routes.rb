@@ -175,6 +175,9 @@ Rails.application.routes.draw do
     resources :trainings, controller: "clients/trainings", only: [:create, :update, :destroy]
     resources :compliance_form_submissions, controller: "clients/compliance_form_submissions", only: [:create]
     resource :life_detail, controller: "clients/life_details", only: [:update]
+    resources :shift_templates, controller: "clients/shift_templates", only: [:new, :create, :edit, :update, :destroy] do
+      post :apply, on: :member
+    end
   end
 
   scope "/employees" do
@@ -223,8 +226,6 @@ Rails.application.routes.draw do
     resources :memberships, controller: "households/memberships", only: [:create, :update]
     resources :compliance_form_submissions, controller: "households/compliance_form_submissions", only: [:create]
   end
-
-  resources :shift_templates
 
   resources :caseloads, only: [:index, :create, :update]
 

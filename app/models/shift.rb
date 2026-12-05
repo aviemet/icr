@@ -61,6 +61,7 @@ class Shift < ApplicationRecord
 
   validates :calendar_event_id, uniqueness: true
   validate :no_overlapping_shifts_for_employee
+  validate :event_must_not_recur
 
   before_validation :normalize_blank_employee_id
   before_validation :normalize_blank_support_contact_id
@@ -153,6 +154,13 @@ class Shift < ApplicationRecord
     return if message.blank?
 
     errors.add(:base, message)
+  end
+
+  def event_must_not_recur
+    return if calendar_event.blank?
+    return unless Calendar::RecurringPattern.exists?(calendar_event_id: calendar_event.id)
+
+    errors.add(:base, I18n.t("activerecord.errors.models.calendar/event.shifts_cannot_recur"))
   end
 
   def attach_to_containing_pay_period

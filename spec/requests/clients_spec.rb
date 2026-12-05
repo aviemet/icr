@@ -159,18 +159,33 @@ RSpec.describe "/clients" do
       expect(client_ids).to eq([other.id.to_s, managed.id.to_s])
     end
 
-    it "defaults a director to the clients they manage" do
+    it "defaults a director to the full roster" do
       _user, employee = sign_in_with_title("director")
-      managed = create(:client)
-      create(:client)
+      managed = named_client(last_name: "Zulu", first_name: "Mia")
+      other = named_client(last_name: "Alpha", first_name: "Ada")
       create(:clients_manager, client: managed, manager: employee, starts_at: 1.day.ago)
 
       get clients_url
 
       expect(inertia.props[:can_filter_caseload]).to be(true)
-      expect(inertia.props[:caseload_only]).to be(true)
-      expect(client_ids).to eq([managed.id.to_s])
+      expect(inertia.props[:caseload_only]).to be(false)
+      expect(client_ids).to contain_exactly(managed.id.to_s, other.id.to_s)
+      expect(assigned_to_me.keys).to match_array(client_ids)
       expect(assigned_to_me[managed.id.to_s]).to be(true)
+      expect(assigned_to_me[other.id.to_s]).to be(false)
+    end
+
+    it "defaults an admin to the full roster" do
+      user = create(:user, :admin)
+      sign_in user
+      named_client(last_name: "Zulu", first_name: "Mia")
+      named_client(last_name: "Alpha", first_name: "Ada")
+
+      get clients_url
+
+      expect(inertia.props[:can_filter_caseload]).to be(true)
+      expect(inertia.props[:caseload_only]).to be(false)
+      expect(client_ids.size).to eq(2)
     end
 
     it "limits an attendant to the clients they currently attend" do
@@ -548,9 +563,8 @@ RSpec.describe "/clients" do
       expect(schedule_ids).not_to include(out_of_range_event.id)
     end
 
-    it "expands recurring masters into occurrence rows with master_id and occurrence_starts_at" do
+    it "expands recurring non-shift masters into occurrence rows with master_id and occurrence_starts_at" do
       client = create(:client)
-      employee = create(:employee)
       master = create(
         :calendar_event,
         starts_at: Time.zone.local(2026, 10, 1, 9, 0, 0),
@@ -565,7 +579,6 @@ RSpec.describe "/clients" do
         end_date: nil,
         max_occurrences: nil,
       )
-      create(:shift, employee:, calendar_event: master)
       create(:event_participant, calendar_event: master, participant: client)
 
       get schedule_client_url(client), params: { view: "month", date: "2026-11-22" }

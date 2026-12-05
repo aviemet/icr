@@ -82,7 +82,7 @@ RSpec.describe Shifts::Overlap do
     expect(described_class.message_for(candidate.shift)).to be_nil
   end
 
-  it "rejects a later one-off that lands on a weekly series" do
+  it "rejects a later one-off that lands on another discrete shift" do
     employee = create(:employee, :employed)
     client = create(:client)
     client.person.update!(first_name: "Casey", last_name: "Nguyen")
@@ -92,9 +92,8 @@ RSpec.describe Shifts::Overlap do
     build_shift_event(
       employee: employee,
       client: client,
-      starts_at: starts_at,
-      ends_at: ends_at,
-      patterns: [{ recurring_type: :weekly, offset: 1, day_of_week: starts_at.wday }],
+      starts_at: starts_at + 1.week,
+      ends_at: ends_at + 1.week,
     ).save!
     candidate = build_shift_event(
       employee: employee,
@@ -106,19 +105,17 @@ RSpec.describe Shifts::Overlap do
     expect(described_class.message_for(candidate.shift)).to include("Casey Nguyen")
   end
 
-  it "rejects a current one-off against a weekly series that started more than two years earlier" do
+  it "rejects a current one-off against another discrete shift on the same day" do
     employee = create(:employee, :employed)
     client = create(:client)
     client.person.update!(first_name: "Casey", last_name: "Nguyen")
     other_client = create(:client)
-    series_start = Time.zone.local(2022, 1, 3, 9, 0, 0)
     current = Time.zone.local(2026, 11, 30, 9, 0, 0)
     build_shift_event(
       employee: employee,
       client: client,
-      starts_at: series_start,
-      ends_at: series_start + 8.hours,
-      patterns: [{ recurring_type: :weekly, offset: 1, day_of_week: series_start.wday }],
+      starts_at: current,
+      ends_at: current + 8.hours,
     ).save!
     candidate = build_shift_event(
       employee: employee,
@@ -127,12 +124,10 @@ RSpec.describe Shifts::Overlap do
       ends_at: current + 8.hours,
     )
 
-    expect(current).to be > (series_start + 2.years)
-    expect(current.wday).to eq(series_start.wday)
     expect(described_class.message_for(candidate.shift)).to include("Casey Nguyen")
   end
 
-  it "allows a one-off on a different weekday from a weekly series" do
+  it "allows a one-off on a different weekday from an existing discrete shift" do
     employee = create(:employee, :employed)
     client = create(:client)
     other_client = create(:client)
@@ -143,7 +138,6 @@ RSpec.describe Shifts::Overlap do
       client: client,
       starts_at: starts_at,
       ends_at: ends_at,
-      patterns: [{ recurring_type: :weekly, offset: 1, day_of_week: starts_at.wday }],
     ).save!
     tuesday = starts_at + 1.day
     candidate = build_shift_event(
@@ -277,8 +271,8 @@ RSpec.describe Shifts::Overlap do
       expect(described_class.message_for(candidate.shift)).to be_present
     end
 
-    it "finds a recurring series that overlaps a recurring candidate" do
-      existing_shift_at(starts_at + 2.hours, patterns: [{ recurring_type: :weekly, offset: 1, day_of_week: starts_at.wday }])
+    it "finds a discrete shift that overlaps a recurring candidate" do
+      existing_shift_at(starts_at + 1.week)
       candidate = candidate_with([{ recurring_type: :weekly, offset: 1, day_of_week: starts_at.wday }])
 
       expect(described_class.message_for(candidate.shift)).to be_present

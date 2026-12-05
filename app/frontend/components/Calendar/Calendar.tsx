@@ -1,6 +1,6 @@
 import { Box, Overlay } from "@mantine/core"
 import clsx from "clsx"
-import { useMemo, useState, useCallback } from "react"
+import { type ReactNode, useMemo, useState, useCallback } from "react"
 
 import {
 	CalendarProvider,
@@ -22,7 +22,7 @@ import { CalendarPopover, PopoverContentMap } from "./components/CalendarPopover
 import { useCalendarPopover } from "./components/CalendarPopover/useCalendarPopover"
 import { ViewStrategyName, BaseDisplayProperties } from "./lib/displayStrategies"
 import { useDraftEvents } from "./lib/draftEvents/useDraftEvents"
-import { VIEWS, VIEW_NAMES, NAVIGATION_ACTION, viewComponents } from "./views"
+import { VIEWS, VIEW_NAMES, NAVIGATION_ACTION, viewComponents as defaultViewComponents } from "./views"
 
 type DisplayStrategyMap = {
 	[K in VIEW_NAMES]: ViewStrategyName<K>
@@ -45,6 +45,7 @@ export interface CalendarProps {
 	defaultTitleBuilder?: CalendarEventTitleCallback
 	showDailyTotals?: boolean
 	stickyWeekdays?: boolean
+	toolbar?: ReactNode | false
 }
 
 export function Calendar({
@@ -52,7 +53,7 @@ export function Calendar({
 	defaultView = VIEWS.month,
 	events,
 	localizer,
-	views = Object.values(VIEWS),
+	views = [VIEWS.month, VIEWS.week, VIEWS.day, VIEWS.agenda],
 	displayStrategies = {},
 	onNavigate,
 	onViewChange,
@@ -64,6 +65,7 @@ export function Calendar({
 	defaultTitleBuilder,
 	showDailyTotals,
 	stickyWeekdays,
+	toolbar,
 }: CalendarProps) {
 	const localLocalizer = useDefaultLocalizer(localizer)
 
@@ -100,6 +102,7 @@ export function Calendar({
 	const localDisplayStrategies = useMemo((): DisplayStrategyMap => ({
 		month: calendar_layout_style ?? "split",
 		week: calendar_layout_style ?? "split",
+		weekStrip: calendar_layout_style ?? "split",
 		day: calendar_layout_style ?? "split",
 		agenda: "overlap",
 		...displayStrategies,
@@ -123,7 +126,7 @@ export function Calendar({
 	/**
 	 * Dynamically load the currently chosen calendar view type
 	 */
-	const CalendarViewComponent = viewComponents[currentView]
+	const CalendarViewComponent = defaultViewComponents[currentView]
 
 	const handleViewChange = useCallback((view: VIEW_NAMES) => {
 		setCurrentView(view)
@@ -236,10 +239,14 @@ export function Calendar({
 		getEventTitle,
 	])
 
+	const resolvedToolbar = toolbar === false
+		? null
+		: (toolbar ?? <Toolbar views={ views } view={ currentView } />)
+
 	return (
 		<Box className={ clsx(classes.calendarOuterContainer) }>
 			<CalendarProvider value={ calendarProviderState }>
-				<Toolbar views={ views } view={ currentView } />
+				{ resolvedToolbar }
 
 				<div className={ clsx(classes.calendar) }>
 					<div className={ clsx(classes.calendarInnerContainer) }>
@@ -250,12 +257,9 @@ export function Calendar({
 						/>
 					</div>
 
-					{ /* Overlay - Rendered when popover is open */ }
 					{ popoverOpen && <Overlay opacity={ 0.33 } /> }
 				</div>
 
-
-				{ /* Calendar Popover */ }
 				{ popoverOpen && target && (
 					<CalendarPopover
 						className={ clsx(classes.eventPopover) }

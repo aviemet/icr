@@ -5,12 +5,8 @@ declare global {
   namespace Schema {
     interface ShiftTemplate {
       id?: string
-      active: boolean
       client_id: string
-      end_date?: Date
-      frequency: "weekly" | "biweekly" | "monthly"
       name?: string
-      start_date?: Date
     }
   }
 }

@@ -5,17 +5,15 @@ require "rails_helper"
 RSpec.describe Calendar::Recurring::ApplyOccurrenceEdit do
   let(:client) { create(:client) }
   let(:employee) { create(:employee) }
-  let(:shift_category) do
-    Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category| category.system = true }
+  let(:other_category) do
+    Category.type("Calendar::Event").find_or_create_by!(name: "Other") { |category| category.system = true }
   end
   let(:starts_at) { Time.zone.parse("2026-11-16 09:00") }
   let(:ends_at) { Time.zone.parse("2026-11-16 17:00") }
   let(:pattern_attributes) { { recurring_type: :weekly, offset: 1, day_of_week: 1, end_date: Date.parse("2026-12-31") } }
   let!(:event) do
-    record = Calendar::Event.new(starts_at: starts_at, ends_at: ends_at, category_id: shift_category.id)
+    record = Calendar::Event.new(name: "Meeting", starts_at: starts_at, ends_at: ends_at, category_id: other_category.id)
     record.event_participants.build(participant_id: client.id, participant_type: "Client")
-    create(:clients_attendant, client: client, attendant: employee, starts_at: starts_at - 1.day)
-    record.build_shift(employee_id: employee.id, mileage: 8.25)
     record.recurring_patterns.build(pattern_attributes)
     record.save!
     record
@@ -27,7 +25,7 @@ RSpec.describe Calendar::Recurring::ApplyOccurrenceEdit do
   end
 
   describe "just this occurrence" do
-    it "cancels the occurrence and detaches a copy with the same people and shift" do
+    it "cancels the occurrence and detaches a copy with the same people" do
       expect {
         apply(
           attrs: { starts_at: Time.zone.parse("2026-11-23 13:00"), ends_at: Time.zone.parse("2026-11-23 15:00") },
@@ -42,7 +40,6 @@ RSpec.describe Calendar::Recurring::ApplyOccurrenceEdit do
       expect(detached.ends_at).to eq(Time.zone.parse("2026-11-23 15:00"))
       expect(detached.recurring_patterns).to be_empty
       expect(detached.event_participants.pluck(:participant_id)).to eq([client.id])
-      expect(detached.shift).to have_attributes(employee_id: employee.id, mileage: 8.25)
     end
 
     it "keeps the occurrence's original end when only the start changes" do
@@ -79,7 +76,6 @@ RSpec.describe Calendar::Recurring::ApplyOccurrenceEdit do
 
       continuation = Calendar::Event.where.not(id: event.id).order(:created_at).last
       expect(continuation.recurring_patterns.sole).to have_attributes(day_of_week: 3, end_date: Date.parse("2026-12-31"))
-      expect(continuation.shift.employee_id).to eq(employee.id)
       expect(continuation.event_participants.pluck(:participant_id)).to eq([client.id])
     end
 

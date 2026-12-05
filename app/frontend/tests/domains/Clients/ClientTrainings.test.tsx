@@ -91,6 +91,7 @@ function buildClient(overrides: Partial<Schema.ClientsShow> = {}): Schema.Client
 		links: [],
 		prescriptions: [],
 		support_contacts: [],
+		shift_templates: [],
 		updated_at: new Date("2024-01-01"),
 		...overrides,
 	}

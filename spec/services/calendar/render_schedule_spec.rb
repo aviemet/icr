@@ -3,7 +3,7 @@
 require "rails_helper"
 
 RSpec.describe Calendar::RenderSchedule do
-  it "expands weekly masters into occurrence payloads for the requested view" do
+  it "expands weekly non-shift masters into occurrence payloads for the requested view" do
     event = create(
       :calendar_event,
       starts_at: Time.zone.local(2026, 10, 1, 9, 0, 0),
@@ -18,7 +18,6 @@ RSpec.describe Calendar::RenderSchedule do
       end_date: nil,
       max_occurrences: nil,
     )
-    create(:shift, calendar_event: event)
     event.reload
 
     payload = described_class.call(

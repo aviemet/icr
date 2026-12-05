@@ -13,6 +13,7 @@ export * from "./useDisplayStrategy"
 export const displayStrategyClasses = {
 	month: monthDisplayStrategies,
 	week: weekDisplayStrategies,
+	weekStrip: monthDisplayStrategies,
 	day: dayDisplayStrategies,
 	agenda: agendaDisplayStrategies,
 } as const

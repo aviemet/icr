@@ -19,6 +19,7 @@ import type ClientLinksPersisted from '../Client/Links/Persisted'
 import type PeopleShow from '../People/Show'
 import type PrescriptionsPersisted from '../Prescriptions/Persisted'
 import type RegionalCentersOptions from '../RegionalCenters/Options'
+import type ShiftTemplatesIndex from '../ShiftTemplates/Index'
 import type ClientSupportContactsPersisted from '../Client/SupportContacts/Persisted'
 
 declare global {
@@ -76,6 +77,7 @@ declare global {
       referred_by_other?: string
       regional_center?: RegionalCentersOptions
       regional_center_id?: string
+      shift_templates: ShiftTemplatesIndex[]
       slug: string
       support_contacts: ClientSupportContactsPersisted[]
       uci_number?: string

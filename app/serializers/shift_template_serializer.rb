@@ -3,11 +3,7 @@
 # Table name: shift_templates
 #
 #  id         :uuid             not null, primary key
-#  active     :boolean          default(TRUE), not null
-#  end_date   :date
-#  frequency  :integer
 #  name       :string
-#  start_date :date
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  client_id  :uuid             not null
@@ -25,10 +21,6 @@ class ShiftTemplateSerializer < ApplicationSerializer
 
   attributes(
     :name,
-    :start_date,
-    :end_date,
-    :frequency,
-    :active,
     :client_id,
   )
 end

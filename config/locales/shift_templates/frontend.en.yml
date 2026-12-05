@@ -5,6 +5,11 @@ en:
       index:
         title: Shift Templates
         new: New Shift Template
+        empty: No shift templates yet
+        entries: "%{count} entries"
+        edit: Edit
+        apply: Apply
+        delete: Delete
       new:
         title: New Shift Template
       edit:
@@ -13,6 +18,16 @@ en:
         title: Shift Template
       form:
         name: Name
-        client: Client
         create: Create Shift Template
-        update: Update Shift Template
+        update: Save Template
+      defaults:
+        name: "%{name} Weekly Template"
+      apply:
+        title: Apply Template
+        confirm: Apply To Selected Weeks
+        weeks_required: Select at least one week
+        success: Template applied to the selected weeks
+        failed: Could not apply the template
+      pattern:
+        week: Week
+        month: Month

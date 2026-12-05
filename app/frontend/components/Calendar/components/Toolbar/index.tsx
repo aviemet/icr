@@ -5,13 +5,13 @@ import dayjs from "dayjs"
 import React from "react"
 
 import { Box, Button, Group, Menu, Paper } from "@/components"
-import { FloatingIndicator } from "@/components/Button/FloatingIndicator"
 import { useCalendarContext } from "@/components/Calendar"
 import { NAVIGATION, VIEW_NAMES, viewComponents, VIEWS } from "@/components/Calendar/views"
 import { PreviousIcon, NextIcon, DownArrowIcon } from "@/components/Icons"
 import { useAnimateWidth } from "@/lib/hooks/useAnimateWidth"
 
 import * as classes from "./Toolbar.css"
+import { ViewSwitcher } from "./ViewSwitcher"
 
 export interface ToolbarProps {
 	ref?: React.Ref<HTMLDivElement>
@@ -24,7 +24,7 @@ export function Toolbar({
 	view,
 	ref,
 }: ToolbarProps) {
-	const { date, localizer, handleViewChange, handleDateChange, resourcesById } = useCalendarContext()
+	const { date, localizer, handleDateChange, resourcesById } = useCalendarContext()
 	const [opened, { close, toggle }] = useDisclosure(false)
 
 	const [wrapperRef, contentRef] = useAnimateWidth<HTMLDivElement, HTMLButtonElement>({
@@ -118,22 +118,10 @@ export function Toolbar({
 
 			{ /* Calendar view buttons */ }
 			<Box className={ clsx(classes.rightSection) }>
-				{ views.length !== 0 && <FloatingIndicator<VIEW_NAMES>
-					value={ view }
-					onValueChange={ handleViewChange }
-					options={
-						views.map(name => ({
-							key: name,
-							title: localizer.messages.views[name],
-						}))
-					}
-					buttonProps={ {
-						size: "xs",
-						py: "xxs",
-						mx: "xxs",
-					} }
-				/> }
+				<ViewSwitcher views={ views } view={ view } />
 			</Box>
 		</Group>
 	)
 }
+
+export { ViewSwitcher } from "./ViewSwitcher"

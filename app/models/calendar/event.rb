@@ -80,6 +80,7 @@ class Calendar::Event < ApplicationRecord
 
   validate :starts_at_before_ends_at
   validate :has_name_or_shift
+  validate :shifts_cannot_recur
   validate :pay_period_allows_mutation
   validate :requirement_gates_for_schedule
   validate :assignee_eligible_for_schedule
@@ -198,6 +199,15 @@ class Calendar::Event < ApplicationRecord
     return unless name.blank? && shift.blank?
 
     errors.add(:name, "Event must have a title when it's not an employee shift")
+  end
+
+  def shifts_cannot_recur
+    return if shift.blank?
+
+    active_patterns = recurring_patterns.reject(&:marked_for_destruction?)
+    return if active_patterns.empty?
+
+    errors.add(:base, :shifts_cannot_recur)
   end
 
   def pay_period_allows_mutation

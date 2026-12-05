@@ -5,12 +5,14 @@ import { AgendaView } from "./Agenda"
 import { DayView } from "./Day"
 import { MonthView } from "./Month"
 import { WeekView } from "./Week"
+import { WeekStripView } from "./WeekStrip"
 import { ViewStrategyName, DisplayStrategyClasses } from "../lib/displayStrategies"
 import { BaseDisplayProperties } from "../lib/displayStrategies/types"
 
 export const VIEWS = {
 	month: "month",
 	week: "week",
+	weekStrip: "weekStrip",
 	day: "day",
 	agenda: "agenda",
 } as const
@@ -86,6 +88,7 @@ export function createViewComponent<TEventResources extends EventResources, V ex
 export type ViewComponentsMap<TEventResources extends EventResources> = {
 	[VIEWS.month]: ViewComponent<TEventResources, "month">
 	[VIEWS.week]: ViewComponent<TEventResources, "week">
+	[VIEWS.weekStrip]: ViewComponent<TEventResources, "weekStrip">
 	[VIEWS.day]: ViewComponent<TEventResources, "day">
 	[VIEWS.agenda]: ViewComponent<TEventResources, "agenda">
 }
@@ -93,6 +96,7 @@ export type ViewComponentsMap<TEventResources extends EventResources> = {
 export const viewComponents = {
 	[VIEWS.month]: MonthView,
 	[VIEWS.week]: WeekView,
+	[VIEWS.weekStrip]: WeekStripView,
 	[VIEWS.day]: DayView,
 	[VIEWS.agenda]: AgendaView,
 } as const

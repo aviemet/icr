@@ -233,8 +233,11 @@ export function EventForm({
 		const usesRailsAttributes = Object.prototype.hasOwnProperty.call(calendarEvent, "shift_attributes")
 			|| Object.prototype.hasOwnProperty.call(calendarEvent, "event_participants_attributes")
 
+		const isShiftEvent = (calendarEvent.category_slug ?? eventType) === CALENDAR_EVENT_SHIFT
+			|| Boolean(calendarEvent.shift || calendarEvent.shift_attributes)
+
 		let editScope: CalendarEventEditScope = "all"
-		const wasRecurring = recurrence?.isRecurring === true
+		const wasRecurring = !isShiftEvent && recurrence?.isRecurring === true
 		if(isEdit && wasRecurring) {
 			const chosen = await promptForEditScope()
 			if(chosen === null) {
@@ -246,14 +249,16 @@ export function EventForm({
 		}
 
 		const startsAt = calendarEvent.starts_at ?? existingEvent?.start ?? selectedDate
-		const builtPatterns = buildRecurringPatternsAttributes(
-			repeatConfigRef.current,
-			startsAt,
-			wasRecurring && recurrence
-				? { shiftWeekdaysFrom: recurrence.occurrenceStartsAt }
-				: undefined,
-		)
-		const includePatterns = !isEdit || editScope !== "one"
+		const builtPatterns = isShiftEvent
+			? undefined
+			: buildRecurringPatternsAttributes(
+				repeatConfigRef.current,
+				startsAt,
+				wasRecurring && recurrence
+					? { shiftWeekdaysFrom: recurrence.occurrenceStartsAt }
+					: undefined,
+			)
+		const includePatterns = !isShiftEvent && (!isEdit || editScope !== "one")
 		const recurringPatterns = includePatterns
 			? (builtPatterns ?? (wasRecurring || repeatConfigRef.current.enabled ? [] : undefined))
 			: undefined
@@ -261,7 +266,7 @@ export function EventForm({
 		const editFields = isEdit
 			? {
 				edit_scope: editScope,
-				...(recurrence
+				...(wasRecurring && recurrence
 					? { occurrence_starts_at: recurrence.occurrenceStartsAt }
 					: {}),
 			}
@@ -406,11 +411,13 @@ export function EventForm({
 
 						<EventTotalHours />
 
-						<RepeatFields
-							value={ repeatConfig }
-							onChange={ handleRepeatChange }
-							minDate={ repeatMinDate }
-						/>
+						{ eventType === CALENDAR_EVENT_OTHER && (
+							<RepeatFields
+								value={ repeatConfig }
+								onChange={ handleRepeatChange }
+								minDate={ repeatMinDate }
+							/>
+						) }
 
 						<Grid.Col>
 							<Group style={ { width: "100%" } }>

@@ -59,6 +59,7 @@ export const dayJsLocalizer: CalendarLocalizerFactory<DayjsLib> = (dayjs, { firs
 				d = startOfWeek(dayjs(date).startOf(view))
 				break
 			case "week":
+			case "weekStrip":
 				d = startOfWeek(dayjs(date))
 				break
 			case "day":
@@ -86,6 +87,7 @@ export const dayJsLocalizer: CalendarLocalizerFactory<DayjsLib> = (dayjs, { firs
 				d = endOfWeek(dayjs(date).endOf(view))
 				break
 			case "week":
+			case "weekStrip":
 				d = endOfWeek(dayjs(date))
 				break
 			case "day":
@@ -153,7 +155,11 @@ export const dayJsLocalizer: CalendarLocalizerFactory<DayjsLib> = (dayjs, { firs
 	}
 
 	const dateWithinRange = (view: VIEW_NAMES, date: Date, compareDate: Date = new Date()) => {
-		const timeUnit = view === "agenda" ? "day" : view
+		const timeUnit = view === "agenda"
+			? "day"
+			: view === "weekStrip"
+				? "week"
+				: view
 		return isSame(date, compareDate, timeUnit)
 	}
 

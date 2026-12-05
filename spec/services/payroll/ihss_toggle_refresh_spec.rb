@@ -15,11 +15,8 @@ RSpec.describe Payroll::IhssToggleRefresh do
   let(:client) { create(:client, ihss_authorized_hours: 80) }
   let(:timesheet) { create(:timesheet, pay_period: pay_period, employee: employee) }
 
-  def shift_for(participant, starts_at:, hours:, shift_employee: employee, recurring: false)
+  def shift_for(participant, starts_at:, hours:, shift_employee: employee)
     event = create(:calendar_event, starts_at: starts_at, ends_at: starts_at + hours.hours)
-    if recurring
-      create(:calendar_recurring_pattern, calendar_event: event, recurring_type: :daily, offset: 1, end_date: nil)
-    end
     event.event_participants.create!(participant: participant)
     shift_timesheet = shift_employee == employee ? timesheet : create(:timesheet, pay_period: pay_period, employee: shift_employee)
     create(:shift, employee: shift_employee, timesheet: shift_timesheet, calendar_event: event, ihss: false)
@@ -36,17 +33,18 @@ RSpec.describe Payroll::IhssToggleRefresh do
     )
   end
 
-  it "returns the occurrence id and keeps sibling occurrence flags distinct" do
-    shift = shift_for(client, starts_at: Time.zone.local(2024, 3, 11, 9, 0, 0), hours: 8, recurring: true)
-    first, second = pay_period.shift_occurrences([shift.reload]).first(2)
+  it "returns the occurrence id and keeps sibling shift flags distinct" do
+    first_shift = shift_for(client, starts_at: Time.zone.local(2024, 3, 11, 9, 0, 0), hours: 8)
+    second_shift = shift_for(client, starts_at: Time.zone.local(2024, 3, 12, 9, 0, 0), hours: 8)
+    first = pay_period.shift_occurrences([first_shift.reload]).sole
+    pay_period.shift_occurrences([second_shift.reload]).sole
 
-    delta = toggle(shift, first.occurrence_starts_at, ihss: true)
+    delta = toggle(first_shift, first.occurrence_starts_at, ihss: true)
 
     expect(delta[:id]).to eq(first.id.to_s)
     expect(delta[:ihss]).to be(true)
-    by_id = pay_period.shift_occurrences([shift.reload]).index_by { |row| row.id.to_s }
-    expect(by_id.fetch(first.id.to_s).ihss).to be(true)
-    expect(by_id.fetch(second.id.to_s).ihss).to be(false)
+    expect(pay_period.shift_occurrences([first_shift.reload]).sole.ihss).to be(true)
+    expect(pay_period.shift_occurrences([second_shift.reload]).sole.ihss).to be(false)
   end
 
   it "matches the page's per-employee hours, which include the employee's shifts for other clients" do

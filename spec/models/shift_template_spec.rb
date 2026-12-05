@@ -3,11 +3,7 @@
 # Table name: shift_templates
 #
 #  id         :uuid             not null, primary key
-#  active     :boolean          default(TRUE), not null
-#  end_date   :date
-#  frequency  :integer
 #  name       :string
-#  start_date :date
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  client_id  :uuid             not null
@@ -31,29 +27,8 @@ RSpec.describe ShiftTemplate, type: :model do
       expect(template).to be_valid
     end
 
-    it "is invalid with missing attributes" do
-      %i(name).each do |attr|
-        expect(build(:shift_template, client: client, attr => nil)).not_to be_valid
-      end
-    end
-
-    it "requires start_date when recurring" do
-      template = build(:shift_template, client: client, frequency: :weekly, start_date: nil)
-      expect(template).not_to be_valid
-    end
-
-    it "requires end_date when recurring" do
-      template = build(:shift_template, client: client, frequency: :weekly, end_date: nil)
-      expect(template).not_to be_valid
-    end
-
-    it "ensures end_date is after start_date" do
-      template = build(:shift_template,
-        client: client,
-        frequency: :weekly,
-        start_date: Date.current,
-        end_date: Date.current - 1.day,)
-      expect(template).not_to be_valid
+    it "is invalid without a name" do
+      expect(build(:shift_template, client: client, name: nil)).not_to be_valid
     end
   end
 
@@ -67,7 +42,6 @@ RSpec.describe ShiftTemplate, type: :model do
       expect(copy).to be_persisted
       expect(copy.name).to eq("Original Template (Copy)")
       expect(copy.shift_template_entries.count).to eq(1)
-      expect(copy.active).to be false
     end
   end
 

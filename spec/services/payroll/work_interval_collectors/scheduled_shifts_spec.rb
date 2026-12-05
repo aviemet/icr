@@ -31,106 +31,43 @@ RSpec.describe Payroll::WorkIntervalCollectors::ScheduledShifts do
     expect(intervals.first.duration_hours).to eq(8.0)
   end
 
-  it "expands recurring masters into work intervals for later pay periods" do
+  it "collects discrete shifts that fall in later pay periods" do
     pay_period = pay_period_for(Date.new(2026, 11, 16), Date.new(2026, 11, 30))
     employee = create(:employee)
-    master = create(
-      :calendar_event,
-      starts_at: Time.zone.local(2026, 10, 1, 9, 0, 0),
-      ends_at: Time.zone.local(2026, 10, 1, 17, 0, 0),
-    )
-    create(
-      :calendar_recurring_pattern,
-      calendar_event: master,
-      recurring_type: :weekly,
-      offset: 1,
-      day_of_week: 1,
-      end_date: nil,
-      max_occurrences: nil,
-    )
-    shift = create(:shift, employee:, calendar_event: master)
-    master.reload
+    starts = [
+      Time.zone.local(2026, 11, 16, 9, 0, 0),
+      Time.zone.local(2026, 11, 23, 9, 0, 0),
+      Time.zone.local(2026, 11, 30, 9, 0, 0),
+    ]
+    shifts = starts.map do |starts_at|
+      event = create(:calendar_event, starts_at: starts_at, ends_at: starts_at + 8.hours)
+      create(:shift, employee:, calendar_event: event)
+    end
 
     intervals = described_class.new.intervals_for(pay_period:, employee_ids: [employee.id])
 
     expect(intervals.length).to eq(3)
-    expect(intervals.map(&:starts_at)).to eq([
-      Time.zone.local(2026, 11, 16, 9, 0, 0),
-      Time.zone.local(2026, 11, 23, 9, 0, 0),
-      Time.zone.local(2026, 11, 30, 9, 0, 0),
-    ])
+    expect(intervals.map(&:starts_at)).to eq(starts)
     expect(intervals.map(&:employee_id).uniq).to eq([employee.id])
-    expect(intervals.map(&:id)).to all(start_with("#{shift.id}:"))
-  end
-
-  it "omits cancelled recurring occurrences from collected intervals" do
-    pay_period = pay_period_for(Date.new(2026, 11, 16), Date.new(2026, 11, 30))
-    employee = create(:employee)
-    master = create(
-      :calendar_event,
-      starts_at: Time.zone.local(2026, 11, 16, 9, 0, 0),
-      ends_at: Time.zone.local(2026, 11, 16, 17, 0, 0),
-    )
-    create(
-      :calendar_recurring_pattern,
-      calendar_event: master,
-      recurring_type: :weekly,
-      offset: 1,
-      day_of_week: 1,
-      end_date: nil,
-      max_occurrences: nil,
-    )
-    create(
-      :calendar_event_exception,
-      calendar_event: master,
-      cancelled: Time.zone.local(2026, 11, 23, 9, 0, 0),
-      rescheduled: nil,
-    )
-    create(:shift, employee:, calendar_event: master)
-    master.reload
-
-    intervals = described_class.new.intervals_for(pay_period:, employee_ids: [employee.id])
-
-    expect(intervals.map(&:starts_at)).to eq([
-      Time.zone.local(2026, 11, 16, 9, 0, 0),
-      Time.zone.local(2026, 11, 30, 9, 0, 0),
-    ])
+    expect(intervals.map(&:id)).to match_array(shifts.map(&:id))
   end
 
   it "does not invent intervals for employees outside the requested set" do
     pay_period = pay_period_for(Date.new(2026, 11, 16), Date.new(2026, 11, 30))
     included = create(:employee)
     excluded = create(:employee)
-    master = create(
+    included_event = create(
       :calendar_event,
-      starts_at: Time.zone.local(2026, 10, 1, 9, 0, 0),
-      ends_at: Time.zone.local(2026, 10, 1, 17, 0, 0),
+      starts_at: Time.zone.local(2026, 11, 16, 9, 0, 0),
+      ends_at: Time.zone.local(2026, 11, 16, 17, 0, 0),
     )
-    create(
-      :calendar_recurring_pattern,
-      calendar_event: master,
-      recurring_type: :weekly,
-      offset: 1,
-      day_of_week: 1,
-      end_date: nil,
-      max_occurrences: nil,
-    )
-    create(:shift, employee: included, calendar_event: master)
-    other = create(
+    create(:shift, employee: included, calendar_event: included_event)
+    excluded_event = create(
       :calendar_event,
-      starts_at: Time.zone.local(2026, 10, 1, 10, 0, 0),
-      ends_at: Time.zone.local(2026, 10, 1, 18, 0, 0),
+      starts_at: Time.zone.local(2026, 11, 16, 10, 0, 0),
+      ends_at: Time.zone.local(2026, 11, 16, 18, 0, 0),
     )
-    create(
-      :calendar_recurring_pattern,
-      calendar_event: other,
-      recurring_type: :weekly,
-      offset: 1,
-      day_of_week: 1,
-      end_date: nil,
-      max_occurrences: nil,
-    )
-    create(:shift, employee: excluded, calendar_event: other)
+    create(:shift, employee: excluded, calendar_event: excluded_event)
 
     intervals = described_class.new.intervals_for(pay_period:, employee_ids: [included.id])
 

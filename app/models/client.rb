@@ -166,6 +166,7 @@ class Client < ApplicationRecord
   has_many :trainings,
     class_name: "Employee::Training",
     through: :clients_trainings
+  has_many :shift_templates, dependent: :destroy
 
   accepts_nested_attributes_for :life_detail
   accepts_nested_attributes_for :support_contacts, allow_destroy: true
@@ -203,6 +204,7 @@ class Client < ApplicationRecord
       clients_trainings: :training,
       compliance_form_submissions: [:form_template, :conducted_by, :corrective_actions],
       documents: [:category, { document_versions: { file_attachment: :blob } }],
+      shift_templates: { shift_template_entries: [:employee, :service_type] },
     )
   }
 

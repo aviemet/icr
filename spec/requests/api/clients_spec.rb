@@ -20,9 +20,8 @@ RSpec.describe "Api::Clients", type: :request do
   end
 
   describe "GET /api/clients/:slug/schedule" do
-    it "returns expanded recurring occurrences for the requested range" do
+    it "returns expanded recurring non-shift occurrences for the requested range" do
       client = create(:client)
-      employee = create(:employee)
       master = create(
         :calendar_event,
         starts_at: Time.zone.local(2026, 10, 1, 9, 0, 0),
@@ -37,7 +36,6 @@ RSpec.describe "Api::Clients", type: :request do
         end_date: nil,
         max_occurrences: nil,
       )
-      create(:shift, employee:, calendar_event: master)
       create(:event_participant, calendar_event: master, participant: client)
 
       get api_client_schedule_url(client), params: { view: "month", date: "2026-11-22" }

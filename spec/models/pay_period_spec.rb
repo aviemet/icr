@@ -221,27 +221,18 @@ RSpec.describe PayPeriod, type: :model do
       expect(result).not_to include(before, after)
     end
 
-    it "includes recurring masters that expand into the period" do
+    it "includes discrete shifts whose events fall in the period" do
       pay_period = create(
         :pay_period,
         starts_at: Time.zone.local(2026, 11, 16).beginning_of_day,
         ends_at: Time.zone.local(2026, 11, 30).end_of_day,
       )
-      master = create(
+      event = create(
         :calendar_event,
-        starts_at: Time.zone.local(2026, 10, 1, 9, 0, 0),
-        ends_at: Time.zone.local(2026, 10, 1, 17, 0, 0),
+        starts_at: Time.zone.local(2026, 11, 18, 9, 0, 0),
+        ends_at: Time.zone.local(2026, 11, 18, 17, 0, 0),
       )
-      create(
-        :calendar_recurring_pattern,
-        calendar_event: master,
-        recurring_type: :weekly,
-        offset: 1,
-        day_of_week: 1,
-        end_date: nil,
-        max_occurrences: nil,
-      )
-      shift = create(:shift, calendar_event: master)
+      shift = create(:shift, calendar_event: event)
 
       expect(described_class.shifts_overlapping_period(pay_period)).to include(shift)
     end
@@ -361,7 +352,7 @@ RSpec.describe PayPeriod, type: :model do
       expect(pay_period.timesheets.count).to eq(0)
     end
 
-    it "creates employee timesheets for recurring masters that expand into the period without moving the master" do
+    it "attaches discrete in-period shifts to employee timesheets for the period" do
       travel_to Time.zone.local(2026, 11, 22, 12, 0, 0) do
         pay_period = create(
           :pay_period,
@@ -369,28 +360,17 @@ RSpec.describe PayPeriod, type: :model do
           ends_at: Time.zone.local(2026, 11, 30).end_of_day,
         )
         employee = create(:employee)
-        master = create(
+        event = create(
           :calendar_event,
-          starts_at: Time.zone.local(2026, 10, 1, 9, 0, 0),
-          ends_at: Time.zone.local(2026, 10, 1, 17, 0, 0),
+          starts_at: Time.zone.local(2026, 11, 18, 9, 0, 0),
+          ends_at: Time.zone.local(2026, 11, 18, 17, 0, 0),
         )
-        create(
-          :calendar_recurring_pattern,
-          calendar_event: master,
-          recurring_type: :weekly,
-          offset: 1,
-          day_of_week: 1,
-          end_date: nil,
-          max_occurrences: nil,
-        )
-        shift = create(:shift, employee:, calendar_event: master)
-        original_timesheet_id = shift.reload.timesheet_id
+        shift = create(:shift, employee:, calendar_event: event)
 
         pay_period.sync_shifts!
 
         expect(pay_period.timesheets.find_by(employee:)).to be_present
-        expect(shift.reload.timesheet_id).to eq(original_timesheet_id)
-        expect(shift.timesheet.pay_period_id).not_to eq(pay_period.id)
+        expect(shift.reload.timesheet.pay_period_id).to eq(pay_period.id)
       end
     end
   end
@@ -501,44 +481,31 @@ RSpec.describe PayPeriod, type: :model do
   end
 
   describe "#shift_occurrences" do
-    it "expands recurring masters into period occurrences with lockstep interval ids" do
+    it "returns discrete shift occurrences with lockstep interval ids" do
       pay_period = described_class.for_period_dates(Date.new(2024, 3, 16), Date.new(2024, 3, 31))
       employee = create(:employee, :employed)
       timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
-      event = create(
+      first_event = create(
         :calendar_event,
-        starts_at: Time.zone.local(2024, 3, 4, 9, 0, 0),
-        ends_at: Time.zone.local(2024, 3, 4, 17, 0, 0),
+        starts_at: Time.zone.local(2024, 3, 18, 9, 0, 0),
+        ends_at: Time.zone.local(2024, 3, 18, 17, 0, 0),
       )
-      event.recurring_patterns.create!(
-        recurring_type: :weekly,
-        offset: 1,
-        day_of_week: 1,
-        end_date: Date.new(2024, 3, 31),
+      second_event = create(
+        :calendar_event,
+        starts_at: Time.zone.local(2024, 3, 25, 9, 0, 0),
+        ends_at: Time.zone.local(2024, 3, 25, 17, 0, 0),
       )
-      shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: event)
+      first_shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: first_event)
+      second_shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: second_event)
 
-      rows = pay_period.shift_occurrences([shift])
+      rows = pay_period.shift_occurrences([first_shift, second_shift])
 
       expect(rows.map { |row| row.starts_at.to_date }).to eq([
         Date.new(2024, 3, 18),
         Date.new(2024, 3, 25),
       ])
-      expect(rows.map(&:shift_id).uniq).to eq([shift.id])
-      expect(rows.map { |row| row.id.to_s }).to eq(
-        rows.map { |row|
-          Payroll::ShiftOccurrence.interval_id(
-            shift.id,
-            Calendar::Recurring::ExpandOccurrences::Occurrence.new(
-              event: event,
-              original_starts_at: row.occurrence_starts_at,
-              starts_at: row.starts_at,
-              ends_at: row.ends_at,
-              recurring: true,
-            ),
-          )
-        },
-      )
+      expect(rows.map(&:shift_id)).to eq([first_shift.id, second_shift.id])
+      expect(rows.map { |row| row.id.to_s }).to eq([first_shift.id.to_s, second_shift.id.to_s])
     end
 
     it "keeps non-recurring shifts as a single in-range row" do

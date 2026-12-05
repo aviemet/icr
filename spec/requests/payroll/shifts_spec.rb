@@ -84,21 +84,17 @@ RSpec.describe "/payroll/shifts", type: :request do
         create(:clients_manager, manager: facilitator, client: client, starts_at: 1.week.ago)
         pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
         timesheet = create(:timesheet, pay_period: pay_period, employee: employee, approved_at: nil)
-        master_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
-        event = create(:calendar_event, starts_at: master_starts, ends_at: master_starts + 8.hours)
-        create(
-          :calendar_recurring_pattern,
-          calendar_event: event,
-          recurring_type: :daily,
-          offset: 1,
-          end_date: nil,
-        )
-        event.event_participants.create!(participant: client)
-        shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: event)
-        occurrences = pay_period.shift_occurrences([shift.reload])
-        expect(occurrences.size).to be >= 2
-        first = occurrences.first
-        second = occurrences.second
+        first_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
+        second_starts = first_starts + 1.day
+        first_event = create(:calendar_event, starts_at: first_starts, ends_at: first_starts + 8.hours)
+        second_event = create(:calendar_event, starts_at: second_starts, ends_at: second_starts + 8.hours)
+        first_event.event_participants.create!(participant: client)
+        second_event.event_participants.create!(participant: client)
+        shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: first_event)
+        second_shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: second_event)
+        occurrences = pay_period.shift_occurrences([shift.reload, second_shift.reload])
+        first = occurrences.find { |row| row.shift_id == shift.id }
+        second = occurrences.find { |row| row.shift_id == second_shift.id }
 
         sign_in user
         post approve_shift_url(shift), params: {
@@ -110,7 +106,7 @@ RSpec.describe "/payroll/shifts", type: :request do
         expect(flash[:warning]).to be_blank
         expect(flash[:alert]).to be_blank
         expect(ShiftOccurrenceApproval.where(shift_id: shift.id).count).to eq(1)
-        refreshed = pay_period.shift_occurrences([shift.reload])
+        refreshed = pay_period.shift_occurrences([shift.reload, second_shift.reload])
         expect(refreshed.find { |row| row.occurrence_starts_at.to_i == first.occurrence_starts_at.to_i })
           .to be_facilitator_approved
         expect(refreshed.find { |row| row.occurrence_starts_at.to_i == second.occurrence_starts_at.to_i })
@@ -276,28 +272,20 @@ RSpec.describe "/payroll/shifts", type: :request do
       travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
         employee = create(:employee, :employed)
         client = create(:client, ihss_authorized_hours: 80)
-        master_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
-        event = create(
-          :calendar_event,
-          starts_at: master_starts,
-          ends_at: master_starts + 8.hours,
-        )
-        event.event_participants.create!(participant: client)
-        create(
-          :calendar_recurring_pattern,
-          calendar_event: event,
-          recurring_type: :daily,
-          offset: 1,
-          end_date: nil,
-        )
+        first_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
+        second_starts = first_starts + 1.day
+        first_event = create(:calendar_event, starts_at: first_starts, ends_at: first_starts + 8.hours)
+        second_event = create(:calendar_event, starts_at: second_starts, ends_at: second_starts + 8.hours)
+        first_event.event_participants.create!(participant: client)
+        second_event.event_participants.create!(participant: client)
         pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
         timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
-        shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: event, ihss: false)
+        shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: first_event, ihss: false)
+        second_shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: second_event, ihss: false)
 
-        occurrences = pay_period.shift_occurrences([shift.reload])
-        expect(occurrences.size).to be >= 2
-        first = occurrences.first
-        second = occurrences.second
+        occurrences = pay_period.shift_occurrences([shift.reload, second_shift.reload])
+        first = occurrences.find { |row| row.shift_id == shift.id }
+        second = occurrences.find { |row| row.shift_id == second_shift.id }
 
         patch ihss_shift_url(shift), params: {
           ihss: true,
@@ -310,7 +298,7 @@ RSpec.describe "/payroll/shifts", type: :request do
         expect(body["id"]).to eq(first.id.to_s)
         expect(body["ihss"]).to be(true)
         expect(shift.reload.ihss).to be(false)
-        by_id = pay_period.shift_occurrences([shift.reload]).index_by { |row| row.id.to_s }
+        by_id = pay_period.shift_occurrences([shift.reload, second_shift.reload]).index_by { |row| row.id.to_s }
         expect(by_id.fetch(first.id.to_s).ihss).to be(true)
         expect(by_id.fetch(second.id.to_s).ihss).to be(false)
       end
@@ -477,27 +465,19 @@ RSpec.describe "/payroll/shifts", type: :request do
           row.billable = true
           row.payable = true
         end
-        master_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
-        event = create(
-          :calendar_event,
-          starts_at: master_starts,
-          ends_at: master_starts + 8.hours,
-        )
-        create(
-          :calendar_recurring_pattern,
-          calendar_event: event,
-          recurring_type: :daily,
-          offset: 1,
-          end_date: nil,
-        )
+        first_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
+        second_starts = first_starts + 1.day
+        first_event = create(:calendar_event, starts_at: first_starts, ends_at: first_starts + 8.hours)
+        second_event = create(:calendar_event, starts_at: second_starts, ends_at: second_starts + 8.hours)
         pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
         timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
-        shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: event)
+        shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: first_event)
+        second_shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: second_event)
         master_service_type_id = shift.service_type_id
 
-        occurrences = pay_period.shift_occurrences([shift.reload])
-        first = occurrences.first
-        second = occurrences.second
+        occurrences = pay_period.shift_occurrences([shift.reload, second_shift.reload])
+        first = occurrences.find { |row| row.shift_id == shift.id }
+        second = occurrences.find { |row| row.shift_id == second_shift.id }
 
         patch service_type_shift_url(shift), params: {
           service_type_id: overnight.id,
@@ -507,7 +487,7 @@ RSpec.describe "/payroll/shifts", type: :request do
 
         expect(response).to have_http_status(:redirect)
         expect(shift.reload.service_type_id).to eq(master_service_type_id)
-        refreshed = pay_period.shift_occurrences([shift.reload])
+        refreshed = pay_period.shift_occurrences([shift.reload, second_shift.reload])
         expect(refreshed.find { |row| row.occurrence_starts_at.to_i == first.occurrence_starts_at.to_i }.service_type_id)
           .to eq(overnight.id)
         expect(refreshed.find { |row| row.occurrence_starts_at.to_i == second.occurrence_starts_at.to_i }.service_type_id)
@@ -606,20 +586,19 @@ RSpec.describe "/payroll/shifts", type: :request do
       travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
         employee = create(:employee, :employed)
         client = create(:client)
-        master_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
-        event = create(:calendar_event, starts_at: master_starts, ends_at: master_starts + 8.hours)
-        event.event_participants.create!(participant: client)
-        create(
-          :calendar_recurring_pattern,
-          calendar_event: event,
-          recurring_type: :daily,
-          offset: 1,
-          end_date: nil,
-        )
+        first_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
+        second_starts = first_starts + 1.day
+        first_event = create(:calendar_event, starts_at: first_starts, ends_at: first_starts + 8.hours)
+        second_event = create(:calendar_event, starts_at: second_starts, ends_at: second_starts + 8.hours)
+        first_event.event_participants.create!(participant: client)
+        second_event.event_participants.create!(participant: client)
         pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
         timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
-        shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: event, mileage: nil)
-        first, second = pay_period.shift_occurrences([shift.reload]).first(2)
+        shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: first_event, mileage: nil)
+        second_shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: second_event, mileage: nil)
+        occurrences = pay_period.shift_occurrences([shift.reload, second_shift.reload])
+        first = occurrences.find { |row| row.shift_id == shift.id }
+        second = occurrences.find { |row| row.shift_id == second_shift.id }
 
         patch mileage_shift_url(shift), params: {
           mileage: 12.5,
@@ -631,7 +610,7 @@ RSpec.describe "/payroll/shifts", type: :request do
         expect(response.parsed_body["mileage"].to_f).to eq(12.5)
         expect(shift.reload.mileage).to be_nil
 
-        refreshed = pay_period.shift_occurrences([shift.reload])
+        refreshed = pay_period.shift_occurrences([shift.reload, second_shift.reload])
         marked = refreshed.find { |row| row.occurrence_starts_at.to_i == first.occurrence_starts_at.to_i }
         sibling = refreshed.find { |row| row.occurrence_starts_at.to_i == second.occurrence_starts_at.to_i }
         expect(marked.mileage.to_f).to eq(12.5)

@@ -48,8 +48,15 @@ class Calendar::RecurringPattern < ApplicationRecord
   validate :monthly_has_anchor
   validate :yearly_has_anchor
   validate :end_date_not_before_start, if: -> { end_date.present? }
+  validate :event_must_not_be_a_shift
 
   private
+
+  def event_must_not_be_a_shift
+    return if calendar_event&.shift.blank?
+
+    errors.add(:base, :shifts_cannot_recur)
+  end
 
   def weekly_has_day
     return unless weekly?

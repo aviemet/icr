@@ -3,11 +3,7 @@
 # Table name: shift_templates
 #
 #  id         :uuid             not null, primary key
-#  active     :boolean          default(TRUE), not null
-#  end_date   :date
-#  frequency  :integer
 #  name       :string
-#  start_date :date
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  client_id  :uuid             not null
@@ -27,18 +23,17 @@ class ShiftTemplate < ApplicationRecord
 
   has_many :shift_template_entries, dependent: :destroy
 
-  enum :frequency, { weekly: 0, biweekly: 1, monthly: 2 }
-
   validates :name, presence: true
-  validates :start_date, presence: true, if: :recurring?
-  validates :end_date, presence: true, if: :recurring?
-  validates :frequency, presence: true, if: :recurring?
-  validate :end_date_after_start_date, if: :recurring?
+
+  accepts_nested_attributes_for :shift_template_entries, allow_destroy: true
+
+  scope :includes_associated, -> {
+    includes(:shift_template_entries, shift_template_entries: [:employee, :service_type])
+  }
 
   def duplicate
     new_template = self.dup
     new_template.name = "#{name} (Copy)"
-    new_template.active = false # Don't automatically activate recurring duplicates
 
     return false unless new_template.save
 
@@ -66,10 +61,6 @@ class ShiftTemplate < ApplicationRecord
     conflicts
   end
 
-  def recurring?
-    frequency.present?
-  end
-
   private
 
   def entries_overlap?(entry1, entry2)
@@ -78,18 +69,9 @@ class ShiftTemplate < ApplicationRecord
     start2 = entry2.starts_at.seconds_since_midnight
     end2 = entry2.ends_at.seconds_since_midnight
 
-    # Handle overnight shifts where end time is on the next day
     end1 += 1.day.to_i if end1 < start1
     end2 += 1.day.to_i if end2 < start2
 
     (start1 < end2) && (end1 > start2)
-  end
-
-  def end_date_after_start_date
-    return unless start_date && end_date
-
-    if end_date <= start_date
-      errors.add(:end_date, "must be after start date")
-    end
   end
 end

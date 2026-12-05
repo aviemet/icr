@@ -311,7 +311,7 @@ describe("EventForm create participants", () => {
 			expect(screen.getByRole("combobox", { name: "Employee" })).toBeInTheDocument()
 		})
 
-		expect(screen.getByRole("switch", { name: /^Repeats$/i })).toBeInTheDocument()
+		expect(screen.queryByRole("switch", { name: /^Repeats$/i })).not.toBeInTheDocument()
 
 		await user.click(screen.getByRole("button", { name: "Save Shift" }))
 
@@ -334,81 +334,26 @@ describe("EventForm create participants", () => {
 		expect(calendarEvent.shift_attributes).toBeDefined()
 		expect(calendarEvent.recurring_patterns_attributes).toBeUndefined()
 	})
+})
 
-	it("includes recurring_patterns_attributes when repeat is enabled", async () => {
+describe("EventForm shift recurrence", () => {
+	it("does not prompt for edit scope when saving a shift that still carries recurrence resources", async () => {
 		const user = userEvent.setup()
 		type PostedCalendarEvent = {
-			recurring_patterns_attributes?: Array<{
-				recurring_type: string
-				offset: number
-				day_of_week: number
-				end_date?: string
-				max_occurrences?: number
-			}>
+			edit_scope?: string
+			occurrence_starts_at?: string
+			recurring_patterns_attributes?: unknown
 		}
 		type PostedBody = { calendar_event: PostedCalendarEvent }
 		const captured: { body: PostedBody | null } = { body: null }
 
 		server.use(
-			http.post(Routes.apiCalendarEvents(), async ({ request }) => {
+			http.patch(Routes.apiCalendarEvent("master-1"), async ({ request }) => {
 				captured.body = await request.json() as PostedBody
-				return HttpResponse.json({ id: "event-new" }, { status: 201 })
+				return HttpResponse.json({ id: "master-1" }, { status: 201 })
 			}),
 		)
 
-		const queryClient = new QueryClient({
-			defaultOptions: {
-				queries: { retry: false },
-				mutations: { retry: false },
-			},
-		})
-
-		render(
-			<QueryClientProvider client={ queryClient }>
-				<MantineProvider theme={ theme } defaultColorScheme="dark">
-					<DatesProvider settings={ { consistentWeeks: true } }>
-						<EventForm client={ client } selectedDate={ start } />
-					</DatesProvider>
-				</MantineProvider>
-			</QueryClientProvider>,
-		)
-
-		await waitFor(() => {
-			expect(screen.getByRole("switch", { name: /^Repeats$/i })).toBeInTheDocument()
-		})
-
-		await user.click(screen.getByRole("switch", { name: /^Repeats$/i }))
-
-		await waitFor(() => {
-			expect(screen.getByRole("combobox", { name: "Frequency" })).toBeInTheDocument()
-			expect(screen.getByRole("combobox", { name: "Ends" })).toBeInTheDocument()
-		})
-
-		await user.click(screen.getByRole("button", { name: "Save Shift" }))
-
-		await waitFor(() => {
-			if(captured.body === null) {
-				throw new Error("Expected create request body")
-			}
-		})
-
-		const postedBody = captured.body
-		if(postedBody === null) {
-			throw new Error("Expected create request body")
-		}
-
-		expect(postedBody.calendar_event.recurring_patterns_attributes).toEqual([
-			{
-				recurring_type: "weekly",
-				offset: 1,
-				day_of_week: start.getDay(),
-			},
-		])
-	})
-})
-
-describe("EventForm edit recurrence", () => {
-	it("shows hydrated repeat controls when editing a recurring occurrence", async () => {
 		const queryClient = new QueryClient({
 			defaultOptions: {
 				queries: { retry: false },
@@ -439,7 +384,6 @@ describe("EventForm edit recurrence", () => {
 												recurring_type: "weekly",
 												offset: 1,
 												day_of_week: start.getDay(),
-												end_date: "2026-12-31",
 											},
 										],
 									},
@@ -451,155 +395,9 @@ describe("EventForm edit recurrence", () => {
 			</QueryClientProvider>,
 		)
 
-		await waitFor(() => {
-			expect(screen.getByRole("switch", { name: /^Repeats$/i })).toBeChecked()
-			expect(screen.getByRole("combobox", { name: "Frequency" })).toBeInTheDocument()
-			expect(screen.getByRole("combobox", { name: "Ends" })).toBeInTheDocument()
-		})
-	})
-
-	it("prompts for edit scope after save on a recurring occurrence", async () => {
-		const user = userEvent.setup()
-		type PostedCalendarEvent = {
-			edit_scope?: string
-			occurrence_starts_at?: string
-		}
-		type PostedBody = { calendar_event: PostedCalendarEvent }
-		const captured: { body: PostedBody | null } = { body: null }
-		const occurrenceStartsAt = "2026-11-23T09:00:00.000Z"
-
-		server.use(
-			http.patch(Routes.apiCalendarEvent("master-1"), async ({ request }) => {
-				captured.body = await request.json() as PostedBody
-				return HttpResponse.json({ id: "master-1" }, { status: 201 })
-			}),
-		)
-
-		const queryClient = new QueryClient({
-			defaultOptions: {
-				queries: { retry: false },
-				mutations: { retry: false },
-			},
-		})
-
-		render(
-			<QueryClientProvider client={ queryClient }>
-				<MantineProvider theme={ theme } defaultColorScheme="dark">
-					<DatesProvider settings={ { consistentWeeks: true } }>
-						<EventForm
-							client={ client }
-							event={ {
-								id: "master-1__occ",
-								title: "Shift",
-								start,
-								end,
-								resources: {
-									employee: { id: employeeId, name: employeeName },
-									client,
-									recurrence: {
-										masterId: "master-1",
-										occurrenceStartsAt,
-										isRecurring: true,
-										patterns: [
-											{
-												recurring_type: "weekly",
-												offset: 1,
-												day_of_week: start.getDay(),
-											},
-										],
-									},
-								},
-							} }
-						/>
-					</DatesProvider>
-				</MantineProvider>
-			</QueryClientProvider>,
-		)
-
-		await waitFor(() => {
-			expect(screen.getByRole("button", { name: "Save Shift" })).toBeInTheDocument()
-		})
-
-		await user.click(screen.getByRole("button", { name: "Save Shift" }))
-
-		await waitFor(() => {
-			expect(screen.getByRole("button", { name: "All events" })).toBeInTheDocument()
-			expect(screen.getByRole("button", { name: "This and all future events" })).toBeInTheDocument()
-			expect(screen.getByRole("button", { name: "Just this event" })).toBeInTheDocument()
-		})
-
-		await user.click(screen.getByRole("button", { name: "Just this event" }))
-
-		await waitFor(() => {
-			if(captured.body === null) {
-				throw new Error("Expected update request body")
-			}
-		})
-
-		expect(captured.body?.calendar_event.edit_scope).toBe("one")
-		expect(captured.body?.calendar_event.occurrence_starts_at).toBe(occurrenceStartsAt)
-	})
-
-	it("sends occurrence_starts_at when saving all events on a recurring occurrence", async () => {
-		const user = userEvent.setup()
-		type PostedCalendarEvent = {
-			edit_scope?: string
-			occurrence_starts_at?: string
-		}
-		type PostedBody = { calendar_event: PostedCalendarEvent }
-		const captured: { body: PostedBody | null } = { body: null }
-		const occurrenceStartsAt = "2026-11-23T09:00:00.000Z"
-
-		server.use(
-			http.patch(Routes.apiCalendarEvent("master-1"), async ({ request }) => {
-				captured.body = await request.json() as PostedBody
-				return HttpResponse.json({ id: "master-1" }, { status: 201 })
-			}),
-		)
-
-		const queryClient = new QueryClient({
-			defaultOptions: {
-				queries: { retry: false },
-				mutations: { retry: false },
-			},
-		})
-
-		render(
-			<QueryClientProvider client={ queryClient }>
-				<MantineProvider theme={ theme } defaultColorScheme="dark">
-					<DatesProvider settings={ { consistentWeeks: true } }>
-						<EventForm
-							client={ client }
-							event={ {
-								id: "master-1__occ",
-								title: "Shift",
-								start,
-								end,
-								resources: {
-									employee: { id: employeeId, name: employeeName },
-									client,
-									recurrence: {
-										masterId: "master-1",
-										occurrenceStartsAt,
-										isRecurring: true,
-										patterns: [
-											{
-												recurring_type: "weekly",
-												offset: 1,
-												day_of_week: start.getDay(),
-											},
-										],
-									},
-								},
-							} }
-						/>
-					</DatesProvider>
-				</MantineProvider>
-			</QueryClientProvider>,
-		)
+		expect(screen.queryByRole("switch", { name: /^Repeats$/i })).not.toBeInTheDocument()
 
 		await user.click(await screen.findByRole("button", { name: "Save Shift" }))
-		await user.click(await screen.findByRole("button", { name: "All events" }))
 
 		await waitFor(() => {
 			if(captured.body === null) {
@@ -607,7 +405,9 @@ describe("EventForm edit recurrence", () => {
 			}
 		})
 
+		expect(screen.queryByRole("button", { name: "Just this event" })).not.toBeInTheDocument()
 		expect(captured.body?.calendar_event.edit_scope).toBe("all")
-		expect(captured.body?.calendar_event.occurrence_starts_at).toBe(occurrenceStartsAt)
+		expect(captured.body?.calendar_event.occurrence_starts_at).toBeUndefined()
+		expect(captured.body?.calendar_event.recurring_patterns_attributes).toBeUndefined()
 	})
 })

@@ -409,9 +409,7 @@ RSpec.describe "Api::CalendarEvents", type: :request do
 
     it "stores recurring patterns without materializing child events" do
       client = create(:client)
-      employee = create(:employee)
-      create(:clients_attendant, client: client, attendant: employee, starts_at: 1.year.ago)
-      shift_category = Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
+      other_category = Category.type("Calendar::Event").find_or_create_by!(name: "Other") { |category|
         category.system = true
       }
       starts_at = Time.zone.parse("2026-11-16 09:00")
@@ -419,10 +417,10 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       end_date = Date.parse("2026-11-23")
       params = {
         calendar_event: {
+          name: "Weekly Meeting",
           starts_at: starts_at,
           ends_at: ends_at,
-          category_id: shift_category.id,
-          shift_attributes: { employee_id: employee.id },
+          category_id: other_category.id,
           event_participants_attributes: [
             { participant_id: client.id, participant_type: "Client" },
           ],
@@ -435,7 +433,6 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       expect {
         post api_calendar_events_url, params: params
       }.to change(Calendar::Event, :count).by(1)
-        .and change(Shift, :count).by(1)
         .and change(Calendar::RecurringPattern, :count).by(1)
 
       expect(response).to have_http_status(:created)
@@ -492,20 +489,19 @@ RSpec.describe "Api::CalendarEvents", type: :request do
   describe "PATCH occurrence edit scopes" do
     let(:client) { create(:client) }
     let(:employee) { create(:employee) }
-    let(:shift_category) {
-      Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category| category.system = true }
+    let(:other_category) {
+      Category.type("Calendar::Event").find_or_create_by!(name: "Other") { |category| category.system = true }
     }
     let(:starts_at) { Time.zone.parse("2026-11-16 09:00") }
     let(:ends_at) { Time.zone.parse("2026-11-16 17:00") }
     let!(:master) do
       event = Calendar::Event.new(
+        name: "Meeting",
         starts_at: starts_at,
         ends_at: ends_at,
-        category_id: shift_category.id,
+        category_id: other_category.id,
       )
       event.event_participants.build(participant_id: client.id, participant_type: "Client")
-      create(:clients_attendant, client: client, attendant: employee, starts_at: starts_at - 1.day)
-      event.build_shift(employee_id: employee.id)
       event.recurring_patterns.build(
         recurring_type: :weekly,
         offset: 1,
@@ -524,7 +520,6 @@ RSpec.describe "Api::CalendarEvents", type: :request do
           ends_at: Time.zone.parse("2026-11-23 18:00"),
           edit_scope: "one",
           occurrence_starts_at: occurrence.iso8601,
-          shift_attributes: { employee_id: employee.id },
         },
       }
 
@@ -596,7 +591,6 @@ RSpec.describe "Api::CalendarEvents", type: :request do
           ends_at: Time.zone.parse("2026-11-23 18:00"),
           edit_scope: "future",
           occurrence_starts_at: occurrence.iso8601,
-          shift_attributes: { employee_id: employee.id },
         },
       }
 
@@ -614,7 +608,7 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       expect(continuation.ends_at).to eq(Time.zone.parse("2026-11-23 18:00"))
       expect(continuation.recurring_patterns.sole.recurring_type).to eq("weekly")
       expect(continuation.recurring_patterns.sole.end_date).to eq(Date.parse("2026-12-31"))
-      expect(continuation.shift.employee_id).to eq(employee.id)
+      expect(continuation.shift).to be_nil
     end
 
     it "treats future edits of the first occurrence as all" do
@@ -679,15 +673,15 @@ RSpec.describe "Api::CalendarEvents", type: :request do
 
   describe "DELETE occurrence scopes" do
     let(:client) { create(:client) }
-    let(:shift_category) {
-      Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category| category.system = true }
+    let(:other_category) {
+      Category.type("Calendar::Event").find_or_create_by!(name: "Other") { |category| category.system = true }
     }
     let!(:master) do
       event = Calendar::Event.new(
         name: "Meeting",
         starts_at: Time.zone.parse("2026-11-16 09:00"),
         ends_at: Time.zone.parse("2026-11-16 10:00"),
-        category_id: shift_category.id,
+        category_id: other_category.id,
       )
       event.event_participants.build(participant_id: client.id, participant_type: "Client")
       event.recurring_patterns.build(
@@ -741,22 +735,13 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       expect(Calendar::Event.exists?(master.id)).to be(false)
     end
 
-    it "ends a shift series at the first open period when edit_scope is all" do
-      travel_to Time.zone.local(2026, 12, 3, 12, 0, 0) do
-        Setting.payroll_period_type = Setting::PAY_PERIOD_TYPES[:semi_monthly]
-        employee = create(:employee)
-        create(:clients_attendant, client: client, attendant: employee, starts_at: master.starts_at - 1.day)
-        master.create_shift!(employee_id: employee.id, service_type: ServiceType.default)
-        period_start, period_end = Payroll::Period.period_dates(master.starts_at.to_date)
-        PayPeriod.for_period_dates(period_start, period_end).update!(finalized_at: Time.current)
+    it "destroys a non-shift recurring series when edit_scope is all" do
+      expect {
+        delete api_calendar_event_url(master), params: { edit_scope: "all" }
+      }.to change(Calendar::Event, :count).by(-1)
 
-        expect {
-          delete api_calendar_event_url(master), params: { edit_scope: "all" }
-        }.not_to change(Calendar::Event, :count)
-
-        expect(response).to have_http_status(:no_content)
-        expect(master.reload.recurring_patterns.sole.end_date).to eq(Date.new(2026, 11, 30))
-      end
+      expect(response).to have_http_status(:no_content)
+      expect(Calendar::Event.exists?(master.id)).to be(false)
     end
   end
 

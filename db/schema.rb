@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_191237) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1266,22 +1266,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
 
   create_table "shift_template_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "shift_template_id", null: false
-    t.uuid "employee_id", null: false
+    t.uuid "employee_id"
     t.integer "day_of_week"
     t.time "starts_at"
     t.time "ends_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "service_type_id", null: false
     t.index ["employee_id"], name: "index_shift_template_entries_on_employee_id"
+    t.index ["service_type_id"], name: "index_shift_template_entries_on_service_type_id"
     t.index ["shift_template_id"], name: "index_shift_template_entries_on_shift_template_id"
   end
 
   create_table "shift_templates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name"
-    t.date "start_date"
-    t.date "end_date"
-    t.integer "frequency"
-    t.boolean "active", default: true, null: false
     t.uuid "client_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -1603,6 +1601,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
   add_foreign_key "shift_occurrence_overrides", "service_types"
   add_foreign_key "shift_occurrence_overrides", "shifts"
   add_foreign_key "shift_template_entries", "employees"
+  add_foreign_key "shift_template_entries", "service_types"
   add_foreign_key "shift_template_entries", "shift_templates"
   add_foreign_key "shift_templates", "clients"
   add_foreign_key "shifts", "calendar_events"

@@ -191,7 +191,7 @@ RSpec.describe "pay period clients views", type: :request do
       expect(inertia.props).to have_key(:ihss_hours_used)
     end
 
-    it "expands recurring masters into in-period occurrence rows" do
+    it "lists discrete in-period shift occurrence rows with lockstep ot keys" do
       Setting.payroll_period_type = Setting::PAY_PERIOD_TYPES[:semi_monthly]
       client = create(:client)
       employee = create(:employee, :employed)
@@ -199,19 +199,20 @@ RSpec.describe "pay period clients views", type: :request do
       travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
         pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 16), Date.new(2024, 3, 31))
         timesheet = create(:timesheet, pay_period: pay_period, employee: employee, approved_at: nil)
-        event = create(
+        first_event = create(
           :calendar_event,
-          starts_at: Time.zone.local(2024, 3, 4, 9, 0, 0),
-          ends_at: Time.zone.local(2024, 3, 4, 17, 0, 0),
+          starts_at: Time.zone.local(2024, 3, 18, 9, 0, 0),
+          ends_at: Time.zone.local(2024, 3, 18, 17, 0, 0),
         )
-        event.recurring_patterns.create!(
-          recurring_type: :weekly,
-          offset: 1,
-          day_of_week: 1,
-          end_date: Date.new(2024, 3, 31),
+        second_event = create(
+          :calendar_event,
+          starts_at: Time.zone.local(2024, 3, 25, 9, 0, 0),
+          ends_at: Time.zone.local(2024, 3, 25, 17, 0, 0),
         )
-        event.event_participants.create!(participant: client)
-        shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: event)
+        first_event.event_participants.create!(participant: client)
+        second_event.event_participants.create!(participant: client)
+        first_shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: first_event)
+        second_shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: second_event)
 
         get client_period_path(pay_period, client)
 
@@ -221,9 +222,8 @@ RSpec.describe "pay period clients views", type: :request do
           Date.new(2024, 3, 18),
           Date.new(2024, 3, 25),
         ])
-        expect(inertia.props[:shifts].pluck(:shift_id).uniq).to eq([shift.id.to_s])
-        expect(inertia.props[:shifts].pluck(:is_recurring).uniq).to eq([true])
-        expect(inertia.props[:shifts].pluck(:id)).to all(include("#{shift.id}:"))
+        expect(inertia.props[:shifts].pluck(:shift_id)).to eq([first_shift.id.to_s, second_shift.id.to_s])
+        expect(inertia.props[:shifts].pluck(:is_recurring).uniq).to eq([false])
         expect(inertia.props[:shift_ot_hours].keys).to match_array(inertia.props[:shifts].map { |row| row[:id].to_s })
       end
     end

@@ -5,20 +5,19 @@ require "rails_helper"
 RSpec.describe Calendar::Recurring::TruncateSeriesBefore do
   let(:client) { create(:client) }
   let(:employee) { create(:employee) }
-  let(:shift_category) {
-    Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category| category.system = true }
+  let(:other_category) {
+    Category.type("Calendar::Event").find_or_create_by!(name: "Other") { |category| category.system = true }
   }
   let(:starts_at) { Time.zone.parse("2026-11-16 09:00") }
   let(:ends_at) { Time.zone.parse("2026-11-16 17:00") }
   let!(:event) do
     record = Calendar::Event.new(
+      name: "Meeting",
       starts_at: starts_at,
       ends_at: ends_at,
-      category_id: shift_category.id,
+      category_id: other_category.id,
     )
     record.event_participants.build(participant_id: client.id, participant_type: "Client")
-    create(:clients_attendant, client: client, attendant: employee, starts_at: starts_at - 1.day)
-    record.build_shift(employee_id: employee.id)
     record.recurring_patterns.build(
       recurring_type: :weekly,
       offset: 1,

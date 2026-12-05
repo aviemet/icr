@@ -10,98 +10,82 @@ RSpec.describe ShiftOccurrenceOverride do
     example.run
   end
 
-  def create_daily_series(employee:, master_starts:)
-    event = create(
-      :calendar_event,
-      starts_at: master_starts,
-      ends_at: master_starts + 8.hours,
-    )
-    create(
-      :calendar_recurring_pattern,
-      calendar_event: event,
-      recurring_type: :daily,
-      offset: 1,
-      end_date: nil,
-    )
-    shift = create(:shift, employee: employee, calendar_event: event, ihss: false)
-    [event.reload, shift]
+  def create_discrete_shifts(employee:, starts:, ihss: false)
+    starts.map do |master_starts|
+      event = create(
+        :calendar_event,
+        starts_at: master_starts,
+        ends_at: master_starts + 8.hours,
+      )
+      create(:shift, employee: employee, calendar_event: event, ihss: ihss)
+    end
   end
 
-  describe "marking IHSS on one occurrence" do
-    it "leaves sibling occurrences company hours" do
+  describe "marking IHSS on one shift" do
+    it "leaves sibling shifts company hours" do
       travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
         employee = create(:employee, :employed)
-        master_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
-        _event, shift = create_daily_series(employee: employee, master_starts: master_starts)
+        first_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
+        second_starts = Time.zone.local(2024, 3, 12, 9, 0, 0)
+        first_shift, second_shift = create_discrete_shifts(
+          employee: employee,
+          starts: [first_starts, second_starts],
+        )
         pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
         create(:timesheet, pay_period: pay_period, employee: employee)
 
-        occurrences = pay_period.shift_occurrences([shift.reload])
-        expect(occurrences.size).to be >= 2
-        first = occurrences.first
-        second = occurrences.second
-
         described_class.set_ihss!(
-          shift: shift,
-          occurrence_starts_at: first.occurrence_starts_at,
+          shift: first_shift,
+          occurrence_starts_at: first_starts,
           ihss: true,
         )
 
-        refreshed = pay_period.shift_occurrences([shift.reload])
-        marked = refreshed.find { |row| row.occurrence_starts_at.to_i == first.occurrence_starts_at.to_i }
-        sibling = refreshed.find { |row| row.occurrence_starts_at.to_i == second.occurrence_starts_at.to_i }
+        first_row = pay_period.shift_occurrences([first_shift.reload]).sole
+        second_row = pay_period.shift_occurrences([second_shift.reload]).sole
 
-        expect(marked.ihss).to be(true)
-        expect(sibling.ihss).to be(false)
-        expect(shift.reload.ihss).to be(false)
+        expect(first_row.ihss).to be(true)
+        expect(second_row.ihss).to be(false)
+        expect(first_shift.reload.ihss).to be(false)
       end
     end
 
-    it "clears IHSS only for that occurrence" do
+    it "clears IHSS only for that shift" do
       travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
         employee = create(:employee, :employed)
-        master_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
-        _event, shift = create_daily_series(employee: employee, master_starts: master_starts)
+        first_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
+        second_starts = Time.zone.local(2024, 3, 12, 9, 0, 0)
+        first_shift, second_shift = create_discrete_shifts(
+          employee: employee,
+          starts: [first_starts, second_starts],
+        )
         pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
-        first, second = pay_period.shift_occurrences([shift.reload]).first(2)
 
-        described_class.set_ihss!(
-          shift: shift,
-          occurrence_starts_at: first.occurrence_starts_at,
-          ihss: true,
-        )
-        described_class.set_ihss!(
-          shift: shift,
-          occurrence_starts_at: second.occurrence_starts_at,
-          ihss: true,
-        )
-        described_class.set_ihss!(
-          shift: shift,
-          occurrence_starts_at: first.occurrence_starts_at,
-          ihss: false,
-        )
+        described_class.set_ihss!(shift: first_shift, occurrence_starts_at: first_starts, ihss: true)
+        described_class.set_ihss!(shift: second_shift, occurrence_starts_at: second_starts, ihss: true)
+        described_class.set_ihss!(shift: first_shift, occurrence_starts_at: first_starts, ihss: false)
 
-        refreshed = pay_period.shift_occurrences([shift.reload])
-        expect(refreshed.find { |row| row.occurrence_starts_at.to_i == first.occurrence_starts_at.to_i }.ihss)
-          .to be(false)
-        expect(refreshed.find { |row| row.occurrence_starts_at.to_i == second.occurrence_starts_at.to_i }.ihss)
-          .to be(true)
+        expect(pay_period.shift_occurrences([first_shift.reload]).sole.ihss).to be(false)
+        expect(pay_period.shift_occurrences([second_shift.reload]).sole.ihss).to be(true)
       end
     end
 
-    it "feeds hours for only the marked occurrence" do
+    it "feeds hours for only the marked shift" do
       travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
         employee = create(:employee, :employed)
-        master_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
-        event, shift = create_daily_series(employee: employee, master_starts: master_starts)
-        event.event_participants.create!(participant: create(:client, ihss_authorized_hours: 80))
+        client = create(:client, ihss_authorized_hours: 80)
+        first_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
+        second_starts = Time.zone.local(2024, 3, 12, 9, 0, 0)
+        first_shift, _second_shift = create_discrete_shifts(
+          employee: employee,
+          starts: [first_starts, second_starts],
+        )
+        first_shift.calendar_event.event_participants.create!(participant: client)
         pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
         create(:timesheet, pay_period: pay_period, employee: employee)
-        first = pay_period.shift_occurrences([shift.reload]).first
 
         described_class.set_ihss!(
-          shift: shift,
-          occurrence_starts_at: first.occurrence_starts_at,
+          shift: first_shift,
+          occurrence_starts_at: first_starts,
           ihss: true,
         )
 
@@ -113,8 +97,8 @@ RSpec.describe ShiftOccurrenceOverride do
     end
   end
 
-  describe "service type on one occurrence" do
-    it "leaves sibling occurrences on the master service type" do
+  describe "service type on one shift" do
+    it "leaves sibling shifts on their own service type" do
       travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
         employee = create(:employee, :employed)
         overnight = ServiceType.find_or_create_by!(name: "Overnight") do |row|
@@ -122,73 +106,33 @@ RSpec.describe ShiftOccurrenceOverride do
           row.billable = true
           row.payable = true
         end
-        master_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
-        _event, shift = create_daily_series(employee: employee, master_starts: master_starts)
-        master_service_type_id = shift.service_type_id
+        first_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
+        second_starts = Time.zone.local(2024, 3, 12, 9, 0, 0)
+        first_shift, second_shift = create_discrete_shifts(
+          employee: employee,
+          starts: [first_starts, second_starts],
+        )
+        master_service_type_id = first_shift.service_type_id
         pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
-        first, second = pay_period.shift_occurrences([shift.reload]).first(2)
 
         described_class.set_service_type!(
-          shift: shift,
-          occurrence_starts_at: first.occurrence_starts_at,
+          shift: first_shift,
+          occurrence_starts_at: first_starts,
           service_type: overnight,
         )
 
-        refreshed = pay_period.shift_occurrences([shift.reload])
-        marked = refreshed.find { |row| row.occurrence_starts_at.to_i == first.occurrence_starts_at.to_i }
-        sibling = refreshed.find { |row| row.occurrence_starts_at.to_i == second.occurrence_starts_at.to_i }
+        marked = pay_period.shift_occurrences([first_shift.reload]).sole
+        sibling = pay_period.shift_occurrences([second_shift.reload]).sole
 
         expect(marked.service_type_id).to eq(overnight.id)
         expect(sibling.service_type_id).to eq(master_service_type_id)
-        expect(shift.reload.service_type_id).to eq(master_service_type_id)
-      end
-    end
-  end
-
-  describe "Calendar::Recurring sync" do
-    it "removes the override when CancelOccurrence hides the slot" do
-      travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
-        employee = create(:employee, :employed)
-        master_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
-        event, shift = create_daily_series(employee: employee, master_starts: master_starts)
-        pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
-        slot = pay_period.shift_occurrences([shift.reload]).first.occurrence_starts_at
-        described_class.set_ihss!(shift: shift, occurrence_starts_at: slot, ihss: true)
-
-        Calendar::Recurring::CancelOccurrence.call(event, occurrence_starts_at: slot)
-
-        expect(described_class.where(shift_id: shift.id)).to be_empty
-      end
-    end
-
-    it "remaps override keys on edit-all time delta" do
-      travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
-        employee = create(:employee, :employed)
-        master_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
-        event, shift = create_daily_series(employee: employee, master_starts: master_starts)
-        pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
-        slot = pay_period.shift_occurrences([shift.reload]).first.occurrence_starts_at
-        described_class.set_ihss!(shift: shift, occurrence_starts_at: slot, ihss: true)
-
-        Calendar::Recurring::ApplyOccurrenceEdit.call(
-          event,
-          attrs: {
-            starts_at: slot + 1.hour,
-            ends_at: slot + 9.hours,
-          },
-          edit_scope: "all",
-          occurrence_starts_at: slot,
-        )
-
-        remapped = described_class.find_by!(shift_id: shift.id)
-        expect(remapped.occurrence_starts_at.to_i).to eq((slot + 1.hour).to_i)
-        expect(remapped.ihss).to be(true)
+        expect(first_shift.reload.service_type_id).to eq(master_service_type_id)
       end
     end
   end
 
   describe "non-recurring" do
-    it "stores IHSS on the single occurrence override without flipping the master column" do
+    it "sets and clears IHSS via the sparse table" do
       employee = create(:employee, :employed)
       event = create(
         :calendar_event,
@@ -196,17 +140,13 @@ RSpec.describe ShiftOccurrenceOverride do
         ends_at: Time.zone.local(2024, 3, 12, 17, 0, 0),
       )
       shift = create(:shift, employee: employee, calendar_event: event, ihss: false)
-      pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
 
-      described_class.set_ihss!(
-        shift: shift,
-        occurrence_starts_at: event.starts_at,
-        ihss: true,
-      )
+      described_class.set_ihss!(shift: shift, occurrence_starts_at: event.starts_at, ihss: true)
+      expect(shift.occurrence_overrides.count).to eq(1)
+      expect(shift.occurrence_overrides.sole.ihss).to be(true)
 
-      expect(shift.reload.ihss).to be(false)
-      occurrence = pay_period.shift_occurrences([shift.reload]).sole
-      expect(occurrence.ihss).to be(true)
+      described_class.set_ihss!(shift: shift, occurrence_starts_at: event.starts_at, ihss: false)
+      expect(shift.occurrence_overrides.sole.ihss).to be(false)
     end
   end
 end

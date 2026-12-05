@@ -610,25 +610,18 @@ RSpec.describe Payroll::EmployeePeriodHours do
       end
     end
 
-    it "counts recurring shift occurrences that fall in the pay period" do
+    it "counts discrete shift occurrences that fall in the pay period" do
       Setting.payroll_period_type = Setting::PAY_PERIOD_TYPES[:semi_monthly]
       pay_period = PayPeriod.for_period_dates(Date.new(2026, 11, 16), Date.new(2026, 11, 30))
       employee = create(:employee)
-      master = create(
-        :calendar_event,
-        starts_at: Time.zone.local(2026, 10, 1, 9, 0, 0),
-        ends_at: Time.zone.local(2026, 10, 1, 17, 0, 0),
-      )
-      create(
-        :calendar_recurring_pattern,
-        calendar_event: master,
-        recurring_type: :weekly,
-        offset: 1,
-        day_of_week: 1,
-        end_date: nil,
-        max_occurrences: nil,
-      )
-      create(:shift, employee:, calendar_event: master)
+      [Date.new(2026, 11, 16), Date.new(2026, 11, 23), Date.new(2026, 11, 30)].each do |day|
+        event = create(
+          :calendar_event,
+          starts_at: Time.zone.local(day.year, day.month, day.day, 9, 0, 0),
+          ends_at: Time.zone.local(day.year, day.month, day.day, 17, 0, 0),
+        )
+        create(:shift, employee:, calendar_event: event)
+      end
 
       result = described_class.call(pay_period, [employee.id])
 

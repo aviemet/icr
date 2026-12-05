@@ -55,19 +55,12 @@ RSpec.describe Dashboard::Stats do
       expect(payload.pending_terminations).to eq([])
     end
 
-    it "counts recurring assigned shift occurrences that fall in the current week" do
+    it "counts assigned shift hours that fall in the current week" do
       employed = create(:employee, :employed)
-      master = create(:calendar_event,
-        starts_at: Time.zone.local(2026, 3, 16, 9, 0, 0),
-        ends_at: Time.zone.local(2026, 3, 16, 17, 0, 0),)
-      create(
-        :calendar_recurring_pattern,
-        calendar_event: master,
-        offset: 1,
-        day_of_week: 1,
-        end_date: Date.new(2026, 5, 1),
-      )
-      create(:shift, employee: employed, calendar_event: master)
+      week_event = create(:calendar_event,
+        starts_at: Time.zone.local(2026, 4, 13, 9, 0, 0),
+        ends_at: Time.zone.local(2026, 4, 13, 17, 0, 0),)
+      create(:shift, employee: employed, calendar_event: week_event)
 
       payload = described_class.new(admin).payload
 

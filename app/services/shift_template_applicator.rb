@@ -1,29 +1,21 @@
 class ShiftTemplateApplicator
   class << self
-    def apply(shift_template, start_date)
-      return false unless shift_template && start_date
+    def apply(shift_template, week_starts:)
+      return false unless shift_template
+      return false if week_starts.blank?
       return false if shift_template.check_conflicts.any?
 
+      dates = Array(week_starts).map(&:to_date)
+
       ApplicationRecord.transaction do
-        create_shifts_for_week(shift_template, start_date)
+        dates.each do |week_start|
+          create_shifts_for_week(shift_template, week_start)
+        end
       end
 
       true
     rescue ActiveRecord::RecordInvalid
       false
-    end
-
-    def apply_recurring(shift_template) # rubocop:disable Naming/PredicateMethod
-      return false unless shift_template.recurring? && shift_template.active?
-
-      current_date = shift_template.start_date
-
-      while current_date <= shift_template.end_date
-        apply(shift_template, current_date)
-        current_date = next_application_date(current_date, shift_template.frequency)
-      end
-
-      true
     end
 
     private
@@ -44,19 +36,11 @@ class ShiftTemplateApplicator
             min: template_entry.ends_at.min,
           ),
           event_participants_attributes: [{ participant: shift_template.client }],
-          shift_attributes: { employee: template_entry.employee },
+          shift_attributes: {
+            employee: template_entry.employee,
+            service_type: template_entry.service_type,
+          },
         )
-      end
-    end
-
-    def next_application_date(current_date, frequency)
-      case frequency.to_sym
-      when :weekly
-        current_date + 1.week
-      when :biweekly
-        current_date + 2.weeks
-      when :monthly
-        current_date + 1.month
       end
     end
   end

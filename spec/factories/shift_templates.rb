@@ -3,11 +3,7 @@
 # Table name: shift_templates
 #
 #  id         :uuid             not null, primary key
-#  active     :boolean          default(TRUE), not null
-#  end_date   :date
-#  frequency  :integer
 #  name       :string
-#  start_date :date
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  client_id  :uuid             not null
@@ -23,18 +19,6 @@
 FactoryBot.define do
   factory :shift_template do
     name { "Standard Weekly Schedule" }
-    active { true }
     client
-
-    trait :recurring do
-      start_date { Date.current }
-      end_date { 3.months.from_now.to_date }
-      frequency { :weekly }
-      active { true }
-    end
-
-    trait :inactive do
-      active { false }
-    end
   end
 end

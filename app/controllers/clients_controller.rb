@@ -204,7 +204,16 @@ class ClientsController < ApplicationController
     return false unless can_filter_caseload?
 
     value = current_user.clients_caseload_only
-    value.nil? || ActiveModel::Type::Boolean.new.cast(value)
+    return ActiveModel::Type::Boolean.new.cast(value) unless value.nil?
+
+    default_caseload_only?
+  end
+
+  def default_caseload_only?
+    return false if current_user.has_role?(:admin)
+    return false if Employees::DirectorRoster.current?(current_user.person&.employee)
+
+    true
   end
 
   def caseload_scope(relation)

@@ -19,7 +19,7 @@ function WeekViewComponent<TEventResources extends EventResources>({ className, 
 		const days = localizer.visibleDays(date, VIEWS.week)
 		return days.map(day => ({
 			date: day,
-			label: localizer.format(day, "ddd, MMM D"),
+			label: localizer.format(day, localizer.messages.formats.weekColumn),
 		}))
 	}, [date, localizer])
 
