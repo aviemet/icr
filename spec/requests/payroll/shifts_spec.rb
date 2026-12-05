@@ -595,4 +595,69 @@ RSpec.describe "/payroll/shifts", type: :request do
       expect(occurrence.service_type_id).to eq(overnight.id)
     end
   end
+
+  describe "PATCH /payroll/shifts/:id/mileage" do
+    login_user(:admin)
+
+    it "stores mileage on one occurrence of a recurring series" do
+      Setting.payroll_period_type = Setting::PAY_PERIOD_TYPES[:weekly]
+      Setting.payroll_period_day = "monday"
+
+      travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
+        employee = create(:employee, :employed)
+        client = create(:client)
+        master_starts = Time.zone.local(2024, 3, 11, 9, 0, 0)
+        event = create(:calendar_event, starts_at: master_starts, ends_at: master_starts + 8.hours)
+        event.event_participants.create!(participant: client)
+        create(
+          :calendar_recurring_pattern,
+          calendar_event: event,
+          recurring_type: :daily,
+          offset: 1,
+          end_date: nil,
+        )
+        pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
+        timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
+        shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: event, mileage: nil)
+        first, second = pay_period.shift_occurrences([shift.reload]).first(2)
+
+        patch mileage_shift_url(shift), params: {
+          mileage: 12.5,
+          occurrence_starts_at: first.occurrence_starts_at.iso8601(3),
+          pay_period_id: pay_period.id,
+        }, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body["mileage"].to_f).to eq(12.5)
+        expect(shift.reload.mileage).to be_nil
+
+        refreshed = pay_period.shift_occurrences([shift.reload])
+        marked = refreshed.find { |row| row.occurrence_starts_at.to_i == first.occurrence_starts_at.to_i }
+        sibling = refreshed.find { |row| row.occurrence_starts_at.to_i == second.occurrence_starts_at.to_i }
+        expect(marked.mileage.to_f).to eq(12.5)
+        expect(sibling.mileage).to be_nil
+      end
+    end
+
+    it "rejects mileage updates on a finalized period" do
+      employee = create(:employee, :employed)
+      pay_period = create(:pay_period, finalized_at: Time.current)
+      timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
+      event = create(
+        :calendar_event,
+        starts_at: pay_period.starts_at + 1.day,
+        ends_at: pay_period.starts_at + 1.day + 8.hours,
+      )
+      shift = create(:shift, employee: employee, timesheet: timesheet, calendar_event: event)
+
+      patch mileage_shift_url(shift), params: {
+        mileage: 4,
+        occurrence_starts_at: event.starts_at.iso8601,
+        pay_period_id: pay_period.id,
+      }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(ShiftOccurrenceOverride.where(shift_id: shift.id)).to be_empty
+    end
+  end
 end

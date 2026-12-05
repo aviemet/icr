@@ -7,7 +7,6 @@ import {
 	Button,
 	Group,
 	Link,
-	Presence,
 	Section,
 	Table,
 	Text,
@@ -38,6 +37,10 @@ export interface IhssAssignmentBoardProps {
 	payPeriodSlug: string
 	periodDates: [string, string]
 	finalized: boolean
+	clientId: string
+	clientSlug: string
+	clientName: string
+	authorizedHours?: number | null
 	assignmentRows: IhssAssignmentRow[]
 	monthUsage?: IhssMonthUsage
 	periodHoursByClient?: Record<string, number>
@@ -48,6 +51,10 @@ export function IhssAssignmentBoard({
 	payPeriodSlug,
 	periodDates,
 	finalized,
+	clientId,
+	clientSlug,
+	clientName,
+	authorizedHours,
 	assignmentRows,
 	monthUsage = {},
 	periodHoursByClient = {},
@@ -59,39 +66,20 @@ export function IhssAssignmentBoard({
 	const [rows, setRows] = useState(assignmentRows)
 	const [processing, setProcessing] = useState(false)
 	const monthKey = months[0] ?? Object.keys(Object.values(monthUsage)[0] ?? {})[0]
+	const authorized = authorizedHours ?? rows[0]?.authorized_hours ?? 0
 
-	const assignedByClient = useMemo(() => {
-		const totals = new Map<string, number>()
-		for(const row of rows) {
-			totals.set(row.client_id, (totals.get(row.client_id) ?? 0) + row.hours)
-		}
-		return totals
-	}, [rows])
+	const assignedHours = useMemo(
+		() => rows.reduce((total, row) => total + row.hours, 0),
+		[rows],
+	)
 
-	const clientSummaries = useMemo(() => {
-		const seen = new Map<string, { id: string, name: string, authorized: number | null | undefined }>()
-		for(const row of rows) {
-			if(seen.has(row.client_id)) continue
-			seen.set(row.client_id, {
-				id: row.client_id,
-				name: row.client_name,
-				authorized: row.authorized_hours,
-			})
-		}
-		return [...seen.values()]
-	}, [rows])
-
-	const usedOutsidePeriod = (clientId: string) => {
-		const budget = budgetForClient(monthUsage, clientId, monthKey)
-		return Math.max((budget?.used ?? 0) - (periodHoursByClient[clientId] ?? 0), 0)
-	}
-
-	const overAuthorizedClients = clientSummaries.filter(client => {
-		const authorized = client.authorized ?? 0
-		const remaining = Math.max(authorized - usedOutsidePeriod(client.id), 0)
-		const assigned = assignedByClient.get(client.id) ?? 0
-		return authorized <= 0 ? assigned > 0 : assigned > remaining
-	})
+	const usedOutsidePeriod = Math.max(
+		(budgetForClient(monthUsage, clientId, monthKey)?.used ?? 0) - (periodHoursByClient[clientId] ?? 0),
+		0,
+	)
+	const liveRemaining = Math.max(authorized - usedOutsidePeriod - assignedHours, 0)
+	const overAuthorized = authorized <= 0 ? assignedHours > 0 : assignedHours > Math.max(authorized - usedOutsidePeriod, 0)
+	const maxHours = authorized <= 0 ? 0 : Math.max(authorized - usedOutsidePeriod, 0)
 
 	const updateHours = (index: number, hours: number | string) => {
 		const next = [...rows]
@@ -106,15 +94,15 @@ export function IhssAssignmentBoard({
 	}
 
 	const handleSave = () => {
-		if(overAuthorizedClients.length > 0) return
+		if(overAuthorized) return
 
 		setProcessing(true)
 		router.patch(
-			Routes.ihssPeriod(payPeriodSlug),
+			Routes.ihssClientPeriod(payPeriodSlug, clientSlug),
 			{
 				assignments: rows.map(row => ({
 					employee_id: row.employee_id,
-					client_id: row.client_id,
+					client_id: clientId,
 					hours: row.hours,
 				})),
 			},
@@ -129,87 +117,54 @@ export function IhssAssignmentBoard({
 			<Box className={ classes.board }>
 				<Section variant="panel" className={ classes.chrome }>
 					<Box className={ classes.identity }>
-
-						<Title order={ 2 }>{ t("views.pay_periods.ihss.title") }</Title>
+						<Title order={ 2 }>{ clientName }</Title>
 						{ periodRange && (
 							<span className={ classes.subtitle }>{ periodRange }</span>
 						) }
-
 						<span className={ classes.subtitle }>
-							{ t("views.pay_periods.ihss.help") }
+							{ t("views.pay_periods.ihss.client_help") }
 						</span>
-
-						{ overAuthorizedClients.length > 0 && (
+						{ overAuthorized && (
 							<Text size="sm" c="red" mt="xs">
 								{ t("views.pay_periods.ihss.over_authorized") }
 							</Text>
 						) }
-
+						<IhssBudgetSummary
+							budget={ {
+								authorized,
+								used: usedOutsidePeriod + assignedHours,
+								remaining: liveRemaining,
+							} }
+							periodUsed={ assignedHours }
+						/>
 					</Box>
 				</Section>
-
-				{ clientSummaries.length > 0 && (
-					<Box className={ classes.tileRow }>
-						{ clientSummaries.map(client => {
-							const assigned = assignedByClient.get(client.id) ?? 0
-							const outside = usedOutsidePeriod(client.id)
-							const liveRemaining = Math.max((client.authorized ?? 0) - outside - assigned, 0)
-
-							return (
-								<Box key={ client.id }>
-									<IhssBudgetSummary
-										label={ client.name }
-										budget={ {
-											authorized: client.authorized,
-											used: outside + assigned,
-											remaining: liveRemaining,
-										} }
-										periodUsed={ assigned }
-									/>
-								</Box>
-							)
-						}) }
-					</Box>
-				) }
 
 				<Section variant="panel" className={ classes.panel }>
 					<Table
 						data={ rows }
 						emptyMessage={ (
-							<Text size="sm" c="dimmed">{ t("views.pay_periods.ihss.empty") }</Text>
+							<Text size="sm" c="dimmed">{ t("views.pay_periods.ihss.empty_client") }</Text>
 						) }
 					>
 						<Table.Head>
 							<Table.Row>
 								<Table.HeadCell>{ t("views.pay_periods.ihss.employee") }</Table.HeadCell>
-								<Table.HeadCell>{ t("views.pay_periods.ihss.client") }</Table.HeadCell>
 								<Table.HeadCell>{ t("views.pay_periods.ihss.worked") }</Table.HeadCell>
-								<Table.HeadCell>{ t("views.pay_periods.ihss.authorized") }</Table.HeadCell>
 								<Table.HeadCell>{ t("views.pay_periods.ihss.hours") }</Table.HeadCell>
 							</Table.Row>
 						</Table.Head>
 						<Table.Body>
 							<Table.RowIterator>
 								{ (row: IhssAssignmentRow, index) => {
-									const authorized = row.authorized_hours ?? 0
-									const noAuth = authorized <= 0
 									const worked = row.worked_hours ?? 0
 									const overWorked = row.hours > worked && worked > 0
-									const maxHours = noAuth
-										? 0
-										: Math.max(authorized - usedOutsidePeriod(row.client_id), 0)
 
 									return (
-										<Table.Row key={ `${row.employee_id}:${row.client_id}` }>
-
+										<Table.Row key={ row.employee_id }>
 											<Table.Cell>
 												<Text size="sm">{ row.employee_name }</Text>
 											</Table.Cell>
-
-											<Table.Cell>
-												<Text size="sm">{ row.client_name }</Text>
-											</Table.Cell>
-
 											<Table.Cell>
 												<Text size="sm" c={ overWorked ? "red" : undefined }>
 													{ formatter.number.decimal(worked, 2) }
@@ -221,11 +176,6 @@ export function IhssAssignmentBoard({
 													) }
 												</Text>
 											</Table.Cell>
-
-											<Table.Cell>
-												<Text size="sm"><Presence>{ row.authorized_hours }</Presence></Text>
-											</Table.Cell>
-
 											<Table.Cell>
 												{ finalized
 													? (
@@ -233,18 +183,17 @@ export function IhssAssignmentBoard({
 													)
 													: (
 														<NumberInput
-															name={ `ihss_hours_${row.employee_id}_${row.client_id}` }
+															name={ `ihss_hours_${row.employee_id}` }
 															label=""
 															value={ row.hours }
 															onChange={ (value) => updateHours(index, value ?? 0) }
 															decimalScale={ 2 }
 															min={ 0 }
 															max={ maxHours }
-															disabled={ noAuth }
+															disabled={ authorized <= 0 }
 														/>
 													) }
 											</Table.Cell>
-
 										</Table.Row>
 									)
 								} }
@@ -257,26 +206,24 @@ export function IhssAssignmentBoard({
 							<Button
 								onClick={ handleSave }
 								loading={ processing }
-								disabled={ overAuthorizedClients.length > 0 }
+								disabled={ overAuthorized }
 							>
 								{ t("views.pay_periods.ihss.save") }
 							</Button>
 						</Group>
 					) }
-
 				</Section>
 
 				<Group>
 					<Link
 						as="button"
-						href={ Routes.period(payPeriodSlug) }
+						href={ Routes.ihssPeriod(payPeriodSlug) }
 						variant="default"
 						leftSection={ <PreviousIcon size={ 16 } /> }
 					>
-						{ t("views.pay_periods.ihss.back") }
+						{ t("views.pay_periods.ihss.back_to_overview") }
 					</Link>
 				</Group>
-
 			</Box>
 		</Box>
 	)

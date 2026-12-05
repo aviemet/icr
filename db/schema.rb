@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_100300) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1258,6 +1258,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_100300) do
     t.uuid "service_type_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "mileage", precision: 8, scale: 2
     t.index ["service_type_id"], name: "index_shift_occurrence_overrides_on_service_type_id"
     t.index ["shift_id", "occurrence_starts_at"], name: "index_shift_occurrence_overrides_uniqueness", unique: true
     t.index ["shift_id"], name: "index_shift_occurrence_overrides_on_shift_id"

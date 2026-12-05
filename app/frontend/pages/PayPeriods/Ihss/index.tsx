@@ -2,30 +2,23 @@ import { useTranslation } from "react-i18next"
 
 import { Page } from "@/components"
 import {
-	IhssAssignmentBoard,
-	type IhssAssignmentRow,
-} from "@/domains/PayPeriods/IhssAssignmentBoard"
-import { type IhssMonthUsage } from "@/features"
+	IhssOverviewBoard,
+	type IhssClientSummary,
+} from "@/domains/PayPeriods/IhssOverviewBoard"
 import { formatter, Routes } from "@/lib"
 
 interface PayPeriodsIhssProps {
 	pay_period: Schema.PayPeriod
 	period_dates: [string, string]
 	finalized: boolean
-	assignment_rows: IhssAssignmentRow[]
-	month_usage?: IhssMonthUsage
-	period_hours_by_client?: Record<string, number>
-	months?: string[]
+	client_summaries: IhssClientSummary[]
 }
 
 export default function PayPeriodsIhss({
 	pay_period,
 	period_dates,
 	finalized,
-	assignment_rows,
-	month_usage = {},
-	period_hours_by_client = {},
-	months = [],
+	client_summaries,
 }: PayPeriodsIhssProps) {
 	const { t } = useTranslation()
 	const [periodStart, periodEnd] = period_dates
@@ -40,14 +33,11 @@ export default function PayPeriodsIhss({
 				{ title: t("views.pay_periods.ihss.title") },
 			] }
 		>
-			<IhssAssignmentBoard
+			<IhssOverviewBoard
 				payPeriodSlug={ pay_period.slug }
 				periodDates={ period_dates }
 				finalized={ finalized }
-				assignmentRows={ assignment_rows }
-				monthUsage={ month_usage }
-				periodHoursByClient={ period_hours_by_client }
-				months={ months }
+				clientSummaries={ client_summaries }
 			/>
 		</Page>
 	)

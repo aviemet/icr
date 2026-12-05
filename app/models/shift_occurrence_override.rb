@@ -7,6 +7,7 @@
 #  id                   :uuid             not null, primary key
 #  ihss                 :boolean
 #  ihss_hours           :decimal(6, 2)
+#  mileage              :decimal(8, 2)
 #  occurrence_starts_at :datetime         not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
@@ -33,6 +34,7 @@ class ShiftOccurrenceOverride < ApplicationRecord
   validates :occurrence_starts_at, presence: true
   validates :occurrence_starts_at, uniqueness: { scope: :shift_id }
   validates :ihss_hours, numericality: { greater_than: 0 }, allow_nil: true
+  validates :mileage, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validate :ihss_hours_within_occurrence
 
   def self.normalize_occurrence_starts_at(value)
@@ -62,14 +64,29 @@ class ShiftOccurrenceOverride < ApplicationRecord
     prune_or_save!(row)
   end
 
+  def self.set_mileage!(shift:, occurrence_starts_at:, mileage:)
+    slot = normalize_occurrence_starts_at(occurrence_starts_at)
+    row = find_or_initialize_by(shift_id: shift.id, occurrence_starts_at: slot)
+    row.mileage = normalize_mileage(mileage)
+    prune_or_save!(row)
+  end
+
   def self.map_for_shift_ids(shift_ids)
     where(shift_id: shift_ids).includes(:service_type).index_by do |row|
       lookup_key(row.shift_id, row.occurrence_starts_at)
     end
   end
 
+  def self.normalize_mileage(value)
+    return if value.nil?
+    return if value.is_a?(String) && value.strip.empty?
+
+    value.to_d
+  end
+  private_class_method :normalize_mileage
+
   def self.prune_or_save!(row)
-    if row.ihss.nil? && row.service_type_id.nil?
+    if row.ihss.nil? && row.service_type_id.nil? && row.mileage.nil?
       row.destroy! if row.persisted?
       return row
     end

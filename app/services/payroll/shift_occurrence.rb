@@ -145,6 +145,13 @@ module Payroll
       __getobj__.service_type
     end
 
+    def mileage
+      record = override_record
+      return record.mileage unless record.nil? || record.mileage.nil?
+
+      __getobj__.mileage
+    end
+
     def render(view = nil, options: {})
       __getobj__.serializer(view).render(self, options)
     end

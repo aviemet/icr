@@ -249,7 +249,8 @@ Rails.application.routes.draw do
         get :clients
         get "clients/:client_slug", action: :client, as: :client
         get :ihss, action: :ihss
-        match :ihss, action: :update_ihss, via: [:patch, :put]
+        get "ihss/clients/:client_slug", action: :ihss_client, as: :ihss_client
+        match "ihss/clients/:client_slug", action: :update_ihss, via: [:patch, :put]
       end
       post :adjustments, on: :member, action: :create_adjustment, as: :adjustments
       get "employees/:employee_slug", to: "timesheets#employee_review", as: :employee_review
@@ -271,6 +272,7 @@ Rails.application.routes.draw do
         post :approve
         post :unapprove
         patch :ihss, action: :update_ihss
+        patch :mileage, action: :update_mileage
         patch :service_type, action: :update_service_type
         patch :category, action: :update_service_type
       end

@@ -91,6 +91,38 @@ class Payroll::ShiftsController < ApplicationController
     render json: delta
   end
 
+  # @route PATCH /payroll/shifts/:id/mileage (mileage_shift)
+  def update_mileage
+    authorize shift, :update_mileage?
+
+    period = action_period
+    if period.blank? || period.finalized?
+      return render_mileage_failure(t("pay_periods.finalized_locked"), period)
+    end
+
+    occurrence_starts_at = occurrence_starts_at_param
+    if occurrence_starts_at.blank?
+      return render_mileage_failure(t("shifts.occurrence_required"), period)
+    end
+
+    begin
+      ShiftOccurrenceOverride.set_mileage!(
+        shift: shift,
+        occurrence_starts_at: occurrence_starts_at,
+        mileage: params[:mileage],
+      )
+    rescue ActiveRecord::RecordInvalid => e
+      return render_mileage_failure(e.record.errors.full_messages.to_sentence, period)
+    end
+
+    occurrence = occurrence_for(period, occurrence_starts_at)
+    render json: {
+      shift_id: shift.id.to_s,
+      occurrence_starts_at: occurrence_starts_at.iso8601(3),
+      mileage: occurrence&.mileage || shift.mileage,
+    }
+  end
+
   # @route PATCH /payroll/shifts/:id/service_type (service_type_shift)
   # @route PATCH /payroll/shifts/:id/category (category_shift)
   def update_service_type
@@ -200,6 +232,13 @@ class Payroll::ShiftsController < ApplicationController
   end
 
   def render_ihss_failure(message, period)
+    respond_to do |format|
+      format.json { render json: { error: message }, status: :unprocessable_content }
+      format.any { redirect_back_or_to(fallback_period_path(period), alert: message) }
+    end
+  end
+
+  def render_mileage_failure(message, period)
     respond_to do |format|
       format.json { render json: { error: message }, status: :unprocessable_content }
       format.any { redirect_back_or_to(fallback_period_path(period), alert: message) }

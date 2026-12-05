@@ -32,11 +32,13 @@ module Reports
 
       def self.records(user, filters)
         visible_employees = visible_employee_ids(user)
-        shifts = Shift.assigned.where("shifts.mileage > 0")
+        shifts = Shift.assigned
         shifts = shifts.where(employee_id: filters["employee_id"]) if filters["employee_id"]
 
         ShiftOccurrenceWindow.call(filters.fetch("date_range"), shifts: shifts).select do |occurrence|
-          visible_employees.include?(occurrence.employee_id)
+          next false unless visible_employees.include?(occurrence.employee_id)
+
+          occurrence.mileage.to_f.positive?
         end
       end
     end

@@ -13,6 +13,7 @@ vi.mock("react-i18next", () => ({
 				"views.timesheets.employee_review.client": "Client",
 				"views.timesheets.employee_review.in_out_times": "In / Out Times",
 				"views.timesheets.employee_review.hours": "Hours",
+				"views.timesheets.employee_review.miles": "Miles",
 				"views.timesheets.employee_review.shift_type": "Shift Type",
 				"views.timesheets.employee_review.ihss": "IHSS",
 				"views.timesheets.employee_review.ot": "OT",

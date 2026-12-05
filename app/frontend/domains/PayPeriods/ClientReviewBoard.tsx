@@ -76,7 +76,7 @@ export function ClientReviewBoard({
 	const [periodStart, periodEnd] = periodDates
 	const periodRange = periodStart && periodEnd ? formatter.datetime.range(periodStart, periodEnd) : ""
 	const clientName = periodClient.full_name ?? periodClient.name
-	const showIhss = clientHasIhss(periodClient)
+	const showIhss = clientHasIhss(periodClient) && ihssAssignmentMode === "shift"
 	const employeeOptions = useMemo(
 		() => employeeOptionsFromEmployees(periodEmployees),
 		[periodEmployees],

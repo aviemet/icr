@@ -114,6 +114,7 @@ export function ReviewTable({
 						) }
 						<Table.HeadCell>{ t("views.timesheets.employee_review.in_out_times") }</Table.HeadCell>
 						<Table.HeadCell>{ t("views.timesheets.employee_review.hours") }</Table.HeadCell>
+						<Table.HeadCell>{ t("views.timesheets.employee_review.miles") }</Table.HeadCell>
 						<Table.HeadCell>{ t("views.timesheets.employee_review.shift_type") }</Table.HeadCell>
 						{ showIhss && (
 							<Table.HeadCell>{ t("views.timesheets.employee_review.ihss") }</Table.HeadCell>

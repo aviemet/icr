@@ -15,6 +15,7 @@ import { formatter, Routes } from "@/lib"
 import { parseTimeString } from "@/lib/dates"
 import { useUpdateCalendarEvent } from "@/queries/calendarEvents/mutations"
 
+import { MileageCell } from "./MileageCell"
 import { type ReviewRowFormData } from "./ReviewRowFormFields"
 import { ReviewRowTimes } from "./ReviewRowTimes"
 import { ReviewStatusCell } from "./ReviewStatusCell"
@@ -81,6 +82,13 @@ export function ReviewRow({
 	const [startTime, setStartTime] = useState(() => dayjs(String(shift.starts_at)).format("HH:mm"))
 	const [endTime, setEndTime] = useState(() => dayjs(String(shift.ends_at)).format("HH:mm"))
 	const [ihssSaving, setIhssSaving] = useState(false)
+	const [mileageValue, setMileageValue] = useState(shift.mileage)
+	const [mileageSaving, setMileageSaving] = useState(false)
+	const [prevMileage, setPrevMileage] = useState(shift.mileage)
+	if(shift.mileage !== prevMileage) {
+		setPrevMileage(shift.mileage)
+		setMileageValue(shift.mileage)
+	}
 
 	const displayStart = mergedDateTime(startDate, startTime) ?? startDate
 	const displayEnd = mergedDateTime(endDate, endTime) ?? endDate
@@ -171,6 +179,33 @@ export function ReviewRow({
 		shift.starts_at,
 	])
 
+	const saveMileage = useCallback(async (mileage: number | null) => {
+		if(mileageSaving) return
+
+		setMileageSaving(true)
+		try {
+			const response = await axios.patch<{ mileage?: string | number | null }>(
+				Routes.mileageShift(shift.shift_id),
+				{
+					mileage,
+					pay_period_id: payPeriodId,
+					occurrence_starts_at: shift.occurrence_starts_at
+						? new Date(String(shift.occurrence_starts_at)).toISOString()
+						: new Date(String(shift.starts_at)).toISOString(),
+				},
+			)
+			setMileageValue(response.data.mileage ?? undefined)
+		} finally {
+			setMileageSaving(false)
+		}
+	}, [
+		mileageSaving,
+		payPeriodId,
+		shift.occurrence_starts_at,
+		shift.shift_id,
+		shift.starts_at,
+	])
+
 	const clientScheduleHref = shift.client_slug
 		? Routes.scheduleClient(shift.client_slug, { date: shiftDateParam, view: "month" })
 		: null
@@ -222,6 +257,18 @@ export function ReviewRow({
 
 			<Table.Cell>
 				<Text size="sm">{ formatter.number.decimal(hours, 2) }</Text>
+			</Table.Cell>
+
+			<Table.Cell>
+				<MileageCell
+					key={ String(mileageValue ?? "") }
+					value={ mileageValue }
+					canEdit={ canEditTimes }
+					saving={ mileageSaving }
+					onSave={ next => {
+						void saveMileage(next)
+					} }
+				/>
 			</Table.Cell>
 
 			<Table.Cell>

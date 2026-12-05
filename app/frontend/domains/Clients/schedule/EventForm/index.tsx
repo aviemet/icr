@@ -68,15 +68,6 @@ function getShiftServiceTypeIdFromResources(resources: BaseCalendarEvent["resour
 	return typeof shift.service_type_id === "string" ? shift.service_type_id : ""
 }
 
-function getShiftMileageFromResources(resources: BaseCalendarEvent["resources"]): number | string | undefined {
-	if(typeof resources !== "object" || resources === null || !("shift" in resources)) return undefined
-	const shift = resources.shift
-	if(typeof shift !== "object" || shift === null || !("mileage" in shift)) return undefined
-	const mileage = shift.mileage
-	if(typeof mileage === "number" || typeof mileage === "string") return mileage
-	return undefined
-}
-
 function getRecurrenceResources(
 	resources: BaseCalendarEvent["resources"],
 ): ScheduleRecurrenceResources | undefined {
@@ -163,7 +154,6 @@ export function EventForm({
 			const employeeId = getEmployeeIdFromResources(existingEvent.resources)
 			const supportContactId = getSupportContactIdFromResources(existingEvent.resources)
 			const serviceTypeId = getShiftServiceTypeIdFromResources(existingEvent.resources)
-			const mileage = getShiftMileageFromResources(existingEvent.resources)
 			return {
 				calendar_event: {
 					id: masterEventId,
@@ -177,7 +167,6 @@ export function EventForm({
 						employee_id: employeeId,
 						support_contact_id: supportContactId,
 						service_type_id: serviceTypeId || DEFAULT_SERVICE_TYPE_SLUG,
-						mileage,
 					},
 					event_participants: baseParticipants,
 				},
@@ -190,7 +179,7 @@ export function EventForm({
 				starts_at: dayjs(start).toISOString(),
 				ends_at: dayjs(start).add(8, "hours").toISOString(),
 				notes: "",
-				shift: { employee_id: "", support_contact_id: "", service_type_id: DEFAULT_SERVICE_TYPE_SLUG, mileage: undefined },
+				shift: { employee_id: "", support_contact_id: "", service_type_id: DEFAULT_SERVICE_TYPE_SLUG },
 				event_participants: baseParticipants,
 			},
 		}
@@ -383,12 +372,6 @@ export function EventForm({
 									<TextInput
 										label={ t("views.clients.schedule.event_form.notes") }
 										name="calendar_event.notes"
-									/>
-								</Grid.Col>
-								<Grid.Col>
-									<TextInput
-										label={ t("views.clients.schedule.event_form.mileage") }
-										name="calendar_event.shift.mileage"
 									/>
 								</Grid.Col>
 							</>

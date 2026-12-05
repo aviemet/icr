@@ -16,13 +16,14 @@ module Payroll
       end
     end
 
-    def self.call(period:, rows:)
-      new(period: period, rows: rows).call
+    def self.call(period:, rows:, client_id: nil)
+      new(period: period, rows: rows, client_id: client_id).call
     end
 
-    def initialize(period:, rows:)
+    def initialize(period:, rows:, client_id: nil)
       @period = period
       @rows = Array(rows)
+      @client_id = client_id&.to_s.presence
     end
 
     def call
@@ -34,7 +35,7 @@ module Payroll
           hash[row[:client_id]] += row[:hours]
         end
 
-        Payroll::IhssPeriodAssignment.where(pay_period_id: @period.id).find_each(&:destroy!)
+        destroy_scope.find_each(&:destroy!)
         assert_authorized!(assigned_by_client)
 
         proposed.each do |row|
@@ -50,14 +51,22 @@ module Payroll
 
     private
 
+    def destroy_scope
+      scope = Payroll::IhssPeriodAssignment.where(pay_period_id: @period.id)
+      return scope if @client_id.blank?
+
+      scope.where(client_id: @client_id)
+    end
+
     def proposed_rows
       @rows.filter_map do |row|
         employee_id = row[:employee_id].presence || row["employee_id"]
-        client_id = row[:client_id].presence || row["client_id"]
+        client_id = (row[:client_id].presence || row["client_id"]).to_s
         hours = (row[:hours].presence || row["hours"]).to_f
         next if employee_id.blank? || client_id.blank? || hours <= 0
+        next if @client_id.present? && client_id != @client_id
 
-        { employee_id: employee_id, client_id: client_id.to_s, hours: hours }
+        { employee_id: employee_id, client_id: client_id, hours: hours }
       end
     end
 

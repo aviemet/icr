@@ -85,4 +85,49 @@ RSpec.describe Payroll::ReplaceIhssPeriodAssignments do
 
     expect(Payroll::IhssPeriodAssignment.where(pay_period: pay_period)).to be_empty
   end
+
+  it "replaces one client's rows without deleting another client's assignments" do
+    pay_period = create(:pay_period, finalized_at: nil)
+    employee = create(:employee)
+    other_employee = create(:employee)
+    client = create(:client, ihss_authorized_hours: 20)
+    other_client = create(:client, ihss_authorized_hours: 20)
+    create(
+      :ihss_period_assignment,
+      pay_period: pay_period,
+      employee: employee,
+      client: client,
+      hours: 3,
+    )
+    create(
+      :ihss_period_assignment,
+      pay_period: pay_period,
+      employee: other_employee,
+      client: other_client,
+      hours: 7,
+    )
+
+    described_class.call(
+      period: pay_period,
+      client_id: client.id,
+      rows: [
+        { employee_id: employee.id, client_id: client.id, hours: 9 },
+      ],
+    )
+
+    expect(
+      Payroll::IhssPeriodAssignment.find_by!(
+        pay_period: pay_period,
+        employee: employee,
+        client: client,
+      ).hours,
+    ).to eq(9)
+    expect(
+      Payroll::IhssPeriodAssignment.find_by!(
+        pay_period: pay_period,
+        employee: other_employee,
+        client: other_client,
+      ).hours,
+    ).to eq(7)
+  end
 end

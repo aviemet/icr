@@ -92,7 +92,7 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       expect(Shift.order(created_at: :desc).first.service_type_id).to eq(overnight.id)
     end
 
-    it "persists mileage on the nested shift" do
+    it "ignores nested shift mileage on create" do
       client = create(:client)
       employee = create(:employee, :employed)
       create(:clients_attendant, client: client, attendant: employee, starts_at: 1.year.ago)
@@ -120,8 +120,7 @@ RSpec.describe "Api::CalendarEvents", type: :request do
 
       expect(response).to have_http_status(:created)
       shift = Shift.order(created_at: :desc).first
-      expect(shift.mileage).to eq(12.5)
-      expect(response.parsed_body.dig("shift", "mileage")).to eq("12.5")
+      expect(shift.mileage).to be_nil
     end
 
     it "rejects multi-client participants when the service type disallows them" do

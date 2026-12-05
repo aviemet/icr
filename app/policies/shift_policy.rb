@@ -27,6 +27,10 @@ class ShiftPolicy < ApplicationPolicy
     update_ihss?
   end
 
+  def update_mileage?
+    update_service_type?
+  end
+
   private
 
   def caseload_owns_all_clients?

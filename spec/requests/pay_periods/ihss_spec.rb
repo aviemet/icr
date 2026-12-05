@@ -26,21 +26,21 @@ RSpec.describe "PayPeriods IHSS assignments", type: :request do
     [pay_period, employee, client]
   end
 
-  describe "GET /payroll/periods/:id/ihss" do
-    it "renders the assignment board when mode is period" do
+  describe "GET /payroll/periods/:slug/ihss" do
+    it "renders the client overview when mode is period" do
       Setting.ihss_assignment_mode = "period"
-      pay_period, employee, client = period_with_pair
+      pay_period, _employee, client = period_with_pair
 
       get ihss_period_path(pay_period)
 
       expect(response).to be_successful
       expect_inertia.to render_component "PayPeriods/Ihss"
-      row = inertia.props[:assignment_rows].first
-      expect(row[:employee_id]).to eq(employee.id.to_s)
-      expect(row[:client_id]).to eq(client.id.to_s)
-      expect(row[:worked_hours]).to eq(8.0)
-      expect(inertia.props[:month_usage].keys).to include(client.id.to_s)
-      expect(inertia.props[:period_hours_by_client].keys).to include(client.id.to_s)
+      summary = inertia.props[:client_summaries].first
+      expect(summary[:client_id]).to eq(client.id.to_s)
+      expect(summary[:client_slug]).to eq(client.slug)
+      expect(summary[:attendant_count]).to eq(1)
+      expect(summary[:worked_hours]).to eq(8.0)
+      expect(summary[:can_edit]).to be(true)
     end
 
     it "redirects when mode is shift" do
@@ -53,24 +53,65 @@ RSpec.describe "PayPeriods IHSS assignments", type: :request do
     end
   end
 
-  describe "PATCH /payroll/periods/:id/ihss" do
-    it "saves period assignments" do
+  describe "GET /payroll/periods/:slug/ihss/clients/:client_slug" do
+    it "renders attendant rows for one client" do
       Setting.ihss_assignment_mode = "period"
       pay_period, employee, client = period_with_pair
 
-      patch ihss_period_path(pay_period), params: {
+      get ihss_client_period_path(pay_period, client)
+
+      expect(response).to be_successful
+      expect_inertia.to render_component "PayPeriods/IhssClient"
+      row = inertia.props[:assignment_rows].first
+      expect(row[:employee_id]).to eq(employee.id.to_s)
+      expect(row[:client_id]).to eq(client.id.to_s)
+      expect(row[:worked_hours]).to eq(8.0)
+      expect(inertia.props[:period_client][:slug]).to eq(client.slug)
+    end
+  end
+
+  describe "PATCH /payroll/periods/:slug/ihss/clients/:client_slug" do
+    it "saves one client's assignments without clearing another client" do
+      Setting.ihss_assignment_mode = "period"
+      pay_period, employee, client = period_with_pair
+      other_employee = create(:employee, :employed)
+      other_client = create(:client, ihss_authorized_hours: 40)
+      other_timesheet = create(:timesheet, pay_period: pay_period, employee: other_employee)
+      other_event = create(
+        :calendar_event,
+        starts_at: Time.zone.local(2024, 3, 13, 9, 0, 0),
+        ends_at: Time.zone.local(2024, 3, 13, 17, 0, 0),
+      )
+      other_event.event_participants.create!(participant: other_client)
+      create(:shift, employee: other_employee, timesheet: other_timesheet, calendar_event: other_event)
+      create(
+        :ihss_period_assignment,
+        pay_period: pay_period,
+        employee: other_employee,
+        client: other_client,
+        hours: 5,
+      )
+
+      patch ihss_client_period_path(pay_period, client), params: {
         assignments: [
           { employee_id: employee.id, client_id: client.id, hours: 12.5 },
         ],
       }
 
-      expect(response).to redirect_to(ihss_period_path(pay_period))
+      expect(response).to redirect_to(ihss_client_period_path(pay_period, client))
       assignment = Payroll::IhssPeriodAssignment.find_by!(
         pay_period: pay_period,
         employee: employee,
         client: client,
       )
       expect(assignment.hours).to eq(12.5)
+      expect(
+        Payroll::IhssPeriodAssignment.find_by!(
+          pay_period: pay_period,
+          employee: other_employee,
+          client: other_client,
+        ).hours,
+      ).to eq(5)
     end
 
     it "rejects updates when finalized" do
@@ -78,13 +119,13 @@ RSpec.describe "PayPeriods IHSS assignments", type: :request do
       pay_period, employee, client = period_with_pair
       pay_period.update!(finalized_at: Time.current)
 
-      patch ihss_period_path(pay_period), params: {
+      patch ihss_client_period_path(pay_period, client), params: {
         assignments: [
           { employee_id: employee.id, client_id: client.id, hours: 4 },
         ],
       }
 
-      expect(response).to redirect_to(ihss_period_path(pay_period))
+      expect(response).to redirect_to(ihss_client_period_path(pay_period, client))
       expect(Payroll::IhssPeriodAssignment.where(pay_period: pay_period)).to be_empty
     end
   end

@@ -62,18 +62,31 @@ en:
         over_authorized: Over
       ihss:
         title: IHSS assignments
-        help: Enter IHSS hours for each employee and client for this pay period. Authorized hours are a monthly budget shared across pay periods.
+        help: Choose a client to assign IHSS hours for this pay period. Authorized hours are a monthly budget shared across pay periods.
+        client_help: Enter IHSS hours for each attendant who worked with this client in the period.
         save: Save IHSS Assignments
         hours: IHSS hours
         worked: Hours worked
         above_worked: (above hours worked)
         authorized: Monthly authorized
-        over_authorized: Assigned IHSS hours exceed the monthly authorized budget for one or more clients.
-        employee: Employee
+        remaining: Remaining
+        assigned: Assigned this period
+        over_authorized: Assigned IHSS hours exceed the monthly authorized budget for this client.
+        employee: Attendant
         client: Client
-        empty: No employee and client pairs with shifts in this period.
+        attendants: Attendants
+        empty: No clients with attendant shifts in this period.
+        empty_client: No attendants worked with this client in this period.
         back: Back to Period
+        back_to_overview: Back to IHSS assignments
+        open_client: Assign hours
+        no_authorization: No monthly authorization
         applied_of_requested: "Applied %{applied} of %{requested}"
+        tiles:
+          clients: Clients
+          hours_assigned: Hours assigned
+          needing_hours: Needing hours
+          over_budget: Over budget
         budget:
           title: IHSS budget
           authorized: Monthly authorized

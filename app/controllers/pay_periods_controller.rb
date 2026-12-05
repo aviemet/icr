@@ -148,20 +148,57 @@ class PayPeriodsController < ApplicationController
       pay_period: -> { pay_period.render },
       period_dates: -> { [pay_period.starts_at, pay_period.ends_at].map { |date| date.strftime("%FT%T%:z") } },
       finalized: -> { pay_period.finalized? },
-      assignment_rows: -> { board[:assignment_rows] },
+      client_summaries: -> { board[:client_summaries] },
+      month_usage: -> { board[:month_usage] },
+      months: -> { board[:months] },
+    }
+  end
+
+  # @route GET /payroll/periods/:slug/ihss/clients/:client_slug (ihss_client_period)
+  def ihss_client
+    authorize pay_period, :update?
+
+    if Setting.ihss_assignment_mode != Setting::IHSS_ASSIGNMENT_MODES[:period]
+      redirect_to period_path(pay_period), alert: t("pay_periods.ihss_period_mode_required")
+      return
+    end
+
+    client = ihss_assignment_client
+    board = Payroll::IhssPeriodAssignmentBoard.call(period: pay_period)
+    client_id = client.id.to_s
+    rows = board[:assignment_rows].select { |row| row[:client_id] == client_id }
+    if rows.empty?
+      redirect_to ihss_period_path(pay_period), alert: t("pay_periods.ihss_client_missing")
+      return
+    end
+
+    render inertia: "PayPeriods/IhssClient", props: {
+      pay_period: -> { pay_period.render },
+      period_dates: -> { [pay_period.starts_at, pay_period.ends_at].map { |date| date.strftime("%FT%T%:z") } },
+      finalized: -> { pay_period.finalized? },
+      period_client: -> {
+        {
+          id: client_id,
+          slug: client.slug,
+          name: client.full_name.presence || client.name || "-",
+          authorized_hours: client.ihss_authorized_hours&.to_f,
+        }
+      },
+      assignment_rows: -> { rows },
       month_usage: -> { board[:month_usage] },
       period_hours_by_client: -> { board[:period_hours_by_client] },
       months: -> { board[:months] },
     }
   end
 
-  # @route PUT /payroll/periods/:slug/ihss (ihss_period)
-  # @route PATCH /payroll/periods/:slug/ihss (ihss_period)
+  # @route PUT /payroll/periods/:slug/ihss/clients/:client_slug (ihss_client_period)
+  # @route PATCH /payroll/periods/:slug/ihss/clients/:client_slug (ihss_client_period)
   def update_ihss
     authorize pay_period, :update?
+    client = ihss_assignment_client
 
     if pay_period.finalized?
-      redirect_to ihss_period_path(pay_period), alert: t("pay_periods.finalized_locked")
+      redirect_to ihss_client_period_path(pay_period, client), alert: t("pay_periods.finalized_locked")
       return
     end
 
@@ -171,10 +208,14 @@ class PayPeriodsController < ApplicationController
     end
 
     rows = params.permit(assignments: [:employee_id, :client_id, :hours]).fetch(:assignments, [])
-    Payroll::ReplaceIhssPeriodAssignments.call(period: pay_period, rows: rows)
-    redirect_to ihss_period_path(pay_period), notice: t("pay_periods.ihss_assignments_updated")
+    Payroll::ReplaceIhssPeriodAssignments.call(
+      period: pay_period,
+      rows: rows,
+      client_id: client.id,
+    )
+    redirect_to ihss_client_period_path(pay_period, client), notice: t("pay_periods.ihss_assignments_updated")
   rescue Payroll::ReplaceIhssPeriodAssignments::AuthorizationExceeded => e
-    redirect_to ihss_period_path(pay_period), alert: t(
+    redirect_to ihss_client_period_path(pay_period, client), alert: t(
       "pay_periods.ihss_authorization_exceeded",
       authorized: e.authorized_hours,
       assigned: e.assigned_hours,
@@ -259,6 +300,10 @@ class PayPeriodsController < ApplicationController
     @client_review_client ||= Payroll::ClientScopeForUser
       .call(user: current_user, period: pay_period)
       .find_by!(slug: params.expect(:client_slug))
+  end
+
+  def ihss_assignment_client
+    @ihss_assignment_client ||= Client.find_by!(slug: params.expect(:client_slug))
   end
 
   def client_review_shifts

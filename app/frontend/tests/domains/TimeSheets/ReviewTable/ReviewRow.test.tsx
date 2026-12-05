@@ -19,6 +19,7 @@ vi.mock("react-i18next", () => ({
 		t: (key: string) => {
 			const labels: Record<string, string> = {
 				"views.timesheets.employee_review.ihss": "IHSS",
+				"views.timesheets.employee_review.miles": "Miles",
 				"views.timesheets.employee_review.mark_ihss": "Mark IHSS",
 				"views.timesheets.employee_review.clear_ihss": "Clear IHSS",
 				"views.timesheets.employee_review.client_calendar": "Client calendar",
@@ -173,5 +174,55 @@ describe("ReviewRow IHSS column", () => {
 			)
 		})
 		expect(onIhssToggle).toHaveBeenCalledWith({ ihss: true, shift_id: "shift-1" })
+	})
+
+	it("posts mileage with occurrence_starts_at on blur", async () => {
+		const user = userEvent.setup()
+		vi.mocked(axios.patch).mockResolvedValue({
+			data: { mileage: 9.5, shift_id: "shift-1" },
+		})
+
+		render(
+			<MantineProvider theme={ theme }>
+				<Table>
+					<Table.Body>
+						<ReviewRow
+							shift={ reviewShift({
+								occurrence_starts_at: new Date("2024-03-18T12:00:00Z"),
+							}) }
+							shiftExceptionReasons={ {} }
+							shiftOtHours={ {} }
+							canEditTimes
+							onDelete={ () => {} }
+							deleting={ false }
+							employeeSlug="carlton-ortiz"
+							payPeriodId="period-1"
+							reloadHref="/reload"
+							showClientColumn={ false }
+							canFacilitatorApprove={ false }
+							showIhss={ false }
+							canEditIhss={ false }
+							canEditShiftType={ false }
+						/>
+					</Table.Body>
+				</Table>
+			</MantineProvider>,
+		)
+
+		const input = screen.getByRole("textbox", { name: "Miles" })
+		await user.clear(input)
+		await user.type(input, "9.5")
+		await user.tab()
+
+		await waitFor(() => {
+			expect(axios.patch).toHaveBeenCalledWith(
+				expect.stringContaining("/payroll/shifts/shift-1/mileage"),
+				expect.objectContaining({
+					mileage: 9.5,
+					pay_period_id: "period-1",
+					occurrence_starts_at: expect.any(String),
+				}),
+			)
+		})
 	})
 })

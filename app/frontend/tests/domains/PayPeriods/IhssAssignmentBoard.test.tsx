@@ -11,17 +11,14 @@ vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
 		t: (key: string) => {
 			const labels: Record<string, string> = {
-				"views.pay_periods.ihss.title": "IHSS assignments",
-				"views.pay_periods.ihss.help": "Enter IHSS hours.",
+				"views.pay_periods.ihss.client_help": "Enter IHSS hours.",
 				"views.pay_periods.ihss.over_authorized": "Over authorized",
-				"views.pay_periods.ihss.employee": "Employee",
-				"views.pay_periods.ihss.client": "Client",
+				"views.pay_periods.ihss.employee": "Attendant",
 				"views.pay_periods.ihss.worked": "Hours worked",
-				"views.pay_periods.ihss.authorized": "Monthly authorized",
 				"views.pay_periods.ihss.hours": "IHSS hours",
 				"views.pay_periods.ihss.save": "Save IHSS Assignments",
-				"views.pay_periods.ihss.back": "Back to Period",
-				"views.pay_periods.ihss.empty": "No pairs",
+				"views.pay_periods.ihss.back_to_overview": "Back to IHSS assignments",
+				"views.pay_periods.ihss.empty_client": "No attendants",
 				"views.pay_periods.ihss.above_worked": "(above hours worked)",
 				"views.pay_periods.ihss.budget.authorized": "Monthly authorized",
 				"views.pay_periods.ihss.budget.month_used": "Used this month",
@@ -73,6 +70,10 @@ describe("IhssAssignmentBoard", () => {
 						payPeriodSlug="2024-03-16"
 						periodDates={ ["2024-03-16T00:00:00-07:00", "2024-03-31T23:59:59-07:00"] }
 						finalized={ false }
+						clientId="c1"
+						clientSlug="roscoe"
+						clientName="Roscoe"
+						authorizedHours={ 10 }
 						months={ ["2024-03"] }
 						monthUsage={ {
 							"c1": {
