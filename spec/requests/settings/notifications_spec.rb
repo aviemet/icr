@@ -23,5 +23,18 @@ RSpec.describe "Settings::Notifications", type: :request do
       expect(response).to redirect_to(settings_notifications_path)
       expect(Setting.notifications_payroll_approval_reminders).to be(false)
     end
+
+    it "rolls back the update when persistence raises" do
+      Setting.notifications_payroll_approval_reminders = true
+      allow(Setting).to receive(:notifications_payroll_approval_reminders=).and_raise(StandardError, "boom")
+
+      patch settings_notifications_url, params: {
+        settings: { notifications_payroll_approval_reminders: false },
+      }
+
+      expect(response).to redirect_to(settings_notifications_path)
+      expect(Setting.notifications_payroll_approval_reminders).to be(true)
+      expect(flash[:alert][:message]).to eq(I18n.t("settings.errors.update_failed"))
+    end
   end
 end

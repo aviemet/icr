@@ -336,6 +336,7 @@ en:
           add_enrollment: Add Enrollment
           empty_attendants: No attendants assigned.
           empty_enrollments: No enrollments.
+          vendor: Vendor
           vendor_id: Vendor ID
           current: Current
           attendant: Attendant

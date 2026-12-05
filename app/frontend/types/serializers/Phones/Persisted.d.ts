@@ -9,6 +9,7 @@ declare global {
       created_at: Date
       extension?: string
       name?: string
+      notes?: string
       number: string
       updated_at: Date
     }

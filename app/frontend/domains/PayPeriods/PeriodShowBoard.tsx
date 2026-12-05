@@ -310,7 +310,11 @@ export function PeriodShowBoard({
 				{ finalized && (
 					<Section variant="panel" className={ classes.panel }>
 						<Title order={ 4 }>{ t("views.pay_periods.show.adjustments_title") }</Title>
-						<AdjustmentForm payPeriodSlug={ payPeriodSlug } />
+						<AdjustmentForm
+							payPeriodSlug={ payPeriodSlug }
+							employees={ employees }
+							timesheetIdsByEmployee={ timesheet_ids_by_employee }
+						/>
 						{ adjustments.length === 0
 							? (
 								<Text size="sm" c="dimmed">{ t("views.pay_periods.show.no_adjustments") }</Text>

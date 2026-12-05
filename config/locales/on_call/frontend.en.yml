@@ -13,12 +13,22 @@ en:
         rotation_holder: Rotation holder
       log:
         columns:
+          action_taken: Action Taken
+          actions: Actions
           caller: Caller
           client: Client
+          created_at: Logged At
           holder: On-call holder
           incident: Incident
-          occurred_at: Occurred At
+          occurred_at: Call Time
+          summary: Summary
+          updated_at: Updated At
+        edit:
+          breadcrumb: Edit
+          description: Update the call details. Changes are kept in edit history.
+          title: Edit E-Pager Call
         escalate:
+          button: Escalate
           client: Client
           description: Files an incident report from this call. The report is linked back to this log entry.
           reported_to: Reported To
@@ -27,23 +37,31 @@ en:
         escalated: Escalated
         form:
           action_taken: Action Taken
+          caller_is_employee: Caller Is An Employee
           caller_name: Caller Name
           client: Client (Optional)
           create: Log Call
+          details: Call Details
+          details_description: Time, caller, client, and what happened on the call.
           occurred_at: Call Time
+          other_employees: Other
           save: Save Entry
           summary: Summary
         history:
           empty: No edits yet.
           title: Edit History
           unknown_editor: Unknown Editor
+          view: View Edit History
         index:
-          new_entry: Log A Call
-          new_entry_description: After-hours E-Pager calls from attendants. Calls that need reporting can be escalated to an incident report.
+          new_entry: Log Event
           title: E-Pager Log
+        new:
+          breadcrumb: Log Event
+          description: After-hours E-Pager calls from attendants. Calls that need reporting can be escalated to an incident report.
+          title: Log Event
         show:
-          entry_band_description: Edits are saved as new versions. Prior versions are listed below.
-          entry_band_title: Call Entry
+          description: After-hours E-Pager call details.
+          details: Call Details
           title: E-Pager Call
       settings:
         auto_add:

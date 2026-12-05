@@ -35,14 +35,14 @@ RSpec.describe "Settings people invites", type: :request do
 
     it "forbids sending an invite" do
       person = create(:person)
+      user_count = User.count
 
-      expect {
-        post invite_settings_person_url(person), params: {
-          invite: { email: "blocked@example.com" },
-        }
-      }.not_to change(User, :count)
+      post invite_settings_person_url(person), params: {
+        invite: { email: "blocked@example.com" },
+      }
 
-      expect(response).to have_http_status(:redirect).or have_http_status(:forbidden)
+      expect(response).to have_http_status(:redirect)
+      expect(User.count).to eq(user_count)
     end
   end
 

@@ -1,9 +1,11 @@
 import { router } from "@inertiajs/react"
+import { useCallback, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Button, Group, Stack, Text, Title } from "@/components"
-import { Form, Submit } from "@/components/Form"
-import { DateInput, HiddenInput, TextInput } from "@/components/Inputs"
+import { Form, FormConsumer, Submit, type FormConsumerState } from "@/components/Form"
+import { DateInput, HiddenInput } from "@/components/Inputs"
+import { EmployeesDropdown } from "@/components/Inputs/Dropdowns"
 import { Routes } from "@/lib"
 
 import { CorrectiveActionsPanel } from "./CorrectiveActionsPanel"
@@ -13,6 +15,22 @@ interface SubmissionFormProps {
 	formSubmission: Schema.ComplianceFormSubmissionsEdit
 }
 
+type AnswerRow = {
+	id: string
+	form_item_id: string
+	check_value: string
+	text_value: string
+	date_value: string
+	kind: Schema.ComplianceFormItemsPersisted["kind"]
+	label: string
+	required: boolean
+	show_when?: string
+	sectionId: string
+	sectionName: string
+	sectionKey: string
+	itemKey: string
+}
+
 function answerForItem(
 	answers: Schema.ComplianceFormAnswersPersisted[],
 	itemId: string,
@@ -20,10 +38,17 @@ function answerForItem(
 	return answers.find(answer => answer.form_item_id === itemId)
 }
 
+function getPath(data: Record<string, unknown>, path: string): unknown {
+	return path.split(".").reduce<unknown>((current, segment) => {
+		if(current === null || current === undefined || typeof current !== "object") return undefined
+		return (current as Record<string, unknown>)[segment]
+	}, data)
+}
+
 export function SubmissionForm({ formSubmission }: SubmissionFormProps) {
 	const { t } = useTranslation()
 	const sections = formSubmission.form_template.form_sections
-	const answerRows = sections.flatMap(section => (
+	const answerRows = useMemo(() => sections.flatMap(section => (
 		section.form_items.map(item => {
 			const existing = answerForItem(formSubmission.form_answers, item.id)
 			return {
@@ -35,13 +60,37 @@ export function SubmissionForm({ formSubmission }: SubmissionFormProps) {
 				kind: item.kind,
 				label: item.label,
 				required: item.required,
+				show_when: item.show_when,
 				sectionId: section.id,
 				sectionName: section.name,
-			}
+				sectionKey: section.key,
+				itemKey: item.key,
+			} satisfies AnswerRow
 		})
-	))
+	)), [formSubmission.form_answers, sections])
 
-	const sectionOrder = sections.map(section => ({ id: section.id, name: section.name }))
+	const sectionOrder = sections.map(section => ({ id: section.id, name: section.name, key: section.key, show_when: section.show_when }))
+	const [formSnapshot, setFormSnapshot] = useState<Record<string, unknown>>({})
+
+	const handleChange = useCallback((state: FormConsumerState) => {
+		setFormSnapshot(state.getFormData() as Record<string, unknown>)
+	}, [])
+
+	const gatePassBySectionKey = useMemo(() => {
+		const map: Record<string, boolean> = {}
+		answerRows.forEach((row, index) => {
+			if(row.kind !== "gate") return
+			const value = getPath(formSnapshot, `form_submission.form_answers.${index}.check_value`)
+			const checkValue = typeof value === "string" ? value : row.check_value
+			map[row.sectionKey] = checkValue === "pass"
+		})
+		return map
+	}, [answerRows, formSnapshot])
+
+	const isRowVisible = (row: AnswerRow) => {
+		if(!row.show_when) return true
+		return gatePassBySectionKey[row.show_when] === true
+	}
 
 	return (
 		<Stack gap="lg">
@@ -62,16 +111,23 @@ export function SubmissionForm({ formSubmission }: SubmissionFormProps) {
 					},
 				} }
 			>
+				<FormConsumer onChange={ handleChange } />
 				<Stack gap="lg">
 					<Group grow>
 						<DateInput name="form_submission.inspected_on" label={ t("views.compliance.form.inspected_on") } required />
-						<TextInput name="form_submission.conducted_by_id" label={ t("views.compliance.form.conducted_by") } />
+						<EmployeesDropdown
+							name="form_submission.conducted_by_id"
+							label={ t("views.compliance.form.conducted_by") }
+						/>
 					</Group>
 
 					{ sectionOrder.map(section => {
 						const rows = answerRows
 							.map((row, index) => ({ row, index }))
 							.filter(entry => entry.row.sectionId === section.id)
+							.filter(entry => entry.row.kind === "gate" || isRowVisible(entry.row))
+
+						if(rows.length === 0) return null
 
 						return (
 							<Stack key={ section.id } gap="sm">

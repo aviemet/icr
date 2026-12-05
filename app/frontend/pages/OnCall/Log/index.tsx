@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next"
 
+import { NewIcon } from "@/components/Icons"
 import { LogEntriesTable } from "@/domains/OnCall/Log/LogEntriesTable"
-import { LogEntryForm } from "@/domains/OnCall/Log/LogEntryForm"
-import { FormBand, IndexPageTemplate } from "@/features"
+import { IndexPageTemplate } from "@/features"
 import { Routes } from "@/lib"
 
 interface OnCallLogIndexProps {
@@ -18,14 +18,16 @@ const OnCallLogIndex = ({ log_entries, pagination }: OnCallLogIndexProps) => {
 			title={ t("views.on_call.log.index.title") }
 			model="on_call_log_entries"
 			pagination={ pagination }
+			dense
+			actions={ [
+				{
+					label: t("views.on_call.log.index.new_entry"),
+					href: Routes.newOnCallLogEntry(),
+					icon: <NewIcon />,
+				},
+			] }
 		>
-			<FormBand
-				title={ t("views.on_call.log.index.new_entry") }
-				description={ t("views.on_call.log.index.new_entry_description") }
-			>
-				<LogEntryForm to={ Routes.onCallLogEntries() } method="post" />
-			</FormBand>
-			<LogEntriesTable records={ log_entries } />
+			<LogEntriesTable records={ log_entries } model="on_call_log_entries" serverFiltered />
 		</IndexPageTemplate>
 	)
 }

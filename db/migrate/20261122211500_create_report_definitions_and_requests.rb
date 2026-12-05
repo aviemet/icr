@@ -6,6 +6,8 @@ class CreateReportDefinitionsAndRequests < ActiveRecord::Migration[8.0]
       t.string :resource_key, null: false
       t.string :mode, null: false, default: "list"
       t.string :format, null: false, default: "xlsx"
+      t.text :description
+      t.string :category
       t.jsonb :columns, null: false, default: []
       t.jsonb :default_filters, null: false, default: {}
       t.jsonb :grouper_keys, null: false, default: []
@@ -19,6 +21,7 @@ class CreateReportDefinitionsAndRequests < ActiveRecord::Migration[8.0]
     add_index :report_definitions, :slug, unique: true
     add_index :report_definitions, :resource_key
     add_index :report_definitions, :system
+    add_index :report_definitions, :category
 
     create_table :report_requests, id: :uuid do |t|
       t.references :report_definition, type: :uuid, null: false, foreign_key: true

@@ -5,6 +5,7 @@ export {
 	TbSettings as SettingsIcon,
 	TbAdjustmentsHorizontal as AdjustmentsIcon,
 	TbBell as NotificationIcon,
+	TbPhone as PhoneIcon,
 	TbBuilding as BuildingIcon,
 	TbCopy as CopyIcon,
 	TbShieldLock as SecurityIcon,

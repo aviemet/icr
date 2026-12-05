@@ -5,6 +5,7 @@ require "rails_helper"
 RSpec.describe Calendar::Recurring::ApplyOccurrenceEdit do
   let(:client) { create(:client) }
   let(:employee) { create(:employee) }
+  let(:support_contact) { create(:client_support_contact, client: client) }
   let(:shift_category) {
     Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category| category.system = true }
   }
@@ -18,6 +19,7 @@ RSpec.describe Calendar::Recurring::ApplyOccurrenceEdit do
     )
     record.event_participants.build(participant_id: client.id, participant_type: "Client")
     create(:clients_attendant, client: client, attendant: employee, starts_at: starts_at - 1.day)
+    record.notes = "Original notes"
     record.build_shift(employee_id: employee.id, mileage: 8.25)
     record.recurring_patterns.build(
       recurring_type: :weekly,
@@ -70,5 +72,24 @@ RSpec.describe Calendar::Recurring::ApplyOccurrenceEdit do
     event.reload
     expect(event.starts_at).to eq(Time.zone.parse("2026-11-18 10:00"))
     expect(event.ends_at).to eq(Time.zone.parse("2026-11-18 18:00"))
+  end
+
+  it "preserves notes and support contact when detaching one occurrence" do
+    event.shift.update!(employee_id: nil, support_contact_id: support_contact.id)
+    occurrence = Time.zone.parse("2026-11-23 09:00")
+
+    described_class.call(
+      event,
+      attrs: {
+        starts_at: Time.zone.parse("2026-11-23 10:00"),
+        ends_at: Time.zone.parse("2026-11-23 18:00"),
+      },
+      edit_scope: "one",
+      occurrence_starts_at: occurrence,
+    )
+
+    detached = Calendar::Event.where.not(id: event.id).order(:created_at).last
+    expect(detached.notes).to eq("Original notes")
+    expect(detached.shift.support_contact_id).to eq(support_contact.id)
   end
 end

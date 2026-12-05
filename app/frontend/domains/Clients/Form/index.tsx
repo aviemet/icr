@@ -50,8 +50,10 @@ export function ClientForm({
 					preferred_language: client.preferred_language || "en",
 					communication_notes: client.communication_notes ?? "",
 				},
-				manager_id: "",
-				login_email: "",
+				login: {
+					manager_id: "",
+					login_email: "",
+				},
 			} }
 			{ ...props }
 		>
@@ -102,7 +104,7 @@ export function ClientForm({
 								{ isCreate && (
 									<Grid.Col span={ { xxs: 12, sm: 4 } }>
 										<TextInput
-											name="login_email"
+											name="login.login_email"
 											type="email"
 											label={ t("views.common.person.login_email") }
 											required
@@ -164,7 +166,7 @@ export function ClientForm({
 						<Grid>
 							<Grid.Col span={ { xxs: 12, sm: 6, md: 4 } }>
 								<Select
-									name="manager_id"
+									name="login.manager_id"
 									label={ t("views.clients.form.facilitator") }
 									options={ facilitatorSelectOptions }
 									searchable

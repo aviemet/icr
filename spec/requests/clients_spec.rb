@@ -9,7 +9,7 @@ RSpec.describe "/clients" do
         regional_center_id: create(:regional_center).id,
         person_attributes: attributes_for(:person),
       },
-      login_email: "new.client@example.com",
+      login: { login_email: "new.client@example.com" },
     }
   end
 
@@ -372,7 +372,7 @@ RSpec.describe "/clients" do
         end
 
         expect {
-          post clients_url, params: valid_attributes.merge(manager_id: facilitator.id)
+          post clients_url, params: valid_attributes.deep_merge(login: { manager_id: facilitator.id })
         }.to change(Client, :count).by(1)
           .and change(ClientsManager, :count).by(1)
 
@@ -402,7 +402,7 @@ RSpec.describe "/clients" do
           employee.assign_job_title(facilitator_title)
           employee.reload
         end
-        attrs = valid_attributes.merge(manager_id: facilitator.id, login_email: "")
+        attrs = valid_attributes.deep_merge(login: { manager_id: facilitator.id, login_email: "" })
 
         expect {
           post clients_url, params: attrs

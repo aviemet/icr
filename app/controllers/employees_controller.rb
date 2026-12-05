@@ -70,6 +70,7 @@ class EmployeesController < ApplicationController
       ],
     ],
   ]
+  strong_params :login, permit: [:login_email]
 
   # @route GET /employees (employees)
   def index
@@ -227,7 +228,12 @@ class EmployeesController < ApplicationController
     attrs = employee_params
     job_title_id = attrs.delete(:job_title_id)
     employee.assign_attributes(attrs)
-    created = People::CreateWithLogin.call(record: employee, login_email: params[:login_email], invited_by: current_user) do
+    login = params.key?(:login) ? login_params : {}
+    created = People::CreateWithLogin.call(
+      record: employee,
+      login_email: login[:login_email],
+      invited_by: current_user,
+    ) do
       assign_job_title_from_param(employee, job_title_id)
     end
     if created

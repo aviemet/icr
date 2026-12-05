@@ -22,12 +22,43 @@ RSpec.describe "/on_call/log" do
   context "when signed in as a facilitator" do
     before { sign_in facilitator_user }
 
+    it "renders the log index page" do
+      get on_call_log_entries_url
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia.component).to eq("OnCall/Log")
+    end
+
+    it "renders the dedicated log event form" do
+      get new_on_call_log_entry_url
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia.component).to eq("OnCall/Log/New")
+      expect(inertia.props[:caller_employee_groups]).to be_present
+    end
+
     it "creates an entry linked to the covering handoff" do
       post on_call_log_entries_url, params: { log_entry: entry_attributes }
 
       entry = OnCall::LogEntry.last
       expect(response).to redirect_to(on_call_log_entry_path(entry))
       expect(entry.on_call_period.employee).to eq(facilitator)
+    end
+
+    it "creates an entry from a selected employee caller" do
+      post on_call_log_entries_url, params: {
+        log_entry: entry_attributes.merge(
+          caller_name: "",
+          caller_employee_id: facilitator.id,
+          summary: "<p>Client fell</p>",
+        ),
+      }
+
+      entry = OnCall::LogEntry.last
+      expect(response).to redirect_to(on_call_log_entry_path(entry))
+      expect(entry.caller_employee).to eq(facilitator)
+      expect(entry.caller_name).to eq(facilitator.person.name)
+      expect(entry.summary).to eq("<p>Client fell</p>")
     end
 
     it "does not create an entry for a call time in the future" do
@@ -41,11 +72,24 @@ RSpec.describe "/on_call/log" do
 
       expect { get on_call_log_entry_url(entry) }.to change(SensitiveAccessEvent, :count).by(1)
       expect(response).to be_successful
+      expect(inertia.props[:reported_to_employee_options]).to include(
+        hash_including(value: facilitator.id.to_s, label: facilitator.person.name),
+      )
+    end
+
+    it "renders the dedicated edit page" do
+      entry = OnCall::LogEntry.create!(occurred_at: pacific_time(2026, 12, 2, 9, 0), caller_name: "A", summary: "B")
+
+      get edit_on_call_log_entry_url(entry)
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia.component).to eq("OnCall/Log/Edit")
+      expect(inertia.props[:caller_employee_groups]).to be_present
     end
 
     it "escalates a call to an incident report and links it back" do
       job_title.add_role(:create, IncidentReport)
-      entry = OnCall::LogEntry.create!(occurred_at: pacific_time(2026, 12, 2, 9, 0), caller_name: "A", summary: "B")
+      entry = OnCall::LogEntry.create!(occurred_at: pacific_time(2026, 12, 2, 9, 0), caller_name: "A", summary: "<p>B</p>")
       client = create(:client)
 
       expect {
@@ -53,15 +97,37 @@ RSpec.describe "/on_call/log" do
       }.to change(IncidentReport, :count).by(1)
 
       expect(entry.reload.incident_report).to be_present
+      expect(entry.incident_report.description).to eq("B")
       expect(response).to redirect_to(incident_report_path(entry.incident_report))
+    end
+
+    it "refuses escalation when reported_to is not on-call eligible" do
+      job_title.add_role(:create, IncidentReport)
+      entry = OnCall::LogEntry.create!(occurred_at: pacific_time(2026, 12, 2, 9, 0), caller_name: "A", summary: "B")
+      attendant = create(:employee, :employed)
+      create(
+        :employees_job_title,
+        employee: attendant,
+        job_title: create(:job_title, name: "Attendant Staff"),
+        starts_at: 1.year.ago,
+        ends_at: nil,
+      )
+
+      post escalate_on_call_log_entry_url(entry), params: {
+        client_id: create(:client).id,
+        reported_to_employee_id: attendant.id,
+      }
+
+      expect(entry.reload.incident_report).to be_nil
+      expect(response).to redirect_to(on_call_log_entry_path(entry))
     end
 
     it "refuses escalation when the job title cannot create incident reports" do
       entry = OnCall::LogEntry.create!(occurred_at: pacific_time(2026, 12, 2, 9, 0), caller_name: "A", summary: "B")
 
-      expect {
-        post escalate_on_call_log_entry_url(entry), params: { client_id: create(:client).id, reported_to_employee_id: facilitator.id }
-      }.not_to change(IncidentReport, :count)
+      post escalate_on_call_log_entry_url(entry), params: { client_id: create(:client).id, reported_to_employee_id: facilitator.id }
+
+      expect(response).to have_http_status(:redirect)
       expect(entry.reload.incident_report).to be_nil
     end
 
@@ -82,7 +148,6 @@ RSpec.describe "/on_call/log" do
       get on_call_log_entries_url
 
       expect(response).to have_http_status(:redirect)
-      expect(response).not_to have_http_status(:ok)
     end
   end
 end

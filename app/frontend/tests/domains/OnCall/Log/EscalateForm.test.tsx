@@ -10,6 +10,7 @@ vi.mock("react-i18next", () => ({
 		t: (key: string) => {
 			if(key === "views.on_call.log.escalate.client") return "Client Picker"
 			if(key === "views.on_call.log.escalate.reported_to") return "Reported To Picker"
+			if(key === "views.on_call.log.escalate.submit") return "Escalate To Incident Report"
 			return key
 		},
 	}),
@@ -18,13 +19,36 @@ vi.mock("react-i18next", () => ({
 
 vi.mock("@/components/Inputs/Dropdowns", () => ({
 	ClientsDropdown: ({ label }: { label?: string }) => <div>{ label }</div>,
-	EmployeesDropdown: ({ label }: { label?: string }) => <div>{ label }</div>,
+	EmployeesDropdown: ({ label }: { label?: string }) => <div data-testid="employees-dropdown">{ label }</div>,
 }))
+
+vi.mock("@/components/Inputs", async () => {
+	const actual = await vi.importActual<typeof import("@/components/Inputs")>("@/components/Inputs")
+	return {
+		...actual,
+		Select: ({
+			label,
+			options = [],
+		}: {
+			label?: string
+			options?: { value: string, label: string }[]
+		}) => (
+			<div>
+				<div>{ label }</div>
+				{ options.map(option => (
+					<div key={ option.value }>{ option.label }</div>
+				)) }
+			</div>
+		),
+	}
+})
 
 function baseLogEntry(overrides: Partial<Schema.OnCallLogEntry> = {}): Schema.OnCallLogEntry {
 	return {
 		id: "entry-1",
 		caller_name: "Attendant Jones",
+		created_at: "2026-12-02T09:00:00-08:00",
+		escalated: false,
 		holder_name: "Alpha Holder",
 		occurred_at: "2026-12-02T09:00:00-08:00",
 		on_call_period_id: "period-1",
@@ -34,10 +58,17 @@ function baseLogEntry(overrides: Partial<Schema.OnCallLogEntry> = {}): Schema.On
 	}
 }
 
+const eligibleOptions = [
+	{ value: "emp-1", label: "Eligible Facilitator" },
+]
+
 function renderForm(logEntry: Schema.OnCallLogEntry) {
 	render(
 		<MantineProvider theme={ theme }>
-			<EscalateForm logEntry={ logEntry } />
+			<EscalateForm
+				logEntry={ logEntry }
+				reportedToEmployeeOptions={ eligibleOptions }
+			/>
 		</MantineProvider>,
 	)
 }
@@ -74,5 +105,12 @@ describe("EscalateForm", () => {
 
 		expect(screen.queryByText("Client Picker")).not.toBeInTheDocument()
 		expect(screen.getByText("Reported To Picker")).toBeInTheDocument()
+	})
+
+	it("offers only the eligible reported-to options from the page props", () => {
+		renderForm(baseLogEntry({ client_id: "client-1" }))
+
+		expect(screen.getByText("Eligible Facilitator")).toBeInTheDocument()
+		expect(screen.queryByTestId("employees-dropdown")).not.toBeInTheDocument()
 	})
 })

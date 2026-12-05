@@ -192,6 +192,7 @@ module Calendar
           ends_at: form_ends_at,
           all_day: @attrs.key?(:all_day) ? @attrs[:all_day] : @event.all_day,
           category_id: @attrs[:category_id].presence || @event.category_id,
+          notes: @attrs.key?(:notes) ? @attrs[:notes] : @event.notes,
         )
       end
 
@@ -223,10 +224,16 @@ module Calendar
                   else
                     @event.shift&.mileage
                   end
+        support_contact_id = if shift_attrs&.key?(:support_contact_id)
+                               shift_attrs[:support_contact_id]
+                             else
+                               @event.shift&.support_contact_id
+                             end
         target.build_shift(
           employee_id: employee_id.presence,
           service_type_id: service_type_id.presence,
           mileage: mileage,
+          support_contact_id: support_contact_id.presence,
         )
       end
 

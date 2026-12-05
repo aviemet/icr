@@ -25,6 +25,7 @@ describe("calendar event mutation cache invalidation", () => {
 
 	it("invalidates every calendar_events query after create, update and delete", async () => {
 		server.use(http.delete(Routes.apiCalendarEvent("123"), () => new HttpResponse(null, { status: 204 })))
+		queryClient.setQueryData(["clients/ada/schedule"], [])
 
 		const create = renderHook(() => useCreateCalendarEvent(), { wrapper })
 		const update = renderHook(() => useUpdateCalendarEvent({ params: { id: "123" } }), { wrapper })
@@ -36,9 +37,16 @@ describe("calendar event mutation cache invalidation", () => {
 
 		expect(invalidate.mock.calls.map((call: unknown[]) => call[0])).toEqual([
 			{ queryKey: ["calendar_events"] },
+			{ predicate: expect.any(Function) },
 			{ queryKey: ["calendar_events"] },
+			{ predicate: expect.any(Function) },
 			{ queryKey: ["calendar_events"] },
+			{ predicate: expect.any(Function) },
 		])
+
+		const schedulePredicate = invalidate.mock.calls[1]?.[0]?.predicate as ((query: { queryKey: unknown[] }) => boolean)
+		expect(schedulePredicate({ queryKey: ["clients/ada/schedule"] })).toBe(true)
+		expect(schedulePredicate({ queryKey: ["calendar_events"] })).toBe(false)
 	})
 
 	it("leaves the cache alone when the delete is rejected", async () => {

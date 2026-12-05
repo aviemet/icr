@@ -76,7 +76,7 @@ describe("Security authentication page", () => {
 
 		await userEvent.click(screen.getByRole("switch"))
 
-		expect(patch).toHaveBeenCalledWith(expect.any(String), { two_factor_required: true })
+		expect(patch).toHaveBeenCalledWith(expect.any(String), { settings: { two_factor_required: true } })
 		expect(screen.queryByText("Set Up Your Own Two-Factor First")).not.toBeInTheDocument()
 	})
 })

@@ -13,12 +13,17 @@ import { toPayload } from "./toPayload"
 import { ON_CALL_PHONE_MODE, type OnCallSettingsPanel, type OnCallSettingValues } from "./types"
 
 type OnCallSettingsFormData = {
-	on_call: OnCallSettingValues
+	on_call: OnCallSettingValues & { employee_ids?: string[] }
 }
 
 interface OnCallSettingsFormProps {
 	settings: OnCallSettingValues
 	panel: OnCallSettingsPanel
+}
+
+function stringIds(value: unknown): string[] {
+	if(!Array.isArray(value)) return []
+	return value.filter((entry): entry is string => typeof entry === "string")
 }
 
 export function OnCallSettingsForm({ settings, panel }: OnCallSettingsFormProps) {
@@ -43,15 +48,17 @@ export function OnCallSettingsForm({ settings, panel }: OnCallSettingsFormProps)
 					on_call_requirement_ids: settings.on_call_requirement_ids,
 				},
 			} }
-			transform={ (data) => ({
-				...data,
-				on_call: {
-					...toPayload(data.on_call),
-					on_call_job_title_ids: toPayload(data.on_call).on_call_job_title_ids ?? [],
-					on_call_requirement_ids: toPayload(data.on_call).on_call_requirement_ids ?? [],
-				},
-				employee_ids: data.employee_ids ?? [],
-			}) }
+			transform={ (data) => {
+				const payload = toPayload(data.on_call ?? settings)
+				return {
+					on_call: {
+						...payload,
+						on_call_job_title_ids: payload.on_call_job_title_ids ?? [],
+						on_call_requirement_ids: payload.on_call_requirement_ids ?? [],
+						employee_ids: stringIds(payload.employee_ids),
+					},
+				}
+			} }
 		>
 			<FormBandSection
 				title={ t("views.on_call.settings.sections.name.title") }

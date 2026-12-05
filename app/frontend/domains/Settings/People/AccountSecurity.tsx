@@ -3,7 +3,7 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Button, Group, Stack, Text } from "@/components"
-import { PasswordInput, Switch, TextInput } from "@/components/Inputs"
+import { PasswordInput, Switch } from "@/components/Inputs"
 import { Routes, formatter } from "@/lib"
 import { type TwoFactorEnforcement } from "@/types"
 
@@ -48,15 +48,17 @@ export function AccountSecurity({ personSlug, account }: AccountSecurityProps) {
 					value={ password }
 					onChange={ event => setPassword(event.currentTarget.value) }
 				/>
-				<TextInput
+				<PasswordInput
 					label={ t("views.authentication.password.confirm") }
 					value={ passwordConfirmation }
 					onChange={ event => setPasswordConfirmation(event.currentTarget.value) }
 				/>
 				<Button
 					onClick={ () => router.patch(Routes.settingsPeopleSecurityPassword(personSlug), {
-						password,
-						password_confirmation: passwordConfirmation,
+						user: {
+							password,
+							password_confirmation: passwordConfirmation,
+						},
 					}) }
 				>
 					{ t("views.authentication.people_security.set_password") }
@@ -66,7 +68,7 @@ export function AccountSecurity({ personSlug, account }: AccountSecurityProps) {
 				label={ t("views.authentication.people_security.force_reset") }
 				checked={ account.force_password_reset }
 				onChange={ event => router.patch(Routes.settingsPeopleSecurityForcePasswordReset(personSlug), {
-					force_password_reset: event.currentTarget.checked,
+					user: { force_password_reset: event.currentTarget.checked },
 				}) }
 			/>
 			{ account.two_factor_enforcement && (

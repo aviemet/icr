@@ -55,6 +55,7 @@ en:
         root_cause: Root cause
         remedy: Corrective action taken
         due: Due
+        incident_report: Incident report
         incident_report_id: Incident report ID (optional)
         closed: Closed
         open: Open

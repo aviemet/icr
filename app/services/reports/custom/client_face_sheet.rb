@@ -68,8 +68,8 @@ module Reports
       def render_identity(pdf)
         person = client.person
         contact = person&.contact
-        address = contact&.primary_address
-        phone = contact&.primary_phone
+        address = contact&.resolved_primary_address
+        phone = contact&.resolved_primary_phone
         portrait_path = portrait_tempfile_path
 
         begin
@@ -242,7 +242,7 @@ module Reports
 
         headers = ["Employee", "Phone"]
         rows = attendants.map { |attendant|
-          phone = attendant.person&.contact&.primary_phone&.number
+          phone = attendant.person&.contact&.resolved_primary_phone&.number
           [present(attendant.name), present(phone)]
         }
         pdf.table(headers, rows)

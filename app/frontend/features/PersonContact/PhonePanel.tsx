@@ -86,7 +86,7 @@ export function PhonePanel({ target }: PhonePanelProps) {
 											name: phone.name ?? "",
 											number: phone.number,
 											extension: phone.extension ?? "",
-											notes: "",
+											notes: phone.notes ?? "",
 											category_id: phone.category?.id ?? "",
 										}]) }
 									>

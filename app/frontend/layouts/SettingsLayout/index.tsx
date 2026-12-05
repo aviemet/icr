@@ -169,12 +169,12 @@ export function SettingsLayout({ children }: SettingsLayoutProps) {
 
 	return (
 		<AppLayout>
-			<div className={ classes.viewport }>
-				<div className={ classes.shell }>
+			<Box className={ classes.viewport }>
+				<Box className={ clsx(pageChrome.pageShellIndex, classes.shell) }>
 					<nav className={ clsx(pageChrome.panelSurface, classes.chrome) }>
 						<Box className="parentRow" ref={ setRootRef }>
 							{ links.length > 0 && (
-								<div className="companyLinks">
+								<Box className="companyLinks">
 									{ links.map((link, index) => (
 										<SettingsNavLink
 											ref={ setControlRef(index) }
@@ -187,7 +187,7 @@ export function SettingsLayout({ children }: SettingsLayoutProps) {
 											{ link.label }
 										</SettingsNavLink>
 									)) }
-								</div>
+								</Box>
 							) }
 
 							<SettingsNavLink
@@ -223,11 +223,11 @@ export function SettingsLayout({ children }: SettingsLayoutProps) {
 						) }
 					</nav>
 
-					<div className={ classes.body }>
+					<Box className={ classes.body }>
 						{ children }
-					</div>
-				</div>
-			</div>
+					</Box>
+				</Box>
+			</Box>
 		</AppLayout>
 	)
 }

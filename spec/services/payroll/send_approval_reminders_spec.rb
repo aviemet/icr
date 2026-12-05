@@ -5,8 +5,9 @@ require "rails_helper"
 RSpec.describe Payroll::SendApprovalReminders do
   include ActiveJob::TestHelper
 
-  let(:period_start) { 20.days.ago.beginning_of_day }
-  let(:period_end) { 6.days.ago.end_of_day }
+  around do |example|
+    travel_to(Time.zone.local(2024, 3, 25, 12, 0, 0)) { example.run }
+  end
 
   before do
     ActiveJob::Base.queue_adapter = :test

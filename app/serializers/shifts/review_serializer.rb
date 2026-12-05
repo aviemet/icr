@@ -55,6 +55,6 @@ class Shifts::ReviewSerializer < ShiftSerializer
 
   type "({ id: string, name: string, initials: string, edited_at: string } | null)", optional: true
   def last_editor
-    shift.instance_variable_get(:@_last_editor)
+    options.is_a?(Hash) ? options[:last_editor] : nil
   end
 end

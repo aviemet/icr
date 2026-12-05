@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next"
 
 import { Button, Stack } from "@/components"
 import { Form, Submit } from "@/components/Form"
-import { DateInput, Textarea, TextInput } from "@/components/Inputs"
+import { DateInput, Textarea } from "@/components/Inputs"
+import { IncidentReportsDropdown } from "@/components/Inputs/Dropdowns"
 import { CollectionAddModal, CollectionPanel, RecordRow } from "@/features"
 import { Routes } from "@/lib"
 
@@ -41,7 +42,10 @@ export function CorrectiveActionsPanel({ formSubmission, canEdit }: CorrectiveAc
 								<Textarea name="corrective_action.root_cause" label={ t("views.compliance.corrective_actions.root_cause") } minRows={ 2 } />
 								<Textarea name="corrective_action.remedy" label={ t("views.compliance.corrective_actions.remedy") } minRows={ 2 } />
 								<DateInput name="corrective_action.due_on" label={ t("views.compliance.corrective_actions.due") } />
-								<TextInput name="corrective_action.incident_report_id" label={ t("views.compliance.corrective_actions.incident_report_id") } />
+								<IncidentReportsDropdown
+									name="corrective_action.incident_report_id"
+									label={ t("views.compliance.corrective_actions.incident_report") }
+								/>
 								<Submit>{ t("views.compliance.corrective_actions.add") }</Submit>
 							</Stack>
 						</Form>

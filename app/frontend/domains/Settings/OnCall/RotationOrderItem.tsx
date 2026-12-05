@@ -42,7 +42,7 @@ export function RotationOrderItem({ employeeId, name, color, position, isDraggin
 				>
 					<TrashIcon />
 				</ActionIcon>
-				<input type="hidden" name="employee_ids[]" value={ employeeId } />
+				<input type="hidden" name="on_call.employee_ids[]" value={ employeeId } />
 			</Group>
 		</Paper>
 	)

@@ -54,11 +54,16 @@ RSpec.describe "/report_requests" do
     it "records a sensitive access event when the report contains PHI" do
       face_sheet = create(:report_definition, :client_face_sheet)
       run = create(:report_request, report_definition: face_sheet, requested_by: @user, status: "complete")
+      payload = "%PDF"
       run.file.attach(io: StringIO.new("%PDF"), filename: "face.pdf", content_type: "application/pdf")
 
       expect {
         get download_report_request_url(run)
       }.to change { SensitiveAccessEvent.where(action: "report_download", record_id: run.id).count }.by(1)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body.b).to eq(payload.b)
+      expect(response.headers["Content-Disposition"]).to include("attachment")
     end
 
     it "skips the audit event for reports without PHI" do

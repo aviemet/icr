@@ -2,7 +2,10 @@
 
 class CreateAuthenticationSecurity < ActiveRecord::Migration[8.0]
   def change
-    add_column :users, :force_password_reset, :boolean, null: false, default: false
+    change_table :users, bulk: true do |t|
+      t.boolean :force_password_reset, null: false, default: false
+      t.datetime :two_factor_grace_started_at
+    end
 
     create_table :user_sessions, id: :uuid do |t|
       t.references :user, null: false, foreign_key: true, type: :uuid

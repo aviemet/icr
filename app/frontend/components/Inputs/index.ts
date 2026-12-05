@@ -23,7 +23,6 @@ export { RadioGroup, type RadioGroupProps, type RadioGroupOption } from "./Radio
 export { SegmentedControl, type SegmentedControlProps } from "./SegmentedControl"
 export { RichText, type RichTextInputProps } from "./RichText"
 export { Select, type SelectInputProps } from "./Select"
-export { SwatchInput, type SwatchInputProps } from "./SwatchInput"
 export { Switch, type SwitchProps } from "./Switch"
 export { Textarea, type TextareaProps } from "./Textarea"
 export { TextInput, type TextInputProps } from "./TextInput"

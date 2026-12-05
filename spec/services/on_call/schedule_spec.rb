@@ -91,4 +91,19 @@ RSpec.describe OnCall::Schedule do
       expect(described_class.new.eligible_employees.to_a).to contain_exactly(facilitator, director)
     end
   end
+
+  describe "#phone_for" do
+    it "uses the resolved primary phone without persisting a new primary id" do
+      enable_on_call!(job_title: job_title, phone_mode: "employee")
+      employee = create_on_call_employee(last_name: "Alpha", job_title: job_title)
+      contact = employee.person.contact
+      contact.update!(primary_phone: nil)
+      phone = create(:phone, contact: contact, number: "555-111-2222", extension: "9")
+
+      expect {
+        expect(described_class.new.phone_for(employee)).to eq("555-111-2222 x9")
+      }.not_to(change { contact.reload.primary_phone_id })
+      expect(phone.reload.contact_id).to eq(contact.id)
+    end
+  end
 end

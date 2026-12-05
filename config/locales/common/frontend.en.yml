@@ -117,6 +117,8 @@ en:
         payroll: Payroll
         reports: Reports
         vendors: Vendors
+        incident_reports: Incident Reports
+        on_call_log: E-Pager Log
         doctors: Doctors
         settings: Settings
       alerts:

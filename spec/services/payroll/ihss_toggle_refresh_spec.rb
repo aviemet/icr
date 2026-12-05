@@ -100,4 +100,28 @@ RSpec.describe Payroll::IhssToggleRefresh do
     expect(delta[:ihss_applied_hours_by_occurrence][shift.id.to_s]).to eq(4.0)
     expect(delta[:ihss_month_usage][client.id.to_s].values.first).to include(used: 4.0, authorized: 80.0)
   end
+
+  it "includes workweek lookback hours when recomputing OT" do
+    Setting.payroll_period_type = Setting::PAY_PERIOD_TYPES[:semi_monthly]
+    Setting.overtime_workweek_start = "monday"
+    pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 16), Date.new(2024, 3, 31))
+    timesheet.update!(pay_period: pay_period)
+
+    (11..15).each do |day|
+      shift_for(client, starts_at: Time.zone.local(2024, 3, day, 9, 0, 0), hours: 8)
+    end
+    shift = shift_for(client, starts_at: Time.zone.local(2024, 3, 16, 9, 0, 0), hours: 8)
+
+    delta = described_class.call(
+      pay_period: pay_period,
+      shift: shift,
+      occurrence_starts_at: shift.starts_at,
+      ihss: false,
+      client_id: client.id,
+    )
+
+    expect(delta[:shift_ot_hours][shift.id.to_s]).to eq(8.0)
+    expect(delta[:employee_hours][:ot_hours]).to eq(8.0)
+    expect(delta[:employee_hours][:regular_hours]).to eq(0.0)
+  end
 end

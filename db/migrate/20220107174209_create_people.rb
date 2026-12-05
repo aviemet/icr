@@ -5,7 +5,7 @@ class CreatePeople < ActiveRecord::Migration[8.0]
       t.string :middle_name
       t.string :last_name
       t.string :nick_name
-      t.date :dob
+      t.text :dob
       t.jsonb :characteristics
 
       t.belongs_to :user, type: :uuid, null: true, foreign_key: true

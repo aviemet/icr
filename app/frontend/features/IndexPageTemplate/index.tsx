@@ -32,6 +32,7 @@ export function IndexPageTemplate({
 	searchClusterClassName,
 	breadcrumbs,
 	actions,
+	actionsLeading,
 	deleteRoute,
 	dense = false,
 }: IndexPageTemplateProps) {
@@ -39,9 +40,13 @@ export function IndexPageTemplate({
 	const columnHide = user.table_preferences?.[model]?.hide ?? {}
 
 	return (
-		<Page title={ title } breadcrumbs={ breadcrumbs ?? [
-			{ title, href: window.location.href },
-		] }>
+		<Page
+			width="index"
+			title={ title }
+			breadcrumbs={ breadcrumbs ?? [
+				{ title, href: window.location.href },
+			] }
+		>
 			<Table.Section>
 				<Box className={ clsx({
 					[pageChrome.panelFill]: dense,
@@ -53,7 +58,12 @@ export function IndexPageTemplate({
 						pagination={ pagination }
 						columnHide={ columnHide }
 					>
-						<IndexTableTitleSection title={ title } actions={ actions } deleteRoute={ deleteRoute }>
+						<IndexTableTitleSection
+							title={ title }
+							actions={ actions }
+							actionsLeading={ actionsLeading }
+							deleteRoute={ deleteRoute }
+						>
 							{ (search || searchLeading) && (
 								<Box className={ clsx(classes.searchCluster, searchClusterClassName) }>
 									{ searchLeading }

@@ -25,7 +25,9 @@ export function ExternalLink({
 	ref,
 	...props
 }: IExternalLinkProps) {
-	const url = normalizeUrl(href, { stripWWW: false })
+	const url = href.startsWith("/") || href.startsWith("#")
+		? href
+		: normalizeUrl(href, { stripWWW: false })
 
 	return (
 		<Anchor

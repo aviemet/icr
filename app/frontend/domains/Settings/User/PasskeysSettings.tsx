@@ -24,7 +24,7 @@ async function enrollPasskey() {
 	const credential = await createWebauthnCredential(optionsResponse.data)
 	router.post(Routes.settingsUserWebauthnIndex(), {
 		credential,
-		nickname: "Passkey",
+		webauthn_credential: { nickname: "Passkey" },
 		usage: "primary",
 	})
 }

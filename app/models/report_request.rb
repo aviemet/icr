@@ -30,11 +30,19 @@
 class ReportRequest < ApplicationRecord
   STATUSES = %w[pending processing complete failed].freeze
 
+  def self.lockbox_file_options
+    previous = Icr::EncryptionKeys.lockbox_previous_key
+    return {} if previous.blank?
+
+    { previous_versions: [{ master_key: previous }] }
+  end
+
   resourcify
 
   belongs_to :report_definition
   belongs_to :requested_by, class_name: "User"
   has_one_attached :file
+  encrypts_attached :file, **lockbox_file_options
 
   validates :status, inclusion: { in: STATUSES }
 

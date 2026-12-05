@@ -5,7 +5,6 @@ class ApplicationController < ActionController::Base
 
   include Authentication
   include DevActsAs
-  include Authorization
   include InertiaCsrf
   include Localization
   include Searchable
@@ -14,13 +13,14 @@ class ApplicationController < ActionController::Base
   include InertiaShare::Auth
   include InertiaShare::Flash
   include InertiaShare::Alerts
-  include InertiaShare::Menu
   include InertiaShare::Settings
   include InertiaShare::Permissions
   include InertiaShare::Features
+  include InertiaShare::Menu
 
   include FeatureFlagged
   include ErrorHandling
+  include Authorization
 
   private
 

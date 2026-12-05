@@ -63,6 +63,8 @@ export * from "./users"
 export * from "./jobTitles"
 export * from "./departments"
 export * from "./doctors"
+export * from "./vendors"
+export * from "./incidentReports"
 export * from "./spotlights"
 
 

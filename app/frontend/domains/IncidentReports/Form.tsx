@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { DateTimeInput, TextInput, Textarea } from "@/components/Inputs"
-import { ClientsDropdown, DoctorsDropdown } from "@/components/Inputs/Dropdowns"
+import { CategoriesDropdown, ClientsDropdown, DoctorsDropdown, EmployeesDropdown } from "@/components/Inputs/Dropdowns"
 import { type HTTPVerb } from "@/lib"
 
 type IncidentReportFormRecord = Schema.IncidentReportsFormData | Schema.IncidentReportsEdit
@@ -31,6 +31,30 @@ export function IncidentReportForm({ method = "post", to, incident_report, ...pr
 			<Grid>
 				<Grid.Col span={ { base: 12, sm: 6 } }>
 					<ClientsDropdown name="incident_report.client_id" required />
+				</Grid.Col>
+				<Grid.Col span={ { base: 12, sm: 6 } }>
+					<CategoriesDropdown
+						name="incident_report.category_id"
+						categoryType="IncidentReport"
+						label={ t("views.incident_reports.form.category") }
+						required
+					/>
+				</Grid.Col>
+				<Grid.Col span={ { base: 12, sm: 6 } }>
+					<EmployeesDropdown
+						name="incident_report.reported_by_id"
+						label={ t("views.incident_reports.form.reported_by") }
+						valueKey="person_id"
+						required
+					/>
+				</Grid.Col>
+				<Grid.Col span={ { base: 12, sm: 6 } }>
+					<EmployeesDropdown
+						name="incident_report.reported_to_id"
+						label={ t("views.incident_reports.form.reported_to") }
+						valueKey="person_id"
+						required
+					/>
 				</Grid.Col>
 				<Grid.Col span={ { base: 12, sm: 6 } }>
 					<DoctorsDropdown name="incident_report.doctor_id" />

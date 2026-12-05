@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Settings::WebauthnCredentialsController < ApplicationController
+  strong_params :webauthn_credential, permit: [:nickname]
+
   # @route POST /settings/user/webauthn/options (options_settings_user_webauthn_index)
   def options
     authorize current_user, :update?
@@ -50,7 +52,7 @@ class Settings::WebauthnCredentialsController < ApplicationController
       external_id: webauthn_credential.id,
       public_key: webauthn_credential.public_key,
       sign_count: webauthn_credential.sign_count,
-      nickname: params[:nickname].presence || default_nickname(usage),
+      nickname: webauthn_nickname_param || default_nickname(usage),
       authenticator_type: authenticator_type,
       usage: usage,
     )
@@ -80,6 +82,12 @@ class Settings::WebauthnCredentialsController < ApplicationController
   end
 
   private
+
+  def webauthn_nickname_param
+    return unless params.key?(:webauthn_credential)
+
+    webauthn_credential_params[:nickname].presence
+  end
 
   def default_nickname(usage)
     usage == "primary" ? "Passkey" : "Security key"

@@ -1,12 +1,14 @@
 # frozen_string_literal: true
 
 class Settings::PasswordsController < ApplicationController
+  strong_params :user, permit: [:password, :password_confirmation]
+
   # @route PATCH /settings/user/password (settings_account_password)
   # @route PUT /settings/user/password (settings_account_password)
   def update
     authorize current_user, :update?
 
-    if current_user.update(password: params[:password], password_confirmation: params[:password_confirmation])
+    if current_user.update(user_params)
       AuthenticationEvent.record!(user: current_user, event: "password_change", request: request)
       Auth::SessionRegistry.revoke_all_for!(
         current_user,

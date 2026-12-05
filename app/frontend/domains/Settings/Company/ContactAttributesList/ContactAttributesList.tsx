@@ -1,7 +1,7 @@
 import { set } from "es-toolkit/compat"
-import { useCallback, useState, type ComponentType } from "react"
+import { useCallback, useRef, useState, type ComponentType } from "react"
 
-import { Button, Modal } from "@/components"
+import { Box, Button, Modal } from "@/components"
 import { useFormFieldContext } from "@/components/Form"
 import { MinusCircleIcon } from "@/components/Icons"
 import { HiddenInput } from "@/components/Inputs"
@@ -40,6 +40,8 @@ export function ContactAttributesList({
 }: ContactAttributesListProps) {
 	const { getFormData, setValue, clearPathsStartingWith } = useFormFieldContext()
 	const [count, setCount] = useState(initialItems.length)
+	const nextEntryKey = useRef(initialItems.length)
+	const [entryKeys, setEntryKeys] = useState(() => initialItems.map((item, index) => item.id ?? `draft-${index}`))
 
 	const syncArray = useCallback((nextArray: unknown[]) => {
 		const data = getFormData()
@@ -51,6 +53,7 @@ export function ContactAttributesList({
 
 	const handleAdd = useCallback((item: Record<string, unknown>) => {
 		const current = getArrayAtPath(getFormData(), basePath)
+		setEntryKeys((currentKeys) => [...currentKeys, `draft-${nextEntryKey.current++}`])
 		syncArray([...current, item])
 	}, [basePath, getFormData, syncArray])
 
@@ -58,6 +61,7 @@ export function ContactAttributesList({
 		const current = getArrayAtPath(getFormData(), basePath)
 		const nextArray = [...current]
 		nextArray.splice(removeIndex, 1)
+		setEntryKeys((currentKeys) => currentKeys.filter((_key, index) => index !== removeIndex))
 		syncArray(nextArray)
 	}, [basePath, getFormData, syncArray])
 
@@ -85,16 +89,17 @@ export function ContactAttributesList({
 		>
 			{ Array.from({ length: count }, (_, index) => {
 				const namePrefix = `${basePath}.${index}`
-				const existingId = initialItems[index]?.id
+				const currentItems = getArrayAtPath(getFormData(), basePath) as ContactAttributeItem[]
+				const existingId = currentItems[index]?.id
 
 				return (
-					<div key={ `${namePrefix}-${index}` } className={ classes.entry }>
-						<div className={ classes.entryBody }>
+					<Box key={ entryKeys[index] ?? `${namePrefix}-${index}` } className={ classes.entry }>
+						<Box className={ classes.entryBody }>
 							{ existingId !== undefined && (
 								<HiddenInput name={ `${namePrefix}.id` } defaultValue={ String(existingId) } />
 							) }
 							{ children(index, namePrefix) }
-						</div>
+						</Box>
 						<Button
 							variant="subtle"
 							color="red"
@@ -104,7 +109,7 @@ export function ContactAttributesList({
 						>
 							<MinusCircleIcon size={ 16 } />
 						</Button>
-					</div>
+					</Box>
 				)
 			}) }
 		</CollectionPanel>

@@ -7,7 +7,7 @@ class CreateClientHospitalVisits < ActiveRecord::Migration[8.0]
       t.string :hospital_name, null: false
       t.datetime :admitted_at
       t.datetime :discharged_at
-      t.string :reason
+      t.text :reason
       t.text :notes
       t.timestamps
     end

@@ -34,6 +34,11 @@ RSpec.describe Vendor do
     end
   end
 
-  # describe "Associations" do
-  # end
+  describe "Associations" do
+    it "belongs to a category through the categorizable concern" do
+      vendor = create(:vendor)
+
+      expect(vendor.category).to be_present
+    end
+  end
 end

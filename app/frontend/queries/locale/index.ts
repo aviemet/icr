@@ -27,7 +27,7 @@ export const useGetTimezones: ReactQueryFunction<Record<string, Schema.TimezoneO
 	})
 }
 
-export const useGetPayPeriodTypes: ReactQueryFunction<any[]> = options => {
+export const useGetPayPeriodTypes: ReactQueryFunction<Schema.PayPeriodOption> = options => {
 	return useQuery({
 		queryKey: ["payPeriodTypes"],
 		queryFn: async () => {

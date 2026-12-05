@@ -10,7 +10,7 @@ export interface BoardActionTileProps {
 	icon?: React.ReactNode
 }
 
-export function BoardActionTile({ href, title, hint, external, icon }: BoardActionTileProps) {
+export function BoardActionTile({ href, title, hint, external = false, icon }: BoardActionTileProps) {
 	const content = (
 		<>
 			<span className={ board.actionTitle }>
@@ -21,16 +21,12 @@ export function BoardActionTile({ href, title, hint, external, icon }: BoardActi
 		</>
 	)
 
-	if(external) {
-		return (
-			<a href={ href } className={ board.actionTile }>
-				{ content }
-			</a>
-		)
-	}
-
 	return (
-		<Link href={ href } className={ board.actionTile }>
+		<Link
+			href={ href }
+			className={ board.actionTile }
+			external={ external }
+		>
 			{ content }
 		</Link>
 	)

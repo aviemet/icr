@@ -4,7 +4,13 @@ import { Text } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { MetricLine, MetricTile } from "@/features"
 
-import { type OnCallLogVersion } from "./types"
+export interface OnCallLogVersion {
+	id: string
+	event: string
+	created_at: string
+	editor_name: string | null
+	changed_fields: string[]
+}
 
 interface VersionHistoryListProps {
 	history: OnCallLogVersion[]

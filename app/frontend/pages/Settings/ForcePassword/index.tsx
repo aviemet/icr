@@ -14,7 +14,7 @@ const ForcePassword = () => {
 			<Form
 				action={ Routes.settingsForcePassword() }
 				method="patch"
-				initialData={ { password: "", password_confirmation: "" } }
+				initialData={ { user: { password: "", password_confirmation: "" } } }
 			>
 				<Grid>
 					<Grid.Col>
@@ -25,7 +25,7 @@ const ForcePassword = () => {
 					<Grid.Col>
 						<Field>
 							<PasswordInput
-								name="password"
+								name="user.password"
 								label={ t("views.authentication.password.new") }
 								autoComplete="new-password"
 								required
@@ -35,7 +35,7 @@ const ForcePassword = () => {
 					<Grid.Col>
 						<Field>
 							<PasswordInput
-								name="password_confirmation"
+								name="user.password_confirmation"
 								label={ t("views.authentication.password.confirm") }
 								autoComplete="new-password"
 								required

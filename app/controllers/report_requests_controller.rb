@@ -50,7 +50,12 @@ class ReportRequestsController < ApplicationController
     end
 
     report_request.record_download!(user: current_user, request: request)
-    redirect_to rails_blob_path(report_request.file, disposition: "attachment")
+    send_data(
+      report_request.file.download,
+      filename: report_request.file.filename.to_s,
+      type: report_request.file.content_type.presence || "application/octet-stream",
+      disposition: "attachment",
+    )
   end
 
   private

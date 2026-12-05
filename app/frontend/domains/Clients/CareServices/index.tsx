@@ -4,7 +4,8 @@ import { Link, Stack } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { Form, Submit } from "@/components/Form"
 import { DateTimeFormatter } from "@/components/Formatters"
-import { DateInput, TextInput, Textarea } from "@/components/Inputs"
+import { DateInput, Textarea } from "@/components/Inputs"
+import { VendorsDropdown } from "@/components/Inputs/Dropdowns"
 import {
 	CollectionAddModal,
 	CollectionPanel,
@@ -12,7 +13,7 @@ import {
 	RecordRow,
 } from "@/features"
 import { Routes } from "@/lib"
-import { useRecordCanUpdate } from "@/lib/hooks"
+import { useFeatures, useRecordCanUpdate } from "@/lib/hooks"
 
 import { FacilitatorPanel } from "./FacilitatorPanel"
 import { type FacilitatorOption } from "./FacilitatorTransitionFields"
@@ -58,6 +59,8 @@ export function ClientCareServices({
 }: ClientCareServicesProps) {
 	const { t } = useTranslation()
 	const canUpdate = useRecordCanUpdate()
+	const { enabled } = useFeatures()
+	const canManageVendors = enabled("vendors")
 	const currentLabel = t("views.clients.show.care.current")
 	const options = toFacilitatorOptions(facilitatorOptions)
 
@@ -70,68 +73,70 @@ export function ClientCareServices({
 
 			<NaturalSupportPanel client={ client } />
 
-			<CollectionPanel
-				title={ t("views.clients.show.care.enrollments") }
-				emptyLabel={ t("views.clients.show.care.empty_enrollments") }
-				actions={ (
-					<CollectionAddModal
-						canUpdate={ canUpdate }
-						label={ t("views.clients.show.care.add_enrollment") }
-					>
-						<Form
-							action={ Routes.clientEnrollments(client.slug) }
-							method="post"
-							initialData={ {
-								enrollment: {
-									vendor_id: "",
-									starts_on: "",
-									ends_on: "",
-									notes: "",
-								},
-							} }
+			{ canManageVendors && (
+				<CollectionPanel
+					title={ t("views.clients.show.care.enrollments") }
+					emptyLabel={ t("views.clients.show.care.empty_enrollments") }
+					actions={ (
+						<CollectionAddModal
+							canUpdate={ canUpdate }
+							label={ t("views.clients.show.care.add_enrollment") }
 						>
-							<Stack gap="sm">
-								<TextInput
-									name="enrollment.vendor_id"
-									label={ t("views.clients.show.care.vendor_id") }
-									required
-								/>
-								<DateInput
-									name="enrollment.starts_on"
-									label={ t("views.common.dates.starts") }
-									required
-								/>
-								<DateInput
-									name="enrollment.ends_on"
-									label={ t("views.common.dates.ends") }
-								/>
-								<Textarea
-									name="enrollment.notes"
-									label={ t("views.common.status.notes") }
-									minRows={ 2 }
-								/>
-								<Submit>{ t("views.clients.show.care.add_enrollment") }</Submit>
-							</Stack>
-						</Form>
-					</CollectionAddModal>
-				) }
-			>
-				{ client.enrollments.map(enrollment => (
-					<RecordRow
-						key={ enrollment.id }
-						title={ enrollment.vendor.name }
-						meta={ dateRange(enrollment.starts_on, enrollment.ends_on, currentLabel) }
-						actions={ canUpdate
-							? (
-								<DeleteButton
-									href={ Routes.clientEnrollment(client.slug, enrollment.id) }
-									label={ enrollment.vendor.name }
-								/>
-							)
-							: undefined }
-					/>
-				)) }
-			</CollectionPanel>
+							<Form
+								action={ Routes.clientEnrollments(client.slug) }
+								method="post"
+								initialData={ {
+									enrollment: {
+										vendor_id: "",
+										starts_on: "",
+										ends_on: "",
+										notes: "",
+									},
+								} }
+							>
+								<Stack gap="sm">
+									<VendorsDropdown
+										name="enrollment.vendor_id"
+										label={ t("views.clients.show.care.vendor") }
+										required
+									/>
+									<DateInput
+										name="enrollment.starts_on"
+										label={ t("views.common.dates.starts") }
+										required
+									/>
+									<DateInput
+										name="enrollment.ends_on"
+										label={ t("views.common.dates.ends") }
+									/>
+									<Textarea
+										name="enrollment.notes"
+										label={ t("views.common.status.notes") }
+										minRows={ 2 }
+									/>
+									<Submit>{ t("views.clients.show.care.add_enrollment") }</Submit>
+								</Stack>
+							</Form>
+						</CollectionAddModal>
+					) }
+				>
+					{ client.enrollments.map(enrollment => (
+						<RecordRow
+							key={ enrollment.id }
+							title={ enrollment.vendor.name }
+							meta={ dateRange(enrollment.starts_on, enrollment.ends_on, currentLabel) }
+							actions={ canUpdate
+								? (
+									<DeleteButton
+										href={ Routes.clientEnrollment(client.slug, enrollment.id) }
+										label={ enrollment.vendor.name }
+									/>
+								)
+								: undefined }
+						/>
+					)) }
+				</CollectionPanel>
+			) }
 
 			{ client.household && (
 				<MetricTile title={ t("views.clients.show.care.household") }>

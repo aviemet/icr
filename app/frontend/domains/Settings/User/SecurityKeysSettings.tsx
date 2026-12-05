@@ -26,7 +26,7 @@ async function enrollSecurityKey() {
 	const credential = await createWebauthnCredential(optionsResponse.data)
 	router.post(Routes.settingsUserWebauthnIndex(), {
 		credential,
-		nickname: "Security key",
+		webauthn_credential: { nickname: "Security key" },
 		usage: "second_factor",
 	})
 }

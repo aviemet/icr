@@ -21,9 +21,7 @@ RSpec.describe Shifts::ReviewSerializer do
       initials: "AL",
       edited_at: Time.current.iso8601,
     }
-    shift.instance_variable_set(:@_last_editor, editor)
-
-    payload = described_class.render(shift)
+    payload = described_class.render(shift, last_editor: editor)
 
     expect(payload[:last_editor]).to eq(editor)
   end

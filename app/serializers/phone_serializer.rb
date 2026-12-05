@@ -31,6 +31,7 @@ class PhoneSerializer < ApplicationSerializer
     :name,
     :number,
     :extension,
+    :notes,
   )
 
   belongs_to :category, serializer: CategorySerializer

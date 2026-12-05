@@ -47,6 +47,19 @@ export const root = css`
 	flex-direction: column;
 `
 
+export const clickableRow = css`
+	cursor: pointer;
+`
+
+export const clampedCell = css`
+	max-width: 18rem;
+	overflow: hidden;
+
+	& > * {
+		max-width: 100%;
+	}
+`
+
 export const avatarSelectionColumn = css`
 	width: 1%;
 	white-space: nowrap;

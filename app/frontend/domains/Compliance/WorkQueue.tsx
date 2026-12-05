@@ -1,4 +1,5 @@
 import { router } from "@inertiajs/react"
+import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Button, Group, Link, Stack, Table, DataTable, Text, type TableColumn } from "@/components"
@@ -25,7 +26,7 @@ export function WorkQueue({ formSubmissions, tab, counts }: WorkQueueProps) {
 		})
 	}
 
-	const columns: TableColumn<Schema.ComplianceFormSubmissionsIndex>[] = [
+	const columns = useMemo<TableColumn<Schema.ComplianceFormSubmissionsIndex>[]>(() => [
 		{
 			accessor: "subject_label",
 			title: t("views.compliance.queue.columns.subject"),
@@ -79,7 +80,7 @@ export function WorkQueue({ formSubmissions, tab, counts }: WorkQueueProps) {
 					)
 			),
 		},
-	]
+	], [t])
 
 	return (
 		<Stack gap="md">
@@ -98,12 +99,12 @@ export function WorkQueue({ formSubmissions, tab, counts }: WorkQueueProps) {
 			{ formSubmissions.length === 0
 				? <Text>{ t("views.compliance.queue.empty") }</Text>
 				: (
-					<Table>
+					<Table.Provider>
 						<DataTable
 							records={ formSubmissions }
 							columns={ columns }
 						/>
-					</Table>
+					</Table.Provider>
 				) }
 		</Stack>
 	)

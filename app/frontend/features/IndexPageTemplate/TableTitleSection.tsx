@@ -1,5 +1,6 @@
 import { router } from "@inertiajs/react"
 import { Box, Title, Group, Button, useMantineTheme } from "@mantine/core"
+import { type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Link } from "@/components"
@@ -19,6 +20,7 @@ export interface IndexTableTitleSectionProps {
 	title: string
 	deleteRoute?: string
 	actions?: IndexTableAction[]
+	actionsLeading?: ReactNode
 }
 
 export function IndexTableTitleSection({
@@ -26,6 +28,7 @@ export function IndexTableTitleSection({
 	title,
 	deleteRoute,
 	actions,
+	actionsLeading,
 }: IndexTableTitleSectionProps) {
 	const { t } = useTranslation()
 	const theme = useMantineTheme()
@@ -76,6 +79,7 @@ export function IndexTableTitleSection({
 						<>
 							<Title>{ title }</Title>
 							<span className={ classes.titleSpacer } aria-hidden />
+							{ actionsLeading }
 							{ actions?.map(action => (
 								<Link
 									key={ action.href }

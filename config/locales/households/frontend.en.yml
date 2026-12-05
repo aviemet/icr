@@ -22,12 +22,21 @@ en:
         household_details: Household
         household_details_description: Display name for this home.
       show:
+        compliance:
+          title: Compliance
+          empty: No inspections yet.
+          start: Start Inspection
+          continue: Continue
+          view: View
+          due: Due
+          no_date: No date
         title: Household
         tabs:
           overview: Overview
           profile: Profile
           contacts: Contacts
           clients: Clients
+          compliance: Compliance
         overview:
           members: Members
           member_count: Current members

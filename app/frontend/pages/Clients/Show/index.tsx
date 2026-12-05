@@ -35,6 +35,8 @@ export interface ShowClientProps {
 
 const ShowClient = ({
 	client,
+	can_view_open_shifts = false,
+	open_shifts_count = 0,
 	training_options = [],
 	regional_center_options = [],
 	facilitator_options = [],
@@ -73,7 +75,11 @@ const ShowClient = ({
 			) }
 			actions={ <ScheduleButton href={ Routes.scheduleClient(client.slug) } appearance="button" /> }
 			tabs={ [
-				{ id: "overview", label: t("views.clients.show.tabs.overview"), panel: <Overview client={ client } /> },
+				{
+					id: "overview",
+					label: t("views.clients.show.tabs.overview"),
+					panel: <Overview client={ client } can_view_open_shifts={ can_view_open_shifts } open_shifts_count={ open_shifts_count } />,
+				},
 				{
 					id: "profile",
 					label: t("views.clients.show.tabs.profile"),

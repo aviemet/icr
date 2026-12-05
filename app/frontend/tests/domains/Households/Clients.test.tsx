@@ -52,6 +52,7 @@ function buildHousehold(): Schema.HouseholdsShow {
 		slug: "santos-home",
 		name: "Santos Home",
 		clients: [buildClient("c-1", "Maria Santos")],
+		compliance_form_submissions: [],
 		current_memberships: [
 			{
 				id: "m-1",

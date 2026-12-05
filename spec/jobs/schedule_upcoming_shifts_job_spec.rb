@@ -1,6 +1,10 @@
 require "rails_helper"
 
 RSpec.describe ScheduleUpcomingShiftsJob, type: :job do
+  around do |example|
+    travel_to(Time.zone.local(2024, 3, 25, 12, 0, 0)) { example.run }
+  end
+
   before do
     ActiveJob::Base.queue_adapter = :test
   end

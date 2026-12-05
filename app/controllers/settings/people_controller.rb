@@ -1,6 +1,5 @@
 class Settings::PeopleController < ApplicationController
   include SettingsAccess
-  include Searchable
 
   expose :people, -> { search(Person.includes_associated) }
   expose :person, id: ->{ params[:slug] }, scope: ->{ Person.includes_associated }, find_by: :slug
@@ -54,7 +53,7 @@ class Settings::PeopleController < ApplicationController
       else
         props[:login_invite] = -> {
           {
-            prefill_email: person.contact&.primary_email&.email,
+            prefill_email: person.contact&.resolved_primary_email&.email,
           }
         }
       end

@@ -1,15 +1,21 @@
+import clsx from "clsx"
 import { useTranslation } from "react-i18next"
 
-import { Grid } from "@/components"
+import { Box, Grid, Group } from "@/components"
 import { Form, Submit } from "@/components/Form"
-import { DateTimeInput, TextInput, Textarea } from "@/components/Inputs"
+import { DateTimeInput, RichText } from "@/components/Inputs"
 import { ClientsDropdown } from "@/components/Inputs/Dropdowns"
+import { pageChrome } from "@/components/PageChrome"
+import { FormBand, FormBandStack } from "@/features"
 import { type HTTPVerb } from "@/lib"
+
+import { CallerFields, type CallerEmployeeGroup } from "./CallerFields"
 
 type LogEntryFormData = {
 	log_entry: {
 		occurred_at: string
 		caller_name: string
+		caller_employee_id: string
 		client_id: string
 		summary: string
 		action_taken: string
@@ -20,10 +26,23 @@ export interface LogEntryFormProps {
 	to: string
 	method: HTTPVerb
 	logEntry?: Schema.OnCallLogEntry
+	callerEmployeeGroups?: CallerEmployeeGroup[]
 }
 
-export function LogEntryForm({ to, method, logEntry }: LogEntryFormProps) {
+export function LogEntryForm({
+	to,
+	method,
+	logEntry,
+	callerEmployeeGroups = [],
+}: LogEntryFormProps) {
 	const { t } = useTranslation()
+	const defaultOccurredAt = logEntry?.occurred_at ?? new Date().toISOString()
+	const bandTitle = logEntry
+		? t("views.on_call.log.show.entry_band_title")
+		: t("views.on_call.log.form.details")
+	const bandDescription = logEntry
+		? t("views.on_call.log.show.entry_band_description")
+		: t("views.on_call.log.form.details_description")
 
 	return (
 		<Form<LogEntryFormData>
@@ -31,56 +50,69 @@ export function LogEntryForm({ to, method, logEntry }: LogEntryFormProps) {
 			method={ method }
 			initialData={ {
 				log_entry: {
-					occurred_at: logEntry?.occurred_at ?? "",
+					occurred_at: defaultOccurredAt,
 					caller_name: logEntry?.caller_name ?? "",
+					caller_employee_id: logEntry?.caller_employee_id ?? "",
 					client_id: logEntry?.client_id ?? "",
 					summary: logEntry?.summary ?? "",
 					action_taken: logEntry?.action_taken ?? "",
 				},
 			} }
 		>
-			<Grid>
-				<Grid.Col span={ { xs: 12, sm: 6 } }>
-					<DateTimeInput
-						name="log_entry.occurred_at"
-						label={ t("views.on_call.log.form.occurred_at") }
-						required
-					/>
-				</Grid.Col>
-				<Grid.Col span={ { xs: 12, sm: 6 } }>
-					<TextInput
-						name="log_entry.caller_name"
-						label={ t("views.on_call.log.form.caller_name") }
-						required
-					/>
-				</Grid.Col>
-				<Grid.Col span={ { xs: 12, sm: 6 } }>
-					<ClientsDropdown
-						name="log_entry.client_id"
-						label={ t("views.on_call.log.form.client") }
-					/>
-				</Grid.Col>
-				<Grid.Col>
-					<Textarea
-						name="log_entry.summary"
-						label={ t("views.on_call.log.form.summary") }
-						minRows={ 3 }
-						required
-					/>
-				</Grid.Col>
-				<Grid.Col>
-					<Textarea
-						name="log_entry.action_taken"
-						label={ t("views.on_call.log.form.action_taken") }
-						minRows={ 2 }
-					/>
-				</Grid.Col>
-				<Grid.Col>
-					<Submit>
-						{ logEntry ? t("views.on_call.log.form.save") : t("views.on_call.log.form.create") }
-					</Submit>
-				</Grid.Col>
-			</Grid>
+			<FormBandStack>
+				<FormBand title={ bandTitle } description={ bandDescription }>
+					<Grid>
+						<Grid.Col span={ 12 }>
+							<Box maw={ { base: "100%", sm: "50%" } }>
+								<DateTimeInput
+									name="log_entry.occurred_at"
+									label={ t("views.on_call.log.form.occurred_at") }
+									required
+								/>
+							</Box>
+						</Grid.Col>
+						<Grid.Col span={ 12 }>
+							<Box maw={ { base: "100%", sm: "50%" } }>
+								<CallerFields
+									groups={ callerEmployeeGroups }
+									defaultCallerIsEmployee={ logEntry
+										? Boolean(logEntry.caller_employee_id)
+										: true }
+								/>
+							</Box>
+						</Grid.Col>
+						<Grid.Col span={ 12 }>
+							<Box maw={ { base: "100%", sm: "50%" } }>
+								<ClientsDropdown
+									name="log_entry.client_id"
+									label={ t("views.on_call.log.form.client") }
+								/>
+							</Box>
+						</Grid.Col>
+						<Grid.Col span={ 12 }>
+							<RichText
+								name="log_entry.summary"
+								label={ t("views.on_call.log.form.summary") }
+								required
+							/>
+						</Grid.Col>
+						<Grid.Col span={ 12 }>
+							<RichText
+								name="log_entry.action_taken"
+								label={ t("views.on_call.log.form.action_taken") }
+							/>
+						</Grid.Col>
+					</Grid>
+				</FormBand>
+
+				<Box className={ clsx(pageChrome.tintedSurface) }>
+					<Group justify="flex-end">
+						<Submit>
+							{ logEntry ? t("views.on_call.log.form.save") : t("views.on_call.log.form.create") }
+						</Submit>
+					</Group>
+				</Box>
+			</FormBandStack>
 		</Form>
 	)
 }

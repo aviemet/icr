@@ -137,6 +137,7 @@ class Employee < ApplicationRecord
     end
 
     reload
+    Rails.cache.delete("user_permissions/#{user.id}") if user.present?
   end
 
   ##########

@@ -16,7 +16,7 @@ interface LinkDoctorFormProps {
 
 function LinkDoctorFields() {
 	const { t } = useTranslation()
-	const [doctorId] = useFormField("doctor_id")
+	const [doctorId] = useFormField("doctors_client.doctor_id")
 	const { data, isStale, refetch } = useGetDoctorsAsOptions()
 	const creatingDoctor = doctorId === NEW_DOCTOR
 
@@ -32,7 +32,7 @@ function LinkDoctorFields() {
 	return (
 		<Stack gap="sm">
 			<Select
-				name="doctor_id"
+				name="doctors_client.doctor_id"
 				label={ t("views.clients.show.medical.doctor") }
 				options={ options }
 				required
@@ -77,7 +77,7 @@ function LinkDoctorFields() {
 				</>
 			) }
 			<Textarea
-				name="notes"
+				name="doctors_client.notes"
 				label={ t("views.clients.show.medical.notes") }
 				minRows={ 2 }
 			/>
@@ -96,8 +96,10 @@ export function LinkDoctorForm({ clientSlug }: LinkDoctorFormProps) {
 			action={ Routes.clientDoctors(clientSlug) }
 			method="post"
 			initialData={ {
-				doctor_id: "",
-				notes: "",
+				doctors_client: {
+					doctor_id: "",
+					notes: "",
+				},
 				doctor: {
 					specialty: "",
 					npi: "",

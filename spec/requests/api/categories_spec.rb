@@ -22,6 +22,14 @@ RSpec.describe "Api::Categories", type: :request do
       expect(json.size).to eq(categories_count)
       expect(json.pluck("slug")).to match_array(categories.pluck(:slug))
     end
+
+    it "allows a signed-in employee to load options" do
+      sign_in create(:user, person: create(:employee, :employed).person)
+
+      get api_category_options_url("Contact::Email")
+
+      expect(response).to have_http_status(:ok)
+    end
   end
 
   describe "mutations" do
@@ -67,6 +75,16 @@ RSpec.describe "Api::Categories", type: :request do
 
       expect { delete api_category_url(category.slug) }.not_to change(Category, :count)
       expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "rejects category mutations for an employee without settings access" do
+      sign_in create(:user, person: create(:employee, :employed).person)
+
+      expect {
+        post api_categories_url, params: { category: { name: "Billing", categorizable_type: category_type } }
+      }.not_to change(Category, :count)
+
+      expect(response).to have_http_status(:redirect)
     end
   end
 end

@@ -29,9 +29,12 @@ module Payroll
         @occurrence_starts_at,
         recurring: @shift.calendar_event.recurring_patterns.any?,
       )
+      window = Hours::PeriodWindow.for(@pay_period)
       intervals = WorkIntervalCollectors::ScheduledShifts.new.intervals_for(
         pay_period: @pay_period,
         employee_ids: [@shift.employee_id],
+        range_start: lookback_starts_at,
+        range_end: window.ends_at,
       )
       hours = EmployeePeriodHours.call(
         @pay_period,
@@ -40,7 +43,6 @@ module Payroll
       )[employee_id] || {}
       client_ids = affected_client_ids(intervals)
       ledger = ledger_for(client_ids)
-      window = Hours::PeriodWindow.for(@pay_period)
       period_hours = ledger.client_hours_within(window.starts_at, window.ends_at)
       months = ClientPeriodIhssHours.months_for(@pay_period)
 
@@ -94,10 +96,7 @@ module Payroll
     end
 
     def applied_by_occurrence(ledger, window)
-      ledger.allocations.each_with_object({}) do |(interval_id, allocations), hash|
-        hours = allocations.sum { |allocation| allocation.hours_within(window.starts_at, window.ends_at) }
-        hash[interval_id] = hours.round(2) if hours.positive?
-      end
+      ledger.applied_by_occurrence(window.starts_at, window.ends_at)
     end
 
     def zero_filled_shift_ot_hours(intervals, shift_ot_hours)
@@ -106,6 +105,11 @@ module Payroll
 
         hash[interval.id.to_s] = shift_ot_hours.fetch(interval.id.to_s, 0.0)
       end
+    end
+
+    def lookback_starts_at
+      week_start = @pay_period.starts_at.to_date.beginning_of_week(Setting.overtime_workweek_start.to_sym)
+      Time.zone.local(week_start.year, week_start.month, week_start.day).beginning_of_day
     end
   end
 end

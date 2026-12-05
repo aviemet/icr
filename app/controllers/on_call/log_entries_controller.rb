@@ -1,13 +1,33 @@
 class OnCall::LogEntriesController < ApplicationController
+  sortable_fields %w(occurred_at caller_name created_at updated_at)
+
+  filterable_fields :caller_name,
+    occurred_at: { type: :date_range, column: "on_call_log_entries.occurred_at" },
+    created_at: { type: :date_range }
+
+  strong_params :log_entry, permit: [
+    :occurred_at,
+    :caller_name,
+    :caller_employee_id,
+    :summary,
+    :action_taken,
+    :client_id,
+  ]
+
   # @route GET /on_call/log (on_call_log_entries)
   def index
     authorize OnCall::LogEntry
 
-    entries = paginate(OnCall::LogEntry.includes_associated.newest_first, nil)
+    entries = search(policy_scope(OnCall::LogEntry.includes_associated))
+    entries = entries.newest_first if params[:sort].blank?
+    paginated = paginate(entries, :on_call_log_entries)
 
-    render inertia: "OnCall/Log/index", props: {
-      log_entries: -> { OnCall::LogEntryListSerializer.many(entries) },
-      pagination: -> { pagination_data(entries) },
+    render inertia: "OnCall/Log", props: {
+      log_entries: -> { OnCall::LogEntryListSerializer.many(paginated) },
+      pagination: -> { {
+        count: entries.count,
+        **pagination_data(paginated),
+      } },
     }
   end
 
@@ -27,6 +47,29 @@ class OnCall::LogEntriesController < ApplicationController
     render inertia: "OnCall/Log/Show", props: {
       log_entry: -> { OnCall::LogEntrySerializer.one(entry) },
       history: -> { version_history(entry) },
+      reported_to_employee_options: -> { reported_to_employee_options },
+      can_update: -> { policy(entry).update? },
+      can_escalate: -> { policy(entry).escalate? },
+    }
+  end
+
+  # @route GET /on_call/log/new (new_on_call_log_entry)
+  def new
+    authorize OnCall::LogEntry
+
+    render inertia: "OnCall/Log/New", props: {
+      caller_employee_groups: -> { caller_employee_groups },
+    }
+  end
+
+  # @route GET /on_call/log/:id/edit (edit_on_call_log_entry)
+  def edit
+    entry = log_entry
+    authorize entry
+
+    render inertia: "OnCall/Log/Edit", props: {
+      log_entry: -> { OnCall::LogEntrySerializer.one(entry) },
+      caller_employee_groups: -> { caller_employee_groups },
     }
   end
 
@@ -39,7 +82,7 @@ class OnCall::LogEntriesController < ApplicationController
     if entry.save
       redirect_to on_call_log_entry_path(entry), notice: t("templates.controllers.notices.created", model: "Log entry")
     else
-      redirect_to on_call_log_entries_path, inertia: { errors: entry.errors }
+      redirect_to new_on_call_log_entry_path, inertia: { errors: entry.errors }
     end
   end
 
@@ -52,7 +95,7 @@ class OnCall::LogEntriesController < ApplicationController
     if entry.update(log_entry_params)
       redirect_to on_call_log_entry_path(entry), notice: t("templates.controllers.notices.updated", model: "Log entry")
     else
-      redirect_to on_call_log_entry_path(entry), inertia: { errors: entry.errors }
+      redirect_to edit_on_call_log_entry_path(entry), inertia: { errors: entry.errors }
     end
   end
 
@@ -64,8 +107,8 @@ class OnCall::LogEntriesController < ApplicationController
     result = OnCall::LogEntries::Escalate.call(
       log_entry: entry,
       reporter: current_user.person&.employee,
-      reported_to: Employee.find_by(id: params[:reported_to_employee_id]),
-      client: Client.find_by(id: params[:client_id]),
+      reported_to: Employee.find_by(id: escalate_params[:reported_to_employee_id]),
+      client: Client.find_by(id: escalate_params[:client_id]),
     )
 
     if result.success?
@@ -84,8 +127,8 @@ class OnCall::LogEntriesController < ApplicationController
     @log_entry ||= OnCall::LogEntry.includes_associated.find(params.expect(:id))
   end
 
-  def log_entry_params
-    params.expect(log_entry: [:occurred_at, :caller_name, :summary, :action_taken, :client_id])
+  def escalate_params
+    params.permit(:client_id, :reported_to_employee_id)
   end
 
   def version_history(entry)
@@ -105,5 +148,60 @@ class OnCall::LogEntriesController < ApplicationController
 
     user = User.find_by(id: whodunnit)
     user&.person&.name || user&.email
+  end
+
+  def reported_to_employee_options
+    OnCall::Schedule.new.eligible_employees
+      .joins(:person)
+      .order("people.last_name ASC, people.first_name ASC")
+      .map { |employee|
+        {
+          value: employee.id.to_s,
+          label: employee.person.name,
+        }
+      }
+  end
+
+  def caller_employee_groups
+    employees = Employee.actively_employed
+      .includes(:person, :job_title)
+      .joins(:person)
+      .order("people.last_name ASC, people.first_name ASC")
+
+    grouped = employees.group_by(&:job_title)
+
+    ordered_titles = grouped.keys.compact.sort_by { |title|
+      [title.slug == "attendant" ? 0 : 1, title.name.to_s.downcase]
+    }
+
+    groups = ordered_titles.filter_map { |title|
+      members = grouped[title]
+      next if members.blank?
+
+      {
+        group: title.name,
+        items: members.map { |employee|
+          {
+            value: employee.id,
+            label: employee.person.name,
+          }
+        },
+      }
+    }
+
+    ungrouped = grouped[nil]
+    if ungrouped.present?
+      groups << {
+        group: I18n.t("views.on_call.log.form.other_employees"),
+        items: ungrouped.map { |employee|
+          {
+            value: employee.id,
+            label: employee.person.name,
+          }
+        },
+      }
+    end
+
+    groups
   end
 end

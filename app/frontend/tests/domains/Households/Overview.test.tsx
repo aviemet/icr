@@ -26,6 +26,7 @@ function buildHousehold(overrides: Partial<Schema.HouseholdsShow> = {}): Schema.
 		slug: "santos-home",
 		name: "Santos Home",
 		clients: [],
+		compliance_form_submissions: [],
 		current_memberships: [],
 		past_memberships: [],
 		contact: {

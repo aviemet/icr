@@ -4,13 +4,15 @@ class Settings::People::SecuritiesController < ApplicationController
   include SettingsAccess
   expose :person, id: -> { params[:person_slug] || params[:slug] }, scope: -> { Person.includes_associated }, find_by: :slug
 
+  strong_params :user, permit: [:password, :password_confirmation, :force_password_reset]
+
   before_action :require_linked_user!
 
   # @route PATCH /settings/people/:person_slug/security/password (settings_people_security_password)
   def update_password
     authorize :admin_security, :update?
 
-    if @user.update(password: params[:password], password_confirmation: params[:password_confirmation])
+    if @user.update(user_params.slice(:password, :password_confirmation))
       AuthenticationEvent.record!(
         user: @user,
         event: "password_set_by_admin",
@@ -33,7 +35,7 @@ class Settings::People::SecuritiesController < ApplicationController
   def force_password_reset
     authorize :admin_security, :update?
 
-    enabled = ActiveModel::Type::Boolean.new.cast(params[:force_password_reset])
+    enabled = ActiveModel::Type::Boolean.new.cast(user_params[:force_password_reset])
     @user.update!(force_password_reset: enabled)
     AuthenticationEvent.record!(
       user: @user,

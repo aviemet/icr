@@ -6,6 +6,14 @@ import { type CalendarEventData, type CalendarEventEditScope } from "@/queries/c
 
 import { ReactMutationFunction } from ".."
 
+function invalidateScheduleQueries(queryClient: ReturnType<typeof useQueryClient>, slug?: string) {
+	if(!slug) return
+
+	queryClient.invalidateQueries({ queryKey: [`clients/${slug}/schedule`] })
+	queryClient.invalidateQueries({ queryKey: [`employees/${slug}/schedule`] })
+	queryClient.invalidateQueries({ queryKey: [`households/${slug}/schedule`] })
+}
+
 export const useCreateClientCalendarEvent: ReactMutationFunction<
 	Schema.CalendarEventsShow,
 	CalendarEventData,
@@ -23,7 +31,7 @@ export const useCreateClientCalendarEvent: ReactMutationFunction<
 		mutationKey: ["clients", slug, "schedule", "create"],
 		...exclude(options, "params"),
 		onSuccess: (data, variables) => {
-			if(slug) queryClient.invalidateQueries({ queryKey: [`clients/${slug}/schedule`] })
+			invalidateScheduleQueries(queryClient, slug)
 			options?.onSuccess?.(data, variables)
 		},
 	})
@@ -46,7 +54,7 @@ export const useUpdateClientCalendarEvent: ReactMutationFunction<
 		mutationKey: ["clients", slug, "schedule", "update", id],
 		...exclude(options, "params"),
 		onSuccess: (data, variables) => {
-			if(slug) queryClient.invalidateQueries({ queryKey: [`clients/${slug}/schedule`] })
+			invalidateScheduleQueries(queryClient, slug)
 			options?.onSuccess?.(data, variables)
 		},
 	})
@@ -81,7 +89,7 @@ export const useDeleteClientCalendarEvent: ReactMutationFunction<
 		mutationKey: ["clients", slug, "schedule", "delete", id],
 		...exclude(options, "params"),
 		onSuccess: () => {
-			if(slug) queryClient.invalidateQueries({ queryKey: [`clients/${slug}/schedule`] })
+			invalidateScheduleQueries(queryClient, slug)
 			options?.onSuccess?.()
 		},
 	})

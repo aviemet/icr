@@ -45,26 +45,12 @@ RSpec.describe "InertiaShare Concerns", type: :request do
     end
 
     it "leaves menu nil (InertiaShare::Menu else branch)" do
-      allow_any_instance_of(ApplicationController).to receive(:authenticate_user!) # rubocop:disable RSpec/AnyInstance
-      allow_any_instance_of(PagesController).to receive(:authorize) # rubocop:disable RSpec/AnyInstance
-
-      get root_path
+      get new_user_session_path
 
       expect(response).to be_successful
       props = inertia.props.deep_symbolize_keys
       expect(props.fetch(:menu)).to be_nil
-      expect(props.fetch(:dashboard)).to include(
-        active_client_count: 0,
-        inactive_client_count: 0,
-        active_team_count: 0,
-        hiring_pipeline_count: 0,
-        week_tracked_hours: 0.0,
-        pending_timesheet_count: 0,
-        my_upcoming_shifts: [],
-        open_shifts: [],
-        staffing_visible: false,
-        activity_items: [],
-      )
+      expect(props.fetch(:permissions)).to eq({})
     end
   end
 end

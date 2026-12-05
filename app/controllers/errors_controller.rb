@@ -8,7 +8,7 @@ class ErrorsController < ApplicationController
   end
 
   def show
-    response.status = status
+    response.status = params[:status].to_i
 
     server_error = flash[:server_error] if flash[:server_error].present?
     url = flash[:url]

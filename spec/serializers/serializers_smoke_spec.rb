@@ -33,12 +33,12 @@ RSpec.describe "Serializers smoke" do # rubocop:disable RSpec/DescribeClass
   def object_for(serializer_class, model_class)
     return nil unless model_class.respond_to?(:limit)
 
-    is_index = serializer_class.name.end_with?("IndexSerializer")
-    if is_index
-      model_class.limit(0)
+    record = model_class.first || try_factory_create(model_class)
+    return nil if record.nil? && serializer_class.name.end_with?("IndexSerializer")
+
+    if serializer_class.name.end_with?("IndexSerializer")
+      model_class.where(id: record.id)
     else
-      record = model_class.first
-      record ||= try_factory_create(model_class)
       record || model_class.new
     end
   end
@@ -48,8 +48,6 @@ RSpec.describe "Serializers smoke" do # rubocop:disable RSpec/DescribeClass
     return nil unless FactoryBot.factories.registered?(factory_name)
 
     create(factory_name)
-  rescue StandardError
-    nil
   end
 
   serializer_classes.each do |serializer_class|

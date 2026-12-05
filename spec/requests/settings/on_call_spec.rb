@@ -60,7 +60,7 @@ RSpec.describe "/settings/on_call" do
     end
 
     it "applies a rotation edit from now" do
-      patch settings_on_call_url, params: { employee_ids: [bravo.id.to_s, facilitator.id.to_s] }
+      patch settings_on_call_url, params: { on_call: { employee_ids: [bravo.id.to_s, facilitator.id.to_s] } }
 
       expect(OnCall::Period.holder_at(Time.current)&.employee).to eq(bravo)
     end

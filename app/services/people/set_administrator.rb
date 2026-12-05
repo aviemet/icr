@@ -26,6 +26,7 @@ class People::SetAdministrator
     else
       user.remove_role(:admin)
     end
+    Rails.cache.delete("user_permissions/#{user.id}")
 
     Result.new(person: person, errors: [])
   end

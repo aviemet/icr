@@ -16,7 +16,7 @@ RSpec.describe "Settings people security (admin break-glass)", type: :request do
     it "sets a new password and revokes the user's sessions" do
       session_record = make_session(target_user)
 
-      patch settings_people_security_password_path(person), params: { password: "Password2!", password_confirmation: "Password2!" }
+      patch settings_people_security_password_path(person), params: { user: { password: "Password2!", password_confirmation: "Password2!" } }
 
       expect(target_user.reload.valid_password?("Password2!")).to be(true)
       expect(session_record.reload).not_to be_active
@@ -25,17 +25,17 @@ RSpec.describe "Settings people security (admin break-glass)", type: :request do
     end
 
     it "keeps the old password when the new one is invalid" do
-      patch settings_people_security_password_path(person), params: { password: "weak", password_confirmation: "weak" }
+      patch settings_people_security_password_path(person), params: { user: { password: "weak", password_confirmation: "weak" } }
 
       expect(target_user.reload.valid_password?("Password1!")).to be(true)
       expect(target_user.authentication_events.where(event: "password_set_by_admin")).to be_empty
     end
 
     it "toggles the forced password reset flag in both directions" do
-      patch settings_people_security_force_password_reset_path(person), params: { force_password_reset: "true" }
+      patch settings_people_security_force_password_reset_path(person), params: { user: { force_password_reset: "true" } }
       expect(target_user.reload.force_password_reset?).to be(true)
 
-      patch settings_people_security_force_password_reset_path(person), params: { force_password_reset: "false" }
+      patch settings_people_security_force_password_reset_path(person), params: { user: { force_password_reset: "false" } }
       expect(target_user.reload.force_password_reset?).to be(false)
       expect(target_user.authentication_events.pluck(:event)).to include("force_password_reset_enabled", "force_password_reset_cleared")
     end
@@ -103,7 +103,7 @@ RSpec.describe "Settings people security (admin break-glass)", type: :request do
     it "reports a person without a login instead of failing" do
       person_without_login = create(:person)
 
-      patch settings_people_security_password_path(person_without_login), params: { password: "Password2!", password_confirmation: "Password2!" }
+      patch settings_people_security_password_path(person_without_login), params: { user: { password: "Password2!", password_confirmation: "Password2!" } }
 
       expect(response).to have_http_status(:redirect)
       expect(AuthenticationEvent.where(event: "password_set_by_admin")).to be_empty
@@ -114,7 +114,7 @@ RSpec.describe "Settings people security (admin break-glass)", type: :request do
     login_user(:employee)
 
     it "cannot reset another user's password or clear their factors" do
-      patch settings_people_security_password_path(person), params: { password: "Password2!", password_confirmation: "Password2!" }
+      patch settings_people_security_password_path(person), params: { user: { password: "Password2!", password_confirmation: "Password2!" } }
       delete settings_people_security_two_factor_path(person)
 
       expect(target_user.reload.valid_password?("Password1!")).to be(true)

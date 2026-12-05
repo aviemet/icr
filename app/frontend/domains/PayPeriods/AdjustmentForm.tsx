@@ -1,31 +1,41 @@
 import { router } from "@inertiajs/react"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Button, Stack } from "@/components"
-import { TextInput } from "@/components/Inputs"
+import { DateTimeInput, Select, TextInput } from "@/components/Inputs"
 import { Routes } from "@/lib"
 
 interface AdjustmentFormProps {
 	payPeriodSlug: string
+	employees: Schema.EmployeesPersisted[]
+	timesheetIdsByEmployee: Record<string, string>
 }
 
-export function AdjustmentForm({ payPeriodSlug }: AdjustmentFormProps) {
+export function AdjustmentForm({ payPeriodSlug, employees, timesheetIdsByEmployee }: AdjustmentFormProps) {
 	const { t } = useTranslation()
 	const [reason, setReason] = useState("")
-	const [timesheetId, setTimesheetId] = useState("")
-	const [approvedAt, setApprovedAt] = useState("")
+	const [employeeId, setEmployeeId] = useState<string | null>(null)
+	const [approvedAt, setApprovedAt] = useState<string | undefined>()
 	const [processing, setProcessing] = useState(false)
+	const timesheetOptions = useMemo(() => employees
+		.filter(employee => timesheetIdsByEmployee[employee.id])
+		.map(employee => ({
+			value: employee.id,
+			label: employee.full_name || employee.name,
+		})), [employees, timesheetIdsByEmployee])
+	const timesheetId = employeeId ? timesheetIdsByEmployee[employeeId] : undefined
 
 	const handleSubmit = () => {
-		if(!reason.trim()) return
+		if(!reason.trim() || !timesheetId || !approvedAt) return
 
 		setProcessing(true)
 		router.post(
 			Routes.adjustmentsPeriod(payPeriodSlug),
 			{
 				reason,
-				timesheet_id: timesheetId || undefined,
+				employee_id: employeeId || undefined,
+				timesheet_id: timesheetId,
 				change_set: {
 					approved_at: approvedAt,
 				},
@@ -44,17 +54,23 @@ export function AdjustmentForm({ payPeriodSlug }: AdjustmentFormProps) {
 				onChange={ event => setReason(event.currentTarget.value) }
 				required
 			/>
-			<TextInput
+			<Select
 				label={ t("views.pay_periods.show.adjustment_timesheet_id") }
-				value={ timesheetId }
-				onChange={ event => setTimesheetId(event.currentTarget.value) }
+				value={ employeeId }
+				onChange={ setEmployeeId }
+				options={ timesheetOptions }
+				searchable
+				clearable
+				required
 			/>
-			<TextInput
+			<DateTimeInput
 				label={ t("views.pay_periods.show.adjustment_approved_at") }
+				name="approved_at"
 				value={ approvedAt }
-				onChange={ event => setApprovedAt(event.currentTarget.value) }
+				onChange={ value => setApprovedAt(value || undefined) }
+				required
 			/>
-			<Button onClick={ handleSubmit } loading={ processing } disabled={ !reason.trim() }>
+			<Button onClick={ handleSubmit } loading={ processing } disabled={ !reason.trim() || !timesheetId || !approvedAt }>
 				{ t("views.pay_periods.show.adjustment_submit") }
 			</Button>
 		</Stack>

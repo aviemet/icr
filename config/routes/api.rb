@@ -1,5 +1,5 @@
 namespace :api do
-  resources :users, only: [:create, :update]
+  resources :users, only: [:update]
   patch "users/:id/update_table_preferences" => "users#update_table_preferences", as: :update_table_preferences
   patch "users/:id/update_user_preferences" => "users#update_user_preferences", as: :update_user_preferences
 
@@ -11,7 +11,7 @@ namespace :api do
   resources :calendar_events, only: [:create, :update, :destroy]
 
   scope :options do
-    [:employees, :clients, :job_titles, :departments, :doctors, :service_types].each do |model|
+    [:employees, :clients, :job_titles, :departments, :doctors, :service_types, :vendors, :incident_reports].each do |model|
       get model.to_s => "#{model}#options", as: "#{model}_options"
     end
     get "categories/:category_type" => "categories#options", as: "category_options"

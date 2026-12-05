@@ -4,7 +4,19 @@ import { theme, vars } from "@/lib/theme"
 
 export const pageShell = css`
 	width: 100%;
-	max-width: ${ theme.other.page.maxWidth };
+	max-width: ${ theme.other.page.contentMaxWidth };
+	margin-inline: auto;
+`
+
+export const pageShellIndex = css`
+	width: 100%;
+	max-width: ${ theme.other.page.indexMaxWidth };
+	margin-inline: auto;
+`
+
+export const pageShellFull = css`
+	width: 100%;
+	max-width: none;
 	margin-inline: auto;
 `
 

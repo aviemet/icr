@@ -151,7 +151,7 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 	]
 
 	return (
-		<Page title={ `${household.name} Schedule` } breadcrumbs={ breadcrumbs }>
+		<Page width="full" title={ `${household.name} Schedule` } breadcrumbs={ breadcrumbs }>
 			<SchedulePage>
 				<Group justify="space-between">
 					<Title>{ t("views.households.schedule.title", { name: household.name }) }</Title>

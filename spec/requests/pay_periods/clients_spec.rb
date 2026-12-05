@@ -33,7 +33,7 @@ RSpec.describe "pay period clients views", type: :request do
       client = create(:client)
       other_client = create(:client)
       employee = create(:employee, :employed)
-      pay_period, _shift = create_period_with_client_shift(client: client, employee: employee)
+      pay_period, = create_period_with_client_shift(client: client, employee: employee)
       create(:client)
 
       get clients_period_path(pay_period)
@@ -62,7 +62,7 @@ RSpec.describe "pay period clients views", type: :request do
       client = create(:client)
       create(:clients_manager, manager: facilitator, client: client, starts_at: 1.week.ago)
       employee = create(:employee, :employed)
-      pay_period, _shift = create_period_with_client_shift(client: client, employee: employee)
+      pay_period, = create_period_with_client_shift(client: client, employee: employee)
 
       sign_in user
       get period_path(pay_period)
@@ -174,7 +174,7 @@ RSpec.describe "pay period clients views", type: :request do
     it "skips sync_shifts! on Inertia partial reloads used by Mark IHSS" do
       client = create(:client)
       employee = create(:employee, :employed)
-      pay_period, _shift = create_period_with_client_shift(client: client, employee: employee)
+      pay_period, shift = create_period_with_client_shift(client: client, employee: employee)
 
       expect_any_instance_of(PayPeriod).not_to receive(:sync_shifts!) # rubocop:disable RSpec/AnyInstance
 
@@ -186,6 +186,9 @@ RSpec.describe "pay period clients views", type: :request do
         }
 
       expect(response).to have_http_status(:success)
+      expect(inertia.props[:shifts].pluck(:id)).to eq([shift.id.to_s])
+      expect(inertia.props[:shift_ot_hours].keys).to eq([shift.id.to_s])
+      expect(inertia.props).to have_key(:ihss_hours_used)
     end
 
     it "expands recurring masters into in-period occurrence rows" do

@@ -7,11 +7,14 @@ RSpec.describe People::SetAdministrator do
     it "grants administrator to an employee with a login" do
       person = create(:employee, :employed).person
       People::Invite.call(invited_by: actor, person: person, email: "grant.ok@example.com")
+      cache_key = "user_permissions/#{person.user.id}"
+      Rails.cache.write(cache_key, { "stale" => true })
 
       result = described_class.call(person: person.reload, actor: actor, administrator: true)
 
       expect(result).to be_success
       expect(person.user).to have_role(:admin)
+      expect(Rails.cache.read(cache_key)).to be_nil
     end
 
     it "rejects a person without an employee record" do
@@ -39,11 +42,14 @@ RSpec.describe People::SetAdministrator do
       person = create(:employee, :employed).person
       People::Invite.call(invited_by: actor, person: person, email: "revoke.other@example.com")
       described_class.call(person: person.reload, actor: actor, administrator: true)
+      cache_key = "user_permissions/#{person.user.id}"
+      Rails.cache.write(cache_key, { "stale" => true })
 
       result = described_class.call(person: person.reload, actor: actor, administrator: false)
 
       expect(result).to be_success
       expect(person.user).not_to have_role(:admin)
+      expect(Rails.cache.read(cache_key)).to be_nil
     end
 
     it "blocks removing the actor's own administrator access" do

@@ -21,7 +21,7 @@ export function EmployeeForm({ method = "post", employee, jobTitles, to, ...prop
 		<Form
 			action={ to }
 			method={ method }
-			initialData={ { employee: initialEmployee, login_email: "" } }
+			initialData={ { employee: initialEmployee, login: { login_email: "" } } }
 			{ ...props }
 		>
 			<Inputs employee={ employee } jobTitles={ jobTitles } />

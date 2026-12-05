@@ -5,7 +5,7 @@ import {
 	secondaryRow,
 	tileRow,
 } from "@/features/RecordShow/BoardPrimitives.css"
-import { theme, vars } from "@/lib/theme"
+import { vars } from "@/lib/theme"
 
 export {
 	board,
@@ -15,8 +15,6 @@ export {
 
 export const viewport = css`
 	width: 100%;
-	max-width: ${ theme.other.page.maxWidth };
-	margin-inline: auto;
 	padding: ${ vars.spacing.md };
 `
 

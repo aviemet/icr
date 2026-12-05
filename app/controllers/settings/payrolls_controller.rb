@@ -1,5 +1,6 @@
 class Settings::PayrollsController < ApplicationController
   include SettingsAccess
+  include SettingsPersistence
   strong_params :settings, permit: Setting.editable_keys
 
   # @route GET /settings/payroll/schedule (settings_payroll_schedule)
@@ -15,7 +16,7 @@ class Settings::PayrollsController < ApplicationController
   # @route PATCH /settings/payroll/schedule (settings_payroll_schedule)
   def update_schedule
     authorize Setting, :update?
-    update_settings(settings_payroll_schedule_path)
+    persist_settings(redirect_path: settings_payroll_schedule_path)
   end
 
   # @route GET /settings/payroll/overtime (settings_payroll_overtime)
@@ -43,7 +44,7 @@ class Settings::PayrollsController < ApplicationController
       return
     end
 
-    update_settings(settings_payroll_overtime_path)
+    persist_settings(redirect_path: settings_payroll_overtime_path)
   end
 
   # @route GET /settings/payroll/ihss (settings_payroll_ihss)
@@ -59,26 +60,10 @@ class Settings::PayrollsController < ApplicationController
   # @route PATCH /settings/payroll/ihss (settings_payroll_ihss)
   def update_ihss
     authorize Setting, :update?
-    update_settings(settings_payroll_ihss_path)
+    persist_settings(redirect_path: settings_payroll_ihss_path)
   end
 
   private
-
-  def update_settings(redirect_path)
-    ActiveRecord::Base.transaction do
-      settings_params.each_key do |key|
-        Setting.send("#{key}=", settings_params[key]) unless settings_params[key].nil?
-      end
-    end
-
-    redirect_to redirect_path, success: t("settings.notices.updated")
-  rescue ActiveRecord::RecordInvalid => e
-    Setting.clear_cache
-    redirect_to redirect_path, alert: t("settings.errors.update_failed"), inertia: { errors: e.record.errors }
-  rescue StandardError
-    Setting.clear_cache
-    redirect_to redirect_path, alert: t("settings.errors.update_failed"), inertia: { errors: ["There were errors"] }
-  end
 
   def double_time_below_daily_overtime?
     daily = settings_params.fetch(:overtime_daily_hours, Setting.overtime_daily_hours)

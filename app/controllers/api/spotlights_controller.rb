@@ -9,7 +9,7 @@ class Api::SpotlightsController < Api::ApiController
     clients = policy_scope(Client.includes_associated).search(query).limit(10)
     trainings = policy_scope(Employee::Training.includes_associated).search(query).limit(10)
     doctors = policy_scope(Doctor.includes_associated).search(query).limit(10)
-    households = Household.search(query).limit(10)
+    households = policy_scope(Household).search(query).limit(10)
 
     results = []
     results.concat(employees.render(:spotlight))

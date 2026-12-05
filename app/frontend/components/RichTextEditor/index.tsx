@@ -7,7 +7,7 @@ import Underline from "@tiptap/extension-underline"
 import { useEditor } from "@tiptap/react"
 import { BubbleMenu, FloatingMenu } from "@tiptap/react/menus"
 import StarterKit from "@tiptap/starter-kit"
-import React from "react"
+import React, { useEffect } from "react"
 
 import { DEFAULT_LABELS } from "./tiptapLabels"
 
@@ -32,10 +32,17 @@ export function RichTextEditor({ children, onChange, ref }: RichTextEditorProps)
 			TextAlign.configure({ types: ["heading", "paragraph"] }),
 		],
 		content: children,
-		onUpdate: ({ editor }) => {
-			onChange?.(editor.getHTML())
+		onUpdate: ({ editor: currentEditor }) => {
+			onChange?.(currentEditor.getHTML())
 		},
 	})
+
+	useEffect(() => {
+		if(!editor || children === undefined) return
+		if(editor.getHTML() === children) return
+
+		editor.commands.setContent(children, { emitUpdate: false })
+	}, [children, editor])
 
 	return (
 		<MantineRTE

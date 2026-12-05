@@ -26,7 +26,8 @@ type CustomMantineTheme = Omit<MantineTheme, "spacing" | "other"> & {
 			sortButtonWidth: number
 		}
 		page: {
-			maxWidth: string
+			contentMaxWidth: string
+			indexMaxWidth: string
 		}
 	}
 }
@@ -136,7 +137,8 @@ export const themeObject: Partial<CustomMantineTheme> = {
 			sortButtonWidth: 6,
 		},
 		page: {
-			maxWidth: "112rem",
+			contentMaxWidth: "112rem",
+			indexMaxWidth: "136rem",
 		},
 	},
 }

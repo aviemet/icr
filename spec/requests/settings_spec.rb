@@ -38,5 +38,21 @@ RSpec.describe "/settings", type: :request do
         expect(response).to redirect_to(settings_path)
       end
     end
+
+    it "rolls back earlier changes when a later setting raises" do
+      Setting.company_name = "Original Company"
+      allow(Setting).to receive(:default_timezone=).and_raise(StandardError, "boom")
+
+      patch settings_url, params: {
+        settings: {
+          company_name: "Updated Company",
+          default_timezone: "Pacific Time (US & Canada)",
+        },
+      }
+
+      expect(response).to redirect_to(settings_path)
+      expect(Setting.company_name).to eq("Original Company")
+      expect(flash[:alert][:message]).to eq(I18n.t("settings.errors.update_failed"))
+    end
   end
 end

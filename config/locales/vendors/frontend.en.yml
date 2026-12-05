@@ -11,7 +11,9 @@ en:
         title: Edit Vendor
       show:
         title: Vendor
+        details: Details
       form:
+        category: Category
         name: Name
         notes: Notes
         create: Create Vendor

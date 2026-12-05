@@ -9,13 +9,14 @@ class Clients::DoctorsController < Clients::BaseController
       ],
     ],
   ]
+  strong_params :doctors_client, permit: [:doctor_id, :notes]
 
   # @route POST /clients/:client_slug/doctors (client_doctors)
   def create
     authorize_client_update!
     doctor = resolve_doctor!
     doctors_client = client.doctors_clients.find_or_initialize_by(doctor_id: doctor.id)
-    doctors_client.notes = params[:notes] if params.key?(:notes)
+    doctors_client.notes = doctors_client_params[:notes] if doctors_client_params.key?(:notes)
     doctors_client.save!
     redirect_to_client_tab("medical")
   end
@@ -31,7 +32,7 @@ class Clients::DoctorsController < Clients::BaseController
   private
 
   def resolve_doctor!
-    doctor_id = params[:doctor_id].presence
+    doctor_id = doctors_client_params[:doctor_id].presence
     return Doctor.find(doctor_id) if doctor_id.present? && doctor_id != "new"
 
     doctor = Doctor.new

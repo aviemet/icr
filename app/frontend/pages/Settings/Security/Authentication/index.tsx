@@ -33,7 +33,7 @@ const SecurityAuthenticationSettings = () => {
 		const days = Number(graceDays)
 		if(!Number.isInteger(days) || days < 1 || days === security.two_factor_grace_days) return
 
-		router.patch(Routes.settingsSecurityAuthentication(), { two_factor_grace_days: days })
+		router.patch(Routes.settingsSecurityAuthentication(), { settings: { two_factor_grace_days: days } })
 	}
 
 	return (
@@ -60,7 +60,7 @@ const SecurityAuthenticationSettings = () => {
 								}
 
 								router.patch(Routes.settingsSecurityAuthentication(), {
-									two_factor_required: enabling,
+									settings: { two_factor_required: enabling },
 								})
 							} }
 						/>

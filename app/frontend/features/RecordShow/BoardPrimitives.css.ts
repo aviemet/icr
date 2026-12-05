@@ -1,11 +1,9 @@
 import { css } from "@linaria/core"
 
-import { theme, vars } from "@/lib/theme"
+import { vars } from "@/lib/theme"
 
 export const viewport = css`
 	width: 100%;
-	max-width: ${ theme.other.page.maxWidth };
-	margin-inline: auto;
 	padding: ${ vars.spacing.md };
 `
 
@@ -165,6 +163,7 @@ export const actionTile = css`
 	);
 	text-decoration: none;
 	color: inherit;
+	cursor: pointer;
 	transition: border-color 120ms ease, background-color 120ms ease;
 
 	&:hover {

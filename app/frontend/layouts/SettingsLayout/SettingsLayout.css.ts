@@ -13,9 +13,6 @@ export const shell = css`
 	height: 100%;
 	min-height: 0;
 	gap: ${ vars.spacing.sm };
-	width: 100%;
-	max-width: ${ theme.other.page.maxWidth };
-	margin-inline: auto;
 `
 
 export const chrome = css`

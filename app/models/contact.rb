@@ -51,6 +51,18 @@ class Contact < ApplicationRecord
     super || calculate_primary(:phones)
   end
 
+  def resolved_primary_address
+    resolve_primary(:addresses)
+  end
+
+  def resolved_primary_email
+    resolve_primary(:emails)
+  end
+
+  def resolved_primary_phone
+    resolve_primary(:phones)
+  end
+
   def calculate_primary_address(*_args) calculate_primary(:addresses) end
   def calculate_primary_email(*_args) calculate_primary(:emails) end
   def calculate_primary_phone(*_args) calculate_primary(:phones) end
@@ -69,12 +81,20 @@ class Contact < ApplicationRecord
 
   private
 
+  def resolve_primary(association_name)
+    collection = public_send(association_name).to_a
+    return if collection.empty?
+
+    primary_id = self["primary_#{association_name.to_s.singularize}_id"]
+    collection.find { |record| record.id == primary_id } || collection.first
+  end
+
   def calculate_primary(association_name)
-    collection = send(association_name)
+    collection = public_send(association_name)
     if collection.any?
       primary_method_name = "primary_#{association_name.to_s.singularize}"
       update(primary_method_name => collection.first)
-      send(primary_method_name)
+      public_send(primary_method_name)
     end
   end
 end

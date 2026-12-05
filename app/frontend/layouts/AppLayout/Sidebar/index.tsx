@@ -8,7 +8,7 @@ import {
 	Text,
 	Divider,
 } from "@/components"
-import { CalendarIcon, ClientIcon, ClockIcon, DashboardIcon, DoctorIcon, EmployeeIcon, HelpingIcon, PeopleIcon, ReportIcon, SettingsIcon } from "@/components/Icons"
+import { CalendarIcon, ClientIcon, ClockIcon, DashboardIcon, DoctorIcon, EmployeeIcon, HelpingIcon, PeopleIcon, PhoneIcon, ReportIcon, SettingsIcon, WarningTriangleIcon } from "@/components/Icons"
 import { AlertsBell } from "@/features/Alerts"
 import { IconProvider } from "@/layouts/Providers/IconProvider"
 import { matchesAtPosition, Routes } from "@/lib"
@@ -158,6 +158,22 @@ export function Sidebar() {
 								href={ Routes.vendors() }
 								leftSection={ <HelpingIcon /> }
 								active={ matchesAtPosition(paths, [0, "vendors"]) }
+							/>
+						) }
+						{ can("incident_reports", "index") && (
+							<MenuLink
+								label={ t("views.common.sidebar.incident_reports") }
+								href={ Routes.incidentReports() }
+								leftSection={ <WarningTriangleIcon /> }
+								active={ matchesAtPosition(paths, [0, "incident_reports"]) }
+							/>
+						) }
+						{ can("on_call/log_entries", "index") && (
+							<MenuLink
+								label={ t("views.common.sidebar.on_call_log") }
+								href={ Routes.onCallLogEntries() }
+								leftSection={ <PhoneIcon /> }
+								active={ matchesAtPosition(paths, [0, "on_call"]) }
 							/>
 						) }
 						{ can("doctors", "index") && (

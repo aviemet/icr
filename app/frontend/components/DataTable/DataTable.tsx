@@ -49,6 +49,8 @@ export type TableDataTableProps<T extends object = Record<string, unknown>> = {
 	withTableBorder?: boolean
 	withColumnBorders?: boolean
 	rowBackgroundColor?: DataTableProps<T>["rowBackgroundColor"]
+	rowClassName?: DataTableProps<T>["rowClassName"]
+	onRowClick?: DataTableProps<T>["onRowClick"]
 	onSortChange?: (field: string | null, direction: "asc" | "desc" | null) => void
 	onSelectedRecordsChange?: (records: T[]) => void
 }
@@ -67,6 +69,8 @@ export function DataTable<T extends object = Record<string, unknown>>({
 	emptyState = <></>,
 	height = "100%",
 	rowBackgroundColor,
+	rowClassName,
+	onRowClick,
 }: TableDataTableProps<T>) {
 	const context = useTableContext(false)
 	const searching = context?.searching ?? false
@@ -250,6 +254,9 @@ export function DataTable<T extends object = Record<string, unknown>>({
 				withTableBorder={ withTableBorder }
 				withColumnBorders={ withColumnBorders }
 				rowBackgroundColor={ rowBackgroundColor }
+				rowClassName={ rowClassName }
+				onRowClick={ onRowClick }
+				highlightOnHover={ onRowClick !== undefined }
 
 				{ ...(selectable
 					? {

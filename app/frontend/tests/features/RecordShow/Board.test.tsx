@@ -1,6 +1,6 @@
 import { MantineProvider } from "@mantine/core"
 import { cleanup, render, screen } from "@testing-library/react"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it } from "vitest"
 
 import {
 	BoardActionTile,
@@ -9,12 +9,6 @@ import {
 	MetricValue,
 } from "@/features/RecordShow"
 import { theme } from "@/lib/theme"
-
-vi.mock("@inertiajs/react", () => ({
-	Link: ({ href, children, ...props }: { href: string, children?: React.ReactNode }) => (
-		<a href={ href } { ...props }>{ children }</a>
-	),
-}))
 
 describe("RecordShow board primitives", () => {
 	beforeEach(() => {
@@ -45,6 +39,7 @@ describe("RecordShow board primitives", () => {
 
 		expect(screen.getByRole("link", { name: /12 Active clients/i })).toHaveAttribute("href", "/clients")
 		expect(screen.getByRole("link", { name: /Pending 3/i })).toHaveAttribute("href", "/payroll")
-		expect(screen.getByRole("link", { name: /View clients/i })).toHaveAttribute("href", "/clients")
+		const actionLink = screen.getByRole("link", { name: /View clients/i })
+		expect(actionLink).toHaveAttribute("href", "/clients")
 	})
 })

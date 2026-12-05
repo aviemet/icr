@@ -3,8 +3,10 @@ import { useTranslation } from "react-i18next"
 import { ScheduleButton, Text } from "@/components"
 import { RecordShowShell } from "@/features"
 import { Routes } from "@/lib"
+import { useFeatures, usePermissions } from "@/lib/hooks"
 
 import Clients from "./Clients"
+import Compliance from "./Compliance"
 import Contacts from "./Contacts"
 import Overview from "./Overview"
 import Profile from "./Profile"
@@ -20,7 +22,12 @@ const ShowHousehold = ({
 	available_clients = [],
 }: ShowHouseholdProps) => {
 	const { t } = useTranslation()
+	const { can } = usePermissions()
+	const { enabled } = useFeatures()
 	const title = household.name || t("views.households.show.title")
+	const showCompliance = enabled("compliance_forms") && (
+		can("compliance/form_submissions", "index") || can("compliance/form_submissions", "show")
+	)
 
 	return (
 		<RecordShowShell
@@ -66,6 +73,13 @@ const ShowHousehold = ({
 						/>
 					),
 				},
+				...(showCompliance
+					? [{
+						id: "compliance",
+						label: t("views.households.show.tabs.compliance"),
+						panel: <Compliance household={ household } />,
+					}]
+					: []),
 			] }
 		/>
 	)

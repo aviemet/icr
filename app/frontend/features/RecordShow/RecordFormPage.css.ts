@@ -1,14 +1,12 @@
 import { css } from "@linaria/core"
 
-import { theme, vars } from "@/lib/theme"
+import { vars } from "@/lib/theme"
 
 export const page = css`
 	display: flex;
 	flex-direction: column;
 	gap: ${ vars.spacing.lg };
 	width: 100%;
-	max-width: ${ theme.other.page.maxWidth };
-	margin-inline: auto;
 `
 
 export const header = css`

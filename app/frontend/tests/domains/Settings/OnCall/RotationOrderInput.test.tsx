@@ -19,7 +19,7 @@ const members: OnCallSettingsPanel["members"] = [
 ]
 
 function submittedIds(container: HTMLElement) {
-	return Array.from(container.querySelectorAll<HTMLInputElement>("input[name='employee_ids[]']")).map(input => input.value)
+	return Array.from(container.querySelectorAll<HTMLInputElement>("input[name='on_call.employee_ids[]']")).map(input => input.value)
 }
 
 beforeEach(() => {

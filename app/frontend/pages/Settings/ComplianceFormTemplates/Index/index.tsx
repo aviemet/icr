@@ -1,3 +1,4 @@
+import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Box, Link, Stack, Table, DataTable, Text, type TableColumn } from "@/components"
@@ -11,7 +12,7 @@ interface ComplianceFormTemplatesIndexProps {
 const ComplianceFormTemplatesIndex = ({ form_templates }: ComplianceFormTemplatesIndexProps) => {
 	const { t } = useTranslation()
 
-	const columns: TableColumn<Schema.ComplianceFormTemplatesIndex>[] = [
+	const columns = useMemo<TableColumn<Schema.ComplianceFormTemplatesIndex>[]>(() => [
 		{
 			accessor: "name",
 			title: t("views.common.status.name"),
@@ -32,7 +33,7 @@ const ComplianceFormTemplatesIndex = ({ form_templates }: ComplianceFormTemplate
 					: t("views.settings.compliance_form_templates.no")
 			),
 		},
-	]
+	], [t])
 
 	return (
 		<Box>
@@ -44,9 +45,9 @@ const ComplianceFormTemplatesIndex = ({ form_templates }: ComplianceFormTemplate
 				? <Text>{ t("views.settings.compliance_form_templates.empty") }</Text>
 				: (
 					<Stack gap="md">
-						<Table>
+						<Table.Provider>
 							<DataTable records={ form_templates } columns={ columns } />
-						</Table>
+						</Table.Provider>
 					</Stack>
 				) }
 		</Box>

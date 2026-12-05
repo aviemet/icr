@@ -162,6 +162,18 @@ RSpec.describe Employee do
       expect(employee.job_titles.count).to eq(2)
       expect(employee.employees_job_titles.last.ends_at).to be_nil
     end
+
+    it "invalidates the user permissions cache after a job title change" do
+      employee = create(:employee, :employed)
+      user = create(:user, person: employee.person)
+      job_title = create(:job_title)
+      cache_key = "user_permissions/#{user.id}"
+      Rails.cache.write(cache_key, { "stale" => true })
+
+      employee.job_title = job_title
+
+      expect(Rails.cache.read(cache_key)).to be_nil
+    end
   end
 
   describe "#all_events" do

@@ -144,7 +144,7 @@ const Schedule = ({ client, directors, schedules: initialSchedules }: SchedulePr
 	]
 
 	return (
-		<Page title={ `${client.full_name} Schedule` } breadcrumbs={ breadcrumbs }>
+		<Page width="full" title={ `${client.full_name} Schedule` } breadcrumbs={ breadcrumbs }>
 			<SchedulePage>
 				<Group justify="space-between">
 					<Title>{ t("views.clients.schedule.title", { name: client?.person?.name }) }</Title>

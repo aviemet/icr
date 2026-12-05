@@ -44,11 +44,17 @@ export function UrlTabs({ children, onChange, defaultValue, dependencies, ...pro
 	useEffect(() => {
 		if(!activeTab() && defaultValue) {
 			navigateTab(defaultValue, { replace: true })
-		} else {
-			document.addEventListener("inertia:navigate", function reloadActiveTab() {
-				navigateTab(activeTab())
-				document.removeEventListener("inertia:navigate", reloadActiveTab)
-			})
+			return
+		}
+
+		const reloadActiveTab = () => {
+			navigateTab(activeTab())
+		}
+
+		document.addEventListener("inertia:navigate", reloadActiveTab)
+
+		return () => {
+			document.removeEventListener("inertia:navigate", reloadActiveTab)
 		}
 	}, [activeTab, defaultValue, navigateTab])
 

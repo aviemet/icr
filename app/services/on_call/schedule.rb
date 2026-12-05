@@ -65,7 +65,7 @@ class OnCall::Schedule
   def phone_for(employee)
     return Setting.on_call_shared_phone.presence if Setting.on_call_phone_mode == Setting::ON_CALL_PHONE_MODES[:shared]
 
-    primary_phone = employee.person&.contact&.primary_phone
+    primary_phone = employee.person&.contact&.resolved_primary_phone
     return nil if primary_phone.blank?
 
     primary_phone.extension.present? ? "#{primary_phone.number} x#{primary_phone.extension}" : primary_phone.number

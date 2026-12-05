@@ -6,14 +6,18 @@ import { useGetEmployeesAsOptions } from "@/queries"
 
 import { type AsyncDropdown } from "."
 
+type EmployeeValueKey = "id" | "person_id"
+
 interface ItemsDropdownProps extends Omit<AsyncDropdown<Schema.EmployeesOptions>, "name"> {
 	ref?: React.Ref<HTMLInputElement>
 	name?: string
+	valueKey?: EmployeeValueKey
 }
 
 export function EmployeesDropdown({
 	label = "Employee",
 	name = "employee_id",
+	valueKey = "id",
 	initialData,
 	value,
 	ref,
@@ -31,7 +35,7 @@ export function EmployeesDropdown({
 			? []
 			: data.map(employee => ({
 				label: employee.person.name,
-				value: employee.id,
+				value: valueKey === "person_id" ? (employee.person.id ?? "") : employee.id,
 			}))
 		}
 		onDropdownOpen={ () => {

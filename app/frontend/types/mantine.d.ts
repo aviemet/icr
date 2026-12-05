@@ -1,6 +1,5 @@
 import {
-	type SelectProps,
-	type InputProps,
+	type MantineColor,
 	type MantineSize as OriginalMantineSize,
 } from "@mantine/core"
 
@@ -61,12 +60,21 @@ declare module "@mantine/core" {
 		footer: {
 			height: number
 		}
+		form: {
+			label: {
+				width: number | string
+			}
+		}
 		table: {
 			sortButtonHeight: number | string
 			sortButtonWidth: number | string
 		}
 		colors: {
 			primary: OverriddenColors
+			replenishButtonColor: MantineColor
+			checkoutButtonColor: MantineColor
+			checkinButtonColor: MantineColor
+			deleteButtonColor: MantineColor
 		}
 	}
 

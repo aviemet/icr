@@ -2,14 +2,21 @@ import { useTranslation } from "react-i18next"
 
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
-import { ClientsDropdown, EmployeesDropdown } from "@/components/Inputs/Dropdowns"
+import { Select } from "@/components/Inputs"
+import { ClientsDropdown } from "@/components/Inputs/Dropdowns"
 import { Routes } from "@/lib"
+
+export interface ReportedToEmployeeOption {
+	value: string
+	label: string
+}
 
 interface EscalateFormProps {
 	logEntry: Schema.OnCallLogEntry
+	reportedToEmployeeOptions: ReportedToEmployeeOption[]
 }
 
-export function EscalateForm({ logEntry }: EscalateFormProps) {
+export function EscalateForm({ logEntry, reportedToEmployeeOptions }: EscalateFormProps) {
 	const { t } = useTranslation()
 
 	return (
@@ -28,9 +35,11 @@ export function EscalateForm({ logEntry }: EscalateFormProps) {
 					</Grid.Col>
 				) }
 				<Grid.Col span={ { xs: 12, sm: 6 } }>
-					<EmployeesDropdown
+					<Select
 						name="reported_to_employee_id"
 						label={ t("views.on_call.log.escalate.reported_to") }
+						options={ reportedToEmployeeOptions }
+						searchable
 						required
 					/>
 				</Grid.Col>

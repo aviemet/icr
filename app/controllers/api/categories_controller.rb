@@ -10,21 +10,15 @@ class Api::CategoriesController < Api::ApiController
 
   strong_params :category, permit: [:name, :categorizable_type, :description]
 
-  def index
-    render json: categories.includes_associated.render
-  end
-
-  def show
-    render json: category.render
-  end
-
   # @route GET /api/options/categories/:category_type (api_category_options)
   def options
+    authorize Category, :index?
     render json: categories.render(:options)
   end
 
   # @route POST /api/categories (api_categories)
   def create
+    authorize Category
     category.assign_attributes(category_params)
 
     if category.save
@@ -37,6 +31,7 @@ class Api::CategoriesController < Api::ApiController
   # @route PATCH /api/categories/:slug (api_category)
   # @route PUT /api/categories/:slug (api_category)
   def update
+    authorize category
     if category.update(category_params)
       render json: category.render, status: :ok
     else
@@ -46,6 +41,7 @@ class Api::CategoriesController < Api::ApiController
 
   # @route DELETE /api/categories/:slug (api_category)
   def destroy
+    authorize category
     if category.destroy
       head :no_content
     else

@@ -42,7 +42,6 @@ class Category < ApplicationRecord
     Vendor
     IncidentReport
     Identification
-    Employee::EmploymentStatus
     Document
   ).freeze
 

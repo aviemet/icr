@@ -1,0 +1,40 @@
+import { useTranslation } from "react-i18next"
+
+import { type CallerEmployeeGroup } from "@/domains/OnCall/Log/CallerFields"
+import { LogEntryForm } from "@/domains/OnCall/Log/LogEntryForm"
+import { RecordFormPage } from "@/features"
+import { Routes } from "@/lib"
+
+interface OnCallLogEditProps {
+	log_entry: Schema.OnCallLogEntry
+	caller_employee_groups: CallerEmployeeGroup[]
+}
+
+const OnCallLogEdit = ({
+	log_entry,
+	caller_employee_groups = [],
+}: OnCallLogEditProps) => {
+	const { t } = useTranslation()
+	const title = t("views.on_call.log.edit.title")
+
+	return (
+		<RecordFormPage
+			title={ title }
+			description={ t("views.on_call.log.edit.description") }
+			breadcrumbs={ [
+				{ title: t("views.on_call.log.index.title"), href: Routes.onCallLogEntries() },
+				{ title: t("views.on_call.log.show.title"), href: Routes.onCallLogEntry(log_entry.id) },
+				{ title: t("views.on_call.log.edit.breadcrumb") },
+			] }
+		>
+			<LogEntryForm
+				to={ Routes.onCallLogEntry(log_entry.id) }
+				method="patch"
+				logEntry={ log_entry }
+				callerEmployeeGroups={ caller_employee_groups }
+			/>
+		</RecordFormPage>
+	)
+}
+
+export default OnCallLogEdit

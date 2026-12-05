@@ -62,9 +62,7 @@ module Reports
       def self.primary_contact_entry(contact, association_name)
         return if contact.nil?
 
-        entries = contact.public_send(association_name)
-        primary_id = contact.public_send("primary_#{association_name.to_s.singularize}_id")
-        entries.find { |entry| entry.id == primary_id } || entries.first
+        contact.public_send("resolved_primary_#{association_name.to_s.singularize}")
       end
 
       def self.contact_phone(contact)

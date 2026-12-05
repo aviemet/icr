@@ -5,8 +5,6 @@ Rails.application.routes.draw do
 
   root "pages#dashboard"
 
-  get "/home" => "pages#home"
-
   scope :error do
     match "/:status", to: "errors#show", as: :error, via: :all
   end
@@ -60,8 +58,6 @@ Rails.application.routes.draw do
   )
 
   # SETTINGS PATHS #
-
-  get "users/:slug/settings", to: "users#settings", as: :user_settings
 
   get "settings/general", to: "settings#show"
   namespace :settings do
@@ -142,7 +138,7 @@ Rails.application.routes.draw do
   resource :settings, param: :slug, except: [:new, :create, :destroy]
 
   namespace :on_call do
-    resources :log_entries, path: "log", only: [:index, :show, :create, :update] do
+    resources :log_entries, path: "log", only: [:index, :show, :new, :create, :edit, :update] do
       member do
         post :escalate
       end
@@ -224,6 +220,7 @@ Rails.application.routes.draw do
 
   resources :households, param: :slug, concerns: :schedulable do
     resources :memberships, controller: "households/memberships", only: [:create, :update]
+    resources :compliance_form_submissions, controller: "households/compliance_form_submissions", only: [:create]
   end
 
   resources :shift_templates

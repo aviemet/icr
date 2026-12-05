@@ -11,7 +11,7 @@ class Settings::People::InvitesController < ApplicationController
     result = People::Invite.call(
       invited_by: current_user,
       person: person,
-      email: invite_params[:email].presence || person.contact&.primary_email&.email,
+      email: invite_params[:email].presence || person.contact&.resolved_primary_email&.email,
     )
 
     if result.success?

@@ -13,14 +13,16 @@ export function PasswordSettings() {
 			action={ Routes.settingsAccountPassword() }
 			method="patch"
 			initialData={ {
-				password: "",
-				password_confirmation: "",
+				user: {
+					password: "",
+					password_confirmation: "",
+				},
 			} }
 		>
 			<Grid>
 				<Grid.Col span={ 12 }>
 					<PasswordInput
-						name="password"
+						name="user.password"
 						label={ t("views.authentication.password.new") }
 						autoComplete="new-password"
 						required
@@ -28,7 +30,7 @@ export function PasswordSettings() {
 				</Grid.Col>
 				<Grid.Col span={ 12 }>
 					<PasswordInput
-						name="password_confirmation"
+						name="user.password_confirmation"
 						label={ t("views.authentication.password.confirm") }
 						autoComplete="new-password"
 						required

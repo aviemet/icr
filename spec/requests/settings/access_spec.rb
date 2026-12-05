@@ -53,7 +53,7 @@ RSpec.describe "Settings access tiers", type: :request do
     it "keeps the two-factor requirement editable by admins only" do
       sign_in_employee(grants: [[:index, Setting]])
 
-      patch settings_security_authentication_path, params: { two_factor_required: true }
+      patch settings_security_authentication_path, params: { settings: { two_factor_required: true } }
 
       expect(response).not_to be_successful
       expect(Setting.two_factor_required).to be(false)

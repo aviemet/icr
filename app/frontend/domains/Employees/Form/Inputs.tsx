@@ -70,7 +70,7 @@ export function Inputs({ employee }: EmployeeInputProps) {
 					{ !employee.id && (
 						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 							<TextInput
-								name="login_email"
+								name="login.login_email"
 								type="email"
 								label={ t("views.common.person.login_email") }
 								required

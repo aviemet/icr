@@ -5,12 +5,18 @@ declare global {
   namespace Schema {
     interface OnCallLogEntryList {
       id: string
+      action_taken?: string
+      caller_employee_id?: string
       caller_name: string
       client_id?: string
       client_name?: string
+      created_at: string
+      escalated: boolean
       holder_name: string
       incident_report_id?: string
       occurred_at: string
+      summary: string
+      updated_at: string
     }
   }
 }

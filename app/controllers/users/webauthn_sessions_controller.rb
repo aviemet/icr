@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Users::WebauthnSessionsController < ApplicationController
+  include TwoFactorLoginChallenge
   skip_before_action :authenticate_user!
   skip_before_action :enforce_registered_session!
   skip_before_action :enforce_force_password_reset!
@@ -46,16 +47,7 @@ class Users::WebauthnSessionsController < ApplicationController
     AuthenticationEvent.record!(user: user, event: "passkey_sign_in", request: request)
 
     if Auth::TwoFactor.challenge_needed_after_passkey?(user, credential: stored_credential)
-      session[:pending_login_user_id] = user.id
-      session[:pending_login_email] = user.email
-      session[:login_step] = "two_factor"
-      session[:pending_two_factor_methods] = %w[totp webauthn recovery].select { |method|
-        case method
-        when "totp" then user.totp_credential&.confirmed?
-        when "webauthn" then user.webauthn_credentials.second_factor.exists?
-        when "recovery" then user.two_factor_recovery_codes.unused.exists?
-        end
-      }
+      stash_pending_login!(user)
       redirect_to new_user_session_path
       return
     end

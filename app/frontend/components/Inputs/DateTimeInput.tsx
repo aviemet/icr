@@ -2,7 +2,7 @@ import { DateTimePicker, DateTimePickerProps } from "@mantine/dates"
 import dayjs from "dayjs"
 import React from "react"
 
-import { useFormFieldError } from "@/components/Form"
+import { useFormField, useFormFieldError } from "@/components/Form"
 import { isUnset } from "@/lib"
 
 import { InputWrapper } from "./InputWrapper"
@@ -23,6 +23,19 @@ export interface DateTimeProps
 	error?: string | string[]
 }
 
+function toPickerValue(value: unknown) {
+	if(isUnset(value)) return null
+	if(typeof value === "string" || value instanceof Date) {
+		return dayjs(value).toISOString()
+	}
+	return null
+}
+
+function toFormValue(value: string | Date | null) {
+	if(value === null || value === "") return ""
+	return dayjs(value).toISOString()
+}
+
 export function DateTimeInput({
 	label,
 	id,
@@ -34,11 +47,14 @@ export function DateTimeInput({
 	wrapper,
 	wrapperProps,
 	error,
+	onChange,
 	ref,
 	...props
 }: DateTimeProps) {
 	const fieldError = useFormFieldError(name)
+	const [fieldValue, setFieldValue] = useFormField(name)
 	const inputId = id || name
+	const resolvedValue = value !== undefined ? value : fieldValue
 
 	return (
 		<InputWrapper wrapper={ wrapper } wrapperProps={ wrapperProps }>
@@ -49,7 +65,12 @@ export function DateTimeInput({
 				ref={ ref }
 				id={ inputId }
 				name={ name }
-				value={ isUnset(value) ? null : dayjs(value).toISOString() }
+				value={ toPickerValue(resolvedValue) }
+				onChange={ nextValue => {
+					const normalized = toFormValue(nextValue)
+					setFieldValue(normalized)
+					onChange?.(normalized === "" ? null : normalized)
+				} }
 				radius={ radius }
 				valueFormat={ valueFormat }
 				leftSection={ <CalendarIcon /> }

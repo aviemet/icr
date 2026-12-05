@@ -28,6 +28,9 @@ en:
         hospital_visits_empty: No linked hospital visits.
         ongoing: Ongoing
       form:
+        category: Category
+        reported_by: Reported By
+        reported_to: Reported To
         occurred_at: Occurred At
         reported_at: Reported At
         agency_notified_at: Agency Notified At

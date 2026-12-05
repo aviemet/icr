@@ -4,7 +4,7 @@ class CreateIncidentReports < ActiveRecord::Migration[8.0]
       t.datetime :occurred_at
       t.datetime :reported_at
       t.datetime :agency_notified_at
-      t.string :location
+      t.text :location
       t.text :description
 
       t.belongs_to :client, type: :uuid, null: false, foreign_key: true

@@ -50,4 +50,21 @@ RSpec.describe ShiftPolicy, type: :policy do
       expect(described_class.new(user, stub_shift_for(client))).not_to authorize(:facilitator_approve)
     end
   end
+
+  permissions :update_ihss? do
+    it "allows an index holder to update a recurring shift without a persisted timesheet" do
+      employee = create(:employee, :employed)
+      reviewer = create(:employee, :employed)
+      job_title = create(:job_title)
+      job_title.add_role(:index, Timesheet)
+      job_title.add_role(:update, Timesheet)
+      reviewer.assign_job_title(job_title)
+      reviewer.reload
+      user = create(:user, person: reviewer.person)
+
+      shift = instance_double(Shift, timesheet: nil, employee: employee, employee_id: employee.id)
+
+      expect(described_class.new(user, shift)).to authorize(:update_ihss)
+    end
+  end
 end

@@ -8,6 +8,7 @@ declare global {
       category: Category
       extension?: string
       name?: string
+      notes?: string
       number: string
     }
   }

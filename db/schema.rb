@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_100300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -953,11 +953,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_230000) do
     t.uuid "on_call_period_id", null: false
     t.uuid "client_id"
     t.uuid "incident_report_id"
+    t.uuid "caller_employee_id"
     t.string "caller_name", null: false
     t.text "summary", null: false
     t.text "action_taken"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["caller_employee_id"], name: "index_on_call_log_entries_on_caller_employee_id"
     t.index ["client_id"], name: "index_on_call_log_entries_on_client_id"
     t.index ["incident_report_id"], name: "index_on_call_log_entries_on_incident_report_id"
     t.index ["on_call_period_id"], name: "index_on_call_log_entries_on_on_call_period_id"
@@ -1116,6 +1118,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_230000) do
     t.string "resource_key", null: false
     t.string "mode", default: "list", null: false
     t.string "format", default: "xlsx", null: false
+    t.text "description"
+    t.string "category"
     t.jsonb "columns", default: [], null: false
     t.jsonb "default_filters", default: {}, null: false
     t.jsonb "grouper_keys", default: [], null: false
@@ -1124,8 +1128,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_230000) do
     t.uuid "created_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.text "description"
-    t.string "category"
     t.index ["category"], name: "index_report_definitions_on_category"
     t.index ["created_by_id"], name: "index_report_definitions_on_created_by_id"
     t.index ["resource_key"], name: "index_report_definitions_on_resource_key"
@@ -1571,6 +1573,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_230000) do
   add_foreign_key "job_titles", "departments"
   add_foreign_key "magic_link_tokens", "users"
   add_foreign_key "on_call_log_entries", "clients"
+  add_foreign_key "on_call_log_entries", "employees", column: "caller_employee_id"
   add_foreign_key "on_call_log_entries", "incident_reports"
   add_foreign_key "on_call_log_entries", "on_call_periods"
   add_foreign_key "on_call_overrides", "employees"

@@ -35,7 +35,11 @@ describe("client calendar event mutations", () => {
 
 		await result.current.mutateAsync(eventData)
 
-		expect(invalidatedKeys()).toEqual([["clients/ada-lovelace/schedule"]])
+		expect(invalidatedKeys()).toEqual([
+			["clients/ada-lovelace/schedule"],
+			["employees/ada-lovelace/schedule"],
+			["households/ada-lovelace/schedule"],
+		])
 		expect(onSuccess).toHaveBeenCalledTimes(1)
 	})
 
@@ -53,7 +57,11 @@ describe("client calendar event mutations", () => {
 
 		await result.current.mutateAsync(eventData)
 
-		expect(invalidatedKeys()).toEqual([["clients/ada-lovelace/schedule"]])
+		expect(invalidatedKeys()).toEqual([
+			["clients/ada-lovelace/schedule"],
+			["employees/ada-lovelace/schedule"],
+			["households/ada-lovelace/schedule"],
+		])
 	})
 
 	describe("delete", () => {
@@ -73,7 +81,11 @@ describe("client calendar event mutations", () => {
 			await result.current.mutateAsync()
 
 			expect(searches).toEqual([""])
-			expect(invalidatedKeys()).toEqual([["clients/ada-lovelace/schedule"]])
+			expect(invalidatedKeys()).toEqual([
+				["clients/ada-lovelace/schedule"],
+				["employees/ada-lovelace/schedule"],
+				["households/ada-lovelace/schedule"],
+			])
 		})
 
 		it("passes the edit scope and occurrence start as query params", async () => {

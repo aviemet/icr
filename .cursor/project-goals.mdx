@@ -16,7 +16,7 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
   - [x] Admin set password / force password reset on next login
   - [x] Invite-only onboarding (closed public register; Employee and Client create send login invitations; Settings > People grants Administrator to employees only)
 - [x] Role-based authorization using Pundit and Rolify
-  - [x] Define core roles (admin, manager, facilitator, employee)
+  - [x] Define core roles (`:admin`, job-title resource roles, and `Person#agency_role` labeling)
   - [x] Job title permission matrix (Rolify resource roles)
   - [x] Implement authorization policies
   - [x] UI visibility controls based on user permissions
@@ -55,6 +55,8 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 - [x] Workflow for assigning an Employee to a client
 - [x] Mark employees as backup options for a client
 - [x] Allow the use of requirements and/or trainings to gate allowing employee to be scheduled with client
+- [x] Applicants, interviews, offers, and offboarding flows
+- [x] Employee trainings catalog and completion tracking
 
 ### Phase 4: Client Management
 - [x] Client onboarding workflow
@@ -64,7 +66,10 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 - [x] Client profile management
   - [x] Service history tracking
   - [x] Document management for client-specific files
+- [x] Households and grouped client management
+- [x] Doctors, prescriptions, diagnoses, allergies, and hospital-visit clinical tabs
 - [x] Natural support people for a client (non-employee family/friends; unpaid presence that counts as the client not being alone)
+- [x] Client face sheet PDF export
 - [ ] MAR / controlled-substance logs (Future Feature)
 
 ### Phase 5: Calendar and Scheduling
@@ -77,9 +82,10 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
   - [x] Schedule assignment for employees and clients
 - [x] Schedule any person associated with the client: directors, that client's facilitator, approved attendants, natural support, and backup employees
 - [x] Calendar access controls based on roles
+- [x] Caseloads board for facilitator assignment and review
 
 ### Phase 6: Timesheet Management
-- [ ] Timesheet generation system
+- [x] Timesheet generation system
   - [x] Automatic generation based on schedules
   - [x] Manual entry support
 - [x] Timesheet review workflow
@@ -110,7 +116,7 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 - [x] Configurable service types (billable/payable, multi-client, notes/mileage flags, calendar colors)
 - [x] Client authorization hours ledger (authorized vs delivered)
 
-- [ ] Authorization and utilization reporting
+- [x] Authorization and utilization reporting
   - [x] IHSS monthly utilization, IHSS hours by provider, and service hours by client stock reports
 
 ### Phase 10: Care Planning and Client Clinical Depth
@@ -128,7 +134,7 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 ### Phase 12: Forms, Notes, and Reports Engine
 - [ ] Daily service notes (same Compliance::Form engine; separate template; ship after hazard assessment)
 - [x] Compliance form engine (FormTemplate / Section / Item / Submission / Answer / CorrectiveAction; household-or-client subject; paper_trail)
-- [x] Hazard Assessment and Correction Record (seeded home-safety checklist; submission capture; Client Show Compliance tab when flagged on)
+- [x] Hazard Assessment and Correction Record (seeded home-safety checklist; submission capture; Client and Household Show Compliance tabs when flagged on)
 - [ ] Compliance form builder UI (Settings CRUD for sections/items; system templates stay seed-owned; SurveyJS Creator is a later licensed option, not the default path)
 - [ ] Compliance due/overdue work queue as a product surface (route exists under `/compliance/form_submissions`; flag-gated; not main-nav)
 - [ ] Enable `compliance_forms` Flipper flag by default once builder + Client-tab UX are ready
@@ -143,8 +149,14 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 - [ ] Employee benefits enrollment records
 - [ ] Expenses / mileage / holiday and sick-time preferences
 - [ ] Employee timesheet attestation and sign-off
-- [ ] Internal messaging, announcements, time-off requests
+- [x] Time-off requests
+- [ ] Internal messaging and announcements
 - [ ] LMS-style training lessons/quizzes (beyond catalog + completion dates)
+
+### Phase 15: Operations and Vendors
+- [x] Operational dashboard
+- [x] On-call rotation, overrides, and call log
+- [x] Vendors (flag-gated)
 
 ### Phase 14: Clock and EVV (back burner)
 - [ ] Clock-in/out foundation attached to existing `Calendar::Event` / `Shift` identity

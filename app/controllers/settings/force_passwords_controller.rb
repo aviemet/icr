@@ -3,6 +3,8 @@
 class Settings::ForcePasswordsController < ApplicationController
   skip_before_action :enforce_force_password_reset!
 
+  strong_params :user, permit: [:password, :password_confirmation]
+
   # @route GET /settings/user/force_password (settings_edit_force_password)
   def edit
     authorize current_user, :update?
@@ -14,11 +16,7 @@ class Settings::ForcePasswordsController < ApplicationController
   def update
     authorize current_user, :update?
 
-    if current_user.update(
-      password: params[:password],
-      password_confirmation: params[:password_confirmation],
-      force_password_reset: false,
-    )
+    if current_user.update(user_params.merge(force_password_reset: false))
       AuthenticationEvent.record!(
         user: current_user,
         event: "force_password_reset_cleared",

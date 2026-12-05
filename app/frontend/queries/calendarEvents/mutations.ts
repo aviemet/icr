@@ -6,6 +6,16 @@ import { Routes, exclude, assertStatus, HTTP_STATUS } from "@/lib"
 
 import { ReactMutationFunction } from ".."
 
+function invalidateCalendarQueries(queryClient: ReturnType<typeof useQueryClient>) {
+	queryClient.invalidateQueries({ queryKey: ["calendar_events"] })
+	queryClient.invalidateQueries({
+		predicate: query =>
+			Array.isArray(query.queryKey) &&
+			typeof query.queryKey[0] === "string" &&
+			query.queryKey[0].endsWith("/schedule"),
+	})
+}
+
 export type CalendarEventRecurringPatternAttributes = {
 	recurring_type: "daily" | "weekly" | "monthly" | "yearly"
 	offset: number
@@ -59,7 +69,7 @@ export const useCreateCalendarEvent: ReactMutationFunction<Schema.CalendarEvents
 		mutationKey: ["calendar_events"],
 		...exclude(options, "params"),
 		onSuccess: (data, variables) => {
-			queryClient.invalidateQueries({ queryKey: ["calendar_events"] })
+			invalidateCalendarQueries(queryClient)
 			options?.onSuccess?.(data, variables)
 		},
 	})
@@ -86,7 +96,7 @@ export const useUpdateCalendarEvent: ReactMutationFunction<Schema.CalendarEvents
 		mutationKey: ["calendar_events", options.params.id],
 		...exclude(options, "params"),
 		onSuccess: (data, variables) => {
-			queryClient.invalidateQueries({ queryKey: ["calendar_events"] })
+			invalidateCalendarQueries(queryClient)
 			options?.onSuccess?.(data, variables)
 		},
 	})
@@ -103,7 +113,7 @@ export const useDeleteCalendarEvent: ReactMutationFunction<void, void, { id: str
 		mutationKey: ["calendar_events", "delete", options.params.id],
 		...exclude(options, "params"),
 		onSuccess: (_data, _variables) => {
-			queryClient.invalidateQueries({ queryKey: ["calendar_events"] })
+			invalidateCalendarQueries(queryClient)
 			options?.onSuccess?.()
 		},
 	})

@@ -106,8 +106,8 @@ RSpec.describe ShiftOccurrenceApproval do
           Calendar::Recurring::ApplyOccurrenceEdit.call(
             event,
             attrs: {
-              starts_at: slot + 1.day,
-              ends_at: slot + 1.day + 8.hours,
+              starts_at: slot + 2.hours,
+              ends_at: slot + 10.hours,
             },
             edit_scope: "one",
             occurrence_starts_at: slot,

@@ -143,6 +143,21 @@ RSpec.describe TimesheetPolicy, type: :policy do
       expect(described_class.new(user, timesheet)).to authorize(:final_approve)
     end
 
+    it "allows final approval for an unsaved employee review record when the employee is in scope" do
+      employee = create(:employee, :employed)
+      reviewer = create(:employee, :employed)
+      job_title = create(:job_title)
+      job_title.add_role(:index, Timesheet)
+      job_title.add_role(:update, Timesheet)
+      reviewer.assign_job_title(job_title)
+      reviewer.reload
+      user = create(:user, person: reviewer.person)
+
+      record = Timesheet.new(employee: employee, employee_id: employee.id)
+
+      expect(described_class.new(user, record)).to authorize(:final_approve)
+    end
+
     it "denies facilitators with update but no index" do
       user = stub_employee_user(job_title_roles: [[:update, Timesheet]])
       timesheet = stub_timesheet(employee: instance_double(Employee, id: 2))

@@ -8,8 +8,10 @@ RSpec.describe "Settings user security", type: :request do
     login_as(user, scope: :user)
 
     patch settings_account_password_path, params: {
-      password: "Password2!",
-      password_confirmation: "Password2!",
+      user: {
+        password: "Password2!",
+        password_confirmation: "Password2!",
+      },
     }
 
     expect(response).to redirect_to(settings_user_security_path)

@@ -4,7 +4,7 @@ import { Spotlight, type SpotlightActionData } from "@mantine/spotlight"
 import React, { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { SearchIcon, DashboardIcon, ClientIcon, DoctorIcon, EmployeeIcon, SettingsIcon, ClockIcon, HelpingIcon, PeopleIcon, ReportIcon, CalendarIcon, UserSettingsIcon } from "@/components/Icons"
+import { SearchIcon, DashboardIcon, ClientIcon, DoctorIcon, EmployeeIcon, SettingsIcon, ClockIcon, HelpingIcon, PeopleIcon, ReportIcon, WarningTriangleIcon, CalendarIcon, UserSettingsIcon } from "@/components/Icons"
 import { Routes } from "@/lib"
 import { useDebouncedValue, useFeatures, usePermissions } from "@/lib/hooks"
 import { useGetSpotlights } from "@/queries"
@@ -122,6 +122,16 @@ export function SpotlightComponent() {
 				description: "View vendors",
 				onClick: () => router.visit(Routes.vendors()),
 				leftSection: <HelpingIcon />,
+			})
+		}
+
+		if(can("incident_reports", "index")) {
+			spotlightStaticActions.push({
+				id: "incident-reports",
+				label: "Incident Reports",
+				description: "View incident reports",
+				onClick: () => router.visit(Routes.incidentReports()),
+				leftSection: <WarningTriangleIcon />,
 			})
 		}
 

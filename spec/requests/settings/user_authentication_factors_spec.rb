@@ -113,7 +113,10 @@ RSpec.describe "Settings user authentication factors", type: :request do
       allow(Auth::WebauthnConfig).to receive(:relying_party).and_return(relying_party)
       allow(relying_party).to receive(:verify_registration).and_return(verified)
 
-      post settings_user_webauthn_index_path, params: { credential: { id: "ext-id-1" }, nickname: "YubiKey" }
+      post settings_user_webauthn_index_path, params: {
+        credential: { id: "ext-id-1" },
+        webauthn_credential: { nickname: "YubiKey" },
+      }
 
       credential = user.webauthn_credentials.sole
       expect(credential).to have_attributes(usage: "second_factor", authenticator_type: "cross_platform", nickname: "YubiKey")
@@ -210,7 +213,7 @@ RSpec.describe "Settings user authentication factors", type: :request do
       get settings_edit_force_password_path
       other = UserSession.create!(user: user, token_digest: UserSession.digest(SecureRandom.hex), last_seen_at: Time.current)
 
-      patch settings_force_password_path, params: { password: "Password2!", password_confirmation: "Password2!" }
+      patch settings_force_password_path, params: { user: { password: "Password2!", password_confirmation: "Password2!" } }
 
       user.reload
       expect(user.force_password_reset?).to be(false)
@@ -220,7 +223,7 @@ RSpec.describe "Settings user authentication factors", type: :request do
     end
 
     it "keeps the flag when the new password fails validation" do
-      patch settings_force_password_path, params: { password: "weak", password_confirmation: "weak" }
+      patch settings_force_password_path, params: { user: { password: "weak", password_confirmation: "weak" } }
 
       expect(response).to redirect_to(settings_edit_force_password_path)
       expect(user.reload.force_password_reset?).to be(true)

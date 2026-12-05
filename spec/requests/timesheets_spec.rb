@@ -44,7 +44,17 @@ RSpec.describe "/timesheets", type: :request do
     it "skips sync_shifts! on Inertia partial reloads used by Mark IHSS" do
       pay_period = create(:pay_period, finalized_at: nil, approved_at: nil)
       employee = create(:employee)
-      create(:timesheet, pay_period: pay_period, employee: employee, approved_at: nil)
+      timesheet = create(:timesheet, pay_period: pay_period, employee: employee, approved_at: nil)
+      shift = create(
+        :shift,
+        employee: employee,
+        timesheet: timesheet,
+        calendar_event: create(
+          :calendar_event,
+          starts_at: pay_period.starts_at + 1.day + 9.hours,
+          ends_at: pay_period.starts_at + 1.day + 17.hours,
+        ),
+      )
 
       expect_any_instance_of(PayPeriod).not_to receive(:sync_shifts!) # rubocop:disable RSpec/AnyInstance
 
@@ -56,6 +66,9 @@ RSpec.describe "/timesheets", type: :request do
         }
 
       expect(response).to have_http_status(:success)
+      expect(inertia.props[:shifts].pluck(:id)).to eq([shift.id.to_s])
+      expect(inertia.props[:employee_hours]).to include(:regular_hours, :ot_hours, :ihss_hours, :company_hours)
+      expect(inertia.props[:shift_ot_hours]).to be_a(Hash)
     end
 
     it "includes unreviewed shifts for the approve warning payload" do

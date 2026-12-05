@@ -70,7 +70,7 @@ RSpec.describe "Settings security", type: :request do
       stamped = create(:user)
       Auth::TwoFactor.restart_grace!(stamped)
 
-      patch settings_security_authentication_path, params: { two_factor_required: true }
+      patch settings_security_authentication_path, params: { settings: { two_factor_required: true } }
 
       expect(stamped.reload.two_factor_grace_started_at).to be_nil
     ensure
@@ -81,7 +81,7 @@ RSpec.describe "Settings security", type: :request do
       stamped = create(:user)
       Auth::TwoFactor.restart_grace!(stamped)
 
-      patch settings_security_authentication_path, params: { two_factor_required: true }
+      patch settings_security_authentication_path, params: { settings: { two_factor_required: true } }
 
       expect(response).to redirect_to(settings_security_authentication_path)
       expect(flash[:alert][:message]).to eq(I18n.t("authentication.two_factor_enroll_before_enforcing"))
@@ -92,7 +92,7 @@ RSpec.describe "Settings security", type: :request do
     it "still lets an unenrolled admin turn enforcement off" do
       Setting.two_factor_required = true
 
-      patch settings_security_authentication_path, params: { two_factor_required: false }
+      patch settings_security_authentication_path, params: { settings: { two_factor_required: false } }
 
       expect(Setting.two_factor_required).to be(false)
     ensure
@@ -113,7 +113,7 @@ RSpec.describe "Settings security", type: :request do
       stamped = create(:user)
       Auth::TwoFactor.restart_grace!(stamped)
 
-      patch settings_security_authentication_path, params: { two_factor_required: true }
+      patch settings_security_authentication_path, params: { settings: { two_factor_required: true } }
 
       expect(stamped.reload.two_factor_grace_started_at).not_to be_nil
     ensure
@@ -123,7 +123,7 @@ RSpec.describe "Settings security", type: :request do
     it "updates the grace days without touching the enforcement switch" do
       Setting.two_factor_required = true
 
-      patch settings_security_authentication_path, params: { two_factor_grace_days: 14 }
+      patch settings_security_authentication_path, params: { settings: { two_factor_grace_days: 14 } }
 
       expect(Setting.two_factor_grace_days).to eq(14)
       expect(Setting.two_factor_required).to be(true)
@@ -133,7 +133,7 @@ RSpec.describe "Settings security", type: :request do
     end
 
     it "rejects grace days below one" do
-      patch settings_security_authentication_path, params: { two_factor_grace_days: 0 }
+      patch settings_security_authentication_path, params: { settings: { two_factor_grace_days: 0 } }
 
       expect(Setting.two_factor_grace_days).to eq(Setting::DEFAULT_SETTINGS[:two_factor_grace_days])
     end
@@ -141,7 +141,7 @@ RSpec.describe "Settings security", type: :request do
     it "allows enabling site-wide two-factor once the admin has a second factor" do
       enroll_admin_totp
 
-      patch settings_security_authentication_path, params: { two_factor_required: true }
+      patch settings_security_authentication_path, params: { settings: { two_factor_required: true } }
 
       expect(response).to redirect_to(settings_security_authentication_path)
       expect(Setting.two_factor_required).to be(true)
@@ -166,7 +166,7 @@ RSpec.describe "Settings security", type: :request do
     end
 
     it "forbids updating authentication settings" do
-      patch settings_security_authentication_path, params: { two_factor_required: true }
+      patch settings_security_authentication_path, params: { settings: { two_factor_required: true } }
 
       expect(response).to have_http_status(:redirect)
       expect(Setting.two_factor_required).to be(false)

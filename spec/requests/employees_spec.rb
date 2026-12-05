@@ -8,7 +8,7 @@ RSpec.describe "/employees" do
         **attributes_for(:employee),
         person_attributes: attributes_for(:person)
       },
-      login_email: "new.hire@example.com",
+      login: { login_email: "new.hire@example.com" },
     }
   end
 
@@ -642,7 +642,7 @@ RSpec.describe "/employees" do
     context "without a login email" do
       it "rolls back the employee and person" do
         attrs = valid_attributes
-        attrs[:login_email] = ""
+        attrs[:login] = { login_email: "" }
 
         expect {
           post employees_url, params: attrs

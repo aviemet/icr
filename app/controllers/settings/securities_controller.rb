@@ -2,6 +2,9 @@
 
 class Settings::SecuritiesController < ApplicationController
   include SettingsAccess
+
+  strong_params :settings, permit: [:two_factor_required, :two_factor_grace_days]
+
   # @route GET /settings/security/authentication (settings_security_authentication)
   def authentication
     authorize :admin_security, :show?
@@ -65,22 +68,22 @@ class Settings::SecuritiesController < ApplicationController
   private
 
   def enabling_enforcement_without_enrollment?
-    return false unless params.key?(:two_factor_required)
+    return false unless settings_params.key?(:two_factor_required)
 
-    ActiveModel::Type::Boolean.new.cast(params[:two_factor_required]) &&
+    ActiveModel::Type::Boolean.new.cast(settings_params[:two_factor_required]) &&
       !Setting.two_factor_required &&
       !current_user.two_factor_enrolled?
   end
 
   def apply_two_factor_settings
     ActiveRecord::Base.transaction do
-      Setting.two_factor_grace_days = params[:two_factor_grace_days].to_i if params.key?(:two_factor_grace_days)
-      apply_two_factor_required if params.key?(:two_factor_required)
+      Setting.two_factor_grace_days = settings_params[:two_factor_grace_days].to_i if settings_params.key?(:two_factor_grace_days)
+      apply_two_factor_required if settings_params.key?(:two_factor_required)
     end
   end
 
   def apply_two_factor_required
-    enabling = ActiveModel::Type::Boolean.new.cast(params[:two_factor_required])
+    enabling = ActiveModel::Type::Boolean.new.cast(settings_params[:two_factor_required])
     newly_enabled = enabling && !Setting.two_factor_required
     Setting.two_factor_required = enabling
     Auth::TwoFactor.reset_all_grace! if newly_enabled

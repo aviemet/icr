@@ -92,6 +92,20 @@ RSpec.describe Contact do
         expect(contact.primary_email).to eq(email_1)
         expect(contact.primary_phone).to eq(phone_1)
       end
+
+      it "resolves primary contact methods without writing to the database" do
+        contact = create(:contact, :for_person)
+        phone = create(:phone, contact: contact)
+        email = create(:email, contact: contact)
+        address = create(:address, contact: contact)
+        contact.update!(primary_phone: nil, primary_email: nil, primary_address: nil)
+
+        expect {
+          expect(contact.resolved_primary_phone).to eq(phone)
+          expect(contact.resolved_primary_email).to eq(email)
+          expect(contact.resolved_primary_address).to eq(address)
+        }.not_to(change { contact.reload.attributes.slice("primary_phone_id", "primary_email_id", "primary_address_id") })
+      end
     end
   end
 end

@@ -28,12 +28,4 @@ RSpec.describe "Pages" do
     end
   end
 
-  describe "GET /home" do
-    it "renders a successful response" do
-      get home_url
-
-      expect(response).to be_successful
-      expect_inertia.to render_component "Home"
-    end
-  end
 end

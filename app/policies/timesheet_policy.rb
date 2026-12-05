@@ -65,6 +65,13 @@ class TimesheetPolicy < ApplicationPolicy
   private
 
   def in_scope?
+    if record.id.blank?
+      return false if record.employee_id.blank?
+      return true if job_title_allows?(:index, Timesheet)
+
+      return manages_employee?(record.employee)
+    end
+
     self.class::Scope.new(user, Timesheet).resolve.exists?(id: record.id)
   end
 end

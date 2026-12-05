@@ -36,6 +36,7 @@ class ClientsController < ApplicationController
       :id, :adls, :adaptive_supports, :behavior_supports, :routines, :risk_flags,
     ],
   ]
+  strong_params :login, permit: [:login_email, :manager_id]
 
   # @route GET /clients (clients)
   def index
@@ -141,9 +142,10 @@ class ClientsController < ApplicationController
     authorize Client.new
 
     client.assign_attributes(client_params)
-    manager_id = params[:manager_id].presence
+    login = params.key?(:login) ? login_params : {}
+    manager_id = login[:manager_id].presence
 
-    created = People::CreateWithLogin.call(record: client, login_email: params[:login_email], invited_by: current_user) do
+    created = People::CreateWithLogin.call(record: client, login_email: login[:login_email], invited_by: current_user) do
       ClientsManager.create!(client: client, manager_id: manager_id) if manager_id
     end
 

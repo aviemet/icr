@@ -37,6 +37,13 @@ module Payroll
           end
         end
       end
+
+      def applied_by_occurrence(range_start, range_end)
+        allocations.each_with_object({}) do |(interval_id, pieces), hash|
+          hours = pieces.sum { |allocation| allocation.hours_within(range_start, range_end) }
+          hash[interval_id] = hours.round(2) if hours.positive?
+        end
+      end
     end
 
     def self.call(client_ids:, range_start:, range_end:, collector: WorkIntervalCollectors::ScheduledShifts.new, assignment_mode: Setting.ihss_assignment_mode)

@@ -59,6 +59,7 @@ class Household < ApplicationRecord
 
   scope :includes_show, -> {
     includes_associated.includes(
+      :compliance_form_submissions,
       households_clients: { client: :person },
       current_memberships: { client: :person },
       past_memberships: { client: :person },

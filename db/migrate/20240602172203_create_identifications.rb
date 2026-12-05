@@ -3,11 +3,11 @@ class CreateIdentifications < ActiveRecord::Migration[8.0]
     create_table :identifications, id: :uuid do |t|
       t.belongs_to :identificationable, type: :uuid, polymorphic: true, null: false
       t.integer :id_type
-      t.string :number
+      t.text :number
       t.text :notes
       t.date :issued_at
       t.date :expires_at
-      t.jsonb :extra_fields
+      t.text :extra_fields
 
       t.belongs_to :category, null: false, foreign_key: true, type: :uuid
 

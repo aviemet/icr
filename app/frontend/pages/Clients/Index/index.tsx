@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next"
 import { NewIcon } from "@/components/Icons"
 import { ClientTable } from "@/domains/Clients/Table"
 import { CaseloadToggle } from "@/domains/Clients/Table/CaseloadToggle"
-import { caseloadSearchCluster } from "@/domains/Clients/Table/CaseloadToggle.css"
 import { IndexPageTemplate } from "@/features"
 import { Routes } from "@/lib"
 import { usePermissions } from "@/lib/hooks"
@@ -36,8 +35,9 @@ const ClientsIndex = ({
 			pagination={ pagination }
 			deleteRoute={ Routes.clients() }
 			dense
-			searchLeading={ can_filter_caseload ? <CaseloadToggle checked={ caseload_only } /> : undefined }
-			searchClusterClassName={ can_filter_caseload ? caseloadSearchCluster : undefined }
+			actionsLeading={ can_filter_caseload
+				? <CaseloadToggle checked={ caseload_only } />
+				: undefined }
 			actions={ canCreate
 				? [
 					{ label: t("views.clients.index.new"), href: Routes.newClient(), icon: <NewIcon /> },

@@ -3,13 +3,16 @@ class Settings::OvertimeExemptionsController < ApplicationController
   expose :overtime_exemption
 
   strong_params :overtime_exemption do
-    result = permit(:name, :active)
-    if key?(:criteria)
-      result[:criteria] = Array(self[:criteria]).map { |group|
-        group.respond_to?(:to_unsafe_h) ? group.to_unsafe_h : group
-      }
-    end
-    result
+    permit(
+      :name,
+      :active,
+      criteria: [
+        category: [:operator, :value, { value: [] }],
+        start_time: [:operator, :value, { value: [] }],
+        end_time: [:operator, :value, { value: [] }],
+        duration: [:operator, :value, { value: [] }],
+      ],
+    )
   end
 
   # @route POST /settings/overtime_exemptions (settings_overtime_exemptions)
