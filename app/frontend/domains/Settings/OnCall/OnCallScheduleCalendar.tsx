@@ -10,12 +10,15 @@ import { parseTimeString } from "@/lib/dates"
 import { AssignPopoverContent } from "./AssignPopoverContent"
 import { buildOnCallCalendarEvents } from "./buildOnCallCalendarEvents"
 import { buildOnCallGaps } from "./buildOnCallGaps"
+import { ShiftInfoContent } from "./ShiftInfoContent"
 import { ShiftPopoverContent } from "./ShiftPopoverContent"
 import { type OnCallSettingsPanel } from "./types"
 
 interface OnCallScheduleCalendarProps {
-	panel: OnCallSettingsPanel
+	periods: Schema.OnCallPeriod[]
+	eligibleEmployees?: OnCallSettingsPanel["eligible_employees"]
 	handoffTime: string
+	readOnly?: boolean
 }
 
 const CALENDAR_VIEWS = [VIEWS.month] as const
@@ -26,61 +29,81 @@ function handoffOnDate(date: Date, handoffTime: string): Date {
 	return dayjs(date).hour(parts.hour).minute(parts.minute).second(0).millisecond(0).toDate()
 }
 
-export function OnCallScheduleCalendar({ panel, handoffTime }: OnCallScheduleCalendarProps) {
+export function OnCallScheduleCalendar({
+	periods,
+	eligibleEmployees = [],
+	handoffTime,
+	readOnly = false,
+}: OnCallScheduleCalendarProps) {
 	const { t } = useTranslation()
 	const assignedLabel = t("views.on_call.settings.schedule.assigned_label")
 	const unassignedLabel = t("views.on_call.settings.schedule.unassigned")
 
 	const events = useMemo(
-		() => buildOnCallCalendarEvents(panel.periods, { assignedLabel, unassignedLabel }),
-		[panel.periods, assignedLabel, unassignedLabel],
+		() => buildOnCallCalendarEvents(periods, { assignedLabel, unassignedLabel }),
+		[periods, assignedLabel, unassignedLabel],
 	)
 
 	const periodsById = useMemo(
-		() => new Map(panel.periods.map(period => [period.id, period])),
-		[panel.periods],
+		() => new Map(periods.map(period => [period.id, period])),
+		[periods],
 	)
 
 	const gapsById = useMemo(
-		() => new Map(buildOnCallGaps(panel.periods).map(gap => [gap.id, gap])),
-		[panel.periods],
+		() => new Map(buildOnCallGaps(periods).map(gap => [gap.id, gap])),
+		[periods],
 	)
 
-	const popoverContent: Partial<PopoverContentMap> = {
-		event: (event, localizer) => {
-			const period = periodsById.get(String(event.id))
-			if(period) {
+	const popoverContent: Partial<PopoverContentMap> = readOnly
+		? {
+			event: (event, localizer) => {
+				const period = periodsById.get(String(event.id))
+				if(!period) return null
+
 				return (
-					<ShiftPopoverContent
+					<ShiftInfoContent
 						localizer={ localizer }
 						period={ period }
-						eligibleEmployees={ panel.eligible_employees }
+						assignedLabel={ assignedLabel }
 					/>
 				)
-			}
+			},
+		}
+		: {
+			event: (event, localizer) => {
+				const period = periodsById.get(String(event.id))
+				if(period) {
+					return (
+						<ShiftPopoverContent
+							localizer={ localizer }
+							period={ period }
+							eligibleEmployees={ eligibleEmployees }
+						/>
+					)
+				}
 
-			const gap = gapsById.get(String(event.id))
-			if(!gap) return null
+				const gap = gapsById.get(String(event.id))
+				if(!gap) return null
 
-			return (
+				return (
+					<AssignPopoverContent
+						title={ unassignedLabel }
+						hint={ t("views.on_call.settings.schedule.unassigned_hint") }
+						startsAt={ gap.startsAt }
+						endsAt={ gap.endsAt }
+						eligibleEmployees={ eligibleEmployees }
+					/>
+				)
+			},
+			background: ({ date }) => (
 				<AssignPopoverContent
-					title={ unassignedLabel }
-					hint={ t("views.on_call.settings.schedule.unassigned_hint") }
-					startsAt={ gap.startsAt }
-					endsAt={ gap.endsAt }
-					eligibleEmployees={ panel.eligible_employees }
+					title={ t("views.on_call.settings.schedule.assign") }
+					startsAt={ handoffOnDate(date, handoffTime) }
+					endsAt={ handoffOnDate(dayjs(date).add(1, "day").toDate(), handoffTime) }
+					eligibleEmployees={ eligibleEmployees }
 				/>
-			)
-		},
-		background: ({ date }) => (
-			<AssignPopoverContent
-				title={ t("views.on_call.settings.schedule.assign") }
-				startsAt={ handoffOnDate(date, handoffTime) }
-				endsAt={ handoffOnDate(dayjs(date).add(1, "day").toDate(), handoffTime) }
-				eligibleEmployees={ panel.eligible_employees }
-			/>
-		),
-	}
+			),
+		}
 
 	return (
 		<Calendar

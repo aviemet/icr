@@ -1,7 +1,9 @@
 import { useTranslation } from "react-i18next"
 
-import { Anchor, Badge, Box, Group, Stack } from "@/components"
+import { Anchor, Box, Group, Stack } from "@/components"
+import { SettingsLink } from "@/domains/OnCall/SettingsLink"
 import {
+	BoardActionGrid,
 	BoardActionTile,
 	MetricLine,
 	MetricTile,
@@ -36,25 +38,21 @@ export function OnCallPanel({ onCall }: OnCallPanelProps) {
 							? <Anchor href={ `tel:${dialablePhone}` }>{ onCall.phone }</Anchor>
 							: t("views.on_call.dashboard.no_phone") }
 					/>
-					{ onCall.overridden && (
-						<>
-							<MetricLine
-								label={ t("views.on_call.dashboard.override") }
-								value={ <Badge variant="light">{ t("views.on_call.dashboard.override_badge") }</Badge> }
-							/>
-							<MetricLine
-								label={ t("views.on_call.dashboard.rotation_holder") }
-								value={ onCall.rotation_employee_name ?? "-" }
-							/>
-						</>
-					) }
+					<SettingsLink />
 				</Stack>
 				<Box miw={ 220 }>
-					<BoardActionTile
-						href={ Routes.onCallLogEntries() }
-						title={ t("views.on_call.dashboard.open_log") }
-						hint={ t("views.on_call.dashboard.open_log_hint") }
-					/>
+					<BoardActionGrid>
+						<BoardActionTile
+							href={ Routes.onCallSchedule() }
+							title={ t("views.on_call.schedule.open") }
+							hint={ t("views.on_call.schedule.open_hint") }
+						/>
+						<BoardActionTile
+							href={ Routes.onCallLogEntries() }
+							title={ t("views.on_call.dashboard.open_log") }
+							hint={ t("views.on_call.dashboard.open_log_hint") }
+						/>
+					</BoardActionGrid>
 				</Box>
 			</Group>
 		</MetricTile>

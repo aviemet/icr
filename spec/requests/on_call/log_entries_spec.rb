@@ -22,11 +22,16 @@ RSpec.describe "/on_call/log" do
   context "when signed in as a facilitator" do
     before { sign_in facilitator_user }
 
-    it "renders the log index page" do
+    it "renders the log index page with the current holder" do
       get on_call_log_entries_url
 
       expect(response).to have_http_status(:ok)
       expect(inertia.component).to eq("OnCall/Log")
+      expect(inertia.props[:label]).to eq("E-Pager")
+      expect(inertia.props[:current]).to include(
+        "employee_name" => facilitator.person.name,
+        "employee_slug" => facilitator.slug,
+      )
     end
 
     it "renders the dedicated log event form" do

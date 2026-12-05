@@ -2288,6 +2288,16 @@
             "title": "E-Pager Call"
           }
         },
+        "schedule": {
+          "breadcrumb": "Schedule",
+          "description": "Who holds the line across upcoming handoffs.",
+          "heading": "%{label} Schedule",
+          "manage_settings": "Manage On-Call Settings",
+          "open": "View Schedule",
+          "open_hint": "See who is on call and when",
+          "shift": "Shift",
+          "title": "%{label} Schedule"
+        },
         "settings": {
           "auto_add": {
             "description": "Employees with an eligible job title join the end of the rotation on their own. When off, add them yourself below.",
@@ -2331,10 +2341,11 @@
             "assign_to": "Assign To",
             "assigned_label": "Assigned",
             "change_times": "Change Times",
-            "description": "Each bar is one shift. Click a shift to change its times or assign someone else. Click an orange gap or an empty day to assign a shift.",
+            "description": "Each bar is one shift. Click a shift to change its times or assign someone else. Click an orange gap or an empty day to assign a shift. Assigned shifts can restore the regular rotation.",
             "ends_at": "Ends",
             "reason": "Reason",
-            "remove": "Remove Shift",
+            "restore_rotation": "Restore Rotation",
+            "restore_rotation_hint": "Puts the regular rotation person back for this time.",
             "save_times": "Save Times",
             "starts_at": "Starts",
             "title": "Shifts",

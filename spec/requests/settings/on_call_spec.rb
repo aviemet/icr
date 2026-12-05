@@ -65,7 +65,7 @@ RSpec.describe "/settings/on_call" do
       expect(OnCall::Period.holder_at(Time.current)&.employee).to eq(bravo)
     end
 
-    it "assigns a shift, edits its times, and removes it" do
+    it "assigns a shift, edits its times, and restores the rotation" do
       post settings_on_call_shifts_url, params: {
         shift: {
           employee_id: bravo.id,
@@ -84,7 +84,10 @@ RSpec.describe "/settings/on_call" do
       delete settings_on_call_shift_url(period)
 
       expect(OnCall::Period.exists?(period.id)).to be(false)
-      expect(OnCall::Period.holder_at(pacific_time(2026, 12, 2, 13, 0))).to be_nil
+      restored = OnCall::Period.holder_at(pacific_time(2026, 12, 2, 13, 0))
+      expect(restored).to be_present
+      expect(restored.source).to eq(OnCall::Period::SOURCE_ROTATION)
+      expect(restored.employee).to eq(facilitator)
     end
 
     it "assigns a shift that starts now while the current shift is active" do

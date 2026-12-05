@@ -16,12 +16,18 @@ RSpec.describe OnCall::Shifts::Destroy do
     OnCall::Periods::EnsureThrough.call(now: Time.current)
   end
 
-  it "removes a manual shift and leaves a gap the rotation does not refill" do
-    manual
-    described_class.call(period: manual)
-    OnCall::Periods::EnsureThrough.call(now: Time.current)
+  it "puts the rotation person back for that time" do
+    expect(OnCall::Period.holder_at(pacific_time(2026, 12, 3, 12, 0)).employee).to eq(alpha)
 
-    expect(OnCall::Period.holder_at(pacific_time(2026, 12, 3, 12, 0))).to be_nil
+    manual
+    expect(OnCall::Period.holder_at(pacific_time(2026, 12, 3, 12, 0)).employee).to eq(bravo)
+
+    described_class.call(period: manual)
+
+    holder = OnCall::Period.holder_at(pacific_time(2026, 12, 3, 12, 0))
+    expect(holder).to be_present
+    expect(holder.source).to eq(OnCall::Period::SOURCE_ROTATION)
+    expect(holder.employee).to eq(alpha)
   end
 
   it "refuses when calls are logged on the shift" do
@@ -36,7 +42,7 @@ RSpec.describe OnCall::Shifts::Destroy do
     expect(OnCall::Period.exists?(shift.id)).to be(true)
   end
 
-  it "refuses to remove a rotation shift" do
+  it "refuses to undo a rotation shift" do
     result = described_class.call(period: OnCall::Period.rotation_source.first)
 
     expect(result).not_to be_success

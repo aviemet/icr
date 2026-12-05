@@ -9,7 +9,6 @@ vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
 		t: (key: string) => {
 			if(key === "views.on_call.dashboard.no_phone") return "No phone on file"
-			if(key === "views.on_call.dashboard.override_badge") return "Override"
 			return key
 		},
 	}),
@@ -20,6 +19,10 @@ vi.mock("@inertiajs/react", () => ({
 	Link: ({ children, href, ...props }: { children?: React.ReactNode, href: string }) => (
 		<a href={ href } { ...props }>{ children }</a>
 	),
+}))
+
+vi.mock("@/lib/hooks", () => ({
+	usePermissions: () => ({ can: () => false }),
 }))
 
 const baseOnCall: Schema.DashboardStatsOnCall = {
@@ -67,11 +70,11 @@ describe("OnCallPanel", () => {
 		expect(screen.getByRole("link", { name: "555-010-0199 x14" })).toHaveAttribute("href", "tel:555-010-0199")
 	})
 
-	it("shows the override and the rotation holder it replaces while an override is active", () => {
-		renderPanel({ ...baseOnCall, overridden: true, rotation_employee_name: "Bravo Rotation" })
+	it("links to the e-pager schedule and log", () => {
+		renderPanel(baseOnCall)
 
-		expect(screen.getByText("Override")).toBeInTheDocument()
-		expect(screen.getByText("Bravo Rotation")).toBeInTheDocument()
+		expect(screen.getByRole("link", { name: /views.on_call.schedule.open/i })).toHaveAttribute("href", "/on_call/schedule")
+		expect(screen.getByRole("link", { name: /views.on_call.dashboard.open_log/i })).toHaveAttribute("href", "/on_call/log")
 	})
 
 	it("omits the dial link and flags the missing phone when none is on file", () => {

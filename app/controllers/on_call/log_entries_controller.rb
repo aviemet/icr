@@ -21,6 +21,7 @@ class OnCall::LogEntriesController < ApplicationController
     entries = search(policy_scope(OnCall::LogEntry.includes_associated))
     entries = entries.newest_first if params[:sort].blank?
     paginated = paginate(entries, :on_call_log_entries)
+    assignment = OnCall::CurrentAssignment.call
 
     render inertia: "OnCall/Log", props: {
       log_entries: -> { OnCall::LogEntryListSerializer.many(paginated) },
@@ -28,6 +29,8 @@ class OnCall::LogEntriesController < ApplicationController
         count: entries.count,
         **pagination_data(paginated),
       } },
+      current: -> { assignment && Dashboard::Stats::OnCallSerializer.one(assignment) },
+      label: -> { Setting.on_call_label },
     }
   end
 

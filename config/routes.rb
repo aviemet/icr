@@ -138,6 +138,7 @@ Rails.application.routes.draw do
   resource :settings, param: :slug, except: [:new, :create, :destroy]
 
   namespace :on_call do
+    resource :schedule, only: [:show]
     resources :log_entries, path: "log", only: [:index, :show, :new, :create, :edit, :update] do
       member do
         post :escalate

@@ -35,7 +35,8 @@ export function OnCallSettings({ settings, panel }: OnCallSettingsProps) {
 							aside={ <OnCallCurrentHolder current={ panel.current } /> }
 						>
 							<OnCallScheduleCalendar
-								panel={ panel }
+								periods={ panel.periods }
+								eligibleEmployees={ panel.eligible_employees }
 								handoffTime={ settings.on_call_handoff_time }
 							/>
 						</FormBandSection>
