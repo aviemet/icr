@@ -1,9 +1,10 @@
 module OnCallSpecHelpers
-  def enable_on_call!(job_title: nil, job_titles: [job_title].compact, starts_on: "2026-11-30", duration: 7, phone_mode: "shared", shared_phone: "555-010-0199", auto_add: false)
+  def enable_on_call!(job_title: nil, job_titles: [job_title].compact, starts_on: "2026-11-30", duration: 7, handoff_time: "00:00", phone_mode: "shared", shared_phone: "555-010-0199", auto_add: false)
     Setting.on_call_label = "E-Pager"
     Setting.on_call_job_title_ids = job_titles.map(&:id)
     Setting.on_call_rotation_starts_on = starts_on
     Setting.on_call_duration_days = duration
+    Setting.on_call_handoff_time = handoff_time
     Setting.on_call_phone_mode = phone_mode
     Setting.on_call_shared_phone = shared_phone
     Setting.on_call_auto_add_members = auto_add

@@ -34,14 +34,16 @@ class OnCall::Schedule
   end
 
   def cycle_index_at(time)
-    local_day = time.in_time_zone(time_zone).to_date
-    (local_day - anchor_date).to_i.div(duration_days)
+    local = time.in_time_zone(time_zone)
+    index = (local.to_date - anchor_date).to_i.div(duration_days)
+    index -= 1 if local < handoff_at(anchor_date + (index * duration_days))
+    index
   end
 
   def cycle_bounds(index)
-    starts_at = anchor_time + (index * duration_days).days
-    ends_at = anchor_time + ((index + 1) * duration_days).days
-    Cycle.new(index: index, starts_at: starts_at, ends_at: ends_at)
+    start_date = anchor_date + (index * duration_days)
+    end_date = anchor_date + ((index + 1) * duration_days)
+    Cycle.new(index: index, starts_at: handoff_at(start_date), ends_at: handoff_at(end_date))
   end
 
   def holder_for(index)
@@ -78,10 +80,16 @@ class OnCall::Schedule
       .includes(person: :contact)
   end
 
+  def handoff_at(date)
+    hour, minute = handoff_hour_minute
+    time_zone.local(date.year, date.month, date.day, hour, minute)
+  end
+
   private
 
-  def anchor_time
-    anchor = anchor_date
-    time_zone.local(anchor.year, anchor.month, anchor.day)
+  def handoff_hour_minute
+    raw = Setting.on_call_handoff_time.presence || Setting::DEFAULT_SETTINGS[:on_call_handoff_time]
+    hour_string, minute_string = raw.to_s.split(":")
+    [hour_string.to_i, minute_string.to_i]
   end
 end

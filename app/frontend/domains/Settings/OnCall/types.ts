@@ -4,6 +4,7 @@ export type OnCallSettingKey =
 	| "on_call_job_title_ids"
 	| "on_call_rotation_starts_on"
 	| "on_call_duration_days"
+	| "on_call_handoff_time"
 	| "on_call_phone_mode"
 	| "on_call_shared_phone"
 	| "on_call_auto_add_members"

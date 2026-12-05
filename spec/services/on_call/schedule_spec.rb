@@ -33,6 +33,13 @@ RSpec.describe OnCall::Schedule do
     it "returns negative indexes before the anchor" do
       expect(described_class.new.cycle_index_at(pacific_time(2026, 11, 29, 12, 0))).to eq(-1)
     end
+
+    it "advances at the configured handoff clock, not midnight" do
+      enable_on_call!(job_title: job_title, starts_on: "2026-11-30", duration: 7, handoff_time: "17:00")
+
+      expect(described_class.new.cycle_index_at(pacific_time(2026, 12, 7, 16, 59))).to eq(0)
+      expect(described_class.new.cycle_index_at(pacific_time(2026, 12, 7, 17, 0))).to eq(1)
+    end
   end
 
   describe "#cycle_bounds" do
@@ -43,6 +50,15 @@ RSpec.describe OnCall::Schedule do
 
       expect(bounds.starts_at).to eq(pacific_time(2026, 3, 8, 0, 0))
       expect(bounds.ends_at).to eq(pacific_time(2026, 3, 15, 0, 0))
+    end
+
+    it "keeps the configured handoff clock across a daylight saving change" do
+      enable_on_call!(job_title: job_title, starts_on: "2026-03-01", duration: 7, handoff_time: "17:00")
+
+      bounds = described_class.new.cycle_bounds(1)
+
+      expect(bounds.starts_at).to eq(pacific_time(2026, 3, 8, 17, 0))
+      expect(bounds.ends_at).to eq(pacific_time(2026, 3, 15, 17, 0))
     end
   end
 

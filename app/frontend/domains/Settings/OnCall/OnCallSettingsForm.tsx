@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 
 import { Box, Grid, Group, Stack, Text } from "@/components"
 import { Form, Submit } from "@/components/Form"
-import { DateInput, MultiSelect, NumberInput, Select, Switch, TextInput } from "@/components/Inputs"
+import { DateInput, MultiSelect, NumberInput, Select, Switch, TextInput, TimeInput } from "@/components/Inputs"
 import { JobTitlesMultiSelect } from "@/components/Inputs/Dropdowns"
 import { FormBandSection } from "@/features"
 import { Routes } from "@/lib"
@@ -42,6 +42,7 @@ export function OnCallSettingsForm({ settings, panel }: OnCallSettingsFormProps)
 					on_call_job_title_ids: settings.on_call_job_title_ids,
 					on_call_rotation_starts_on: settings.on_call_rotation_starts_on,
 					on_call_duration_days: settings.on_call_duration_days,
+					on_call_handoff_time: settings.on_call_handoff_time,
 					on_call_phone_mode: settings.on_call_phone_mode,
 					on_call_shared_phone: settings.on_call_shared_phone,
 					on_call_auto_add_members: settings.on_call_auto_add_members,
@@ -81,19 +82,26 @@ export function OnCallSettingsForm({ settings, panel }: OnCallSettingsFormProps)
 				description={ t("views.on_call.settings.sections.schedule.description") }
 			>
 				<Grid>
-					<Grid.Col span={ { xs: 12, sm: 6 } }>
+					<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 						<DateInput
 							name="on_call.on_call_rotation_starts_on"
 							label={ t("views.on_call.settings.rotation_starts_on") }
 							required
 						/>
 					</Grid.Col>
-					<Grid.Col span={ { xs: 12, sm: 6 } }>
+					<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 						<NumberInput
 							name="on_call.on_call_duration_days"
 							label={ t("views.on_call.settings.duration_days") }
 							min={ 1 }
 							max={ 365 }
+							required
+						/>
+					</Grid.Col>
+					<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
+						<TimeInput
+							name="on_call.on_call_handoff_time"
+							label={ t("views.on_call.settings.handoff_time") }
 							required
 						/>
 					</Grid.Col>

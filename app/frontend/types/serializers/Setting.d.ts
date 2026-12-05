@@ -17,6 +17,7 @@ declare global {
       on_call_auto_add_members: boolean
       on_call_duration_days: integer
       on_call_enabled: boolean
+      on_call_handoff_time: string
       on_call_job_title_ids: string[]
       on_call_label: string
       on_call_phone_mode: string

@@ -26,6 +26,7 @@ const baseSettings: OnCallSettingValues = {
 	on_call_job_title_ids: [],
 	on_call_rotation_starts_on: "2026-11-30",
 	on_call_duration_days: 7,
+	on_call_handoff_time: "00:00",
 	on_call_phone_mode: "shared",
 	on_call_shared_phone: "555-010-0199",
 	on_call_auto_add_members: true,

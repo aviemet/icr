@@ -87,6 +87,7 @@ class Setting < RailsSettings::Base
     on_call_enabled: false,
     on_call_label: "On-Call Emergency Contact",
     on_call_duration_days: 7,
+    on_call_handoff_time: "00:00",
     on_call_phone_mode: "shared",
     on_call_auto_add_members: true,
   }.freeze
@@ -230,6 +231,13 @@ class Setting < RailsSettings::Base
   field :on_call_duration_days, type: :integer, default: DEFAULT_SETTINGS[:on_call_duration_days], validates: {
     presence: true,
     numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 365 },
+  }
+  field :on_call_handoff_time, type: :string, default: DEFAULT_SETTINGS[:on_call_handoff_time], validates: {
+    presence: true,
+    format: {
+      with: /\A([01]\d|2[0-3]):[0-5]\d\z/,
+      message: "must be a 24-hour time as HH:MM",
+    },
   }
   field :on_call_phone_mode, type: :string, default: DEFAULT_SETTINGS[:on_call_phone_mode], validates: {
     presence: true,

@@ -7,12 +7,19 @@ if Rails.env.development?
     Setting.on_call_job_title_ids = eligible_job_titles.map(&:id)
     Setting.on_call_rotation_starts_on = rotation_start.iso8601
     Setting.on_call_duration_days = 7
+    Setting.on_call_handoff_time = "08:00"
     Setting.on_call_phone_mode = Setting::ON_CALL_PHONE_MODES[:shared]
     Setting.on_call_shared_phone = "555-010-0199"
     Setting.on_call_enabled = true
 
     member_ids = OnCall::Schedule.new.rotation_employees.map(&:id)
     OnCall::UpdateSettings.call(attributes: {}, employee_ids: member_ids)
+
+    schedule = OnCall::Schedule.new
+    if schedule.enabled? && schedule.rotation_employees.any?
+      OnCall::Period.rotation_source.delete_all
+      OnCall::Periods::ApplyEdit.call(effective_at: schedule.cycle_bounds(0).starts_at)
+    end
 
     Rails.logger.info "[seeds] on-call rotation (#{member_ids.size} members)"
   end
@@ -23,24 +30,6 @@ if Rails.env.development?
 
     if members.any?
       OnCall::Periods::EnsureThrough.call(now: Time.current)
-
-      current_index = [schedule.cycle_index_at(Time.current), 0].max
-      first_period_start = OnCall::Period.order(:starts_at).limit(1).pick(:starts_at)
-      gap_start = schedule.cycle_bounds([current_index - 1, 0].max).starts_at
-      if first_period_start.present? && gap_start < first_period_start &&
-          !OnCall::Period.overlapping(gap_start, first_period_start).exists?
-        begin
-          OnCall::Period.create!(
-            source: OnCall::Period::SOURCE_ROTATION,
-            starts_at: gap_start,
-            ends_at: first_period_start,
-            employee: members[current_index % members.size],
-            phone: schedule.phone_for(members[current_index % members.size]),
-          )
-        rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
-          nil
-        end
-      end
 
       clients = Client.limit(3).to_a
       attendants = Employee.actively_employed

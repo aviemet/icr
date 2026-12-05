@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 import { Calendar } from "@/components"
 import { type PopoverContentMap } from "@/components/Calendar/components/CalendarPopover"
 import { VIEWS } from "@/components/Calendar/views"
+import { parseTimeString } from "@/lib/dates"
 
 import { AssignPopoverContent } from "./AssignPopoverContent"
 import { buildOnCallCalendarEvents } from "./buildOnCallCalendarEvents"
@@ -14,12 +15,18 @@ import { type OnCallSettingsPanel } from "./types"
 
 interface OnCallScheduleCalendarProps {
 	panel: OnCallSettingsPanel
+	handoffTime: string
 }
 
 const CALENDAR_VIEWS = [VIEWS.month] as const
 const DISPLAY_STRATEGIES = { month: "span" } as const
 
-export function OnCallScheduleCalendar({ panel }: OnCallScheduleCalendarProps) {
+function handoffOnDate(date: Date, handoffTime: string): Date {
+	const parts = parseTimeString(handoffTime) ?? { hour: 0, minute: 0 }
+	return dayjs(date).hour(parts.hour).minute(parts.minute).second(0).millisecond(0).toDate()
+}
+
+export function OnCallScheduleCalendar({ panel, handoffTime }: OnCallScheduleCalendarProps) {
 	const { t } = useTranslation()
 	const assignedLabel = t("views.on_call.settings.schedule.assigned_label")
 	const unassignedLabel = t("views.on_call.settings.schedule.unassigned")
@@ -68,8 +75,8 @@ export function OnCallScheduleCalendar({ panel }: OnCallScheduleCalendarProps) {
 		background: ({ date }) => (
 			<AssignPopoverContent
 				title={ t("views.on_call.settings.schedule.assign") }
-				startsAt={ dayjs(date).startOf("day").toDate() }
-				endsAt={ dayjs(date).add(1, "day").startOf("day").toDate() }
+				startsAt={ handoffOnDate(date, handoffTime) }
+				endsAt={ handoffOnDate(dayjs(date).add(1, "day").toDate(), handoffTime) }
 				eligibleEmployees={ panel.eligible_employees }
 			/>
 		),

@@ -81,6 +81,7 @@ en:
         duration_days: Days Per Handoff
         enabled:
           label: Enabled
+        handoff_time: Handoff Time
         job_titles: Eligible Job Titles
         label: Label
         label_placeholder: On-Call Emergency Contact
@@ -125,7 +126,7 @@ en:
             description: Order sets who is on call at each handoff. Employees you remove stay out until you add them back.
             title: Rotation Order
           schedule:
-            description: Handoffs happen at midnight in the agency time zone.
+            description: Handoffs happen at the configured time of day in the agency time zone.
             title: Schedule
         shared_phone: Shared On-Call Phone
         title: On-Call Emergency Contact

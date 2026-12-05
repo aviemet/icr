@@ -2307,6 +2307,7 @@
           "enabled": {
             "label": "Enabled"
           },
+          "handoff_time": "Handoff Time",
           "job_titles": "Eligible Job Titles",
           "label": "Label",
           "label_placeholder": "On-Call Emergency Contact",
@@ -2358,7 +2359,7 @@
               "title": "Rotation Order"
             },
             "schedule": {
-              "description": "Handoffs happen at midnight in the agency time zone.",
+              "description": "Handoffs happen at the configured time of day in the agency time zone.",
               "title": "Schedule"
             }
           },
