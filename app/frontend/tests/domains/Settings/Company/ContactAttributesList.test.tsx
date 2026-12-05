@@ -1,9 +1,10 @@
-import { render, screen } from "@testing-library/react"
+import { MantineProvider } from "@mantine/core"
+import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { type ReactNode } from "react"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { ContactAttributesList } from "@/domains/Settings/Company/ContactAttributesList/ContactAttributesList"
+import { theme } from "@/lib/theme"
 
 const formData = vi.hoisted(() => ({
 	company: {
@@ -44,48 +45,52 @@ vi.mock("@/components/Form", async importOriginal => ({
 	}),
 }))
 
-vi.mock("@/components", () => ({
-	Button: ({ children, onClick, ...props }: { children: ReactNode, onClick?: () => void }) => (
-		<button type="button" onClick={ onClick } { ...props }>{ children }</button>
-	),
-	Modal: ({ children, trigger }: { children: ReactNode, trigger: ReactNode }) => (
-		<div>
-			{ trigger }
-			{ children }
-		</div>
-	),
-}))
+beforeEach(() => {
+	formData.company.phones = [
+		{ id: "phone-1", name: "Primary" },
+		{ id: "phone-2", name: "Backup" },
+	]
 
-vi.mock("@/features", () => ({
-	CollectionPanel: ({ children }: { children: ReactNode }) => <div>{ children }</div>,
-}))
+	Object.defineProperty(window, "matchMedia", {
+		writable: true,
+		value: () => ({
+			matches: false,
+			media: "",
+			onchange: null,
+			addListener: () => {},
+			removeListener: () => {},
+			addEventListener: () => {},
+			removeEventListener: () => {},
+			dispatchEvent: () => false,
+		}),
+	})
+})
+
+afterEach(() => {
+	cleanup()
+})
 
 describe("ContactAttributesList", () => {
-	beforeEach(() => {
-		formData.company.phones = [
-			{ id: "phone-1", name: "Primary" },
-			{ id: "phone-2", name: "Backup" },
-		]
-	})
-
 	it("keeps the remaining persisted id aligned after removing an earlier row", async () => {
 		render(
-			<ContactAttributesList
-				basePath="company.phones"
-				title="Phones"
-				addLabel="Add Phone"
-				emptyLabel="None"
-				initialItems={ formData.company.phones }
-				emptyData={ {} }
-				draftFields={ () => <div>Draft</div> }
-			>
-				{ (index, namePrefix) => (
-					<div>
-						<label htmlFor={ `${namePrefix}.name` }>Phone { index + 1 }</label>
-						<input id={ `${namePrefix}.name` } name={ `${namePrefix}.name` } defaultValue={ String(formData.company.phones[index]?.name ?? "") } />
-					</div>
-				) }
-			</ContactAttributesList>,
+			<MantineProvider theme={ theme }>
+				<ContactAttributesList
+					basePath="company.phones"
+					title="Phones"
+					addLabel="Add Phone"
+					emptyLabel="None"
+					initialItems={ formData.company.phones }
+					emptyData={ {} }
+					draftFields={ () => <div>Draft</div> }
+				>
+					{ (index, namePrefix) => (
+						<div>
+							<label htmlFor={ `${namePrefix}.name` }>Phone { index + 1 }</label>
+							<input id={ `${namePrefix}.name` } name={ `${namePrefix}.name` } defaultValue={ String(formData.company.phones[index]?.name ?? "") } />
+						</div>
+					) }
+				</ContactAttributesList>
+			</MantineProvider>,
 		)
 
 		await userEvent.click(screen.getByRole("button", { name: "Remove Phones item 1" }))

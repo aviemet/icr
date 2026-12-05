@@ -2283,6 +2283,8 @@
           "show": {
             "description": "After-hours E-Pager call details.",
             "details": "Call Details",
+            "entry_band_description": "Time, caller, client, and what happened on the call.",
+            "entry_band_title": "Call Details",
             "title": "E-Pager Call"
           }
         },

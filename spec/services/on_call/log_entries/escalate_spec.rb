@@ -4,7 +4,7 @@ RSpec.describe OnCall::LogEntries::Escalate do
   let(:job_title) { create(:job_title) }
   let(:alpha) { create_on_call_employee(last_name: "Alpha", job_title: job_title) }
   let(:reporter) { create(:employee, :employed) }
-  let(:reported_to) { create(:employee, :employed) }
+  let(:reported_to) { alpha }
   let(:client) { create(:client) }
   let(:entry) do
     OnCall::LogEntry.create!(

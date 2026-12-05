@@ -4,11 +4,7 @@ import { Avatar, Tooltip } from "@/components"
 import { formatter } from "@/lib"
 
 export interface LastEditorAvatarProps {
-	editor: {
-		name: string
-		initials: string
-		edited_at?: string
-	}
+	editor: Pick<Schema.ShiftsLastEditor, "name" | "initials" | "edited_at">
 }
 
 export function LastEditorAvatar({ editor }: LastEditorAvatarProps) {

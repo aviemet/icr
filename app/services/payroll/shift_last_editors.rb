@@ -2,6 +2,8 @@
 
 module Payroll
   class ShiftLastEditors
+    Editor = Struct.new(:id, :name, :initials, :edited_at, keyword_init: true)
+
     def self.call(shifts)
       new(shifts).call
     end
@@ -21,12 +23,12 @@ module Payroll
         user = users_by_id[version.whodunnit.to_s]
         next if user.blank?
 
-        result[event_id] = {
+        result[event_id] = Editor.new(
           id: user.id.to_s,
           name: display_name(user),
           initials: initials_for(user),
           edited_at: version.created_at.iso8601,
-        }
+        )
       end
     end
 

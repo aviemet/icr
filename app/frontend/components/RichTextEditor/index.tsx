@@ -7,8 +7,10 @@ import Underline from "@tiptap/extension-underline"
 import { useEditor } from "@tiptap/react"
 import { BubbleMenu, FloatingMenu } from "@tiptap/react/menus"
 import StarterKit from "@tiptap/starter-kit"
+import clsx from "clsx"
 import React, { useEffect } from "react"
 
+import * as classes from "./RichTextEditor.css"
 import { DEFAULT_LABELS } from "./tiptapLabels"
 
 export interface RichTextEditorProps extends Omit<MantineRTEProps, "children" | "editor" | "onChange"> {
@@ -17,7 +19,7 @@ export interface RichTextEditorProps extends Omit<MantineRTEProps, "children" | 
 	onChange?: (value: string) => void
 }
 
-export function RichTextEditor({ children, onChange, ref }: RichTextEditorProps) {
+export function RichTextEditor({ children, onChange, ref, className, ...props }: RichTextEditorProps) {
 	const editor = useEditor({
 		extensions: [
 			StarterKit.configure({
@@ -49,6 +51,8 @@ export function RichTextEditor({ children, onChange, ref }: RichTextEditorProps)
 			ref={ ref }
 			editor={ editor }
 			labels={ DEFAULT_LABELS }
+			className={ clsx(classes.root, className) }
+			{ ...props }
 		>
 			<MantineRTE.Toolbar sticky stickyOffset={ 60 }>
 				<MantineRTE.ControlsGroup>

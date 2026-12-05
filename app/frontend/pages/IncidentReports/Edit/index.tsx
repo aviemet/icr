@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
-import { Title, Page, Section } from "@/components"
 import { IncidentReportForm } from "@/domains/IncidentReports/Form"
+import { RecordFormPage } from "@/features"
 import { Routes } from "@/lib"
 
 interface EditIncidentReportProps {
@@ -11,23 +11,24 @@ interface EditIncidentReportProps {
 const EditIncidentReport = ({ incident_report }: EditIncidentReportProps) => {
 	const { t } = useTranslation()
 	const title = t("views.incident_reports.edit.title")
+	const showPath = Routes.incidentReport(incident_report.id)
 
 	return (
-		<Page title={ title } breadcrumbs={ [
-			{ title: t("views.incident_reports.index.title"), href: Routes.incidentReports() },
-			{ title: t("views.incident_reports.show.title"), href: Routes.incidentReport(incident_report.id) },
-			{ title },
-		] }>
-			<Section>
-				<Title>{ title }</Title>
-
-				<IncidentReportForm
-					method="put"
-					to={ Routes.incidentReport(incident_report.id) }
-					incident_report={ incident_report }
-				/>
-			</Section>
-		</Page>
+		<RecordFormPage
+			title={ title }
+			breadcrumbs={ [
+				{ title: t("views.incident_reports.index.title"), href: Routes.incidentReports() },
+				{ title: t("views.incident_reports.show.title"), href: showPath },
+				{ title },
+			] }
+		>
+			<IncidentReportForm
+				method="put"
+				to={ showPath }
+				incident_report={ incident_report }
+				cancelRoute={ showPath }
+			/>
+		</RecordFormPage>
 	)
 }
 

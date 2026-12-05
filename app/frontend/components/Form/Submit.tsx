@@ -23,19 +23,25 @@ export function Submit({
 	const slotProps = useSlotProps()
 
 	return (
-		<Flex gap="md" className="submit">
+		<Flex gap="md" align="center" className="submit">
+			{ cancelRoute && (
+				<Link
+					href={ cancelRoute }
+					as="button"
+					buttonProps={ { variant: "default" } }
+				>
+					{ t("views.common.actions.cancel") }
+				</Link>
+			) }
 			<Button
 				type="submit"
 				disabled={ slotProps?.processing }
-				style={ [{ flex: 1 }, style] }
+				style={ style }
 				ref={ ref }
 				{ ...props }
 			>
 				{ slotProps?.processing ? t("views.common.actions.saving") : children }
 			</Button>
-			{ cancelRoute && (
-				<Link mt={ 10 } href={ cancelRoute } as="button">{ t("views.common.actions.cancel") }</Link>
-			) }
 		</Flex>
 	)
 }

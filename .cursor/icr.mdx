@@ -11,6 +11,7 @@
 - Concern config used in instance methods (e.g. sortable fields) must use `class_attribute`. Module-level ivars set in `included` are class ivars and are invisible in instance methods.
 - Singleton settings share one update endpoint across Inertia pages; use `redirect_back_or_to settings_path` so success and validation errors return to the originating page.
 - Frontend: named exports only except Inertia page modules (those MUST default-export). Optional named `Page` (e.g. `export const Page = withLayout(Inner, "layout")`) for the resolver.
+- Serializers: attribute/method bodies always use `@object`, never the domain alias (`shift`, `client`, `show`). Declare `object_as` only when TypesFromSerializers cannot infer the AR model from the oj auto-alias (namespaced models, wrong demodulize name, or a reader name that must differ from demodulize), and always pass `model:` then. Do not declare `object_as` on view serializers (`Show` / `Index` / `Edit` / `Persisted` / `Options` / `FormData`) or PORO / `BaseSerializer` payloads.
 
 ## Domain lore
 

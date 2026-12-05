@@ -18,6 +18,7 @@ const IncidentReportsIndex = ({ incident_reports, pagination }: IncidentReportIn
 			title={ t("views.incident_reports.index.title") }
 			model="incident_reports"
 			pagination={ pagination }
+			dense
 			deleteRoute={ Routes.incidentReports() }
 			actions={ [
 				{ label: t("views.incident_reports.index.new"), href: Routes.newIncidentReport(), icon: <NewIcon /> },

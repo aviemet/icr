@@ -15,15 +15,22 @@ RSpec.describe Shifts::ReviewSerializer do
 
   it "includes last_editor when set on the shift" do
     shift = build_shift
-    editor = {
+    editor = Payroll::ShiftLastEditors::Editor.new(
       id: SecureRandom.uuid,
       name: "Ada Lovelace",
       initials: "AL",
       edited_at: Time.current.iso8601,
-    }
-    payload = described_class.render(shift, last_editor: editor)
+    )
+    shift.instance_variable_set(:@_last_editor, editor)
 
-    expect(payload[:last_editor]).to eq(editor)
+    payload = described_class.render(shift)
+
+    expect(payload[:last_editor]).to eq(
+      id: editor.id,
+      name: editor.name,
+      initials: editor.initials,
+      edited_at: editor.edited_at,
+    )
   end
 
   it "includes null last_editor when unset" do

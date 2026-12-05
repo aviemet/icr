@@ -11,8 +11,10 @@ RSpec.describe "/clients/:client_slug/doctors" do
 
       expect {
         post client_doctors_url(client), params: {
-          doctor_id: doctor.id,
-          notes: "Primary care",
+          doctors_client: {
+            doctor_id: doctor.id,
+            notes: "Primary care",
+          },
         }
       }.to change(DoctorsClient, :count).by(1)
 
@@ -25,8 +27,10 @@ RSpec.describe "/clients/:client_slug/doctors" do
 
       expect {
         post client_doctors_url(client), params: {
-          doctor_id: "new",
-          notes: "New primary care",
+          doctors_client: {
+            doctor_id: "new",
+            notes: "New primary care",
+          },
           doctor: {
             specialty: "Family Medicine",
             person_attributes: {

@@ -27,11 +27,12 @@ RSpec.describe Payroll::ShiftLastEditors do
     result = described_class.call([shift])
     editor = result[event.id.to_s]
 
-    expect(editor).to include(
+    expect(editor).to be_a(described_class::Editor)
+    expect(editor).to have_attributes(
       id: user.id.to_s,
       name: "Ada Lovelace",
       initials: "AL",
     )
-    expect(editor[:edited_at]).to be_present
+    expect(editor.edited_at).to be_present
   end
 end
