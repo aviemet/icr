@@ -169,25 +169,31 @@ RSpec.describe "/households" do
       other_client = create(:client)
       employee = create(:employee)
 
-      in_range_shift = create(:shift, employee: employee)
-      in_range_event = create(:calendar_event,
-        shift: in_range_shift,
-        starts_at: Time.current.beginning_of_month + 5.days,
-        ends_at: Time.current.beginning_of_month + 5.days + 2.hours,)
+      in_range_starts_at = Time.current.beginning_of_month + 5.days
+      in_range_event = create(
+        :calendar_event,
+        starts_at: in_range_starts_at,
+        ends_at: in_range_starts_at + 2.hours,
+      )
+      create(:shift, employee: employee, calendar_event: in_range_event)
       create(:event_participant, calendar_event: in_range_event, participant: client_in_household)
 
-      out_of_household_shift = create(:shift, employee: employee)
-      out_of_household_event = create(:calendar_event,
-        shift: out_of_household_shift,
-        starts_at: Time.current.beginning_of_month + 6.days,
-        ends_at: Time.current.beginning_of_month + 6.days + 2.hours,)
+      out_of_household_starts_at = Time.current.beginning_of_month + 6.days
+      out_of_household_event = create(
+        :calendar_event,
+        starts_at: out_of_household_starts_at,
+        ends_at: out_of_household_starts_at + 2.hours,
+      )
+      create(:shift, employee: employee, calendar_event: out_of_household_event)
       create(:event_participant, calendar_event: out_of_household_event, participant: other_client)
 
-      out_of_range_shift = create(:shift, employee: employee)
-      out_of_range_event = create(:calendar_event,
-        shift: out_of_range_shift,
-        starts_at: Time.current.beginning_of_month - 15.days,
-        ends_at: Time.current.beginning_of_month - 15.days + 2.hours,)
+      out_of_range_starts_at = Time.current.beginning_of_month - 15.days
+      out_of_range_event = create(
+        :calendar_event,
+        starts_at: out_of_range_starts_at,
+        ends_at: out_of_range_starts_at + 2.hours,
+      )
+      create(:shift, employee: employee, calendar_event: out_of_range_event)
       create(:event_participant, calendar_event: out_of_range_event, participant: client_in_household)
 
       get schedule_household_url(household), params: { view: "month", date: Time.current.to_date.to_s }
@@ -215,22 +221,22 @@ RSpec.describe "/households" do
         ends_at: membership_end.to_date,
       )
 
-      inside_shift = create(:shift, employee: employee)
+      inside_starts_at = membership_start + 1.day
       inside_event = create(
         :calendar_event,
-        shift: inside_shift,
-        starts_at: membership_start + 1.day,
-        ends_at: membership_start + 1.day + 2.hours,
+        starts_at: inside_starts_at,
+        ends_at: inside_starts_at + 2.hours,
       )
+      create(:shift, employee: employee, calendar_event: inside_event)
       create(:event_participant, calendar_event: inside_event, participant: client)
 
-      outside_shift = create(:shift, employee: employee)
+      outside_starts_at = membership_end + 2.days
       outside_event = create(
         :calendar_event,
-        shift: outside_shift,
-        starts_at: membership_end + 2.days,
-        ends_at: membership_end + 2.days + 2.hours,
+        starts_at: outside_starts_at,
+        ends_at: outside_starts_at + 2.hours,
       )
+      create(:shift, employee: employee, calendar_event: outside_event)
       create(:event_participant, calendar_event: outside_event, participant: client)
 
       get schedule_household_url(household), params: { view: "month", date: Time.current.to_date.to_s }

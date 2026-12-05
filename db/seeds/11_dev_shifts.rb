@@ -50,20 +50,20 @@ if Rails.env.development?
     calendar_event
   end
 
-  each_weekly_date = lambda do |anchor:, weeks:, ruby_weekdays:|
+  each_weekly_date = lambda do |anchor:, weeks:, ruby_weekdays:, &block|
     week_start = anchor.to_date.beginning_of_week
     weeks.times do |week_index|
       current_week = week_start + week_index.weeks
       ruby_weekdays.each do |ruby_wday|
         offset = (ruby_wday - 1) % 7
-        yield current_week + offset.days
+        block.call(current_week + offset.days)
       end
     end
   end
 
-  each_daily_date = lambda do |anchor:, days:|
+  each_daily_date = lambda do |anchor:, days:, &block|
     days.times do |day_index|
-      yield anchor.to_date + day_index.days
+      block.call(anchor.to_date + day_index.days)
     end
   end
 

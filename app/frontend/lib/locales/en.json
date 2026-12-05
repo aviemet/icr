@@ -521,6 +521,7 @@
       "finalized_locked": "This pay period is finalized. Record an adjustment to change values.",
       "ihss_assignments_updated": "IHSS period assignments saved.",
       "ihss_authorization_exceeded": "IHSS assignments (%{assigned}h) exceed monthly authorized hours (%{authorized}h remaining %{remaining}h) for %{client} in %{month}.",
+      "ihss_client_missing": "That client has no attendant shifts in this pay period.",
       "ihss_period_mode_required": "Period IHSS assignment is only available when assignment mode is Assign by period."
     },
     "payroll": {
@@ -1196,6 +1197,7 @@
             "medical": "Medical",
             "overview": "Overview",
             "profile": "Profile",
+            "templates": "Shift Templates",
             "trainings": "Trainings"
           },
           "title": "Client",
@@ -2439,8 +2441,11 @@
         "ihss": {
           "above_worked": "(above hours worked)",
           "applied_of_requested": "Applied %{applied} of %{requested}",
+          "assigned": "Assigned this period",
+          "attendants": "Attendants",
           "authorized": "Monthly authorized",
           "back": "Back to Period",
+          "back_to_overview": "Back to IHSS assignments",
           "budget": {
             "authorized": "Monthly authorized",
             "month_used": "Used this month",
@@ -2449,12 +2454,23 @@
             "title": "IHSS budget"
           },
           "client": "Client",
-          "employee": "Employee",
-          "empty": "No employee and client pairs with shifts in this period.",
-          "help": "Enter IHSS hours for each employee and client for this pay period. Authorized hours are a monthly budget shared across pay periods.",
+          "client_help": "Enter IHSS hours for each attendant who worked with this client in the period.",
+          "employee": "Attendant",
+          "empty": "No clients with attendant shifts in this period.",
+          "empty_client": "No attendants worked with this client in this period.",
+          "help": "Choose a client to assign IHSS hours for this pay period. Authorized hours are a monthly budget shared across pay periods.",
           "hours": "IHSS hours",
-          "over_authorized": "Assigned IHSS hours exceed the monthly authorized budget for one or more clients.",
+          "no_authorization": "No monthly authorization",
+          "open_client": "Assign hours",
+          "over_authorized": "Assigned IHSS hours exceed the monthly authorized budget for this client.",
+          "remaining": "Remaining",
           "save": "Save IHSS Assignments",
+          "tiles": {
+            "clients": "Clients",
+            "hours_assigned": "Hours assigned",
+            "needing_hours": "Needing hours",
+            "over_budget": "Over budget"
+          },
           "title": "IHSS assignments",
           "worked": "Hours worked"
         },
@@ -3013,21 +3029,39 @@
         }
       },
       "shift_templates": {
+        "apply": {
+          "confirm": "Apply To Selected Weeks",
+          "failed": "Could not apply the template",
+          "success": "Template applied to the selected weeks",
+          "title": "Apply Template",
+          "weeks_required": "Select at least one week"
+        },
+        "defaults": {
+          "name": "%{name} Weekly Template"
+        },
         "edit": {
           "title": "Edit Shift Template"
         },
         "form": {
-          "client": "Client",
           "create": "Create Shift Template",
           "name": "Name",
-          "update": "Update Shift Template"
+          "update": "Save Template"
         },
         "index": {
+          "apply": "Apply",
+          "delete": "Delete",
+          "edit": "Edit",
+          "empty": "No shift templates yet",
+          "entries": "%{count} entries",
           "new": "New Shift Template",
           "title": "Shift Templates"
         },
         "new": {
           "title": "New Shift Template"
+        },
+        "pattern": {
+          "month": "Month",
+          "week": "Week"
         },
         "show": {
           "title": "Shift Template"
@@ -3111,6 +3145,7 @@
           "ihss_hours": "IHSS Hours",
           "in_out_times": "In / Out Times",
           "mark_ihss": "Mark IHSS",
+          "miles": "Miles",
           "no_shifts": "No shifts in this period",
           "open_client_calendar": "Open client calendar",
           "open_employee_calendar": "Open employee calendar",

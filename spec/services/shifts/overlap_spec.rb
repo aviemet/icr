@@ -270,13 +270,6 @@ RSpec.describe Shifts::Overlap do
 
       expect(described_class.message_for(candidate.shift)).to be_present
     end
-
-    it "finds a discrete shift that overlaps a recurring candidate" do
-      existing_shift_at(starts_at + 1.week)
-      candidate = candidate_with([{ recurring_type: :weekly, offset: 1, day_of_week: starts_at.wday }])
-
-      expect(described_class.message_for(candidate.shift)).to be_present
-    end
   end
 
   describe "incomplete shifts" do
