@@ -29,7 +29,7 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       expect(created_event.category_id).to eq(category.id)
     end
 
-    it "creates an open shift when employee_id is blank" do
+    it "rejects a shift when employee_id and support_contact_id are blank" do
       client = create(:client)
       shift_category = Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
         category.system = true
@@ -48,13 +48,9 @@ RSpec.describe "Api::CalendarEvents", type: :request do
 
       expect {
         post api_calendar_events_url, params: params
-      }.to change(Shift, :count).by(1)
+      }.not_to change(Shift, :count)
 
-      expect(response).to have_http_status(:created)
-      shift = Shift.order(created_at: :desc).first
-      expect(shift.employee_id).to be_nil
-      expect(shift).to be_open
-      expect(shift.calendar_event.clients).to contain_exactly(client)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it "rejects a gap alert without a scheduling explanation" do

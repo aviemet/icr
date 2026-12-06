@@ -8,7 +8,7 @@
 #  starts_at         :time
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
-#  employee_id       :uuid
+#  employee_id       :uuid             not null
 #  service_type_id   :uuid             not null
 #  shift_template_id :uuid             not null
 #

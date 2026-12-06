@@ -10,6 +10,7 @@ declare global {
       assignable: boolean
       billable: boolean
       color: string
+      counts_toward_coverage: boolean
       name: string
       payable: boolean
       position: number

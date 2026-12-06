@@ -41,6 +41,7 @@ function buildClient(id: string, name: string): Schema.ClientsPersisted {
 		person_id: `person-${id}`,
 		person: { id: `person-${id}`, name } as Schema.PeoplePersisted,
 		color_mappings: {},
+		requires_24_hour_coverage: true,
 		created_at: new Date("2024-01-01"),
 		updated_at: new Date("2024-01-01"),
 	}

@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next"
 
 import { Box, Grid, Group } from "@/components"
 import { Form, Submit } from "@/components/Form"
-import { ClientIcon, CoinsIcon, PersonIcon, UserGroupIcon } from "@/components/Icons"
-import { DateInput, LanguageInput, Select, Textarea, TextInput } from "@/components/Inputs"
+import { CalendarIcon, ClientIcon, CoinsIcon, PersonIcon, UserGroupIcon } from "@/components/Icons"
+import { DateInput, LanguageInput, Select, Switch, Textarea, TextInput } from "@/components/Inputs"
 import { pageChrome } from "@/components/PageChrome"
 import { IhssFundingFields } from "@/domains/Clients/Form/IhssFundingFields"
 import { ReferralFields } from "@/domains/Clients/Form/ReferralFields"
@@ -152,6 +152,21 @@ export function ClientForm({
 								name="client.communication_notes"
 								label={ t("views.common.language.communication_notes") }
 								minRows={ 2 }
+							/>
+						</Grid.Col>
+					</Grid>
+				</FormBand>
+
+				<FormBand
+					title={ t("views.clients.form.scheduling") }
+					description={ t("views.clients.form.scheduling_description") }
+					icon={ <CalendarIcon size={ 16 } /> }
+				>
+					<Grid>
+						<Grid.Col span={ 12 }>
+							<Switch
+								name="client.requires_24_hour_coverage"
+								label={ t("views.clients.form.requires_24_hour_coverage") }
 							/>
 						</Grid.Col>
 					</Grid>

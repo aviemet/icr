@@ -190,14 +190,14 @@ RSpec.describe "/clients" do
       expect_inertia.to render_component "Clients/Show"
     end
 
-    it "includes future open shift count for admins" do
+    it "includes the upcoming coverage gap count for admins" do
       client = create(:client)
-      future_event = create(:calendar_event, starts_at: 1.day.from_now, ends_at: 1.day.from_now + 2.hours)
-      create(:event_participant, calendar_event: future_event, participant: client)
-      create(:shift, :open, calendar_event: future_event)
-      past_event = create(:calendar_event, starts_at: 1.day.ago, ends_at: 1.day.ago + 2.hours)
-      create(:event_participant, calendar_event: past_event, participant: client)
-      create(:shift, :open, calendar_event: past_event)
+      today = Time.zone.today.in_time_zone
+      [[today, today + 1.day + 8.hours], [today + 1.day + 12.hours, today + 2.days]].each do |starts_at, ends_at|
+        event = create(:calendar_event, starts_at: starts_at, ends_at: ends_at)
+        create(:event_participant, calendar_event: event, participant: client)
+        create(:shift, calendar_event: event)
+      end
 
       get client_url(client)
 
@@ -419,6 +419,14 @@ RSpec.describe "/clients" do
         client.reload
 
         expect(response).to redirect_to(client_url(client, tab: "profile"))
+      end
+
+      it "updates whether the client requires 24-hour coverage" do
+        client = create(:client)
+
+        patch client_url(client), params: { client: { requires_24_hour_coverage: false } }
+
+        expect(client.reload.requires_24_hour_coverage).to be(false)
       end
 
       it "updates CA and IHSS profile fields" do

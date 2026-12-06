@@ -8,6 +8,7 @@ class ServiceTypes::OptionsSerializer < ApplicationSerializer
     :slug,
     :color,
     :billable,
+    :counts_toward_coverage,
     :payable,
     :allows_multi_client,
     :requires_notes,

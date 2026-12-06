@@ -2,15 +2,16 @@
 #
 # Table name: categories
 #
-#  id                 :uuid             not null, primary key
-#  categorizable_type :string           not null
-#  description        :text
-#  name               :string           not null
-#  slug               :string           not null
-#  system             :boolean          default(FALSE), not null
-#  created_at         :datetime         not null
-#  updated_at         :datetime         not null
-#  parent_id          :uuid
+#  id                     :uuid             not null, primary key
+#  categorizable_type     :string           not null
+#  counts_toward_coverage :boolean          default(FALSE), not null
+#  description            :text
+#  name                   :string           not null
+#  slug                   :string           not null
+#  system                 :boolean          default(FALSE), not null
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  parent_id              :uuid
 #
 # Indexes
 #
@@ -29,5 +30,6 @@ class CategorySerializer < ApplicationSerializer
     :name,
     :description,
     :system,
+    :counts_toward_coverage,
   )
 end

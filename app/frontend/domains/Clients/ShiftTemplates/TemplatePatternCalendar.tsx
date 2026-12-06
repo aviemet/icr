@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react"
-import { useTranslation } from "react-i18next"
 
 import { Box } from "@/components"
 import { Calendar, type CalendarClickTarget } from "@/components/Calendar"
@@ -31,7 +30,6 @@ export function TemplatePatternCalendar({
 	entries,
 	onChange,
 }: TemplatePatternCalendarProps) {
-	const { t } = useTranslation()
 	const [view, setView] = useState<VIEW_NAMES>(VIEWS.weekStrip)
 	const localizer = useMemo(() => createPatternLocalizer(), [])
 	const events = useMemo(() => entriesToEvents(entries), [entries])
@@ -101,7 +99,6 @@ export function TemplatePatternCalendar({
 				onClick={ handleClick }
 				showDailyTotals={ false }
 				maxEvents={ 8 }
-				defaultTitleBuilder={ ({ open, title }) => (open ? t("views.clients.schedule.popover.open_shift") : title) }
 			/>
 		</Box>
 	)

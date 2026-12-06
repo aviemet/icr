@@ -60,6 +60,8 @@ class Setting < RailsSettings::Base
     default_currency: "USD",
     default_timezone: "America/Los_Angeles",
     primary_color: "#228be6",
+    open_shift_border_color: "#12b886",
+    non_shift_event_border_color: "#fd7e14",
     shift_title_format: "{start:h:mma} - {end:h:mma}: {full_name}",
     overtime_weekly_hours: 40,
     overtime_daily_hours: 8,
@@ -123,6 +125,19 @@ class Setting < RailsSettings::Base
       message: "must be a hex color",
     },
   }
+
+  HEX_COLOR_VALIDATION = {
+    presence: true,
+    format: {
+      with: /\A#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\z/,
+      message: "must be a hex color",
+    },
+  }.freeze
+
+  field :open_shift_border_color, type: :string, default: DEFAULT_SETTINGS[:open_shift_border_color],
+    validates: HEX_COLOR_VALIDATION.dup
+  field :non_shift_event_border_color, type: :string, default: DEFAULT_SETTINGS[:non_shift_event_border_color],
+    validates: HEX_COLOR_VALIDATION.dup
 
   ########################
   # Event Title Template #

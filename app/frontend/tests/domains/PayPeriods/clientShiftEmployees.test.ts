@@ -25,6 +25,7 @@ function reviewShift(
 			allows_multi_client: false,
 			assignable: true,
 			billable: true,
+			counts_toward_coverage: true,
 			color: "#15803D",
 			name: "Direct",
 			payable: true,

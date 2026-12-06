@@ -65,8 +65,6 @@ class ShiftTemplateApplicator
     end
 
     def preview_for(draft)
-      return [] if draft[:employee].blank?
-
       Shifts::SchedulingNotices.preview(
         employee_id: draft[:employee].id,
         starts_at: draft[:starts_at],

@@ -2,28 +2,29 @@
 #
 # Table name: clients
 #
-#  id                    :uuid             not null, primary key
-#  active_at             :date
-#  color                 :string
-#  communication_notes   :text
-#  ihss_authorized_hours :decimal(8, 2)
-#  ihss_notes            :text
-#  ihss_share_of_cost    :decimal(10, 2)
-#  inactive_at           :date
-#  ipp_ends_on           :date
-#  ipp_review_on         :date
-#  ipp_starts_on         :date
-#  medi_cal_number       :text
-#  number                :string
-#  preferred_hospital    :string
-#  preferred_language    :string
-#  referred_by_other     :string
-#  slug                  :string           not null
-#  uci_number            :text
-#  created_at            :datetime         not null
-#  updated_at            :datetime         not null
-#  person_id             :uuid             not null
-#  regional_center_id    :uuid
+#  id                        :uuid             not null, primary key
+#  active_at                 :date
+#  color                     :string
+#  communication_notes       :text
+#  ihss_authorized_hours     :decimal(8, 2)
+#  ihss_notes                :text
+#  ihss_share_of_cost        :decimal(10, 2)
+#  inactive_at               :date
+#  ipp_ends_on               :date
+#  ipp_review_on             :date
+#  ipp_starts_on             :date
+#  medi_cal_number           :text
+#  number                    :string
+#  preferred_hospital        :string
+#  preferred_language        :string
+#  referred_by_other         :string
+#  requires_24_hour_coverage :boolean          default(TRUE), not null
+#  slug                      :string           not null
+#  uci_number                :text
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  person_id                 :uuid             not null
+#  regional_center_id        :uuid
 #
 # Indexes
 #
@@ -61,6 +62,7 @@ class ClientSerializer < ApplicationSerializer
     :ihss_authorized_hours,
     :ihss_share_of_cost,
     :ihss_notes,
+    :requires_24_hour_coverage,
   )
 
   belongs_to :person, serializer: PersonSerializer

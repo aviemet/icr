@@ -82,6 +82,12 @@ en:
         strategy_span_help: Like Stack, but events are only broken at week boundaries. Within a week, each event is one bar across the days it covers; it splits into a new bar only when it continues into the next week.
         split_times_label: Show the full times for split events
         split_times_info: How to display the times in a multi-day event when it's been visually split
+        coverage_categories_title: Coverage event categories
+        coverage_categories_description: Timed calendar events in these categories count as client coverage. Gaps without coverage appear as open shifts.
+        event_colors_band_title: Event accents
+        event_colors_band_description: The left edge color that sets open shifts and non-shift events apart from regular shifts on the calendar.
+        open_shift_border_color_label: Open shift accent
+        non_shift_event_border_color_label: Non-shift event accent
         shift_title_band_title: Shift title
         shift_title_band_description: Template for how shift titles appear on the calendar.
         shift_title_format_label: Shift Title Format
@@ -90,6 +96,10 @@ en:
         shift_title_help_suffix: to add dynamic content.
         shift_title_employee_info: "Employee Information:"
         shift_title_time_formats: "Time Formats:"
+        shift_title_text_formats: "Text Formatting:"
+        shift_title_bold: Bold
+        shift_title_italic: Italic
+        shift_title_underline: Underline
         shift_title_start_time: Start Time
         shift_title_end_time: End Time
         shift_types_title: Shift Types
@@ -125,6 +135,7 @@ en:
         service_types_flag_active: Active
         service_types_flag_assignable: Assignable to shifts
         service_types_flag_billable: Billable
+        service_types_flag_counts_toward_coverage: Counts toward coverage
         service_types_flag_payable: Payable
         service_types_flag_multi_client: Multi-client
         service_types_flag_notes: Notes required

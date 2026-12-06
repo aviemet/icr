@@ -65,13 +65,18 @@ export function PatternEntryForm({
 				},
 			} }
 			submitWith={ async (data) => {
+				const employeeId = data.calendar_event.shift.employee_id
+				if(!employeeId) {
+					const message = t("views.shift_templates.form.employee_required")
+					throw Object.assign(new Error(message), { errors: { base: message } })
+				}
 				const startsAt = dayjs(data.calendar_event.starts_at)
 				onSave({
 					id: initial?.id,
 					day_of_week: initial?.day_of_week ?? dayOfWeekFromDate(startsAt.toDate()),
 					starts_at: startsAt.format("HH:mm:ss"),
 					ends_at: dayjs(data.calendar_event.ends_at).format("HH:mm:ss"),
-					employee_id: data.calendar_event.shift.employee_id || null,
+					employee_id: employeeId,
 					service_type_id: data.calendar_event.shift.service_type_id || DEFAULT_SERVICE_TYPE_SLUG,
 				})
 			} }
@@ -82,6 +87,7 @@ export function PatternEntryForm({
 						client={ client }
 						directors={ directors }
 						currentEmployee={ null }
+						includeNaturalSupport={ false }
 					/>
 				</Grid.Col>
 				<Grid.Col>

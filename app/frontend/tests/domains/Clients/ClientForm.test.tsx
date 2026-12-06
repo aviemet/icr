@@ -37,6 +37,7 @@ function buildClient(overrides: Partial<Schema.ClientsFormData> = {}): Schema.Cl
 		},
 		person_id: "",
 		color_mappings: {},
+		requires_24_hour_coverage: true,
 		...overrides,
 	}
 }

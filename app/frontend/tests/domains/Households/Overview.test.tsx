@@ -86,6 +86,7 @@ describe("HouseholdOverview", () => {
 									person_id: "p-1",
 									person: { id: "p-1", name: "Maria Santos" } as Schema.PeoplePersisted,
 									color_mappings: {},
+									requires_24_hour_coverage: true,
 									created_at: new Date("2024-01-01"),
 									updated_at: new Date("2024-01-01"),
 								},

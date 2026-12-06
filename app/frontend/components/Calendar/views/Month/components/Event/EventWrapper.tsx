@@ -5,6 +5,7 @@ import { ContextMenuItemOptions, useContextMenu } from "mantine-contextmenu"
 import { CSSProperties, PropsWithChildren, useCallback } from "react"
 
 import { EventResources, BaseCalendarEvent } from "@/components/Calendar"
+import { accentBorderColor } from "@/components/Calendar/lib/accentBorderColor"
 import { GridDisplayProperties } from "@/components/Calendar/lib/displayStrategies"
 import { vars } from "@/lib"
 import { useStore } from "@/lib/store"
@@ -39,6 +40,7 @@ export function EventWrapper<P extends GridDisplayProperties = GridDisplayProper
 	const { showContextMenu } = useContextMenu()
 
 	const eventColor = event.color || vars.colors.primaryColors.filled
+	const accentBorder = accentBorderColor(event)
 
 	const { colorScheme } = useMantineColorScheme()
 
@@ -61,7 +63,7 @@ export function EventWrapper<P extends GridDisplayProperties = GridDisplayProper
 		<Box
 			ref={ animationParent }
 			className={ clsx(classes.monthEventWrapper, displayProperties.className, {
-				[classes.openShift]: event.open === true,
+				[classes.accentBorder]: accentBorder !== undefined,
 			}) }
 			style={ {
 				"--column-start": displayProperties.columnStart,
@@ -69,9 +71,7 @@ export function EventWrapper<P extends GridDisplayProperties = GridDisplayProper
 				"--event-color": eventColor,
 				"--contrasting-color": contrastingColor,
 				"--hover-color": isLightColor(eventColor) ? lighten(eventColor, 0.15) : darken(eventColor, 0.15),
-				...(event.open === true
-					? { "--event-border-color": event.borderColor || vars.colors.teal[6] }
-					: {}),
+				...(accentBorder === undefined ? {} : { "--event-border-color": accentBorder }),
 				...style,
 			} as React.CSSProperties }
 			data-event-id={ event.id }

@@ -51,9 +51,5 @@ FactoryBot.define do
         }.id
       end
     end
-
-    trait :open do
-      employee { nil }
-    end
   end
 end

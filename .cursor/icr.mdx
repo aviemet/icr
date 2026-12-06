@@ -41,6 +41,8 @@
 - Client schedule: mutations must invalidate the React Query schedule query or the UI shows stale/duplicate events.
 - Participantable `calendar_events` is has_many through `event_participants`; use a distinct scope so the API returns each event once.
 - Gotcha: a Calendar::Event relation that joins and also includes employee job_title can raise Postgres "column reference starts_at is ambiguous". Filter via a subquery of ids, then apply includes on the outer relation (no joins on the outer query).
+- Open shifts are derived coverage gaps and are never persisted. Every shift has an employee or a natural support contact (model validation plus DB check). Coverage = timed rows that are shifts whose service type counts toward coverage, or non-shift events whose category counts toward coverage. Gaps run from the start of today to the client's last scheduled coverage, split at local midnight; runs of 2+ fully open days are dropped. `Clients::CoverageGaps` (server counts, dashboard, Open Shifts report) and `features/CalendarSchedule/coverage.ts` (calendar placeholders) implement the same rule and both run `app/frontend/tests/fixtures/coverageGaps.json`; change the rule in both and extend the fixtures.
+- Calendar `deriveRangeEvents` receives the view's visible day range; schedule APIs must load exactly that range per view (agenda defaults to the month of `date`) or derived gaps appear over unloaded days.
 
 ### Payroll and timesheets
 

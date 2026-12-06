@@ -2,15 +2,16 @@
 #
 # Table name: categories
 #
-#  id                 :uuid             not null, primary key
-#  categorizable_type :string           not null
-#  description        :text
-#  name               :string           not null
-#  slug               :string           not null
-#  system             :boolean          default(FALSE), not null
-#  created_at         :datetime         not null
-#  updated_at         :datetime         not null
-#  parent_id          :uuid
+#  id                     :uuid             not null, primary key
+#  categorizable_type     :string           not null
+#  counts_toward_coverage :boolean          default(FALSE), not null
+#  description            :text
+#  name                   :string           not null
+#  slug                   :string           not null
+#  system                 :boolean          default(FALSE), not null
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  parent_id              :uuid
 #
 # Indexes
 #
@@ -49,6 +50,20 @@ RSpec.describe Category do
     end
 
     it { is_expected.to validate_uniqueness_of(:name).scoped_to(:categorizable_type).with_message(I18n.t("categories.validations.uniqueness")) }
+  end
+
+  describe "system protection" do
+    let(:category) { create(:category, categorizable_type: "Calendar::Event", system: true) }
+
+    it "keeps system names fixed" do
+      expect(category.update(name: "Renamed")).to be(false)
+      expect(category.reload.name).not_to eq("Renamed")
+    end
+
+    it "allows toggling counts_toward_coverage" do
+      expect(category.update(counts_toward_coverage: true)).to be(true)
+      expect(category.reload.counts_toward_coverage).to be(true)
+    end
   end
 
   describe "Associations" do

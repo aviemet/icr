@@ -53,12 +53,14 @@ RSpec.describe "/clients/:slug/shift_templates", type: :request do
     it "updates nested entries" do
       template = create_template
       service_type = ServiceType.find_by(slug: "regular") || create(:service_type, :system)
+      employee = create(:employee, :employed)
 
       patch client_shift_template_url(client_record, template), params: {
         shift_template: {
           name: "Updated Week",
           shift_template_entries_attributes: [
             {
+              employee_id: employee.id,
               day_of_week: 0,
               starts_at: "09:00",
               ends_at: "17:00",

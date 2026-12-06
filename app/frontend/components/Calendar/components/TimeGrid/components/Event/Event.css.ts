@@ -26,7 +26,7 @@ export const eventWrapper = css`
 
 export const allDayEvent = css``
 
-export const openShift = css``
+export const accentBorder = css``
 
 export const timeGridEvent = css`
   background-color: var(--event-color);
@@ -45,7 +45,7 @@ export const timeGridEvent = css`
   min-width: 0;
   position: relative;
 
-  &.${ openShift } {
+  &.${ accentBorder } {
     border-left: 3px solid var(--event-border-color, ${ vars.colors.teal[6] });
   }
 

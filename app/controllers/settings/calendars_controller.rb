@@ -9,6 +9,7 @@ class Settings::CalendarsController < ApplicationController
 
     render inertia: "Settings/Calendar", props: {
       settings: -> { Setting.render },
+      coverage_categories: -> { Category.type("Calendar::Event").where.not(name: "Shift").order(:name).render },
     }
   end
 

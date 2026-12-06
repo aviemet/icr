@@ -29,6 +29,7 @@ function buildClient(overrides: Partial<Schema.ClientsIndex> = {}): Schema.Clien
 		person: { id: "p-1", name: "Maria Santos", first_name: "Maria", last_name: "Santos" } as Schema.PeoplePersisted,
 		status: "active",
 		color_mappings: {},
+		requires_24_hour_coverage: true,
 		household: {
 			id: "hh-1",
 			slug: "santos-home",

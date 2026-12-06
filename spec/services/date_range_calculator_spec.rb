@@ -172,14 +172,21 @@ RSpec.describe DateRangeCalculator do
         expect(end_date).to eq(Time.zone.local(2024, 3, 16).end_of_day)  # 30 days later
       end
 
-      it "defaults to current time and 30 days when no params given" do
+      it "defaults to the current month when no params given" do
         current_time = Time.zone.local(2024, 2, 15)
         allow(Time).to receive(:current).and_return(current_time)
 
         start_date, end_date = described_class.new({ view: "agenda" }).call
 
-        expect(start_date).to eq(Time.zone.local(2024, 2, 15).beginning_of_day)
-        expect(end_date).to eq(Time.zone.local(2024, 3, 16).end_of_day)  # 30 days later
+        expect(start_date).to eq(Time.zone.local(2024, 2, 1))
+        expect(end_date).to eq(Time.zone.local(2024, 2, 29).end_of_day)
+      end
+
+      it "covers the month of the date param to match the agenda view" do
+        start_date, end_date = described_class.new({ view: "agenda", date: "2024-03-20" }).call
+
+        expect(start_date).to eq(Time.zone.local(2024, 3, 1))
+        expect(end_date).to eq(Time.zone.local(2024, 3, 31).end_of_day)
       end
     end
 

@@ -94,7 +94,7 @@ RSpec.describe Shifts::ConsecutiveGap do
     expect(warnings).to eq([])
   end
 
-  it "skips open shifts and excludes the edited event" do
+  it "skips natural support shifts and excludes the edited event" do
     employee = create(:employee, :employed)
     client = create(:client)
     starts_at = Time.zone.parse("2026-11-16 09:00")
@@ -105,17 +105,18 @@ RSpec.describe Shifts::ConsecutiveGap do
       ends_at: starts_at + 4.hours,
     )
 
-    open_event = Calendar::Event.new(
+    support_event = Calendar::Event.new(
       starts_at: starts_at + 4.hours,
       ends_at: starts_at + 8.hours,
       category_id: existing.category_id,
     )
-    open_event.event_participants.build(participant: client)
-    open_event.build_shift(
+    support_event.event_participants.build(participant: client)
+    support_event.build_shift(
       employee: nil,
+      support_contact: create(:client_support_contact, client: client),
       service_type: ServiceType.find_by(slug: "regular") || create(:service_type, :system),
     )
-    open_event.save!
+    support_event.save!
 
     warnings = described_class.call(
       employee_id: employee.id,

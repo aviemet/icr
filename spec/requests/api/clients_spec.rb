@@ -19,6 +19,25 @@ RSpec.describe "Api::Clients", type: :request do
     end
   end
 
+  describe "GET /api/clients/:slug/schedule/coverage" do
+    it "returns the 24-hour toggle and the end of the last scheduled coverage" do
+      client = create(:client)
+      ends_at = Time.zone.local(2026, 11, 18, 16, 0, 0)
+      event = create(:calendar_event, starts_at: ends_at - 8.hours, ends_at: ends_at)
+      create(:event_participant, calendar_event: event, participant: client)
+      create(:shift, calendar_event: event)
+
+      get api_client_schedule_coverage_url(client.slug)
+
+      expect(response).to be_successful
+      expect(response.parsed_body).to eq(
+        "client_id" => client.id,
+        "requires_24_hour_coverage" => true,
+        "coverage_scheduled_through" => ends_at.iso8601,
+      )
+    end
+  end
+
   describe "GET /api/clients/:slug/schedule" do
     it "returns expanded recurring non-shift occurrences for the requested range" do
       client = create(:client)

@@ -8,7 +8,7 @@ declare global {
       id?: string
       day_of_week?: number
       employee?: EmployeesPersisted
-      employee_id?: string
+      employee_id: string
       ends_at?: string | Date
       service_type: ServiceType
       service_type_id: string

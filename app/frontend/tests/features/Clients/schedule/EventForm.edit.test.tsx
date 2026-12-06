@@ -282,6 +282,16 @@ describe("EventForm create participants", () => {
 		}
 		type PostedBody = { calendar_event: PostedCalendarEvent }
 		const captured: { body: PostedBody | null } = { body: null }
+		const clientWithAttendant = {
+			...client,
+			clients_attendants: [
+				{
+					role: "attendant",
+					starts_at: "2026-01-01T00:00:00.000Z",
+					attendant: { id: employeeId, name: employeeName },
+				},
+			],
+		} as Schema.ClientsPersisted
 
 		server.use(
 			http.post(Routes.apiCalendarEvents(), async ({ request }) => {
@@ -301,7 +311,7 @@ describe("EventForm create participants", () => {
 			<QueryClientProvider client={ queryClient }>
 				<MantineProvider theme={ theme } defaultColorScheme="dark">
 					<DatesProvider settings={ { consistentWeeks: true } }>
-						<EventForm client={ client } selectedDate={ start } />
+						<EventForm client={ clientWithAttendant } selectedDate={ start } />
 					</DatesProvider>
 				</MantineProvider>
 			</QueryClientProvider>,
@@ -313,6 +323,8 @@ describe("EventForm create participants", () => {
 
 		expect(screen.queryByRole("switch", { name: /^Repeats$/i })).not.toBeInTheDocument()
 
+		await user.click(screen.getByRole("combobox", { name: "Employee" }))
+		await user.click(await screen.findByRole("option", { name: employeeName, hidden: true }))
 		await user.click(screen.getByRole("button", { name: "Save Shift" }))
 
 		await waitFor(() => {
@@ -331,7 +343,7 @@ describe("EventForm create participants", () => {
 			{ participant_type: "Client", participant_id: client.id },
 		])
 		expect(calendarEvent.event_participants).toBeUndefined()
-		expect(calendarEvent.shift_attributes).toBeDefined()
+		expect(calendarEvent.shift_attributes?.employee_id).toBe(employeeId)
 		expect(calendarEvent.recurring_patterns_attributes).toBeUndefined()
 	})
 })

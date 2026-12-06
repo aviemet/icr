@@ -4,12 +4,11 @@ defaults = [
   { name: "Overnight", billable: true, payable: true, assignable: true, color: "#15803D" },
   { name: "Training", billable: false, payable: true, assignable: true, requires_notes: true, color: "#7950F2" },
   { name: "Other", system: true, billable: true, payable: true, assignable: true, color: "#0369A1" },
-  { name: "Holiday", system: true, billable: false, payable: true, assignable: false, color: "#7C3AED" },
-  { name: "Vacation", system: true, billable: false, payable: true, assignable: false, color: "#B45309" },
-  { name: "Sick", system: true, billable: false, payable: true, assignable: false, color: "#BE123C" },
-  { name: "Day Program", billable: true, payable: false, assignable: false, color: "#E8590C" },
-  { name: "Natural Support", billable: false, payable: false, assignable: false, color: "#12B886" },
-  { name: "No Service", system: true, billable: false, payable: false, assignable: false, active: false, color: "#6B7280" },
+  { name: "Holiday", system: true, billable: false, payable: true, assignable: false, counts_toward_coverage: false, color: "#7C3AED" },
+  { name: "Vacation", system: true, billable: false, payable: true, assignable: false, counts_toward_coverage: false, color: "#B45309" },
+  { name: "Sick", system: true, billable: false, payable: true, assignable: false, counts_toward_coverage: false, color: "#BE123C" },
+  { name: "Natural Support", billable: false, payable: false, assignable: false, color: "#FFFFFF" },
+  { name: "No Service", system: true, billable: false, payable: false, assignable: false, active: false, counts_toward_coverage: false, color: "#6B7280" },
 ]
 
 defaults.each_with_index do |attributes, index|
@@ -19,6 +18,7 @@ defaults.each_with_index do |attributes, index|
     active: attributes.fetch(:active, true),
     assignable: attributes.fetch(:assignable, true),
     billable: attributes.fetch(:billable, true),
+    counts_toward_coverage: attributes.fetch(:counts_toward_coverage, true),
     payable: attributes.fetch(:payable, true),
     allows_multi_client: attributes.fetch(:allows_multi_client, false),
     requires_notes: attributes.fetch(:requires_notes, false),

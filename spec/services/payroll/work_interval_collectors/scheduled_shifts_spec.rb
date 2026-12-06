@@ -84,7 +84,7 @@ RSpec.describe Payroll::WorkIntervalCollectors::ScheduledShifts do
       ends_at: Time.zone.local(2026, 11, 18, 17, 0, 0),
     )
     create(:event_participant, calendar_event: event, participant: client)
-    create(:shift, :open, calendar_event: event, support_contact: support_contact)
+    create(:shift, calendar_event: event, employee: nil, support_contact: support_contact)
 
     intervals = described_class.new.intervals_for_clients(
       client_ids: [client.id],

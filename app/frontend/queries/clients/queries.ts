@@ -82,3 +82,17 @@ export const useGetClientSchedules: ReactQueryFunction<Schema.CalendarEventsClie
 		...options,
 	})
 }
+
+export const useGetClientScheduleCoverage: ReactQueryFunction<Schema.ClientsCoverage, {
+	slug: string
+}> = ({ slug }, options) => {
+	return useQuery({
+		queryKey: [`clients/${slug}/schedule`, "coverage"],
+		queryFn: async () => {
+			const res = await axios.get(Routes.apiClientScheduleCoverage(slug))
+			return res.data
+		},
+		staleTime: CALENDAR_SCHEDULE_STALE_TIME_MS,
+		...options,
+	})
+}

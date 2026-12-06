@@ -70,10 +70,20 @@ class DateRangeCalculator
   end
 
   def agenda_range
+    return agenda_month_range unless params[:start]
+
     end_date = parse_date_param(:end) || (reference_date + 30.days)
     [
       reference_date.beginning_of_day,
       end_date.end_of_day
+    ]
+  end
+
+  def agenda_month_range
+    month = parse_date_param || Time.current
+    [
+      month.beginning_of_month,
+      month.end_of_month
     ]
   end
 

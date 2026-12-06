@@ -599,6 +599,7 @@
       "category_updated": "Shift type updated.",
       "errors": {
         "assignee_not_allowed": "Choose an attendant, backup, facilitator, or director for this client.",
+        "assignee_required": "Choose an employee or a natural support person for this shift.",
         "one_assignee": "Choose either an employee or a natural support person.",
         "overlap_more": {
           "one": " %{count} more overlapping shift.",
@@ -849,6 +850,9 @@
           "ihss_authorized_hours": "Monthly Authorized Hours",
           "ihss_notes": "Notes",
           "medi_cal_number": "Medi-Cal Number",
+          "requires_24_hour_coverage": "Requires 24-hour coverage",
+          "scheduling": "Scheduling",
+          "scheduling_description": "Coverage requirements that drive open shifts on the client calendar.",
           "update": "Update Client"
         },
         "index": {
@@ -932,10 +936,12 @@
           "new_shift": "New Shift",
           "popover": {
             "all_day": "All day event",
+            "claim_open_shift": "Schedule a shift",
             "end": "End",
             "event": "event",
             "hours": "Hours",
             "open_shift": "Open shift",
+            "open_shift_hint": "No coverage is scheduled for this window.",
             "shift": "shift",
             "start": "Start"
           },
@@ -1185,6 +1191,8 @@
             "basic_info": "Basic Info",
             "california": "Regional Center",
             "communication": "Communication",
+            "coverage_not_required": "No",
+            "coverage_required": "Yes",
             "fields": {
               "adaptive_supports": "Adaptive Supports",
               "adls": "Activities of Daily Living",
@@ -1198,6 +1206,7 @@
               "medi_cal_number": "Medi-Cal Number",
               "preferred_hospital": "Preferred Hospital",
               "referral": "Referral",
+              "requires_24_hour_coverage": "Requires 24-hour coverage",
               "risk_flags": "Safety Risks",
               "routines": "Routines",
               "uci_number": "Regional Center Client ID"
@@ -1210,7 +1219,8 @@
             "portrait_hint": "PNG or JPEG",
             "portrait_remove": "Remove portrait",
             "portrait_upload": "Upload portrait",
-            "save": "Save Profile"
+            "save": "Save Profile",
+            "scheduling": "Scheduling"
           },
           "tabs": {
             "care": "Care and Services",
@@ -1248,7 +1258,6 @@
         },
         "table": {
           "actions": "Actions",
-          "assigned": "Assigned",
           "city": "City",
           "client_since": "Client Since",
           "communication_notes": "Communication Notes",
@@ -2717,7 +2726,11 @@
       },
       "settings": {
         "calendar": {
+          "coverage_categories_description": "Timed calendar events in these categories count as client coverage. Gaps without coverage appear as open shifts.",
+          "coverage_categories_title": "Coverage event categories",
           "description": "Control how multi-day events appear on the calendar.",
+          "event_colors_band_description": "The left edge color that sets open shifts and non-shift events apart from regular shifts on the calendar.",
+          "event_colors_band_title": "Event accents",
           "first_day_description": "Every calendar and date picker starts its weeks on this day.",
           "first_day_label": "Week Starts On",
           "first_day_monday": "Monday",
@@ -2725,6 +2738,8 @@
           "first_day_title": "First day of the week",
           "month_layout_description": "How multi-day events are drawn in the Month view. Day and Week views always use a time grid.",
           "month_layout_title": "Month layout",
+          "non_shift_event_border_color_label": "Non-shift event accent",
+          "open_shift_border_color_label": "Open shift accent",
           "service_types_add": "Add service type",
           "service_types_add_button": "Add",
           "service_types_add_description": "Create a type for scheduling, overtime rules, and calendar colors.",
@@ -2741,6 +2756,7 @@
           "service_types_flag_active": "Active",
           "service_types_flag_assignable": "Assignable to shifts",
           "service_types_flag_billable": "Billable",
+          "service_types_flag_counts_toward_coverage": "Counts toward coverage",
           "service_types_flag_mileage": "Tracks mileage",
           "service_types_flag_multi_client": "Multi-client",
           "service_types_flag_notes": "Notes required",
@@ -2757,14 +2773,18 @@
           "service_types_title": "Service Types",
           "shift_title_band_description": "Template for how shift titles appear on the calendar.",
           "shift_title_band_title": "Shift title",
+          "shift_title_bold": "Bold",
           "shift_title_employee_info": "Employee Information:",
           "shift_title_end_time": "End Time",
           "shift_title_example_result": "Example Result",
           "shift_title_format_label": "Shift Title Format",
           "shift_title_help_prefix": "Use curly brackets",
           "shift_title_help_suffix": "to add dynamic content.",
+          "shift_title_italic": "Italic",
           "shift_title_start_time": "Start Time",
+          "shift_title_text_formats": "Text Formatting:",
           "shift_title_time_formats": "Time Formats:",
+          "shift_title_underline": "Underline",
           "shift_types_add_button": "Add",
           "shift_types_add_description": "Create a custom category for scheduling and overtime rules.",
           "shift_types_add_title": "Add shift type",
@@ -3111,6 +3131,7 @@
         },
         "form": {
           "create": "Create Shift Template",
+          "employee_required": "Choose an employee for this shift.",
           "name": "Name",
           "update": "Save Template"
         },

@@ -22,3 +22,17 @@ export const useGetHouseholdSchedules: ReactQueryFunction<Schema.CalendarEventsH
 		...options,
 	})
 }
+
+export const useGetHouseholdScheduleCoverage: ReactQueryFunction<Schema.ClientsCoverage[], {
+	slug: string
+}> = ({ slug }, options) => {
+	return useQuery({
+		queryKey: [`households/${slug}/schedule`, "coverage"],
+		queryFn: async () => {
+			const res = await axios.get(Routes.apiHouseholdScheduleCoverage(slug))
+			return res.data
+		},
+		staleTime: CALENDAR_SCHEDULE_STALE_TIME_MS,
+		...options,
+	})
+}

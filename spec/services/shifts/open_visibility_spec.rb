@@ -7,11 +7,15 @@ RSpec.describe Shifts::OpenVisibility do
     travel_to(Time.zone.local(2026, 4, 13, 12, 0, 0)) { example.run }
   end
 
-  def create_open_shift_for(client, starts_at:, ends_at: nil)
-    ends_at ||= starts_at + 2.hours
+  def cover(client, starts_at:, ends_at:)
     event = create(:calendar_event, starts_at: starts_at, ends_at: ends_at)
     create(:event_participant, calendar_event: event, participant: client)
-    create(:shift, :open, calendar_event: event)
+    create(:shift, calendar_event: event)
+  end
+
+  def schedule_with_gap(client, gap_start:, gap_end:)
+    cover(client, starts_at: Time.zone.local(2026, 4, 13), ends_at: gap_start)
+    cover(client, starts_at: gap_end, ends_at: gap_end.beginning_of_day + 1.day)
   end
 
   let(:client) { create(:client) }
@@ -47,35 +51,37 @@ RSpec.describe Shifts::OpenVisibility do
   end
 
   describe "#future_open_shifts" do
-    it "includes only future open shifts for admins" do
-      future = create_open_shift_for(client, starts_at: 1.day.from_now)
-      create_open_shift_for(client, starts_at: 1.day.ago)
-      create(:shift, calendar_event: create(:calendar_event, starts_at: 2.days.from_now, ends_at: 2.days.from_now + 2.hours))
+    it "derives upcoming coverage gaps and skips gaps that already ended" do
+      cover(client, starts_at: Time.zone.local(2026, 4, 13, 0), ends_at: Time.zone.local(2026, 4, 13, 6))
+      cover(client, starts_at: Time.zone.local(2026, 4, 13, 9), ends_at: Time.zone.local(2026, 4, 14, 8))
+      cover(client, starts_at: Time.zone.local(2026, 4, 14, 12), ends_at: Time.zone.local(2026, 4, 15))
 
-      ids = described_class.future_open_shifts_for(admin).pluck(:id)
-      expect(ids).to eq([future.id])
+      gaps = described_class.future_open_shifts_for(admin)
+
+      expect(gaps.map { |gap| [gap.client, gap.starts_at, gap.ends_at] }).to eq([
+        [client, Time.zone.local(2026, 4, 14, 8), Time.zone.local(2026, 4, 14, 12)],
+      ])
     end
 
     it "scopes facilitators to managed clients only" do
-      managed = create_open_shift_for(client, starts_at: 1.day.from_now)
-      create_open_shift_for(other_client, starts_at: 2.days.from_now)
+      schedule_with_gap(client, gap_start: Time.zone.local(2026, 4, 14, 8), gap_end: Time.zone.local(2026, 4, 14, 12))
+      schedule_with_gap(other_client, gap_start: Time.zone.local(2026, 4, 14, 8), gap_end: Time.zone.local(2026, 4, 14, 12))
 
-      ids = described_class.future_open_shifts_for(facilitator_user).pluck(:id)
-      expect(ids).to eq([managed.id])
+      expect(described_class.future_open_shifts_for(facilitator_user).map(&:client)).to eq([client])
     end
 
     it "returns none for attendants" do
-      create_open_shift_for(client, starts_at: 1.day.from_now)
+      schedule_with_gap(client, gap_start: Time.zone.local(2026, 4, 14, 8), gap_end: Time.zone.local(2026, 4, 14, 12))
 
       expect(described_class.future_open_shifts_for(attendant_user)).to be_empty
     end
   end
 
   describe "#future_open_count_for_client" do
-    it "counts future open shifts when viewer is allowed" do
-      create_open_shift_for(client, starts_at: 1.day.from_now)
-      create_open_shift_for(client, starts_at: 2.days.from_now)
-      create_open_shift_for(client, starts_at: 1.day.ago)
+    it "counts upcoming gaps when the viewer is allowed" do
+      cover(client, starts_at: Time.zone.local(2026, 4, 13, 0), ends_at: Time.zone.local(2026, 4, 14, 8))
+      cover(client, starts_at: Time.zone.local(2026, 4, 14, 10), ends_at: Time.zone.local(2026, 4, 14, 18))
+      cover(client, starts_at: Time.zone.local(2026, 4, 14, 20), ends_at: Time.zone.local(2026, 4, 15))
 
       expect(described_class.future_open_count_for_client(admin, client)).to eq(2)
       expect(described_class.future_open_count_for_client(facilitator_user, client)).to eq(2)

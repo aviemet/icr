@@ -9,6 +9,7 @@ declare global {
       allows_multi_client: boolean
       billable: boolean
       color: string
+      counts_toward_coverage: boolean
       created_at: Date
       name: string
       payable: boolean

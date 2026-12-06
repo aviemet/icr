@@ -14,8 +14,7 @@ import {
 	previewScheduleAlerts,
 	useScheduleAlertExplanation,
 } from "@/features/ScheduleAlerts"
-import { categorySlug, isSystemCategorySlug, isNonEmptyString } from "@/lib"
-import { type SystemCategorySlugsFor } from "@/lib/categories"
+import { categorySlug, isNonEmptyString } from "@/lib"
 import { nearestHalfHour } from "@/lib/dates"
 import { type CalendarEventData, type CalendarEventEditScope } from "@/queries/calendarEvents"
 import { useCreateClientCalendarEvent, useUpdateClientCalendarEvent } from "@/queries/clients"
@@ -34,7 +33,6 @@ import { ShiftAssigneeSelect } from "./ShiftAssigneeSelect"
 const DEFAULT_SERVICE_TYPE_SLUG = "regular"
 
 const CALENDAR_EVENT_SHIFT = categorySlug("Calendar::Event", "Shift")
-const CALENDAR_EVENT_OTHER = categorySlug("Calendar::Event", "Other")
 
 export type EventData = CalendarEventData
 
@@ -71,6 +69,13 @@ function getShiftServiceTypeIdFromResources(resources: BaseCalendarEvent["resour
 	const shift = resources.shift
 	if(typeof shift !== "object" || shift === null || !("service_type_id" in shift)) return ""
 	return typeof shift.service_type_id === "string" ? shift.service_type_id : ""
+}
+
+function getCategorySlugFromResources(resources: BaseCalendarEvent["resources"]): string {
+	if(typeof resources !== "object" || resources === null || !("category" in resources)) return ""
+	const category = resources.category
+	if(typeof category !== "object" || category === null || !("slug" in category)) return ""
+	return typeof category.slug === "string" ? category.slug : ""
 }
 
 function getShiftIdFromResources(resources: BaseCalendarEvent["resources"]): string {
@@ -122,6 +127,7 @@ interface ClientEventFormProps {
 	directors?: Schema.EmployeesPersisted[]
 	event?: BaseCalendarEvent
 	selectedDate?: Date
+	selectedEndDate?: Date
 	onSuccess?: () => void
 	onError?: () => void
 	onChange?: (data: EventData) => void
@@ -133,6 +139,7 @@ export function EventForm({
 	directors = [],
 	event: existingEvent,
 	selectedDate = nearestHalfHour(),
+	selectedEndDate,
 	onSuccess,
 	onError,
 	onChange,
@@ -142,7 +149,10 @@ export function EventForm({
 	const isEdit = existingEvent !== undefined
 	const recurrence = existingEvent ? getRecurrenceResources(existingEvent.resources) : undefined
 	const masterEventId = recurrence?.masterId ?? (existingEvent ? String(existingEvent.id) : "")
-	const [eventType, setEventType] = useState<SystemCategorySlugsFor<"Calendar::Event">>(CALENDAR_EVENT_SHIFT)
+	const existingCategorySlug = existingEvent ? getCategorySlugFromResources(existingEvent.resources) : ""
+	const initialEventType = existingCategorySlug || CALENDAR_EVENT_SHIFT
+	const [eventType, setEventType] = useState<string>(initialEventType)
+	const isShiftType = eventType === CALENDAR_EVENT_SHIFT
 	const [repeatConfig, setRepeatConfig] = useState<RecurrenceConfig>(() => {
 		if(existingEvent) {
 			const resources = getRecurrenceResources(existingEvent.resources)
@@ -163,6 +173,20 @@ export function EventForm({
 		const baseParticipants = [
 			{ participant_type: "Client", participant_id: client.id },
 		]
+		if(isEdit && existingEvent && initialEventType !== CALENDAR_EVENT_SHIFT) {
+			return {
+				calendar_event: {
+					id: masterEventId,
+					category_slug: initialEventType,
+					name: existingEvent.title,
+					all_day: existingEvent.allDay ?? false,
+					starts_at: dayjs(existingEvent.start).toISOString(),
+					ends_at: dayjs(existingEvent.end).toISOString(),
+					notes: "",
+					event_participants: baseParticipants,
+				},
+			}
+		}
 		if(isEdit && existingEvent) {
 			const employeeId = getEmployeeIdFromResources(existingEvent.resources)
 			const supportContactId = getSupportContactIdFromResources(existingEvent.resources)
@@ -190,13 +214,13 @@ export function EventForm({
 			calendar_event: {
 				category_slug: CALENDAR_EVENT_SHIFT,
 				starts_at: dayjs(start).toISOString(),
-				ends_at: dayjs(start).add(8, "hours").toISOString(),
+				ends_at: dayjs(selectedEndDate ?? dayjs(start).add(8, "hours")).toISOString(),
 				notes: "",
 				shift: { employee_id: "", support_contact_id: "", service_type_id: DEFAULT_SERVICE_TYPE_SLUG },
 				event_participants: baseParticipants,
 			},
 		}
-	}, [client.id, existingEvent, isEdit, masterEventId, selectedDate])
+	}, [client.id, existingEvent, initialEventType, isEdit, masterEventId, selectedDate, selectedEndDate])
 
 	const currentEmployee = existingEvent
 		? {
@@ -210,7 +234,7 @@ export function EventForm({
 		if(!isEventData(raw)) return
 		const data = raw
 		const slug = data.calendar_event.category_slug
-		if(isNonEmptyString(slug) && isSystemCategorySlug("Calendar::Event", slug)) {
+		if(isNonEmptyString(slug)) {
 			setEventType(slug)
 		}
 		onChange?.(data)
@@ -247,7 +271,6 @@ export function EventForm({
 			|| Object.prototype.hasOwnProperty.call(calendarEvent, "event_participants_attributes")
 
 		const isShiftEvent = (calendarEvent.category_slug ?? eventType) === CALENDAR_EVENT_SHIFT
-			|| Boolean(calendarEvent.shift || calendarEvent.shift_attributes)
 
 		let editScope: CalendarEventEditScope = "all"
 		const wasRecurring = !isShiftEvent && recurrence?.isRecurring === true
@@ -286,6 +309,8 @@ export function EventForm({
 			: {}
 
 		const baseCalendarEvent = omit(calendarEvent, [
+			"shift",
+			"shift_attributes",
 			"event_participants",
 			"event_participants_attributes",
 			"recurring_patterns",
@@ -299,9 +324,9 @@ export function EventForm({
 				...baseCalendarEvent,
 				all_day: allDay,
 				event_participants_attributes: participants,
-				...(calendarEvent.shift_attributes
+				...(isShiftEvent && calendarEvent.shift_attributes
 					? { shift_attributes: calendarEvent.shift_attributes }
-					: calendarEvent.shift
+					: isShiftEvent && calendarEvent.shift
 						? { shift_attributes: calendarEvent.shift }
 						: {}),
 				...(recurringPatterns !== undefined
@@ -313,7 +338,7 @@ export function EventForm({
 				...baseCalendarEvent,
 				all_day: allDay,
 				event_participants: participants,
-				...(calendarEvent.shift ? { shift: calendarEvent.shift } : {}),
+				...(isShiftEvent && calendarEvent.shift ? { shift: calendarEvent.shift } : {}),
 				...(recurringPatterns !== undefined
 					? { recurring_patterns: recurringPatterns }
 					: {}),
@@ -389,13 +414,13 @@ export function EventForm({
 									name="calendar_event.category_slug"
 									categoryType="Calendar::Event"
 									valueKey="slug"
-									defaultValue={ CALENDAR_EVENT_SHIFT }
+									defaultValue={ initialEventType }
 									comboboxProps={ { withinPortal: false } }
 									clearable={ false }
 								/>
 							</Grid.Col>
 
-							{ eventType === CALENDAR_EVENT_SHIFT &&
+							{ isShiftType &&
 							<>
 								<Grid.Col>
 									<ShiftAssigneeSelect
@@ -423,7 +448,7 @@ export function EventForm({
 							</>
 							}
 
-							{ eventType === CALENDAR_EVENT_OTHER &&
+							{ !isShiftType &&
 							<Grid.Col>
 								<TextInput
 									label={ t("views.clients.schedule.event_form.event_title") }
@@ -452,7 +477,7 @@ export function EventForm({
 
 							<EventTotalHours />
 
-							{ eventType === CALENDAR_EVENT_OTHER && (
+							{ !isShiftType && (
 								<RepeatFields
 									value={ repeatConfig }
 									onChange={ handleRepeatChange }
@@ -465,7 +490,7 @@ export function EventForm({
 									<Box style={ { flex: 1, minWidth: 0 } }>
 										<Submit>{ t("views.clients.schedule.event_form.save_shift") }</Submit>
 									</Box>
-									{ isEdit && onCancel && (
+									{ onCancel && (
 										<Button variant="default" onClick={ onCancel } type="button">
 											{ t("views.common.actions.cancel") }
 										</Button>

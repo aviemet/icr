@@ -13,6 +13,7 @@ declare global {
       first_day_of_week: integer
       ihss_assignment_mode: string
       ihss_co_employer: boolean
+      non_shift_event_border_color: string
       notifications_payroll_approval_reminders: boolean
       notifications_schedule_alerts: boolean
       on_call_auto_add_members: boolean
@@ -25,6 +26,7 @@ declare global {
       on_call_requirement_ids: string[]
       on_call_rotation_starts_on?: string
       on_call_shared_phone?: string
+      open_shift_border_color: string
       overtime_daily_double_time_hours: integer
       overtime_daily_hours: integer
       overtime_personal_attendant_daily_hours: integer

@@ -22,7 +22,7 @@ import { CalendarPopover, PopoverContentMap } from "./components/CalendarPopover
 import { useCalendarPopover } from "./components/CalendarPopover/useCalendarPopover"
 import { ViewStrategyName, BaseDisplayProperties } from "./lib/displayStrategies"
 import { useDraftEvents } from "./lib/draftEvents/useDraftEvents"
-import { VIEWS, VIEW_NAMES, NAVIGATION_ACTION, viewComponents as defaultViewComponents } from "./views"
+import { VIEWS, VIEW_NAMES, NAVIGATION_ACTION, DateRange, viewComponents as defaultViewComponents } from "./views"
 
 type DisplayStrategyMap = {
 	[K in VIEW_NAMES]: ViewStrategyName<K>
@@ -32,6 +32,7 @@ export interface CalendarProps {
 	defaultDate?: Date
 	defaultView?: VIEW_NAMES
 	events: BaseCalendarEvent[]
+	deriveRangeEvents?: (range: DateRange) => BaseCalendarEvent[]
 	localizer?: CalendarLocalizer
 	views?: readonly VIEW_NAMES[]
 	displayStrategies?: Partial<DisplayStrategyMap>
@@ -44,6 +45,7 @@ export interface CalendarProps {
 	maxEvents?: number
 	defaultTitleBuilder?: CalendarEventTitleCallback
 	showDailyTotals?: boolean
+	flagIncompleteDailyTotals?: boolean
 	stickyWeekdays?: boolean
 	toolbar?: ReactNode | false
 }
@@ -52,6 +54,7 @@ export function Calendar({
 	defaultDate,
 	defaultView = VIEWS.month,
 	events,
+	deriveRangeEvents,
 	localizer,
 	views = [VIEWS.month, VIEWS.week, VIEWS.day, VIEWS.agenda],
 	displayStrategies = {},
@@ -64,6 +67,7 @@ export function Calendar({
 	maxEvents = Infinity,
 	defaultTitleBuilder,
 	showDailyTotals,
+	flagIncompleteDailyTotals,
 	stickyWeekdays,
 	toolbar,
 }: CalendarProps) {
@@ -89,10 +93,32 @@ export function Calendar({
 		removeDraftEvent,
 	} = useDraftEvents<BaseCalendarEvent>()
 
+	/**
+	 * Dynamically load the currently chosen calendar view type
+	 */
+	const CalendarViewComponent = defaultViewComponents[currentView]
+
+	const rangeEvents = useMemo(() => {
+		if(!deriveRangeEvents) return []
+
+		const viewRange = CalendarViewComponent.range(date, {
+			date,
+			today: new Date(),
+			localizer: localLocalizer,
+			events,
+			resourcesById: new Map(),
+		})
+
+		return deriveRangeEvents({
+			start: localLocalizer.startOf(viewRange.start, "day"),
+			end: localLocalizer.add(localLocalizer.startOf(viewRange.end, "day"), 1, "day"),
+		})
+	}, [CalendarViewComponent, date, deriveRangeEvents, events, localLocalizer])
+
 	const combinedEvents = useMemo(() => {
-		if(draftEvents.length === 0) return events
-		return [...events, ...draftEvents]
-	}, [events, draftEvents])
+		if(draftEvents.length === 0 && rangeEvents.length === 0) return events
+		return [...events, ...rangeEvents, ...draftEvents]
+	}, [events, rangeEvents, draftEvents])
 
 	/**
 	 * Read and build display strategy preferences object from settings
@@ -122,11 +148,6 @@ export function Calendar({
 
 		return resourcesMap
 	}, [resources])
-
-	/**
-	 * Dynamically load the currently chosen calendar view type
-	 */
-	const CalendarViewComponent = defaultViewComponents[currentView]
 
 	const handleViewChange = useCallback((view: VIEW_NAMES) => {
 		setCurrentView(view)
@@ -253,6 +274,7 @@ export function Calendar({
 						<CalendarViewComponent
 							displayStrategy={ localDisplayStrategies[currentView] }
 							showDailyTotals={ showDailyTotals }
+							flagIncompleteDailyTotals={ flagIncompleteDailyTotals }
 							stickyWeekdays={ stickyWeekdays }
 						/>
 					</div>

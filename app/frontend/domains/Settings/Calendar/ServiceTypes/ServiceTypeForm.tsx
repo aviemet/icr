@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { Button, Group, Stack } from "@/components"
 import { Form, Submit } from "@/components/Form"
-import { Switch, TextInput } from "@/components/Inputs"
+import { BrandColorInput, Switch, TextInput } from "@/components/Inputs"
 import { Routes, type HTTPVerb } from "@/lib"
 
 export type ServiceTypeFormValues = {
@@ -11,6 +11,7 @@ export type ServiceTypeFormValues = {
 	active: boolean
 	assignable: boolean
 	billable: boolean
+	counts_toward_coverage: boolean
 	payable: boolean
 	allows_multi_client: boolean
 	requires_notes: boolean
@@ -33,6 +34,7 @@ function emptyServiceType(): ServiceTypeFormValues {
 		active: true,
 		assignable: true,
 		billable: true,
+		counts_toward_coverage: true,
 		payable: true,
 		allows_multi_client: false,
 		requires_notes: false,
@@ -47,6 +49,7 @@ export function toFormValues(serviceType: Schema.ServiceType): ServiceTypeFormVa
 		active: serviceType.active,
 		assignable: serviceType.assignable,
 		billable: serviceType.billable,
+		counts_toward_coverage: serviceType.counts_toward_coverage,
 		payable: serviceType.payable,
 		allows_multi_client: serviceType.allows_multi_client,
 		requires_notes: serviceType.requires_notes,
@@ -84,13 +87,11 @@ export function ServiceTypeForm({ serviceType, onCancel }: ServiceTypeFormProps)
 						defaultValue={ values.name }
 						required
 					/>
-					<TextInput
+					<BrandColorInput
 						name="service_type.color"
 						label={ t("views.settings.calendar.service_types_color_label") }
-						placeholder="#2F6FED"
-						defaultValue={ values.color }
-						required
-						style={ { maxWidth: "8rem" } }
+						initialValue={ values.color }
+						restrictLightness={ false }
 					/>
 				</Group>
 
@@ -109,6 +110,11 @@ export function ServiceTypeForm({ serviceType, onCancel }: ServiceTypeFormProps)
 						name="service_type.billable"
 						label={ t("views.settings.calendar.service_types_flag_billable") }
 						defaultChecked={ values.billable }
+					/>
+					<Switch
+						name="service_type.counts_toward_coverage"
+						label={ t("views.settings.calendar.service_types_flag_counts_toward_coverage") }
+						defaultChecked={ values.counts_toward_coverage }
 					/>
 					<Switch
 						name="service_type.payable"

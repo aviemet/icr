@@ -13,10 +13,9 @@ class Dashboard::Stats
     end
   end
 
-  OpenShiftItem = Struct.new(:id, :client_name, :client_slug, :starts_at, :ends_at, keyword_init: true) do
+  OpenShiftItem = Struct.new(:client_name, :client_slug, :starts_at, :ends_at, keyword_init: true) do
     def to_h
       {
-        id: id,
         client_name: client_name,
         client_slug: client_slug,
         starts_at: starts_at,
@@ -143,24 +142,24 @@ class Dashboard::Stats
     Shifts::OpenVisibility.can_view?(user)
   end
 
+  def open_visibility
+    @open_visibility ||= Shifts::OpenVisibility.new(user)
+  end
+
   def open_shift_count
-    Shifts::OpenVisibility.new(user).future_open_count
+    open_visibility.future_open_count
   end
 
   def open_shifts_payload
-    Shifts::OpenVisibility.future_open_shifts_for(user)
-      .limit(5)
-      .map { |shift| serialize_open_shift(shift) }
+    open_visibility.future_open_shifts.first(5).map { |gap| serialize_open_shift(gap) }
   end
 
-  def serialize_open_shift(shift)
-    client = shift.calendar_event&.clients&.first
+  def serialize_open_shift(gap)
     OpenShiftItem.new(
-      id: shift.id,
-      client_name: client&.person&.name.to_s.presence || I18n.t("views.dashboard.staffing.open_shift"),
-      client_slug: client&.slug.to_s,
-      starts_at: shift.starts_at.iso8601,
-      ends_at: shift.ends_at.iso8601,
+      client_name: gap.client.person&.name.to_s.presence || I18n.t("views.dashboard.staffing.open_shift"),
+      client_slug: gap.client.slug.to_s,
+      starts_at: gap.starts_at.iso8601,
+      ends_at: gap.ends_at.iso8601,
     )
   end
 

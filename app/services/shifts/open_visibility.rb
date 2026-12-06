@@ -27,37 +27,19 @@ class Shifts::OpenVisibility
   end
 
   def future_open_shifts
-    return Shift.none unless can_view_any?
+    return [] unless can_view_any?
 
-    Shift.open
-      .future
-      .where(id: visible_future_open_ids)
-      .includes(calendar_event: { clients: :person })
-      .joins(:calendar_event)
-      .order("calendar_events.starts_at ASC")
+    @future_open_shifts ||= Clients::CoverageGaps.upcoming(clients: visible_clients)
   end
 
   def future_open_count
-    return 0 unless can_view_any?
-
-    visible_future_open_ids.size
+    future_open_shifts.size
   end
 
   def future_open_count_for_client(client)
     return 0 unless can_view?(client)
 
-    Shift.open
-      .future
-      .joins(calendar_event: :event_participants)
-      .where(
-        event_participants: {
-          participant_type: "Client",
-          participant_id: client.id,
-        },
-      )
-      .distinct
-      .pluck(:id)
-      .size
+    Clients::CoverageGaps.upcoming(clients: [client]).size
   end
 
   private
@@ -94,21 +76,8 @@ class Shifts::OpenVisibility
       .pluck(:client_id)
   end
 
-  def visible_future_open_ids
-    return @visible_future_open_ids if defined?(@visible_future_open_ids)
-
-    scope = Shift.open.future
-    unless admin?
-      scope = scope
-        .joins(calendar_event: :event_participants)
-        .where(
-          event_participants: {
-            participant_type: "Client",
-            participant_id: managed_client_ids,
-          },
-        )
-    end
-
-    @visible_future_open_ids = scope.distinct.pluck(:id)
+  def visible_clients
+    scope = admin? ? Client.all : Client.where(id: managed_client_ids)
+    scope.includes(:person).to_a
   end
 end

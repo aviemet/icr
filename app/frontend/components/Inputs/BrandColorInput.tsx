@@ -39,10 +39,15 @@ export interface BrandColorInputProps extends Omit<BaseInputProps, "disableAutof
 	id?: string
 	onChange?: (color: string) => void
 	wrapperProps?: Record<string, unknown>
+	restrictLightness?: boolean
 }
 
-function normalizeHex(hex: string) {
-	return clampBrandColor(hex).toLowerCase()
+const FREE_MIN_LIGHTNESS = 0.05
+const FREE_MAX_LIGHTNESS = 0.95
+
+function resolveColor(color: string, restrictLightness: boolean) {
+	if(restrictLightness) return clampBrandColor(color)
+	return hexToHsl(color) ? color : DEFAULT_BRAND_COLOR
 }
 
 export function BrandColorInput({
@@ -55,22 +60,26 @@ export function BrandColorInput({
 	initialValue,
 	wrapper = true,
 	wrapperProps,
+	restrictLightness = true,
 	ref,
 }: BrandColorInputProps) {
 	const theme = useMantineTheme()
 	const inputId = id || name
 	const [fieldValue, setFieldValue] = useFormField(name)
-	const resolvedValue = clampBrandColor(
+	const minLightness = restrictLightness ? BRAND_COLOR_MIN_LIGHTNESS : FREE_MIN_LIGHTNESS
+	const maxLightness = restrictLightness ? BRAND_COLOR_MAX_LIGHTNESS : FREE_MAX_LIGHTNESS
+	const resolvedValue = resolveColor(
 		(typeof controlledValue === "string" && controlledValue) ||
 		(typeof fieldValue === "string" && fieldValue) ||
 		initialValue ||
-		DEFAULT_BRAND_COLOR
+		DEFAULT_BRAND_COLOR,
+		restrictLightness,
 	)
 
 	const handleChange = (nextColor: string) => {
-		const clamped = clampBrandColor(nextColor)
-		setFieldValue(clamped)
-		onChange?.(clamped)
+		const resolved = resolveColor(nextColor, restrictLightness)
+		setFieldValue(resolved)
+		onChange?.(resolved)
 	}
 
 	const handleLightnessChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -86,7 +95,7 @@ export function BrandColorInput({
 	}
 
 	const lightness = Math.round((hexToHsl(resolvedValue)?.l || 0.45) * 100)
-	const normalizedValue = normalizeHex(resolvedValue)
+	const normalizedValue = resolvedValue.toLowerCase()
 
 	const paletteNames = useMemo(
 		() => Object.keys(theme.colors).filter(color => !EXCLUDED_SWATCH_COLORS.has(color)),
@@ -121,7 +130,7 @@ export function BrandColorInput({
 									{ paletteNames.map(paletteName => {
 										const shade = theme.colors[paletteName]?.[6]
 										if(!shade) return null
-										const selected = normalizeHex(shade) === normalizedValue
+										const selected = resolveColor(shade, restrictLightness).toLowerCase() === normalizedValue
 
 										return (
 											<ColorSwatch
@@ -153,13 +162,13 @@ export function BrandColorInput({
 
 							<Stack gap={ 4 }>
 								<Text size="xs" c="dimmed">
-									Lightness ({ Math.round(BRAND_COLOR_MIN_LIGHTNESS * 100) }%–
-									{ Math.round(BRAND_COLOR_MAX_LIGHTNESS * 100) }%)
+									Lightness ({ Math.round(minLightness * 100) }%–
+									{ Math.round(maxLightness * 100) }%)
 								</Text>
 								<input
 									type="range"
-									min={ Math.round(BRAND_COLOR_MIN_LIGHTNESS * 100) }
-									max={ Math.round(BRAND_COLOR_MAX_LIGHTNESS * 100) }
+									min={ Math.round(minLightness * 100) }
+									max={ Math.round(maxLightness * 100) }
 									value={ lightness }
 									onChange={ handleLightnessChange }
 									style={ { width: "100%" } }

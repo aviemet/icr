@@ -11,6 +11,7 @@ import { BaseCalendarEvent, useCalendarContext } from "@/components/Calendar"
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { TrashIcon } from "@/components/Icons"
 import { EventForm } from "@/domains/Clients/schedule/EventForm"
+import { OpenShiftPopoverContent } from "@/domains/Clients/schedule/OpenShiftPopoverContent"
 import { type ScheduleRecurrenceResources } from "@/features/CalendarSchedule"
 import { Routes } from "@/lib"
 import { useDeleteClientCalendarEvent } from "@/queries/clients"
@@ -22,6 +23,7 @@ export interface EventPopoverContentProps {
 	localizer: CalendarLocalizer
 	primaryResource?: "client" | "employee"
 	directors?: Schema.EmployeesPersisted[]
+	canClaimOpenShift?: boolean
 }
 
 function isEmployeeResource(value: unknown): value is Schema.ShiftsClient["employee"] {
@@ -39,8 +41,8 @@ function isClientResource(value: unknown): value is Schema.ClientsPersisted {
 }
 
 function isShiftPopoverEvent(event: BaseCalendarEvent): boolean {
-	if(event.open === true) return true
-	if(event.countsTowardDailyTotal === true) return true
+	const shiftResource = event.resources?.shift
+	if(typeof shiftResource === "object" && shiftResource !== null && "service_type_id" in shiftResource && shiftResource.service_type_id) return true
 	if(isEmployeeResource(event.resources?.employee)) return true
 	const supportContact = event.resources?.support_contact
 	return typeof supportContact === "object" && supportContact !== null
@@ -71,7 +73,13 @@ function getRecurrenceResources(
 	}
 }
 
-export function EventPopoverContent({ event, localizer, primaryResource = "employee", directors = [] }: EventPopoverContentProps) {
+export function EventPopoverContent({
+	event,
+	localizer,
+	primaryResource = "employee",
+	directors = [],
+	canClaimOpenShift = false,
+}: EventPopoverContentProps) {
 	const { t } = useTranslation()
 	const [editing, setEditing] = useState(false)
 	const { closePopover } = useCalendarContext()
@@ -165,6 +173,18 @@ export function EventPopoverContent({ event, localizer, primaryResource = "emplo
 		})
 	}
 
+	if(isOpenShift) {
+		return (
+			<OpenShiftPopoverContent
+				event={ event }
+				localizer={ localizer }
+				client={ client }
+				directors={ directors }
+				canClaim={ canClaimOpenShift }
+			/>
+		)
+	}
+
 	if(editing && client) {
 		return (
 			<EventForm
@@ -185,19 +205,12 @@ export function EventPopoverContent({ event, localizer, primaryResource = "emplo
 				<Group gap="xs">
 					<Box
 						className={ clsx(classes.eventColor) }
-						style={ {
-							backgroundColor: color,
-							...(isOpenShift
-								? { boxShadow: `inset 3px 0 0 ${event.borderColor || "var(--mantine-color-teal-6)"}` }
-								: {}),
-						} }
+						style={ { backgroundColor: color } }
 					/>
 					<Title order={ 4 }>
-						{ isOpenShift
-							? t("views.clients.schedule.popover.open_shift")
-							: primaryLink
-								? <Link href={ primaryLink.href }>{ primaryLink.label }</Link>
-								: event.title }
+						{ primaryLink
+							? <Link href={ primaryLink.href }>{ primaryLink.label }</Link>
+							: event.title }
 					</Title>
 				</Group>
 				{ client && (

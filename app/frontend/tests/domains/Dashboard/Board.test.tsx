@@ -119,7 +119,6 @@ describe("DashboardBoard", () => {
 							open_shift_count: 2,
 							open_shifts: [
 								{
-									id: "shift-1",
 									client_name: "Maria Santos",
 									client_slug: "maria-santos",
 									starts_at: "2026-11-21T09:00:00Z",

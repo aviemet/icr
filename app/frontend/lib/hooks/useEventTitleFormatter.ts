@@ -53,7 +53,7 @@ export const useEventTitleFormatter = (options: UseEventTitleFormatterOptions = 
 	 */
 	return useCallback((
 		event: Partial<Pick<BaseCalendarEvent, "start" | "end" | "allDay" | "title">>,
-		person?: Person | Person[],
+		subject?: Person | Person[] | string,
 		displayStart?: Date,
 		displayEnd?: Date
 	) => {
@@ -72,16 +72,18 @@ export const useEventTitleFormatter = (options: UseEventTitleFormatterOptions = 
 			first_initial: "",
 			last_initial: "",
 		}
-		if(Array.isArray(person)) {
+		if(typeof subject === "string") {
+			Object.assign(templateVars, { first_name: subject, full_name: subject })
+		} else if(Array.isArray(subject)) {
 			Object.assign(templateVars, {
-				first_name: person.map(p => p.first_name || "").join(", "),
-				last_name: person.map(p => p.last_name || "").join(", "),
-				full_name: formatMultipleNames(person),
-				first_initial: person.map(p => p.first_name ? (initials(p.first_name) || "") : "").join(", "),
-				last_initial: person.map(p => p.last_name ? (initials(p.last_name) || "") : "").join(", "),
+				first_name: subject.map(p => p.first_name || "").join(", "),
+				last_name: subject.map(p => p.last_name || "").join(", "),
+				full_name: formatMultipleNames(subject),
+				first_initial: subject.map(p => p.first_name ? (initials(p.first_name) || "") : "").join(", "),
+				last_initial: subject.map(p => p.last_name ? (initials(p.last_name) || "") : "").join(", "),
 			})
-		} else if(person) {
-			Object.assign(templateVars, formatPersonName(person))
+		} else if(subject) {
+			Object.assign(templateVars, formatPersonName(subject))
 		}
 
 		const template = settings.shift_title_format
@@ -110,11 +112,13 @@ export const useEventTitleFormatter = (options: UseEventTitleFormatterOptions = 
 		return buildShiftTitle({
 			start,
 			end,
-			name: Array.isArray(person)
-				? formatMultipleNames(person)
-				: person
-					? formatPersonName(person).full_name
-					: "",
+			name: typeof subject === "string"
+				? subject
+				: Array.isArray(subject)
+					? formatMultipleNames(subject)
+					: subject
+						? formatPersonName(subject).full_name
+						: "",
 		})
 	}, [formatMultipleNames, settings.shift_title_format])
 }

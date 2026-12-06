@@ -50,8 +50,10 @@ if Rails.env.development?
     end
 
     h = Household.create({ name: "Test Household" })
-    h.clients << Client.second
-    h.clients << Client.third
+    membership_starts_at = Date.current.prev_month.beginning_of_month
+    [Client.second, Client.third].each do |household_client|
+      HouseholdsClient.create!(household: h, client: household_client, starts_at: membership_starts_at)
+    end
 
     User.create({
       email: "client@gmail.com",

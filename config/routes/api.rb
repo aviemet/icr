@@ -27,6 +27,7 @@ namespace :api do
 
   scope :clients do
     get ":slug/schedule" => "clients#schedule", param: :slug, as: "client_schedule"
+    get ":slug/schedule/coverage" => "clients#schedule_coverage", param: :slug, as: "client_schedule_coverage"
     get ":slug/attendant_options" => "clients#attendant_options", param: :slug, as: "client_attendant_options"
   end
 
@@ -36,5 +37,6 @@ namespace :api do
 
   scope :households do
     get ":slug/schedule" => "households#schedule", param: :slug, as: "household_schedule"
+    get ":slug/schedule/coverage" => "households#schedule_coverage", param: :slug, as: "household_schedule_coverage"
   end
 end

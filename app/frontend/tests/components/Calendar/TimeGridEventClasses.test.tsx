@@ -76,4 +76,52 @@ describe("TimeGrid event classes", () => {
 		expect(eventElement).toHaveClass(baseEventClasses.event)
 		expect(eventElement).toHaveClass(timeGridEventClasses.timeGridEvent)
 	})
+	it.each([
+		{ label: "open shift", event: { open: true, borderColor: "#112233" }, expected: "#112233" },
+		{ label: "non-shift event", event: { borderColor: "#445566" }, expected: "#445566" },
+	])("draws the accent border for a $label", ({ event, expected }) => {
+		render(
+			<TimeGridEvent
+				event={ { id: "1", title: "Accent", start: new Date(), end: new Date(), ...event } }
+				localizer={ localizer }
+				displayProperties={ {
+					displayStart: new Date(),
+					displayEnd: new Date(),
+					columnStart: 1,
+					columnSpan: 1,
+					rowStart: 1,
+					rowEnd: 2,
+				} }
+				startTime={ new Date() }
+				timeIncrement={ 30 }
+			/>,
+			{ wrapper: TestWrapper }
+		)
+
+		const eventElement = screen.getByText("Accent").closest("div")
+		expect(eventElement).toHaveClass(timeGridEventClasses.accentBorder)
+		expect(eventElement?.style.getPropertyValue("--event-border-color")).toBe(expected)
+	})
+
+	it("leaves a plain event without an accent border", () => {
+		render(
+			<TimeGridEvent
+				event={ { id: "1", title: "Plain", start: new Date(), end: new Date() } }
+				localizer={ localizer }
+				displayProperties={ {
+					displayStart: new Date(),
+					displayEnd: new Date(),
+					columnStart: 1,
+					columnSpan: 1,
+					rowStart: 1,
+					rowEnd: 2,
+				} }
+				startTime={ new Date() }
+				timeIncrement={ 30 }
+			/>,
+			{ wrapper: TestWrapper }
+		)
+
+		expect(screen.getByText("Plain").closest("div")).not.toHaveClass(timeGridEventClasses.accentBorder)
+	})
 })

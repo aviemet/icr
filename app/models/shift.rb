@@ -65,6 +65,7 @@ class Shift < ApplicationRecord
     inverse_of: :shift
 
   validates :calendar_event_id, uniqueness: true
+  validate :assignee_present
   validate :no_overlapping_shifts_for_employee
   validate :event_must_not_recur
 
@@ -92,11 +93,6 @@ class Shift < ApplicationRecord
     (end_time - start_time) / 1.hour.to_f
   end
 
-  def open?
-    employee_id.blank? && support_contact_id.blank?
-  end
-
-  scope :open, -> { where(employee_id: nil, support_contact_id: nil) }
   scope :assigned, -> { where.not(employee_id: nil) }
   scope :future, -> {
     joins(:calendar_event).where(calendar_events: { starts_at: Time.current.. })
@@ -152,6 +148,12 @@ class Shift < ApplicationRecord
     return if service_type_id.present?
 
     self.service_type = ServiceType.default
+  end
+
+  def assignee_present
+    return if employee_id.present? || support_contact_id.present?
+
+    errors.add(:base, I18n.t("shifts.errors.assignee_required"))
   end
 
   def no_overlapping_shifts_for_employee

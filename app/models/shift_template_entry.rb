@@ -8,7 +8,7 @@
 #  starts_at         :time
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
-#  employee_id       :uuid
+#  employee_id       :uuid             not null
 #  service_type_id   :uuid             not null
 #  shift_template_id :uuid             not null
 #
@@ -28,7 +28,7 @@ class ShiftTemplateEntry < ApplicationRecord
   resourcify
 
   belongs_to :shift_template
-  belongs_to :employee, optional: true
+  belongs_to :employee
   belongs_to :service_type
 
   validates :day_of_week, presence: true, inclusion: { in: 0..6 }

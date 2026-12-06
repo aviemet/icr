@@ -1,0 +1,69 @@
+import { Button, Text } from "@mantine/core"
+import clsx from "clsx"
+import { useState } from "react"
+import { useTranslation } from "react-i18next"
+
+import { Box, Group, Stack, Title } from "@/components"
+import { BaseCalendarEvent, useCalendarContext } from "@/components/Calendar"
+import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
+import * as classes from "@/domains/Clients/EventPopoverContent/EventPopoverContent.css"
+import { EventForm } from "@/domains/Clients/schedule/EventForm"
+
+interface OpenShiftPopoverContentProps {
+	event: BaseCalendarEvent
+	localizer: CalendarLocalizer
+	client?: Schema.ClientsPersisted
+	directors: Schema.EmployeesPersisted[]
+	canClaim: boolean
+}
+
+export function OpenShiftPopoverContent({ event, localizer, client, directors, canClaim }: OpenShiftPopoverContentProps) {
+	const { t } = useTranslation()
+	const { closePopover } = useCalendarContext()
+	const [claiming, setClaiming] = useState(false)
+
+	if(claiming && client) {
+		return (
+			<EventForm
+				client={ client }
+				directors={ directors }
+				selectedDate={ event.start }
+				selectedEndDate={ event.end }
+				onSuccess={ closePopover }
+				onCancel={ () => setClaiming(false) }
+			/>
+		)
+	}
+
+	return (
+		<Stack gap="xs">
+			<Group gap="xs">
+				<Box className={ clsx(classes.eventColor) } style={ { backgroundColor: event.color } } />
+				<Title order={ 4 }>{ t("views.clients.schedule.popover.open_shift") }</Title>
+			</Group>
+
+			<Text size="sm">{ t("views.clients.schedule.popover.open_shift_hint") }</Text>
+
+			<Text size="sm">
+				<strong>{ t("views.clients.schedule.popover.start") }:</strong>{ " " }
+				{ localizer.format(event.start, "M/D h:mma") }
+			</Text>
+
+			<Text size="sm">
+				<strong>{ t("views.clients.schedule.popover.end") }:</strong>{ " " }
+				{ localizer.format(event.end, "M/D h:mma") }
+			</Text>
+
+			<Text size="sm">
+				<strong>{ t("views.clients.schedule.popover.hours") }:</strong>{ " " }
+				{ Math.round(localizer.duration(event.start, event.end) / 60) }
+			</Text>
+
+			{ canClaim && client && (
+				<Button onClick={ () => setClaiming(true) }>
+					{ t("views.clients.schedule.popover.claim_open_shift") }
+				</Button>
+			) }
+		</Stack>
+	)
+}

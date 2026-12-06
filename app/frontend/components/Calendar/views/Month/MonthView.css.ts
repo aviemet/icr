@@ -7,6 +7,7 @@ import { rem } from "@/lib/units"
 
 const headingHeight = rem(25)
 export const eventHeight = rem(22)
+const minEventRows = 4
 
 export const monthView = css`
 	position: relative;
@@ -119,6 +120,7 @@ export const contentLayer = css`
   row-gap: 2px;
   column-gap: 3px;
   margin-top: ${ headingHeight };
+  min-height: calc(${ minEventRows } * (${ eventHeight } + 2px));
 `
 
 export const outOfRange = css``

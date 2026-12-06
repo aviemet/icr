@@ -2,21 +2,22 @@
 #
 # Table name: service_types
 #
-#  id                  :uuid             not null, primary key
-#  active              :boolean          default(TRUE), not null
-#  allows_multi_client :boolean          default(FALSE), not null
-#  assignable          :boolean          default(TRUE), not null
-#  billable            :boolean          default(TRUE), not null
-#  color               :string           default("#2F6FED"), not null
-#  name                :string           not null
-#  payable             :boolean          default(TRUE), not null
-#  position            :integer          default(0), not null
-#  requires_notes      :boolean          default(FALSE), not null
-#  slug                :string           not null
-#  system              :boolean          default(FALSE), not null
-#  tracks_mileage      :boolean          default(FALSE), not null
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
+#  id                     :uuid             not null, primary key
+#  active                 :boolean          default(TRUE), not null
+#  allows_multi_client    :boolean          default(FALSE), not null
+#  assignable             :boolean          default(TRUE), not null
+#  billable               :boolean          default(TRUE), not null
+#  color                  :string           default("#2F6FED"), not null
+#  counts_toward_coverage :boolean          default(TRUE), not null
+#  name                   :string           not null
+#  payable                :boolean          default(TRUE), not null
+#  position               :integer          default(0), not null
+#  requires_notes         :boolean          default(FALSE), not null
+#  slug                   :string           not null
+#  system                 :boolean          default(FALSE), not null
+#  tracks_mileage         :boolean          default(FALSE), not null
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
 #
 # Indexes
 #
@@ -36,6 +37,7 @@ class ServiceTypeSerializer < ApplicationSerializer
     :position,
     :assignable,
     :billable,
+    :counts_toward_coverage,
     :payable,
     :allows_multi_client,
     :requires_notes,

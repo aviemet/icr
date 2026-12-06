@@ -10,7 +10,7 @@ const triangleWidth = 3
 export const showMore = css`
 `
 
-export const openShift = css``
+export const accentBorder = css``
 
 export const monthEventWrapper = css`
   --column-start: 1;
@@ -32,7 +32,7 @@ export const monthEventWrapper = css`
     grid-column: var(--column-start) / span var(--column-span);
   }
 
-  &.${ openShift } {
+  &.${ accentBorder } {
     border-left: 3px solid var(--event-border-color, ${ vars.colors.teal[6] });
   }
 `

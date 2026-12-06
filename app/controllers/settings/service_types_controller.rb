@@ -67,6 +67,7 @@ class Settings::ServiceTypesController < ApplicationController
                      :assignable,
                      :position,
                      :billable,
+                     :counts_toward_coverage,
                      :payable,
                      :allows_multi_client,
                      :requires_notes,

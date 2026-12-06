@@ -77,21 +77,21 @@ RSpec.describe Dashboard::Stats do
       expect(payload.pending_terminations.first.slug).to eq(pending.slug)
     end
 
-    it "includes future open shifts for an admin and excludes past ones" do
+    it "lists upcoming coverage gaps for an admin" do
       client = create(:client)
-      future_event = create(:calendar_event, starts_at: 1.day.from_now, ends_at: 1.day.from_now + 2.hours)
-      create(:event_participant, calendar_event: future_event, participant: client)
-      future_shift = create(:shift, :open, calendar_event: future_event)
-
-      past_event = create(:calendar_event, starts_at: 1.day.ago, ends_at: 1.day.ago + 2.hours)
-      create(:event_participant, calendar_event: past_event, participant: client)
-      create(:shift, :open, calendar_event: past_event)
+      today = Time.zone.today.in_time_zone
+      [[today, today + 1.day + 8.hours], [today + 1.day + 12.hours, today + 2.days]].each do |starts_at, ends_at|
+        event = create(:calendar_event, starts_at: starts_at, ends_at: ends_at)
+        create(:event_participant, calendar_event: event, participant: client)
+        create(:shift, calendar_event: event)
+      end
 
       payload = described_class.new(admin).payload
 
       expect(payload.open_shift_count).to eq(1)
-      expect(payload.open_shifts.map(&:id)).to eq([future_shift.id])
-      expect(payload.open_shifts.first.client_slug).to eq(client.slug)
+      expect(payload.open_shifts.map { |item| [item.client_slug, item.starts_at, item.ends_at] }).to eq([
+        [client.slug, (today + 1.day + 8.hours).iso8601, (today + 1.day + 12.hours).iso8601],
+      ])
     end
 
     it "returns empty open shifts and staffing_visible false for attendants" do
@@ -99,9 +99,6 @@ RSpec.describe Dashboard::Stats do
       attendant_user = create(:user)
       attendant = create(:employee, :employed, person: attendant_user.person)
       create(:clients_attendant, client: client, attendant: attendant)
-      event = create(:calendar_event, starts_at: 1.day.from_now, ends_at: 1.day.from_now + 2.hours)
-      create(:event_participant, calendar_event: event, participant: client)
-      create(:shift, :open, calendar_event: event)
       assigned = create(:calendar_event, starts_at: 2.days.from_now, ends_at: 2.days.from_now + 2.hours)
       create(:event_participant, calendar_event: assigned, participant: client)
       create(:shift, employee: attendant, calendar_event: assigned)

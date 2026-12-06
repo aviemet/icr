@@ -263,12 +263,13 @@ RSpec.describe PayPeriod, type: :model do
       end
     end
 
-    it "skips open shifts without an employee" do
+    it "skips natural support shifts without an employee" do
       travel_to Time.zone.local(2024, 3, 10, 12, 0, 0) do
         expect {
           create(
             :shift,
-            :open,
+            employee: nil,
+            support_contact: create(:client_support_contact),
             calendar_event: create(
               :calendar_event,
               starts_at: Time.zone.local(2024, 3, 20, 9, 0, 0),

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Grid, Group, Stack } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { DateTimeFormatter } from "@/components/Formatters"
-import { DateInput, LanguageInput, NumberInput, Textarea, TextInput } from "@/components/Inputs"
+import { DateInput, LanguageInput, NumberInput, Switch, Textarea, TextInput } from "@/components/Inputs"
 import { ReferralFields } from "@/domains/Clients/Form/ReferralFields"
 import {
 	DefinitionItem,
@@ -58,6 +58,7 @@ export function ClientProfileForm({
 											communication_notes: client.communication_notes ?? "",
 											ihss_authorized_hours: client.ihss_authorized_hours ?? "",
 											ihss_notes: client.ihss_notes ?? "",
+											requires_24_hour_coverage: client.requires_24_hour_coverage,
 											person: {
 												id: client.person.id,
 												first_name: client.person.first_name,
@@ -163,6 +164,17 @@ export function ClientProfileForm({
 														name="client.ihss_notes"
 														label={ t("views.clients.show.profile.fields.ihss_notes") }
 														minRows={ 2 }
+													/>
+												</Grid.Col>
+											</Grid>
+										</FormBand>
+
+										<FormBand title={ t("views.clients.show.profile.scheduling") }>
+											<Grid>
+												<Grid.Col span={ 12 }>
+													<Switch
+														name="client.requires_24_hour_coverage"
+														label={ t("views.clients.show.profile.fields.requires_24_hour_coverage") }
 													/>
 												</Grid.Col>
 											</Grid>
@@ -316,6 +328,17 @@ export function ClientProfileForm({
 												label={ t("views.clients.show.profile.fields.ihss_notes") }
 												value={ client.ihss_notes }
 												fullWidth
+											/>
+										</DefinitionList>
+									</FormBand>
+
+									<FormBand title={ t("views.clients.show.profile.scheduling") }>
+										<DefinitionList>
+											<DefinitionItem
+												label={ t("views.clients.show.profile.fields.requires_24_hour_coverage") }
+												value={ client.requires_24_hour_coverage
+													? t("views.clients.show.profile.coverage_required")
+													: t("views.clients.show.profile.coverage_not_required") }
 											/>
 										</DefinitionList>
 									</FormBand>

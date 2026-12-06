@@ -18,6 +18,7 @@ en:
         title: Shift Template
       form:
         name: Name
+        employee_required: Choose an employee for this shift.
         create: Create Shift Template
         update: Save Template
       defaults:

@@ -39,6 +39,7 @@ function client(
 		person_id: `${overrides.id}-person`,
 		person: { id: `${overrides.id}-person`, name } as Schema.PeoplePersisted,
 		color_mappings: {},
+		requires_24_hour_coverage: true,
 		created_at: new Date("2024-03-01"),
 		updated_at: new Date("2024-03-01"),
 		ihss_authorized_hours: 40,

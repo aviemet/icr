@@ -13,4 +13,11 @@ class Api::HouseholdsController < ApplicationController
       range_end: range_end,
     )
   end
+
+  # @route GET /api/households/:slug/schedule/coverage {param: :slug} (api_household_schedule_coverage)
+  def schedule_coverage
+    authorize household, :schedule?
+
+    render json: Clients::CoverageSerializer.render(Clients::CoverageGaps.coverage_for(household.clients))
+  end
 end

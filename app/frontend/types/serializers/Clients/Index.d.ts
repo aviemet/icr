@@ -38,6 +38,7 @@ declare global {
       referred_by_other?: string
       regional_center?: RegionalCentersOptions
       regional_center_id?: string
+      requires_24_hour_coverage: boolean
       slug: string
       status: string
       uci_number?: string

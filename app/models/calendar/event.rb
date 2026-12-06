@@ -31,6 +31,7 @@ class Calendar::Event < ApplicationRecord
   resourcify
 
   belongs_to :parent, class_name: "Calendar::Event", optional: true
+  belongs_to :category, optional: true
 
   has_many :children,
     class_name: "Calendar::Event",
@@ -124,7 +125,7 @@ class Calendar::Event < ApplicationRecord
     end
   end
 
-  scope :includes_associated, -> { includes([shift: [:service_type, { employee: [:person] }]]) }
+  scope :includes_associated, -> { includes([:category, { shift: [:service_type, { employee: [:person] }] }]) }
 
   scope :before, ->(time) { where(starts_at: ...time) }
   scope :after, ->(time) { where("ends_at > ?", time) }
@@ -165,6 +166,7 @@ class Calendar::Event < ApplicationRecord
       :recurring_patterns,
       :event_exceptions,
       :event_participants,
+      :category,
       {
         clients: [
           :calendar_customization,

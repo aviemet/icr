@@ -4,7 +4,6 @@ export {}
 declare global {
   namespace Schema {
     interface DashboardStatsOpenShift {
-      id: string
       client_name: string
       client_slug: string
       ends_at: string

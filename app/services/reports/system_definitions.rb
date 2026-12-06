@@ -25,7 +25,7 @@ module Reports
       },
       "open-shifts" => {
         name: "Open Shifts",
-        description: "Upcoming shifts that still need staff assigned.",
+        description: "Upcoming windows where a client who needs 24-hour coverage has no coverage scheduled.",
         resource_key: "open_shifts",
       },
       "mileage-log" => {

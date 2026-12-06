@@ -24,6 +24,13 @@ describe("useEventTitleFormatter", () => {
 		expect(result.current({ start, end }, { first_name: "Ada", last_name: "Lovelace" })).toBe("Ada Lovelace 09:05-17:30")
 	})
 
+	it("keeps formatting tags around substituted values", () => {
+		settings.shift_title_format = "[b]{start:HH:mm}[/b] [i]{full_name}[/i]"
+		const { result } = renderHook(() => useEventTitleFormatter())
+
+		expect(result.current({ start, end }, { first_name: "Ada", last_name: "Lovelace" })).toBe("[b]09:05[/b] [i]Ada Lovelace[/i]")
+	})
+
 	it("joins several people with commas and an ampersand", () => {
 		settings.shift_title_format = "{full_name}"
 		const { result } = renderHook(() => useEventTitleFormatter())
@@ -36,6 +43,12 @@ describe("useEventTitleFormatter", () => {
 
 		expect(result.current({ start, end }, people.slice(0, 2))).toBe("Ada Lovelace & Grace Hopper")
 		expect(result.current({ start, end }, people)).toBe("Ada Lovelace, Grace Hopper, & Alan Turing")
+	})
+
+	it("puts a plain event label through the template with the start and end times", () => {
+		const { result } = renderHook(() => useEventTitleFormatter())
+
+		expect(result.current({ start, end }, "Day Program")).toBe("Day Program 09:05-17:30")
 	})
 
 	it("returns the event title untouched for all-day events", () => {

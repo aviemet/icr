@@ -4,12 +4,14 @@ import { type CSSProperties, type ReactElement, useMemo, useRef, useState } from
 
 import { useCalendarContext, EventResources } from "@/components/Calendar"
 import { calculateDailyHours } from "@/components/Calendar/lib/calculateDailyHours"
+import { calculateOpenDays } from "@/components/Calendar/lib/calculateOpenDays"
 import {
 	BaseViewProps,
 	createViewComponent,
 	NAVIGATION,
 	VIEWS,
 } from "@/components/Calendar/views"
+import { FormattedTitle } from "@/components/FormattedTitle"
 
 import { DailyTotals } from "./components/DailyTotals"
 import { DaysHeading } from "./components/DaysHeading"
@@ -32,6 +34,7 @@ function MonthViewComponent<TEventResources extends EventResources>({
 	style,
 	displayStrategy,
 	showDailyTotals = true,
+	flagIncompleteDailyTotals = false,
 	stickyWeekdays = true,
 }: MonthViewProps<TEventResources>) {
 	const { date, localizer, events, maxEvents, onClick, getEventTitle } = useCalendarContext()
@@ -47,6 +50,10 @@ function MonthViewComponent<TEventResources extends EventResources>({
 	// Calculate daily totals once for all days
 	const dailyTotals = useMemo(() => {
 		return calculateDailyHours(events, localizer)
+	}, [events, localizer])
+
+	const openDays = useMemo(() => {
+		return calculateOpenDays(events, localizer)
 	}, [events, localizer])
 
 	// Split the month into weeks for grid layout
@@ -148,7 +155,7 @@ function MonthViewComponent<TEventResources extends EventResources>({
 												localizer={ localizer }
 												className={ clsx(displayProperties.className) }
 											>
-												{ getEventTitle(event, displayProperties) }
+												<FormattedTitle text={ getEventTitle(event, displayProperties) } />
 											</MonthEvent>
 										</EventWrapper>
 									)
@@ -180,9 +187,13 @@ function MonthViewComponent<TEventResources extends EventResources>({
 							 * DAILY TOTALS LAYER
 							 */
 							if(showDailyTotals) {
+								const dailyMinutesTotal = dailyTotals.get(dayMapKey) || 0
 								acc.totalCells.push(
 									<div key={ `total_${dayMapKey}` } className={ clsx(classes.dateCellFooter) }>
-										<DailyTotals dailyMinutesTotal={ dailyTotals.get(dayMapKey) || 0 } />
+										<DailyTotals
+											dailyMinutesTotal={ dailyMinutesTotal }
+											isIncomplete={ flagIncompleteDailyTotals && openDays.has(dayMapKey) }
+										/>
 									</div>
 								)
 							}

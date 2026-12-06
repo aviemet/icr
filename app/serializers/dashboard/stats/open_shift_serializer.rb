@@ -2,7 +2,6 @@
 
 class Dashboard::Stats::OpenShiftSerializer < BaseSerializer
   attributes(
-    id: { type: :string },
     client_name: { type: :string },
     client_slug: { type: :string },
     starts_at: { type: :string },

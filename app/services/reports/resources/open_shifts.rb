@@ -20,35 +20,27 @@ module Reports
 
       def self.columns
         {
-          "date" => { label: "Date", type: :date, extractor: ->(occurrence) { local_date(occurrence.starts_at) } },
-          "starts_at" => { label: "Start", type: :datetime, extractor: ->(occurrence) { occurrence.starts_at } },
-          "ends_at" => { label: "End", type: :datetime, extractor: ->(occurrence) { occurrence.ends_at } },
+          "date" => { label: "Date", type: :date, extractor: ->(gap) { local_date(gap.starts_at) } },
+          "starts_at" => { label: "Start", type: :datetime, extractor: ->(gap) { gap.starts_at } },
+          "ends_at" => { label: "End", type: :datetime, extractor: ->(gap) { gap.ends_at } },
           "hours" => {
             label: "Hours",
             type: :hours,
             total: true,
-            extractor: ->(occurrence) { occurrence.duration_hours },
+            extractor: ->(gap) { gap.duration_hours },
           },
-          "clients" => { label: "Clients", extractor: ->(occurrence) { client_names(occurrence) } },
-          "facilitator" => {
-            label: "Facilitator",
-            extractor: ->(occurrence) {
-              occurrence.calendar_event.clients.filter_map { |client| client.current_manager&.name }.uniq.join(", ")
-            },
-          },
-          "service_type" => { label: "Service Type", extractor: ->(occurrence) { occurrence.service_type&.name } },
+          "client" => { label: "Client", extractor: ->(gap) { gap.client.name } },
+          "facilitator" => { label: "Facilitator", extractor: ->(gap) { gap.client.current_manager&.name.to_s } },
         }
       end
 
       def self.records(user, filters)
-        visible_clients = visible_client_ids(user)
+        range_start, range_end = ShiftOccurrenceWindow.bounds(filters.fetch("date_range"))
+        clients = Pundit.policy_scope!(user, Client).includes(:person)
+        clients = clients.where(id: filters["client_id"]) if filters["client_id"]
 
-        ShiftOccurrenceWindow.call(filters.fetch("date_range"), shifts: Shift.open).select do |occurrence|
-          client_ids = occurrence.calendar_event.clients.map(&:id)
-          next false if filters["client_id"] && client_ids.map(&:to_s).exclude?(filters["client_id"])
-
-          client_ids.any? { |client_id| visible_clients.include?(client_id) }
-        end
+        Clients::CoverageGaps.call(clients: clients.to_a, range_start: range_start, range_end: range_end)
+          .sort_by(&:starts_at)
       end
     end
   end

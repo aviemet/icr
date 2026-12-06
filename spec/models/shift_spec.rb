@@ -45,23 +45,31 @@ RSpec.describe Shift, type: :model do
     it { is_expected.to belong_to(:timesheet).optional }
   end
 
-  describe "open shifts" do
-    it "persists without an employee" do
-      event = create(:calendar_event, starts_at: 1.day.from_now, ends_at: 1.day.from_now + 2.hours)
-      shift = create(:shift, :open, calendar_event: event)
-
-      expect(shift).to be_open
-      expect(shift.employee_id).to be_nil
-      expect(shift.timesheet_id).to be_nil
-    end
-
-    it "normalizes blank employee_id to nil" do
+  describe "assignee" do
+    it "rejects a shift with neither an employee nor a support contact" do
       event = create(:calendar_event, starts_at: 1.day.from_now, ends_at: 1.day.from_now + 2.hours)
       shift = build(:shift, calendar_event: event, employee: nil)
       shift.employee_id = ""
 
-      expect(shift).to be_valid
+      expect(shift).not_to be_valid
       expect(shift.employee_id).to be_nil
+      expect(shift.errors[:base]).to include(I18n.t("shifts.errors.assignee_required"))
+    end
+
+    it "accepts a natural support shift without an employee" do
+      event = create(:calendar_event, starts_at: 1.day.from_now, ends_at: 1.day.from_now + 2.hours)
+      shift = create(:shift, calendar_event: event, employee: nil, support_contact: create(:client_support_contact))
+
+      expect(shift).to be_persisted
+      expect(shift.timesheet_id).to be_nil
+    end
+
+    it "enforces an assignee at the database level" do
+      shift = create(:shift)
+
+      clear_assignee = described_class.sanitize_sql(["UPDATE shifts SET employee_id = NULL WHERE id = ?", shift.id])
+
+      expect { described_class.connection.execute(clear_assignee) }.to raise_error(ActiveRecord::StatementInvalid, /shifts_require_assignee/)
     end
   end
 

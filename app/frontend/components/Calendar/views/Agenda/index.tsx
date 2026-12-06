@@ -3,7 +3,9 @@ import clsx from "clsx"
 import { useMemo } from "react"
 
 import { EventResources, BaseCalendarEvent, useCalendarContext } from "@/components/Calendar"
+import { accentBorderColor } from "@/components/Calendar/lib/accentBorderColor"
 import { BaseViewProps, createViewComponent, NAVIGATION, VIEWS } from "@/components/Calendar/views"
+import { FormattedTitle } from "@/components/FormattedTitle"
 
 import * as classes from "./AgendaView.css"
 import { DayHeader } from "./components/DayHeader"
@@ -53,10 +55,10 @@ function AgendaViewComponent<TEventResources extends EventResources>({
 				}) }
 				style={ event.open === true
 					? {
-						borderLeftColor: event.borderColor || "var(--mantine-color-teal-6)",
+						borderLeftColor: accentBorderColor(event),
 						backgroundColor: event.color,
 					}
-					: (event.color ? { borderLeftColor: event.color } : undefined) }
+					: ((event.borderColor || event.color) ? { borderLeftColor: event.borderColor || event.color } : undefined) }
 			>
 				<Box>
 					<span className={ classes.eventTime }>
@@ -76,7 +78,7 @@ function AgendaViewComponent<TEventResources extends EventResources>({
 						}
 					</span>
 
-					<span>{ title }</span>
+					<span><FormattedTitle text={ title } /></span>
 				</Box>
 
 				<Box className={ classes.eventContent }>

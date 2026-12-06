@@ -63,6 +63,7 @@ const records: Schema.PeopleIndex[] = [
 			id: "client-1",
 			active_at: new Date(),
 			color_mappings: {},
+			requires_24_hour_coverage: true,
 			created_at: new Date(),
 			first_name: "Ada",
 			full_name: "Ada Lovelace",

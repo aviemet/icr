@@ -61,6 +61,7 @@ export function ServiceTypesTable({ serviceTypes }: ServiceTypesTableProps) {
 				<Box className={ classes.flagList }>
 					{ serviceType.assignable && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_assignable") }</Badge> }
 					{ serviceType.billable && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_billable") }</Badge> }
+					{ serviceType.counts_toward_coverage && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_counts_toward_coverage") }</Badge> }
 					{ serviceType.payable && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_payable") }</Badge> }
 					{ serviceType.allows_multi_client && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_multi_client") }</Badge> }
 					{ serviceType.requires_notes && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_notes") }</Badge> }

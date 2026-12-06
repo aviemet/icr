@@ -23,6 +23,9 @@ en:
         communication_description: Language and care notes.
         facilitator: Facilitator
         facilitator_description: Optional caseload facilitator for this client.
+        scheduling: Scheduling
+        scheduling_description: Coverage requirements that drive open shifts on the client calendar.
+        requires_24_hour_coverage: Requires 24-hour coverage
         create: Create Client
         update: Update Client
         client_number: "Client #"
@@ -129,6 +132,8 @@ en:
           delete_entire_series: Entire series
         popover:
           open_shift: Open shift
+          open_shift_hint: No coverage is scheduled for this window.
+          claim_open_shift: Schedule a shift
           start: Start
           end: End
           hours: Hours
@@ -216,6 +221,9 @@ en:
           ihss: In-Home Supportive Services
           life_details: Daily Living
           communication: Communication
+          scheduling: Scheduling
+          coverage_required: "Yes"
+          coverage_not_required: "No"
           save: Save Profile
           portrait: Portrait
           portrait_upload: Upload portrait
@@ -233,6 +241,7 @@ en:
             ipp_review: Individual Program Plan Review
             ihss_authorized_hours: Monthly Authorized Hours
             ihss_notes: Notes
+            requires_24_hour_coverage: Requires 24-hour coverage
             preferred_hospital: Preferred Hospital
             adls: Activities of Daily Living
             adaptive_supports: Adaptive Supports

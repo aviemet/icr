@@ -17,6 +17,7 @@ import { EventWrapper, MonthEvent } from "@/components/Calendar/views/Month/comp
 import { ShowMore } from "@/components/Calendar/views/Month/components/Event/ShowMore"
 import * as monthClasses from "@/components/Calendar/views/Month/MonthView.css"
 import { useDynamicHoverStyles } from "@/components/Calendar/views/Month/useDynamicHoverStyles"
+import { FormattedTitle } from "@/components/FormattedTitle"
 
 interface WeekStripViewProps<TEventResources extends EventResources> extends BaseViewProps<TEventResources, "weekStrip"> {
 	stickyWeekdays?: boolean
@@ -92,7 +93,7 @@ function WeekStripViewComponent<TEventResources extends EventResources>({
 							localizer={ localizer }
 							className={ clsx(displayProperties.className) }
 						>
-							{ getEventTitle(event, displayProperties) }
+							<FormattedTitle text={ getEventTitle(event, displayProperties) } />
 						</MonthEvent>
 					</EventWrapper>
 				)

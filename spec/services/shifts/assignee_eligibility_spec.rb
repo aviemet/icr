@@ -75,8 +75,6 @@ RSpec.describe Shifts::AssigneeEligibility do
     shift = event.shift.reload
     expect(shift.employee_id).to be_nil
     expect(shift.support_contact_id).to eq(support_contact.id)
-    expect(shift).not_to be_open
-    expect(Shift.open).not_to include(shift)
   end
 
   it "rejects a support contact from another client" do
@@ -99,11 +97,11 @@ RSpec.describe Shifts::AssigneeEligibility do
     expect(event.errors[:base]).to include(I18n.t("shifts.errors.one_assignee"))
   end
 
-  it "allows an open shift" do
+  it "rejects a shift with no assignee" do
     client = create(:client)
     event = shift_event(client: client)
 
-    expect(event).to be_valid
-    expect(event.shift).to be_open
+    expect(event.save).to be(false)
+    expect(Shift.count).to eq(0)
   end
 end

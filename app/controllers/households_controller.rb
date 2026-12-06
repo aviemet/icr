@@ -84,6 +84,7 @@ class HouseholdsController < ApplicationController
 
     render inertia: "Households/Schedule", props: {
       household: -> { household_for_show.render(:show) },
+      coverage: -> { Clients::CoverageSerializer.render(Clients::CoverageGaps.coverage_for(household.clients)) },
       schedules: -> {
         Households::RenderSchedule.call(
           household: household,

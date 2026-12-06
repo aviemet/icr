@@ -64,6 +64,7 @@ function reviewShift(overrides: Partial<Schema.ShiftsReview> = {}): Schema.Shift
 			allows_multi_client: false,
 			assignable: true,
 			billable: true,
+			counts_toward_coverage: true,
 			color: "#15803D",
 			name: "Regular",
 			payable: true,

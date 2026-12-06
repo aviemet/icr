@@ -2,6 +2,7 @@ import { Stack, Text, Title, Group, Box } from "@mantine/core"
 import clsx from "clsx"
 
 import { useCalendarContext, EventResources, BaseCalendarEvent } from "@/components/Calendar"
+import { FormattedTitle } from "@/components/FormattedTitle"
 import { vars } from "@/lib"
 
 import * as classes from "../CalendarPopover.css"
@@ -23,16 +24,17 @@ export function DefaultPopoverContent<TEventResources extends EventResources>({ 
 						style={ { backgroundColor: color } }
 					/>
 					<Title order={ 4 }>
-						{ event.titleBuilder
-							? event.titleBuilder({
-								start: event.start,
-								end: event.end,
-								allDay: event.allDay,
-								title: event.title,
-								resources: event.resources,
-							})
-							: event.title
-						}
+						<FormattedTitle
+							text={ event.titleBuilder
+								? event.titleBuilder({
+									start: event.start,
+									end: event.end,
+									allDay: event.allDay,
+									title: event.title,
+									resources: event.resources,
+								})
+								: event.title }
+						/>
 					</Title>
 				</Group>
 			</Group>

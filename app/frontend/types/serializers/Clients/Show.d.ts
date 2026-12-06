@@ -77,6 +77,7 @@ declare global {
       referred_by_other?: string
       regional_center?: RegionalCentersOptions
       regional_center_id?: string
+      requires_24_hour_coverage: boolean
       shift_templates: ShiftTemplatesIndex[]
       slug: string
       support_contacts: ClientSupportContactsPersisted[]

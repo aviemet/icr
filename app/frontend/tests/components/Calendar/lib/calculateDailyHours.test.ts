@@ -72,6 +72,25 @@ describe("calculateDailyHours", () => {
 		expect(totals.get(dayKey(2026, 10, 9))).toBe(120)
 	})
 
+	it("excludes derived open shift placeholders", () => {
+		const totals = calculateDailyHours([
+			{ ...buildEvent(1, new Date(2026, 10, 9, 8, 0), new Date(2026, 10, 9, 17, 0)), open: true },
+			buildEvent(2, new Date(2026, 10, 9, 9, 0), new Date(2026, 10, 9, 11, 0), { countsTowardDailyTotal: true }),
+		], localizer)
+
+		expect(totals.get(dayKey(2026, 10, 9))).toBe(120)
+	})
+
+	it("counts overlapping coverage once", () => {
+		const totals = calculateDailyHours([
+			buildEvent(1, new Date(2026, 10, 9, 8, 0), new Date(2026, 10, 9, 16, 0), { countsTowardDailyTotal: true }),
+			buildEvent(2, new Date(2026, 10, 9, 9, 0), new Date(2026, 10, 9, 15, 0), { countsTowardDailyTotal: true }),
+			buildEvent(3, new Date(2026, 10, 9, 14, 0), new Date(2026, 10, 9, 18, 0), { countsTowardDailyTotal: true }),
+		], localizer)
+
+		expect(totals.get(dayKey(2026, 10, 9))).toBe(600)
+	})
+
 	it("returns an empty map without events", () => {
 		expect(calculateDailyHours([], localizer).size).toBe(0)
 	})

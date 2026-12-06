@@ -37,6 +37,7 @@ export interface BaseViewProps<TEventResources extends EventResources = EventRes
 	displayStrategy: V extends keyof DisplayStrategyClasses ? ViewStrategyName<V> : never
 	titleBuilder?: ViewTitleBuilder<TEventResources>
 	showDailyTotals?: boolean
+	flagIncompleteDailyTotals?: boolean
 	stickyWeekdays?: boolean
 }
 

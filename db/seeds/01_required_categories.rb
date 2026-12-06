@@ -102,10 +102,13 @@ model_category_types = {
   ],
 }
 
+coverage_categories = { "Calendar::Event": ["Day Program"] }
+
 model_category_types.each do |type, categories|
   categories.each do |category|
     Category.find_or_create_by!(name: category, categorizable_type: type) do |record|
       record.system = true
+      record.counts_toward_coverage = coverage_categories.fetch(type, []).include?(category)
     end
   end
 end

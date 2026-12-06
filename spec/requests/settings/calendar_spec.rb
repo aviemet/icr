@@ -50,4 +50,28 @@ RSpec.describe "Settings::Calendars", type: :request do
       expect(Setting.calendar_layout_style).to eq("split")
     end
   end
+
+  describe "coverage categories" do
+    let(:day_program) { Category.type("Calendar::Event").find_by!(name: "Day Program") }
+    let(:other) { Category.type("Calendar::Event").find_by!(name: "Other") }
+
+    it "lists calendar event categories other than Shift with their coverage flag" do
+      get settings_calendar_url
+
+      categories = inertia.props[:coverage_categories]
+      expect(categories).to include(
+        a_hash_including(slug: day_program.slug, counts_toward_coverage: true),
+        a_hash_including(slug: other.slug, counts_toward_coverage: false),
+      )
+      expect(categories.pluck(:name)).not_to include("Shift")
+    end
+
+    it "toggles whether a category counts toward coverage" do
+      patch settings_calendar_coverage_category_url(other.slug), params: { category: { counts_toward_coverage: true } }
+
+      expect(response).to redirect_to(settings_calendar_path)
+      expect(flash[:alert]).to be_nil
+      expect(other.reload.counts_toward_coverage).to be(true)
+    end
+  end
 end

@@ -13,7 +13,7 @@ import { type PopoverContentMap } from "@/components/Calendar/components/Calenda
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { NAVIGATION_ACTION, VIEW_NAMES } from "@/components/Calendar/views"
 import { EventPopoverContent } from "@/domains/Clients/EventPopoverContent"
-import { recurrenceResources, SchedulePage } from "@/features/CalendarSchedule"
+import { isCoverageEvent, recurrenceResources, SchedulePage, useEventBorderColors } from "@/features/CalendarSchedule"
 import { ensureViewName, Routes } from "@/lib"
 import { ensureDate } from "@/lib/dates"
 import { datetime } from "@/lib/formatters"
@@ -33,6 +33,7 @@ type ScheduleResources = Record<string, object> & {
 	client?: Schema.ClientsPersisted
 	recurrence: ReturnType<typeof recurrenceResources>
 	shift?: { service_type_id: string, mileage?: string | number | null }
+	category?: { slug: string }
 }
 
 function isScheduleResources(resources: EventResources | undefined): resources is ScheduleResources {
@@ -43,6 +44,7 @@ const Schedule = ({ employee, schedules: initialSchedules }: ScheduleProps) => {
 	const { t } = useTranslation()
 
 	const formatEventTitle = useEventTitleFormatter()
+	const borderColors = useEventBorderColors()
 	const location = useLocation()
 	const userTimezone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, [])
 
@@ -96,6 +98,7 @@ const Schedule = ({ employee, schedules: initialSchedules }: ScheduleProps) => {
 					service_type_id: event.shift?.service_type?.slug ?? event.shift?.service_type_id ?? "",
 					mileage: event.shift?.mileage ?? null,
 				},
+				category: { slug: event.category?.slug ?? "" },
 			}
 			if(client) resources.client = client
 			return {
@@ -104,12 +107,13 @@ const Schedule = ({ employee, schedules: initialSchedules }: ScheduleProps) => {
 				start: ensureDate(event.starts_at),
 				end: ensureDate(event.ends_at),
 				allDay: event.all_day,
-				countsTowardDailyTotal: Boolean(event.shift),
+				countsTowardDailyTotal: isCoverageEvent(event),
+				borderColor: event.shift ? undefined : borderColors.nonShift,
 				color: client?.color ?? DEFAULT_EVENT_COLOR,
 				resources,
 			}
 		})
-	}, [data])
+	}, [borderColors.nonShift, data])
 
 	const breadcrumbs: Breadcrumb[] = [
 		{ title: "Employees", href: Routes.employees() },
@@ -132,7 +136,7 @@ const Schedule = ({ employee, schedules: initialSchedules }: ScheduleProps) => {
 					onViewChange={ handleViewChange }
 					defaultTitleBuilder={ (event) => {
 						const client = isScheduleResources(event.resources) ? event.resources.client : undefined
-						return formatEventTitle(event, client)
+						return formatEventTitle(event, client ?? event.title)
 					} }
 					popoverContent={ {
 						event: (event: BaseCalendarEvent, localizer: CalendarLocalizer) => <EventPopoverContent event={ event } localizer={ localizer } primaryResource="client" />,

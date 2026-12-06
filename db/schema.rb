@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -156,6 +156,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_140000) do
     t.uuid "parent_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "counts_toward_coverage", default: false, null: false
     t.index ["name", "categorizable_type"], name: "index_categories_on_name_and_categorizable_type", unique: true
     t.index ["parent_id"], name: "index_categories_on_parent_id"
     t.index ["slug"], name: "index_categories_on_slug", unique: true
@@ -272,6 +273,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_140000) do
     t.text "ihss_notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "requires_24_hour_coverage", default: true, null: false
     t.index ["person_id"], name: "index_clients_on_person_id"
     t.index ["regional_center_id"], name: "index_clients_on_regional_center_id"
     t.index ["slug"], name: "index_clients_on_slug", unique: true
@@ -1226,6 +1228,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_140000) do
     t.string "color", default: "#2F6FED", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "counts_toward_coverage", default: true, null: false
     t.index ["active"], name: "index_service_types_on_active"
     t.index ["name"], name: "index_service_types_on_name", unique: true
     t.index ["position"], name: "index_service_types_on_position"
@@ -1285,7 +1288,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_140000) do
 
   create_table "shift_template_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "shift_template_id", null: false
-    t.uuid "employee_id"
+    t.uuid "employee_id", null: false
     t.uuid "service_type_id", null: false
     t.integer "day_of_week"
     t.time "starts_at"
@@ -1325,6 +1328,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_140000) do
     t.index ["support_contact_id"], name: "index_shifts_on_support_contact_id"
     t.index ["support_contract_id"], name: "index_shifts_on_support_contract_id"
     t.index ["timesheet_id"], name: "index_shifts_on_timesheet_id"
+    t.check_constraint "employee_id IS NOT NULL OR support_contact_id IS NOT NULL", name: "shifts_require_assignee"
   end
 
   create_table "time_off_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

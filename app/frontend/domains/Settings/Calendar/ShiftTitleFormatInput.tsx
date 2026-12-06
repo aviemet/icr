@@ -3,8 +3,9 @@ import dayjs from "dayjs"
 import { useMemo, useRef } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Badge, Box, Code, Group, Paper } from "@/components"
+import { ActionIcon, Badge, Box, Code, FormattedTitle, Group, Paper, Tooltip } from "@/components"
 import { useFormField } from "@/components/Form"
+import { BoldIcon, ItalicIcon, UnderlineIcon } from "@/components/Icons"
 import { TextInput } from "@/components/Inputs"
 import { formatEventTitle } from "@/lib"
 
@@ -54,6 +55,33 @@ export function ShiftTitleFormatInput() {
 		}, 0)
 	}
 
+	const textFormats = [
+		{ tag: "b", label: t("views.settings.calendar.shift_title_bold"), Icon: BoldIcon },
+		{ tag: "i", label: t("views.settings.calendar.shift_title_italic"), Icon: ItalicIcon },
+		{ tag: "u", label: t("views.settings.calendar.shift_title_underline"), Icon: UnderlineIcon },
+	] as const
+
+	const wrapSelection = (tag: typeof textFormats[number]["tag"]) => {
+		const input = inputRef.current
+		const current = String(inputValue ?? "")
+		const selectionStart = input ? (input.selectionStart ?? current.length) : current.length
+		const selectionEnd = input ? (input.selectionEnd ?? selectionStart) : selectionStart
+		const open = `[${tag}]`
+		const close = `[/${tag}]`
+		const next = current.slice(0, selectionStart)
+			+ open
+			+ current.slice(selectionStart, selectionEnd)
+			+ close
+			+ current.slice(selectionEnd)
+		const caretStart = selectionStart + open.length
+		const caretEnd = selectionEnd + open.length
+		setInputValue(next)
+		setTimeout(() => {
+			input?.focus()
+			input?.setSelectionRange(caretStart, caretEnd)
+		}, 0)
+	}
+
 	return (
 		<>
 			<TextInput
@@ -69,7 +97,7 @@ export function ShiftTitleFormatInput() {
 
 			<Group mt="sm">
 				<Box>{ t("views.settings.calendar.shift_title_example_result") }</Box>
-				<Code>{ previewText }</Code>
+				<Box><FormattedTitle text={ previewText } /></Box>
 			</Group>
 
 			<Paper mt="sm">
@@ -92,6 +120,22 @@ export function ShiftTitleFormatInput() {
 						{ `{${variable}}` }
 					</Badge>
 				)) }
+
+				<Box mt="lg" mb="sm">{ t("views.settings.calendar.shift_title_text_formats") }</Box>
+				<Group gap="xs" ml="sm">
+					{ textFormats.map(({ tag, label, Icon }) => (
+						<Tooltip key={ tag } label={ label }>
+							<ActionIcon
+								variant="default"
+								aria-label={ label }
+								onMouseDown={ (event) => event.preventDefault() }
+								onClick={ () => wrapSelection(tag) }
+							>
+								<Icon />
+							</ActionIcon>
+						</Tooltip>
+					)) }
+				</Group>
 
 				<Box mt="lg" mb="sm">{ t("views.settings.calendar.shift_title_time_formats") }</Box>
 				{ timeFormatExamples.map(({ label, format }) => (

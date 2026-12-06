@@ -17,6 +17,7 @@ class ClientsController < ApplicationController
     :ipp_starts_on, :ipp_ends_on, :ipp_review_on,
     :preferred_hospital, :preferred_language, :communication_notes,
     :ihss_authorized_hours, :ihss_share_of_cost, :ihss_notes,
+    :requires_24_hour_coverage,
     person_attributes: [
       :id, :first_name, :last_name, :middle_name, :nick_name, :dob, :characteristics,
       contact_attributes: [
@@ -125,6 +126,7 @@ class ClientsController < ApplicationController
       client: -> { client_for_show.render(:show) },
       directors: -> { Employees::DirectorRoster.call.render(:persisted) },
       can_update: -> { policy(client).update? },
+      coverage: -> { Clients::CoverageSerializer.render(Clients::CoverageGaps.coverage_for([client]).sole) },
       schedules: lambda {
         Calendar::RenderSchedule.call(
           events: masters,

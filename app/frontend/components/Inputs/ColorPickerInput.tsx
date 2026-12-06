@@ -1,4 +1,4 @@
-import { ColorSwatch, Group, Popover } from "@mantine/core"
+import { ColorSwatch, Group, Popover, type ColorPickerProps } from "@mantine/core"
 import React from "react"
 
 import { theme, vars } from "@/lib"
@@ -15,6 +15,7 @@ export interface ColorPickerInputProps extends Omit<BaseInputProps, "disableAuto
 	label?: React.ReactNode
 	value?: string
 	initialValue?: string
+	format?: ColorPickerProps["format"]
 	id?: string
 	onChange?: (color: string) => void
 	onFocus?: () => void

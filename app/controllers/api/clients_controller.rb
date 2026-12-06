@@ -22,6 +22,13 @@ class Api::ClientsController < ApplicationController
     )
   end
 
+  # @route GET /api/clients/:slug/schedule/coverage {param: :slug} (api_client_schedule_coverage)
+  def schedule_coverage
+    authorize client, :schedule?
+
+    render json: Clients::CoverageSerializer.render(Clients::CoverageGaps.coverage_for([client]).sole)
+  end
+
   # @route GET /api/clients/:slug/attendant_options {param: :slug} (api_client_attendant_options)
   def attendant_options
     authorize client, :show?

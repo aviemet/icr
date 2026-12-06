@@ -67,6 +67,7 @@ Rails.application.routes.draw do
     resources :service_types, path: "calendar/service_types", param: :slug, only: [:index, :create, :update, :destroy]
     get "calendar/scheduling_alerts", to: "calendar_scheduling_alerts#show", as: :calendar_scheduling_alerts
     match "calendar/scheduling_alerts", to: "calendar_scheduling_alerts#update", via: [:patch, :put]
+    patch "calendar/coverage_categories/:slug", to: "calendar_coverage_categories#update", as: :calendar_coverage_category
     resources :people, param: :slug, except: [:new, :create] do
       member do
         post "invite", to: "people/invites#create_for_person", as: :invite

@@ -23,6 +23,9 @@ export {
 	TbAlertTriangle as WarningTriangleIcon,
 	TbStethoscope as DoctorIcon,
 	TbReportAnalytics as ReportIcon,
+	TbBold as BoldIcon,
+	TbItalic as ItalicIcon,
+	TbUnderline as UnderlineIcon,
 } from "react-icons/tb"
 
 export {

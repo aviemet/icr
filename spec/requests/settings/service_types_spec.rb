@@ -50,6 +50,7 @@ RSpec.describe "Settings::ServiceTypes", type: :request do
           name: service_type.name,
           color: "#E8590C",
           billable: false,
+          counts_toward_coverage: false,
           payable: true,
           allows_multi_client: true,
           requires_notes: true,
@@ -63,6 +64,7 @@ RSpec.describe "Settings::ServiceTypes", type: :request do
       service_type.reload
       expect(service_type.color).to eq("#E8590C")
       expect(service_type.billable).to be(false)
+      expect(service_type.counts_toward_coverage).to be(false)
       expect(service_type.allows_multi_client).to be(true)
       expect(service_type.requires_notes).to be(true)
       expect(service_type.assignable).to be(false)

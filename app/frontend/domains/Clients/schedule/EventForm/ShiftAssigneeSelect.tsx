@@ -16,12 +16,14 @@ interface ShiftAssigneeSelectProps {
 	client: ShiftAssigneeClient
 	directors?: ShiftAssigneePerson[]
 	currentEmployee?: ShiftAssigneePerson | null
+	includeNaturalSupport?: boolean
 }
 
 export function ShiftAssigneeSelect({
 	client,
 	directors = [],
 	currentEmployee,
+	includeNaturalSupport = true,
 }: ShiftAssigneeSelectProps) {
 	const { t } = useTranslation()
 	const [employeeId, setEmployeeId] = useFormField("calendar_event.shift.employee_id")
@@ -31,7 +33,7 @@ export function ShiftAssigneeSelect({
 
 	const options = useMemo(() => {
 		const grouped = shiftAssigneeOptions({
-			client,
+			client: includeNaturalSupport ? client : { ...client, support_contacts: [] },
 			directors,
 			currentEmployee,
 			labels: {
@@ -52,7 +54,7 @@ export function ShiftAssigneeSelect({
 			}
 			return { value: entry.value, label: entry.label }
 		})
-	}, [client, currentEmployee, directors, t])
+	}, [client, currentEmployee, directors, includeNaturalSupport, t])
 
 	const selectedValue = shiftAssigneeValue(employeeIdValue, supportContactIdValue)
 
@@ -65,7 +67,8 @@ export function ShiftAssigneeSelect({
 				name="calendar_event.shift.assignee"
 				options={ options }
 				value={ selectedValue }
-				clearable
+				required
+				clearable={ false }
 				searchable
 				comboboxProps={ { withinPortal: false } }
 				onChange={ (nextValue) => {

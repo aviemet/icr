@@ -11,19 +11,28 @@ import { Breadcrumb } from "@/components/Breadcrumbs"
 import { BaseCalendarEvent, EventResources } from "@/components/Calendar"
 import { type PopoverContentMap } from "@/components/Calendar/components/CalendarPopover"
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
-import { NAVIGATION_ACTION, VIEW_NAMES } from "@/components/Calendar/views"
+import { DateRange, NAVIGATION_ACTION, VIEW_NAMES } from "@/components/Calendar/views"
 import { EventPopoverContent } from "@/domains/Clients/EventPopoverContent"
 import { MemberScheduleLinks } from "@/domains/Households/schedule/MemberScheduleLinks"
-import { recurrenceResources, SchedulePage } from "@/features/CalendarSchedule"
-import { ensureViewName, Routes, vars } from "@/lib"
+import {
+	CATEGORY_EVENT_COLOR,
+	deriveCoverageGaps,
+	isCoverageEvent,
+	openShiftEvents,
+	useEventBorderColors,
+	recurrenceResources,
+	SchedulePage,
+} from "@/features/CalendarSchedule"
+import { ensureViewName, Routes } from "@/lib"
 import { ensureDate } from "@/lib/dates"
 import { datetime } from "@/lib/formatters"
 import { useCalendarScheduleQueryInitialData, useLocation } from "@/lib/hooks"
 import { useEventTitleFormatter } from "@/lib/hooks/useEventTitleFormatter"
-import { useGetHouseholdSchedules } from "@/queries/households"
+import { useGetHouseholdScheduleCoverage, useGetHouseholdSchedules } from "@/queries/households"
 
 interface ScheduleProps {
 	household: Schema.HouseholdsShow
+	coverage: Schema.ClientsCoverage[]
 	schedules: Schema.CalendarEventsHousehold[]
 }
 
@@ -31,20 +40,20 @@ type ScheduleResources = Record<string, object> & {
 	client?: Schema.ClientsPersisted
 	employee?: Schema.EmployeesPersisted
 	support_contact?: Schema.ClientSupportContactsPersisted
-	recurrence: ReturnType<typeof recurrenceResources>
+	recurrence?: ReturnType<typeof recurrenceResources>
 	shift?: { service_type_id: string, mileage?: string | number | null }
+	category?: { slug: string }
 }
-
-const OPEN_SHIFT_COLOR = vars.colors.red[6]
 
 function isScheduleResources(resources: EventResources | undefined): resources is ScheduleResources {
 	return resources !== undefined && ("client" in resources || "employee" in resources)
 }
 
-const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => {
+const Schedule = ({ household, coverage: initialCoverage, schedules: initialSchedules }: ScheduleProps) => {
 	const { t } = useTranslation()
 
 	const formatEventTitle = useEventTitleFormatter()
+	const borderColors = useEventBorderColors()
 	const location = useLocation()
 	const userTimezone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, [])
 
@@ -67,6 +76,11 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 		timezone: userTimezone,
 	}, {
 		initialData: scheduleQueryInitialData,
+		refetchOnWindowFocus: false,
+	})
+
+	const { data: coverage } = useGetHouseholdScheduleCoverage({ slug: household.slug }, {
+		initialData: initialCoverage,
 		refetchOnWindowFocus: false,
 	})
 
@@ -96,7 +110,6 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 			const employee = event.shift?.employee
 			const supportContact = event.shift?.support_contact
 			const hasSupportContact = supportContact !== undefined && supportContact !== null
-			const isOpenShift = hasShift && (employee === undefined || employee === null) && !hasSupportContact
 			const totalClients = event.clients?.length ?? 0
 			const clientInitial = client?.first_name?.trim()?.[0] || client?.full_name?.trim()?.[0] || client?.name?.trim()?.[0]
 			const indicatorLabel = totalClients > 1 ? "+" : (clientInitial ? clientInitial.toUpperCase() : undefined)
@@ -106,6 +119,7 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 					service_type_id: event.shift?.service_type?.slug ?? event.shift?.service_type_id ?? "",
 					mileage: event.shift?.mileage ?? null,
 				},
+				category: { slug: event.category?.slug ?? "" },
 			}
 			if(client) resources.client = client
 			if(employee) resources.employee = employee
@@ -113,41 +127,57 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 
 			return {
 				id: event.id,
-				title: isOpenShift
-					? (event.name || "Open shift")
-					: hasSupportContact
-						? (supportContact?.name || event.name || "")
-						: hasShift && client
-							? (client.full_name || client.name)
-							: (event.name ?? ""),
+				title: hasSupportContact
+					? (supportContact?.name || event.name || "")
+					: hasShift && client
+						? (client.full_name || client.name)
+						: (event.name ?? ""),
 				start: ensureDate(event.starts_at),
 				end: ensureDate(event.ends_at),
 				allDay: event.all_day,
-				countsTowardDailyTotal: hasShift,
-				color: isOpenShift
-					? (
-						event.shift?.service_type
-						&& event.shift.service_type.slug !== "regular"
-						&& event.shift.service_type.color
-							? event.shift.service_type.color
-							: OPEN_SHIFT_COLOR
-					)
-					: employee?.color,
-				open: isOpenShift,
-				borderColor: isOpenShift
-					&& (
-						!event.shift?.service_type
-						|| event.shift.service_type.slug === "regular"
-						|| !event.shift.service_type.color
-					)
-					? event.shift?.service_type?.color
-					: undefined,
+				countsTowardDailyTotal: isCoverageEvent(event),
+				borderColor: hasShift ? undefined : borderColors.nonShift,
+				color: employee?.color ?? event.shift?.service_type?.color ?? (event.shift ? undefined : CATEGORY_EVENT_COLOR),
 				indicatorColor: client?.color,
 				indicatorLabel,
 				resources,
 			}
 		})
-	}, [data])
+	}, [borderColors.nonShift, data])
+
+	const openShiftTitle = t("views.clients.schedule.popover.open_shift")
+
+	const deriveOpenShifts = useCallback((range: DateRange): BaseCalendarEvent<ScheduleResources>[] => {
+		if(!data || !coverage) return []
+
+		return coverage.flatMap((clientCoverage) => {
+			const client = household.clients.find(member => member.id === clientCoverage.client_id)
+			if(!client) return []
+
+			const gaps = deriveCoverageGaps(
+				data
+					.filter(event => isCoverageEvent(event) && event.clients.some(participant => participant.id === client.id))
+					.map(event => ({ start: ensureDate(event.starts_at), end: ensureDate(event.ends_at) })),
+				{
+					rangeStart: range.start,
+					rangeEnd: range.end,
+					now: new Date(),
+					timezone: userTimezone,
+					requires24HourCoverage: clientCoverage.requires_24_hour_coverage,
+					scheduledThrough: clientCoverage.coverage_scheduled_through
+						? ensureDate(clientCoverage.coverage_scheduled_through)
+						: undefined,
+				},
+			)
+
+			return openShiftEvents(gaps, {
+				clientId: client.id,
+				title: openShiftTitle,
+				borderColor: borderColors.openShift,
+				resources: { client },
+			}).map(openShift => ({ ...openShift, indicatorColor: client.color, indicatorLabel: client.first_name?.trim()?.[0]?.toUpperCase() }))
+		})
+	}, [borderColors.openShift, coverage, data, household.clients, openShiftTitle, userTimezone])
 
 	const breadcrumbs: Breadcrumb[] = [
 		{ title: "Households", href: Routes.households() },
@@ -167,11 +197,12 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 					defaultDate={ calendarDate }
 					defaultView={ calendarView }
 					events={ processedSchedules }
+					deriveRangeEvents={ deriveOpenShifts }
 					onNavigate={ handleNavigate }
 					onViewChange={ handleViewChange }
 					defaultTitleBuilder={ (event) => {
 						if(event.open === true) {
-							return event.title || "Open shift"
+							return formatEventTitle(event, event.title)
 						}
 						const resources = isScheduleResources(event.resources) ? event.resources : undefined
 						const supportContact = resources?.support_contact
@@ -180,7 +211,7 @@ const Schedule = ({ household, schedules: initialSchedules }: ScheduleProps) => 
 						}
 						const employee = resources?.employee
 						const client = resources?.client
-						return formatEventTitle(event, employee ?? client)
+						return formatEventTitle(event, employee ?? client ?? event.title)
 					} }
 					popoverContent={ {
 						event: (event: BaseCalendarEvent, localizer: CalendarLocalizer) => (
