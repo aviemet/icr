@@ -14,6 +14,17 @@ RSpec.describe ShiftTemplateApplicator do
     create(:clients_attendant, client: client, attendant: other_employee)
   end
 
+  around do |example|
+    gap_alerts_enabled = Setting.schedule_gap_alerts_enabled
+    overtime_alerts_enabled = Setting.schedule_overtime_alerts_enabled
+    Setting.schedule_gap_alerts_enabled = false
+    Setting.schedule_overtime_alerts_enabled = false
+    example.run
+  ensure
+    Setting.schedule_gap_alerts_enabled = gap_alerts_enabled
+    Setting.schedule_overtime_alerts_enabled = overtime_alerts_enabled
+  end
+
   describe ".apply" do
     it "creates one assigned shift per entry on the matching weekday of each selected week" do
       create(:shift_template_entry, shift_template: template, employee: employee, day_of_week: 1, starts_at: "08:00:00", ends_at: "16:30:00")

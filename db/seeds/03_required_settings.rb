@@ -2,6 +2,18 @@ unless Setting.unscoped.exists?(var: "notifications_payroll_approval_reminders")
   Setting.notifications_payroll_approval_reminders = true
 end
 
+unless Setting.unscoped.exists?(var: "schedule_gap_alerts_enabled")
+  Setting.schedule_gap_alerts_enabled = true
+end
+
+unless Setting.unscoped.exists?(var: "schedule_overtime_alerts_enabled")
+  Setting.schedule_overtime_alerts_enabled = true
+end
+
+unless Setting.unscoped.exists?(var: "notifications_schedule_alerts")
+  Setting.notifications_schedule_alerts = true
+end
+
 unless Setting.unscoped.exists?(var: "ihss_co_employer")
   Setting.ihss_co_employer = true
 end

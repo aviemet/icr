@@ -7,6 +7,10 @@ module Payroll
         new(pay_period, employee_ids, collector: collector).call
       end
 
+      def self.analyze(pay_period, employee_ids, collector: WorkIntervalCollectors::ScheduledShifts.new)
+        new(pay_period, employee_ids, collector: collector).analyze
+      end
+
       def initialize(pay_period, employee_ids, collector:)
         @pay_period = pay_period
         @employee_ids = Array(employee_ids)
@@ -20,6 +24,10 @@ module Payroll
       end
 
       def call
+        analyze.transform_values { |analysis| analysis.report.to_h }
+      end
+
+      def analyze
         return {} if @employee_ids.empty?
 
         collected = @collector.intervals_for(
@@ -34,9 +42,10 @@ module Payroll
           .group_by(&:employee_id)
           .each_with_object({}) do |(employee_id, intervals), hash|
             segments = SegmentBuilder.call(intervals)
+            policy = policies[employee_id] || Policy::Standard.new
             labels = Classifier.call(
               segments: segments,
-              policy: policies[employee_id] || Policy::Standard.new,
+              policy: policy,
               workweek_start: @workweek_start,
               co_employer: @co_employer,
             )
@@ -46,7 +55,7 @@ module Payroll
               period_start: @period_start,
               period_end: @period_end,
             )
-            hash[employee_id.to_s] = report.to_h
+            hash[employee_id.to_s] = Analysis.new(labels: labels, segments: segments, policy: policy, report: report)
           end
       end
 

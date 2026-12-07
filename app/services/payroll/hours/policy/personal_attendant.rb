@@ -4,6 +4,10 @@ module Payroll
   module Hours
     module Policy
       class PersonalAttendant
+        def key
+          Employee::OVERTIME_POLICIES[:personal_attendant]
+        end
+
         def daily_ot_after
           Setting.overtime_personal_attendant_daily_hours.to_f
         end

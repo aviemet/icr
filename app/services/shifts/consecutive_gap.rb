@@ -11,19 +11,21 @@ class Shifts::ConsecutiveGap
     keyword_init: true,
   )
 
-  def self.call(employee_id:, starts_at:, ends_at:, exclude_event_id: nil)
+  def self.call(employee_id:, starts_at:, ends_at:, client_ids: [], exclude_event_id: nil)
     new(
       employee_id: employee_id,
       starts_at: starts_at,
       ends_at: ends_at,
+      client_ids: client_ids,
       exclude_event_id: exclude_event_id,
     ).call
   end
 
-  def initialize(employee_id:, starts_at:, ends_at:, exclude_event_id: nil)
+  def initialize(employee_id:, starts_at:, ends_at:, client_ids: [], exclude_event_id: nil)
     @employee_id = employee_id
     @starts_at = starts_at
     @ends_at = ends_at
+    @client_ids = Array(client_ids).map(&:to_s)
     @exclude_event_id = exclude_event_id
   end
 
@@ -39,17 +41,24 @@ class Shifts::ConsecutiveGap
     warnings = []
 
     previous = neighbors.select { |event| event.ends_at <= starts_at }.max_by(&:ends_at)
-    warnings << warning_for(previous, position: "previous", gap_minutes: gap_minutes(previous.ends_at, starts_at), threshold: threshold) if previous
+    warnings << warning_for(previous, position: "previous", gap_minutes: gap_minutes(previous.ends_at, starts_at), threshold: threshold) if previous && !same_location?(previous)
 
     following = neighbors.select { |event| event.starts_at >= ends_at }.min_by(&:starts_at)
-    warnings << warning_for(following, position: "next", gap_minutes: gap_minutes(ends_at, following.starts_at), threshold: threshold) if following
+    warnings << warning_for(following, position: "next", gap_minutes: gap_minutes(ends_at, following.starts_at), threshold: threshold) if following && !same_location?(following)
 
     warnings.compact
   end
 
   private
 
-  attr_reader :employee_id, :starts_at, :ends_at, :exclude_event_id
+  attr_reader :employee_id, :starts_at, :ends_at, :client_ids, :exclude_event_id
+
+  def same_location?(neighbor)
+    neighbor_client_ids = neighbor.clients.map { |client| client.id.to_s }
+    return client_ids.empty? && neighbor_client_ids.empty? if client_ids.empty? || neighbor_client_ids.empty?
+
+    client_ids.intersect?(neighbor_client_ids)
+  end
 
   def neighboring_events(employee)
     lookback = Setting.schedule_gap_alert_minutes.to_i.minutes + 1.day

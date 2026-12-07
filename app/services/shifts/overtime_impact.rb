@@ -7,6 +7,7 @@ class Shifts::OvertimeImpact
     :double_time_hours,
     :baseline_overtime_hours,
     :baseline_double_time_hours,
+    :explanation,
     keyword_init: true,
   )
 
@@ -44,22 +45,29 @@ class Shifts::OvertimeImpact
     pay_period = covering_pay_period
     return if pay_period.blank?
 
-    baseline = report_for(pay_period, collector: FilterExcluded.new(exclude_shift_id: exclude_shift_id))
-    projected = report_for(
+    baseline_analysis = analysis_for(pay_period, collector: FilterExcluded.new(exclude_shift_id: exclude_shift_id))
+    projected_analysis = analysis_for(
       pay_period,
       collector: WithDraft.new(draft: draft_interval, exclude_shift_id: exclude_shift_id),
     )
+    baseline = totals_for(baseline_analysis)
+    projected = totals_for(projected_analysis)
 
-    overtime_delta = projected[:ot_hours].to_f - baseline[:ot_hours].to_f
-    double_time_delta = projected[:double_time_hours].to_f - baseline[:double_time_hours].to_f
+    overtime_delta = projected[:ot_hours] - baseline[:ot_hours]
+    double_time_delta = projected[:double_time_hours] - baseline[:double_time_hours]
     return if overtime_delta <= 0 && double_time_delta <= 0
 
     Warning.new(
       kind: "overtime",
       overtime_hours: overtime_delta.round(2),
       double_time_hours: double_time_delta.round(2),
-      baseline_overtime_hours: baseline[:ot_hours].to_f,
-      baseline_double_time_hours: baseline[:double_time_hours].to_f,
+      baseline_overtime_hours: baseline[:ot_hours],
+      baseline_double_time_hours: baseline[:double_time_hours],
+      explanation: Payroll::Hours::OvertimeExplainer.call(
+        baseline: baseline_analysis,
+        projected: projected_analysis,
+        pay_period: pay_period,
+      ),
     )
   end
 
@@ -116,8 +124,13 @@ class Shifts::OvertimeImpact
     )
   end
 
-  def report_for(pay_period, collector:)
-    result = Payroll::Hours::Engine.call(pay_period, [employee_id], collector: collector)
-    result[employee_id.to_s] || { ot_hours: 0.0, double_time_hours: 0.0 }
+  def analysis_for(pay_period, collector:)
+    Payroll::Hours::Engine.analyze(pay_period, [employee_id], collector: collector)[employee_id.to_s]
+  end
+
+  def totals_for(analysis)
+    return { ot_hours: 0.0, double_time_hours: 0.0 } if analysis.blank?
+
+    { ot_hours: analysis.report.ot_hours.to_f, double_time_hours: analysis.report.double_time_hours.to_f }
   end
 end

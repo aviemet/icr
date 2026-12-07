@@ -22,7 +22,7 @@ export function OpenShiftsSwitch({ checked, onChange, onLabelHoverChange }: Open
 					onMouseLeave: () => onLabelHoverChange(false),
 				},
 			} }
-			styles={ { label: { position: "relative", zIndex: 1 } } }
+			styles={ { label: { position: "relative", zIndex: 1, cursor: "help" } } }
 			style={ { paddingBlock: 0 } }
 		/>
 	)

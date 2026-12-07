@@ -23,11 +23,10 @@ RSpec.describe Shifts::SchedulingNotices do
 
   it "requires an explanation when an enabled alert fires" do
     employee = create(:employee, :employed)
-    client = create(:client)
     ends_at = Time.zone.parse("2026-11-16 17:00")
     create_shift_event(
       employee: employee,
-      client: client,
+      client: create(:client),
       starts_at: ends_at - 8.hours,
       ends_at: ends_at,
     )
@@ -37,9 +36,31 @@ RSpec.describe Shifts::SchedulingNotices do
         employee_id: employee.id,
         starts_at: ends_at + 15.minutes,
         ends_at: ends_at + 4.hours,
-        client_ids: [client.id],
+        client_ids: [create(:client).id],
       )
     }.to raise_error(Shifts::SchedulingNotices::GateError)
+  end
+
+  it "passes the gate without alerts when the neighboring shift is the same client" do
+    employee = create(:employee, :employed)
+    client = create(:client)
+    ends_at = Time.zone.parse("2026-11-16 17:00")
+    create_shift_event(
+      employee: employee,
+      client: client,
+      starts_at: ends_at - 8.hours,
+      ends_at: ends_at,
+    )
+
+    result = described_class.gate!(
+      employee_id: employee.id,
+      starts_at: ends_at,
+      ends_at: ends_at + 4.hours,
+      client_ids: [client.id],
+    )
+
+    expect(result.alerts).to eq([])
+    expect(result.requires_explanation).to be(false)
   end
 
   it "records a notice and enqueues director mail when explanation is present" do

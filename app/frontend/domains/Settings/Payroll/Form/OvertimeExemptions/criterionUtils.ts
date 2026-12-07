@@ -1,5 +1,9 @@
+import { type TFunction } from "i18next"
+
 import {
+	type OvertimeExemptionCriterionCondition,
 	type OvertimeExemptionCriterionField,
+	type OvertimeExemptionCriterionGroup,
 	type OvertimeExemptionCriterionValue,
 } from "@/types/OvertimeExemptionCriteria"
 
@@ -80,6 +84,48 @@ export function stringPair(value: OvertimeExemptionCriterionValue): [string, str
 		return [String(value[0] ?? ""), String(value[1] ?? "")]
 	}
 	return ["", ""]
+}
+
+const SUMMARY_KEY = "views.settings.payroll.overtime_exemptions"
+
+function describeValue(
+	field: OvertimeExemptionCriterionField,
+	condition: OvertimeExemptionCriterionCondition,
+	categoryOptions: CategoryOption[],
+	t: TFunction,
+): string {
+	const { value } = condition
+
+	if(field === "category") {
+		const values = Array.isArray(value) ? value : [value]
+		return values
+			.map(entry => categoryOptions.find(option => option.value === String(entry))?.label ?? String(entry))
+			.join(", ")
+	}
+
+	if(Array.isArray(value)) {
+		return t(`${SUMMARY_KEY}.criteria_range`, { from: value[0], to: value[1] })
+	}
+
+	return String(value)
+}
+
+export function describeCriteriaGroup(
+	group: OvertimeExemptionCriterionGroup,
+	categoryOptions: CategoryOption[],
+	t: TFunction,
+): string {
+	return Object.keys(group)
+		.filter(isFieldKey)
+		.flatMap(field => {
+			const condition = group[field]
+			if(!condition) return []
+
+			const fieldLabel = t(`${SUMMARY_KEY}.fields.${field}`)
+			const operatorLabel = t(`${SUMMARY_KEY}.operators.${operatorLocaleKey(field, condition.operator)}`).toLowerCase()
+			return [`${fieldLabel} ${operatorLabel} ${describeValue(field, condition, categoryOptions, t)}`]
+		})
+		.join(` ${t(`${SUMMARY_KEY}.criteria_and`)} `)
 }
 
 export function numberPair(value: OvertimeExemptionCriterionValue): [number, number] {

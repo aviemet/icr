@@ -2729,6 +2729,21 @@
         "gap_summary": "%{position} shift leaves %{minutes} minutes of gap (%{clients})",
         "modal_description": "This shift triggers a scheduling alert. Add a short explanation before saving.",
         "modal_title": "Scheduling Alert",
+        "overtime": {
+          "counted_summary": "Hours that count toward overtime: %{before} without this shift, %{after} with it.",
+          "period_summary": "Scheduled in this pay period (%{start} - %{end}): %{before} hours without this shift, %{after} hours with it.",
+          "policy": {
+            "personal_attendant": "Overtime policy - Personal attendant",
+            "standard": "Overtime policy - Standard"
+          },
+          "rules": {
+            "daily": "Daily overtime on %{date}: %{after} hours that day (%{before} without this shift). Overtime applies after %{threshold} hours in a day. Adds %{overtime} overtime hours.",
+            "daily_double_time": "Daily double time on %{date}: %{after} hours that day (%{before} without this shift). Double time applies after %{threshold} hours in a day. Adds %{doubleTime} double-time hours.",
+            "seventh_day": "Seventh consecutive workday on %{date}: %{after} hours that day (%{before} without this shift). Every hour on the seventh consecutive workday is overtime. Adds %{overtime} overtime hours.",
+            "seventh_day_double_time": "Seventh consecutive workday double time on %{date}: %{after} hours that day (%{before} without this shift). Double time applies after %{threshold} hours on the seventh consecutive workday. Adds %{doubleTime} double-time hours.",
+            "weekly": "Weekly overtime for the week of %{date}: %{after} regular hours (%{before} without this shift). Overtime applies after %{threshold} regular hours in a week. Adds %{overtime} overtime hours."
+          }
+        },
         "overtime_summary": "Adds %{overtime} overtime hours and %{doubleTime} double-time hours",
         "position": {
           "next": "Next",
@@ -2876,14 +2891,14 @@
         },
         "calendar_scheduling_alerts": {
           "description": "Warn facilitators when a shift leaves too little travel time or creates overtime.",
-          "gap_band_description": "Alert when consecutive shifts for the same attendant are closer than the threshold.",
+          "gap_band_description": "Alert when the same attendant is scheduled with different clients closer together than the threshold.",
           "gap_band_title": "Drive gap",
           "gap_enabled": {
-            "description": "Require an explanation when consecutive assigned shifts are under the gap threshold.",
+            "description": "Require an explanation when consecutive shifts for different clients are under the gap threshold.",
             "label": "Enable gap alerts"
           },
           "gap_minutes": {
-            "description": "Warn when the free time between consecutive shifts is shorter than this many minutes.",
+            "description": "Warn when the free time between consecutive shifts for different clients is shorter than this many minutes.",
             "label": "Gap threshold (minutes)"
           },
           "overtime_band_description": "Alert when a draft shift increases overtime or double time for the pay period.",
@@ -3053,12 +3068,11 @@
               "name": "Name",
               "status": "Status"
             },
-            "criteria_count": {
-              "one": "%{count} criteria group",
-              "other": "%{count} criteria groups"
-            },
+            "criteria_and": "and",
             "criteria_groups": "Criteria Groups",
             "criteria_groups_help": "Shifts matching ANY of these criteria groups will be exempt from overtime",
+            "criteria_or": "or",
+            "criteria_range": "%{from} to %{to}",
             "description": "Shifts that match these rules are excluded from overtime calculation.",
             "edit": "Edit",
             "empty": "No overtime exemptions yet.",

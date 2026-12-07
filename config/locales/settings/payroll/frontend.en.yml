@@ -93,9 +93,9 @@ en:
           add_criterion: Add criterion
           save_create: Save Exemption
           save_update: Update Exemption
-          criteria_count:
-            one: "%{count} criteria group"
-            other: "%{count} criteria groups"
+          criteria_and: and
+          criteria_or: or
+          criteria_range: "%{from} to %{to}"
           columns:
             name: Name
             status: Status

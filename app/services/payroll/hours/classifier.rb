@@ -3,7 +3,7 @@
 module Payroll
   module Hours
     class Classifier
-      Label = Data.define(:kind, :hours, :interval_id, :date, :consuming_client_id)
+      Label = Data.define(:kind, :rule, :hours, :interval_id, :date, :consuming_client_id)
 
       def self.call(segments:, policy:, workweek_start:, co_employer:)
         new(
@@ -26,6 +26,7 @@ module Payroll
         labels = leave_segments.map do |segment|
           Label.new(
             kind: leave_bucket(segment.leave_kind),
+            rule: :leave,
             hours: segment.hours,
             interval_id: segment.interval_id,
             date: segment.date,
@@ -37,6 +38,7 @@ module Payroll
         external_segments.each do |segment|
           labels << Label.new(
             kind: :ihss_external,
+            rule: :ihss_external,
             hours: segment.hours,
             interval_id: segment.interval_id,
             date: segment.date,
@@ -48,6 +50,7 @@ module Payroll
         exempt.each do |segment|
           labels << Label.new(
             kind: :regular,
+            rule: :criteria_exempt,
             hours: segment.hours,
             interval_id: segment.interval_id,
             date: segment.date,
@@ -93,7 +96,7 @@ module Payroll
 
           day_total = 0.0
           day_segments.each do |segment|
-            split_daily(segment, day_total).each do |kind, hours|
+            split_daily(segment, day_total).each do |kind, hours, rule|
               next unless hours.positive?
 
               if kind == :regular
@@ -107,6 +110,7 @@ module Payroll
               else
                 labels << Label.new(
                   kind: kind,
+                  rule: rule,
                   hours: hours,
                   interval_id: segment.interval_id,
                   date: date,
@@ -131,19 +135,19 @@ module Payroll
 
         if cursor < daily_ot_after
           take = [remaining, daily_ot_after - cursor].min
-          results << [:regular, take]
+          results << [:regular, take, :straight_time]
           remaining -= take
           cursor += take
         end
 
         if remaining.positive? && cursor < daily_dt_after
           take = [remaining, daily_dt_after - cursor].min
-          results << [:ot, take]
+          results << [:ot, take, :daily]
           remaining -= take
         end
 
         if remaining.positive?
-          results << [(@policy.double_time? ? :double_time : :ot), remaining]
+          results << (@policy.double_time? ? [:double_time, remaining, :daily_double_time] : [:ot, remaining, :daily])
         end
 
         results
@@ -162,6 +166,7 @@ module Payroll
             take = [remaining, seventh_day_dt_after - cursor].min
             labels << Label.new(
               kind: :ot,
+              rule: :seventh_day,
               hours: take,
               interval_id: segment.interval_id,
               date: segment.date,
@@ -173,6 +178,7 @@ module Payroll
           if remaining.positive?
             labels << Label.new(
               kind: :double_time,
+              rule: :seventh_day_double_time,
               hours: remaining,
               interval_id: segment.interval_id,
               date: segment.date,
@@ -200,6 +206,7 @@ module Payroll
             if week_total >= threshold
               labels << Label.new(
                 kind: :ot,
+                rule: :weekly,
                 hours: hours,
                 interval_id: row[:interval_id],
                 date: row[:date],
@@ -211,6 +218,7 @@ module Payroll
               if regular.positive?
                 labels << Label.new(
                   kind: :regular,
+                  rule: :straight_time,
                   hours: regular,
                   interval_id: row[:interval_id],
                   date: row[:date],
@@ -219,6 +227,7 @@ module Payroll
               end
               labels << Label.new(
                 kind: :ot,
+                rule: :weekly,
                 hours: weekly_ot,
                 interval_id: row[:interval_id],
                 date: row[:date],
@@ -227,6 +236,7 @@ module Payroll
             else
               labels << Label.new(
                 kind: :regular,
+                rule: :straight_time,
                 hours: hours,
                 interval_id: row[:interval_id],
                 date: row[:date],

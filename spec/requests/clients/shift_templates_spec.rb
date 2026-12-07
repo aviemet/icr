@@ -4,6 +4,17 @@ require_relative "../../support/devise"
 RSpec.describe "/clients/:slug/shift_templates", type: :request do
   login_user(:admin)
 
+  around do |example|
+    gap_alerts_enabled = Setting.schedule_gap_alerts_enabled
+    overtime_alerts_enabled = Setting.schedule_overtime_alerts_enabled
+    Setting.schedule_gap_alerts_enabled = false
+    Setting.schedule_overtime_alerts_enabled = false
+    example.run
+  ensure
+    Setting.schedule_gap_alerts_enabled = gap_alerts_enabled
+    Setting.schedule_overtime_alerts_enabled = overtime_alerts_enabled
+  end
+
   def client_record
     @client_record ||= create(:client)
   end

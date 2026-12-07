@@ -58,7 +58,9 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       Setting.schedule_gap_alert_minutes = 120
       client = create(:client)
       employee = create(:employee, :employed)
+      neighbor_client = create(:client)
       create(:clients_attendant, client: client, attendant: employee, starts_at: 1.year.ago)
+      create(:clients_attendant, client: neighbor_client, attendant: employee, starts_at: 1.year.ago)
       shift_category = Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
         category.system = true
       }
@@ -67,7 +69,7 @@ RSpec.describe "Api::CalendarEvents", type: :request do
         starts_at: ends_at - 8.hours,
         ends_at: ends_at,
         category_id: shift_category.id,
-        event_participants_attributes: [{ participant: client }],
+        event_participants_attributes: [{ participant: neighbor_client }],
         shift_attributes: {
           employee: employee,
           service_type: ServiceType.find_by(slug: "regular") || create(:service_type, :system),
@@ -100,7 +102,9 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       Setting.notifications_schedule_alerts = false
       client = create(:client)
       employee = create(:employee, :employed)
+      neighbor_client = create(:client)
       create(:clients_attendant, client: client, attendant: employee, starts_at: 1.year.ago)
+      create(:clients_attendant, client: neighbor_client, attendant: employee, starts_at: 1.year.ago)
       shift_category = Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
         category.system = true
       }
@@ -109,7 +113,7 @@ RSpec.describe "Api::CalendarEvents", type: :request do
         starts_at: ends_at - 8.hours,
         ends_at: ends_at,
         category_id: shift_category.id,
-        event_participants_attributes: [{ participant: client }],
+        event_participants_attributes: [{ participant: neighbor_client }],
         shift_attributes: {
           employee: employee,
           service_type: ServiceType.find_by(slug: "regular") || create(:service_type, :system),
@@ -338,6 +342,10 @@ RSpec.describe "Api::CalendarEvents", type: :request do
     end
 
     it "rejects a shift that overlaps another client for the same employee" do
+      gap_alerts_enabled = Setting.schedule_gap_alerts_enabled
+      overtime_alerts_enabled = Setting.schedule_overtime_alerts_enabled
+      Setting.schedule_gap_alerts_enabled = false
+      Setting.schedule_overtime_alerts_enabled = false
       employee = create(:employee, :employed)
       booked_client = create(:client)
       booked_client.person.update!(first_name: "Casey", last_name: "Nguyen")
@@ -378,6 +386,9 @@ RSpec.describe "Api::CalendarEvents", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.parsed_body.dig("errors", "shift.base")).to include("Casey Nguyen")
+    ensure
+      Setting.schedule_gap_alerts_enabled = gap_alerts_enabled
+      Setting.schedule_overtime_alerts_enabled = overtime_alerts_enabled
     end
 
     it "creates when client schedule requirements are met" do

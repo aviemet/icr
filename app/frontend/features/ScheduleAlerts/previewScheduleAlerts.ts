@@ -12,12 +12,41 @@ export type ScheduleGapAlert = {
 	position: "previous" | "next"
 }
 
+export type OvertimeRule =
+	| "daily"
+	| "daily_double_time"
+	| "weekly"
+	| "seventh_day"
+	| "seventh_day_double_time"
+
+export type OvertimeTrigger = {
+	rule: OvertimeRule
+	date: string
+	threshold: number | null
+	hours_before: number
+	hours_after: number
+	overtime_hours: number
+	double_time_hours: number
+}
+
+export type OvertimeExplanation = {
+	policy: "standard" | "personal_attendant"
+	pay_period_starts_on: string
+	pay_period_ends_on: string
+	period_hours_before: number
+	period_hours_after: number
+	counted_hours_before: number
+	counted_hours_after: number
+	triggers: OvertimeTrigger[]
+}
+
 export type ScheduleOvertimeAlert = {
 	kind: "overtime"
 	overtime_hours: number
 	double_time_hours: number
 	baseline_overtime_hours: number
 	baseline_double_time_hours: number
+	explanation: OvertimeExplanation
 }
 
 export type ScheduleAlert = ScheduleGapAlert | ScheduleOvertimeAlert

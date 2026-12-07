@@ -4,13 +4,14 @@ import {
 	Badge,
 	Button,
 	Modal,
+	Stack,
 	Text,
 	Table,
 	DataTable,
 	type TableColumn,
 } from "@/components"
 
-import { type CategoryOption } from "./criterionUtils"
+import { type CategoryOption, describeCriteriaGroup } from "./criterionUtils"
 import { ExemptionFormModalBody } from "./ExemptionFormModalBody"
 
 interface ExemptionsTableProps {
@@ -18,12 +19,12 @@ interface ExemptionsTableProps {
 	categoryOptions: CategoryOption[]
 }
 
-function criteriaGroupCount(exemption: Schema.OvertimeExemption): number {
-	return exemption.criteria.filter(group => Object.keys(group).length > 0).length
-}
-
 export function ExemptionsTable({ exemptions, categoryOptions }: ExemptionsTableProps) {
 	const { t } = useTranslation()
+
+	const criteriaSummaries = (exemption: Schema.OvertimeExemption): string[] => exemption.criteria
+		.map(group => describeCriteriaGroup(group, categoryOptions, t))
+		.filter(summary => summary !== "")
 
 	const columns: TableColumn<Schema.OvertimeExemption>[] = [
 		{
@@ -52,11 +53,15 @@ export function ExemptionsTable({ exemptions, categoryOptions }: ExemptionsTable
 			accessor: "criteria",
 			title: t("views.settings.payroll.overtime_exemptions.columns.criteria"),
 			render: exemption => (
-				<Text size="sm" c="dimmed">
-					{ t("views.settings.payroll.overtime_exemptions.criteria_count", {
-						count: criteriaGroupCount(exemption),
-					}) }
-				</Text>
+				<Stack gap={ 2 }>
+					{ criteriaSummaries(exemption).map((summary, groupIndex) => (
+						<Text key={ groupIndex } size="sm" c="dimmed">
+							{ groupIndex > 0
+								? `${t("views.settings.payroll.overtime_exemptions.criteria_or")} ${summary}`
+								: summary }
+						</Text>
+					)) }
+				</Stack>
 			),
 		},
 		{

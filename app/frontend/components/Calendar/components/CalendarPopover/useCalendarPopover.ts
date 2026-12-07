@@ -10,6 +10,10 @@ interface PopoverPosition {
 
 const defaultPopoverPosition = { top: 0, left: 0 }
 
+export const calendarPopoverKeepOpenProps = { "data-calendar-popover-keep-open": true } as const
+
+const keepOpenSelector = "[data-calendar-popover-keep-open]"
+
 export interface UseCalendarPopoverReturn {
 	popoverOpen: boolean
 	target: CalendarClickTarget | null
@@ -34,7 +38,8 @@ export function useCalendarPopover(): UseCalendarPopoverReturn {
 			if(
 				popoverRef.current &&
 				event.target instanceof Node &&
-				!popoverRef.current.contains(event.target)
+				!popoverRef.current.contains(event.target) &&
+				!(event.target instanceof Element && event.target.closest(keepOpenSelector))
 			) {
 				close()
 			}
@@ -83,7 +88,7 @@ export function useCalendarPopover(): UseCalendarPopoverReturn {
 
 	useLayoutEffect(() => {
 		const handleEscKey = (e: KeyboardEvent) => {
-			if(e.key === "Escape") {
+			if(e.key === "Escape" && !document.querySelector(keepOpenSelector)) {
 				closePopover()
 			}
 		}

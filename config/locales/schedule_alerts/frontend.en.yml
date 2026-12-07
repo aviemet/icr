@@ -15,3 +15,15 @@ en:
         next: Next
       template_explanation_label: Scheduling explanation
       template_explanation_description: Required when any applied shift triggers a gap or overtime alert.
+      overtime:
+        policy:
+          standard: Overtime policy - Standard
+          personal_attendant: Overtime policy - Personal attendant
+        period_summary: "Scheduled in this pay period (%{start} - %{end}): %{before} hours without this shift, %{after} hours with it."
+        counted_summary: "Hours that count toward overtime: %{before} without this shift, %{after} with it."
+        rules:
+          daily: "Daily overtime on %{date}: %{after} hours that day (%{before} without this shift). Overtime applies after %{threshold} hours in a day. Adds %{overtime} overtime hours."
+          daily_double_time: "Daily double time on %{date}: %{after} hours that day (%{before} without this shift). Double time applies after %{threshold} hours in a day. Adds %{doubleTime} double-time hours."
+          weekly: "Weekly overtime for the week of %{date}: %{after} regular hours (%{before} without this shift). Overtime applies after %{threshold} regular hours in a week. Adds %{overtime} overtime hours."
+          seventh_day: "Seventh consecutive workday on %{date}: %{after} hours that day (%{before} without this shift). Every hour on the seventh consecutive workday is overtime. Adds %{overtime} overtime hours."
+          seventh_day_double_time: "Seventh consecutive workday double time on %{date}: %{after} hours that day (%{before} without this shift). Double time applies after %{threshold} hours on the seventh consecutive workday. Adds %{doubleTime} double-time hours."

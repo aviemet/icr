@@ -1,7 +1,9 @@
+import { createInstance } from "i18next"
 import { describe, expect, it } from "vitest"
 
 import {
 	categoryOptionsFromShiftTypes,
+	describeCriteriaGroup,
 	fieldKeys,
 	isCriterionValue,
 	isFieldKey,
@@ -70,5 +72,75 @@ describe("value coercion", () => {
 		expect(numberPair([1, 2])).toEqual([1, 2])
 		expect(numberPair([5])).toEqual([5, 0])
 		expect(numberPair(9)).toEqual([0, 0])
+	})
+})
+
+describe("describeCriteriaGroup", () => {
+	const i18n = createInstance()
+	i18n.init({
+		lng: "en",
+		interpolation: { prefix: "%{", suffix: "}" },
+		resources: {
+			en: {
+				translation: {
+					views: {
+						settings: {
+							payroll: {
+								overtime_exemptions: {
+									criteria_and: "and",
+									criteria_range: "%{from} to %{to}",
+									fields: {
+										category: "Category",
+										duration: "Duration (hours)",
+										start_time: "Start Time",
+									},
+									operators: {
+										at: "At",
+										between: "Between",
+										greater_than: "Greater than",
+										in: "In list",
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	})
+	const t = i18n.t.bind(i18n)
+	const categoryOptions = [
+		{ value: "personal-care", label: "Personal Care" },
+		{ value: "respite", label: "Respite" },
+	]
+
+	it("joins conditions with 'and' and resolves category labels", () => {
+		const summary = describeCriteriaGroup(
+			{
+				category: { operator: "in", value: ["personal-care", "respite"] },
+				duration: { operator: "greater_than", value: 8 },
+			},
+			categoryOptions,
+			t,
+		)
+
+		expect(summary).toBe("Category in list Personal Care, Respite and Duration (hours) greater than 8")
+	})
+
+	it("describes ranges and time equality", () => {
+		const summary = describeCriteriaGroup(
+			{
+				start_time: { operator: "equals", value: "22:00" },
+				duration: { operator: "between", value: [4, 8] },
+			},
+			categoryOptions,
+			t,
+		)
+
+		expect(summary).toBe("Start Time at 22:00 and Duration (hours) between 4 to 8")
+	})
+
+	it("returns an empty string for an empty group", () => {
+		expect(describeCriteriaGroup({}, categoryOptions, t)).toBe("")
 	})
 })

@@ -97,6 +97,7 @@ module Shifts
         employee_id: employee_id,
         starts_at: starts_at,
         ends_at: ends_at,
+        client_ids: client_ids,
         exclude_event_id: exclude_event_id,
       ).map { |warning| serialize_gap(warning) }
 
@@ -130,6 +131,7 @@ module Shifts
         double_time_hours: warning.double_time_hours,
         baseline_overtime_hours: warning.baseline_overtime_hours,
         baseline_double_time_hours: warning.baseline_double_time_hours,
+        explanation: warning.explanation,
       }
     end
 

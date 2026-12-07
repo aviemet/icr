@@ -6,6 +6,7 @@ import {
 	Button,
 	Calendar,
 	Group,
+	Link,
 	Page,
 	Stack,
 	Title,
@@ -158,7 +159,11 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 			<SchedulePage>
 				<Group justify="space-between" align="flex-start">
 					<Stack gap="xs">
-						<Title>{ t("views.clients.schedule.title", { name: client?.person?.name }) }</Title>
+						<Title>
+							<Link href={ Routes.client(client.slug) } inherit>
+								{ t("views.clients.schedule.title", { name: client?.person?.name }) }
+							</Link>
+						</Title>
 					</Stack>
 					<Group gap="sm">
 						<OpenShiftsSwitch

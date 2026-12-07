@@ -36,6 +36,61 @@ RSpec.describe Shifts::OvertimeImpact do
     expect(warning.overtime_hours).to be > 0
   end
 
+  it "explains the added overtime with the period hours and the rule that fired" do
+    employee = create(:employee, :employed)
+    client = create(:client)
+    day = Time.zone.parse("2026-11-16 09:00")
+    create_shift_event(
+      employee: employee,
+      client: client,
+      starts_at: day,
+      ends_at: day + 8.hours,
+    )
+
+    warning = described_class.call(
+      employee_id: employee.id,
+      starts_at: day + 9.hours,
+      ends_at: day + 13.hours,
+      service_type_id: ServiceType.find_by(slug: "regular")&.id,
+      client_ids: [client.id],
+    )
+    explanation = warning.explanation
+
+    expect(explanation).to include(
+      policy: "standard",
+      period_hours_before: 8.0,
+      period_hours_after: 12.0,
+    )
+    expect(explanation[:triggers].map { |row| [row[:rule], row[:date], row[:hours_before], row[:hours_after]] })
+      .to eq([["daily", "2026-11-16", 8.0, 12.0]])
+    expect(explanation[:triggers].sum { |row| row[:overtime_hours] }).to eq(warning.overtime_hours)
+    expect(explanation[:triggers].sum { |row| row[:double_time_hours] }).to eq(warning.double_time_hours)
+  end
+
+  it "leaves the edited shift out of the hours it is compared against" do
+    employee = create(:employee, :employed)
+    client = create(:client)
+    day = Time.zone.parse("2026-11-16 09:00")
+    edited = create_shift_event(
+      employee: employee,
+      client: client,
+      starts_at: day,
+      ends_at: day + 8.hours,
+    )
+
+    warning = described_class.call(
+      employee_id: employee.id,
+      starts_at: day,
+      ends_at: day + 10.hours,
+      service_type_id: ServiceType.find_by(slug: "regular")&.id,
+      client_ids: [client.id],
+      exclude_shift_id: edited.shift.id,
+    )
+
+    expect(warning.explanation).to include(period_hours_before: 0.0, period_hours_after: 10.0)
+    expect(warning.explanation[:triggers].pluck(:overtime_hours)).to eq([2.0])
+  end
+
   it "returns nil when overtime alerts are disabled" do
     Setting.schedule_overtime_alerts_enabled = false
     employee = create(:employee, :employed)

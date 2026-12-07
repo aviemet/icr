@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { ExplanationModal } from "@/features/ScheduleAlerts"
+import { ExplanationModal, type ScheduleGapAlert } from "@/features/ScheduleAlerts"
 import { theme } from "@/lib/theme"
 
 vi.mock("react-i18next", () => ({
@@ -19,6 +19,15 @@ vi.mock("react-i18next", () => ({
 		},
 	}),
 }))
+
+const gapAlert: ScheduleGapAlert = {
+	kind: "gap",
+	gap_minutes: 15,
+	neighbor_starts_at: "2026-11-16T09:00:00Z",
+	neighbor_ends_at: "2026-11-16T17:00:00Z",
+	neighbor_client_names: ["Casey"],
+	position: "previous",
+}
 
 describe("ExplanationModal", () => {
 	beforeEach(() => {
@@ -70,5 +79,52 @@ describe("ExplanationModal", () => {
 		await userEvent.click(screen.getByRole("button", { name: "views.schedule_alerts.confirm" }))
 
 		expect(onConfirm).toHaveBeenCalledWith("Client requested this attendant")
+	})
+
+	describe("dismissal", () => {
+		function renderModal() {
+			const onCancel = vi.fn()
+			render(
+				<MantineProvider theme={ theme }>
+					<ExplanationModal
+						opened={ true }
+						alerts={ [gapAlert] }
+						onConfirm={ vi.fn() }
+						onCancel={ onCancel }
+					/>
+				</MantineProvider>,
+			)
+			return onCancel
+		}
+
+		it("ignores overlay clicks and Escape", async () => {
+			const onCancel = renderModal()
+			const overlay = document.querySelector(".mantine-Modal-overlay")
+			expect(overlay).not.toBeNull()
+
+			await userEvent.click(overlay as Element)
+			await userEvent.keyboard("{Escape}")
+
+			expect(onCancel).not.toHaveBeenCalled()
+		})
+
+		it("cancels from the close icon and the cancel button", async () => {
+			const onCancel = renderModal()
+
+			await userEvent.click(document.querySelector(".mantine-Modal-close") as Element)
+			expect(onCancel).toHaveBeenCalledTimes(1)
+
+			await userEvent.click(screen.getByRole("button", { name: "views.schedule_alerts.cancel" }))
+			expect(onCancel).toHaveBeenCalledTimes(2)
+		})
+
+		it("marks its root so the hosting calendar popover stays open", () => {
+			renderModal()
+			const root = document.querySelector("[data-calendar-popover-keep-open]")
+
+			expect(root).not.toBeNull()
+			expect(root?.contains(document.querySelector(".mantine-Modal-overlay"))).toBe(true)
+			expect(root?.contains(screen.getByRole("button", { name: "views.schedule_alerts.cancel" }))).toBe(true)
+		})
 	})
 })
