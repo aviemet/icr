@@ -3,8 +3,12 @@ import { useTranslation } from "react-i18next"
 
 import { Button, Stack } from "@/components"
 
-import { type DraftFieldsProps } from "./draftFieldsTypes"
 import { blankDraftFrom, draftToRecord } from "./helpers"
+
+export interface DraftFieldsProps {
+	draft: Record<string, string>
+	setDraft: (next: Record<string, string>) => void
+}
 
 export interface AddEntryDraftFormProps {
 	emptyData: Record<string, unknown>

@@ -2,6 +2,9 @@ import clsx from "clsx"
 
 import { EventResources, BaseCalendarEvent } from "@/components/Calendar"
 import { TimeGridDisplayProperties } from "@/components/Calendar/lib/displayStrategies/DisplayProperties"
+import { eventBarClasses } from "@/components/Calendar/lib/eventBarClasses"
+import { eventBorderVars } from "@/components/Calendar/lib/eventBorderVars"
+import { eventDimClasses } from "@/components/Calendar/lib/eventDimClasses"
 
 import * as classes from "./Event.css"
 
@@ -46,10 +49,13 @@ export function EventWrapper<P extends TimeGridDisplayProperties = TimeGridDispl
 			className={ clsx(
 				classes.eventWrapper,
 				groupSize > 1,
-				displayProperties.className
+				displayProperties.className,
+				eventBarClasses(event),
+				eventDimClasses(event)
 			) }
 			style={ {
 				...cssVars,
+				...eventBorderVars(event),
 				...style,
 			} as React.CSSProperties }
 		>

@@ -6,11 +6,11 @@ import { EditButton } from "@/components/Button"
 import { AccountSecurity } from "@/domains/Settings/People/AccountSecurity"
 import { GrantAdministrator } from "@/domains/Settings/People/GrantAdministrator"
 import { InviteToLogin } from "@/domains/Settings/People/InviteToLogin"
+import { SettingsPageHeader } from "@/domains/Settings/SettingsPageHeader"
 import { FormBand, FormBandStack } from "@/features"
 import { Routes, withLayout } from "@/lib"
 import { type TwoFactorEnforcement } from "@/types"
 
-import { SettingsPageHeader } from "../../SettingsPageHeader"
 
 interface ShowPersonProps {
 	person: Schema.PeopleShow

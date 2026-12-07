@@ -1,4 +1,3 @@
-import dayjs from "dayjs"
 import { isEmpty } from "es-toolkit/compat"
 import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -7,6 +6,7 @@ import { Stack } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { DateInput, Select } from "@/components/Inputs"
 import { Routes } from "@/lib"
+import { datetime } from "@/lib/formatters"
 import { useGetClientAttendantOptions } from "@/queries"
 
 import { AssignAttendantFilters } from "./AssignAttendantFilters"
@@ -58,7 +58,7 @@ export function AssignAttendantForm({ clientSlug }: AssignAttendantFormProps) {
 				clients_attendant: {
 					attendant_id: "",
 					role: "attendant",
-					starts_at: dayjs().format("YYYY-MM-DD"),
+					starts_at: datetime.dateUrl(new Date()),
 				},
 			} }
 		>

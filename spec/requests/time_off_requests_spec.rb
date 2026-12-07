@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe "TimeOffRequests", type: :request do
+  include_context "with frozen time"
+
   before do
     Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category| category.system = true }
     %w[vacation sick].each do |slug|

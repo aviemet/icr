@@ -5,6 +5,7 @@ en:
       acknowledged: Overtime scheduling notice acknowledged.
     errors:
       one_assignee: Choose either an employee or a natural support person.
+      clients_not_in_household: A shift can include several clients only when they are members of the same household.
       assignee_required: Choose an employee or a natural support person for this shift.
       assignee_not_allowed: Choose an attendant, backup, facilitator, or director for this client.
       support_contact_not_on_client: Choose a natural support person for this client.

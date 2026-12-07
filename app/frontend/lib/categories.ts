@@ -6,8 +6,6 @@ import {
 	type SystemCategoryType,
 } from "../types/system_categories.generated"
 
-export type { SystemCategoryName, SystemCategorySlug, SystemCategorySlugsFor, SystemCategoryType } from "../types/system_categories.generated"
-
 export function categorySlug<T extends SystemCategoryType, N extends SystemCategoryName<T>>(
 	type: T,
 	name: N,

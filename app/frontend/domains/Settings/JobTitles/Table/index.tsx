@@ -1,8 +1,8 @@
 import { Group, Link, Paper, Presence, Table, DataTable, Text, type TableColumn } from "@/components"
 import { DeleteButton, EditButton } from "@/components/Button"
+import * as classes from "@/domains/Settings/SettingsTable.css"
 import { Routes } from "@/lib"
 
-import * as classes from "./JobTitlesTable.css"
 
 interface JobTitleTableProps {
 	records: Schema.EmployeeJobTitlesIndex[]

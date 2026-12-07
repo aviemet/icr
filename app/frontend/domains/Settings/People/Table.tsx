@@ -4,10 +4,10 @@ import { useTranslation } from "react-i18next"
 import { Button, Group, Link, Paper, Table, DataTable, Text, type TableColumn } from "@/components"
 import { EditButton } from "@/components/Button"
 import { CheckIcon } from "@/components/Icons"
+import * as classes from "@/domains/Settings/SettingsTable.css"
 import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
 
-import * as classes from "./PeopleTable.css"
 
 interface PersonTableProps {
 	records: Schema.PeopleIndex[]

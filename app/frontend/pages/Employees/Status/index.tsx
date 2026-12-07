@@ -7,13 +7,12 @@ import {
 	AcceptOfferForm,
 	DeclineApplicationForm,
 	MakeOfferForm,
+	OffboardingForm,
 	OnboardingForm,
 	ProcessOfferForm,
 	PromoteForm,
 	ReconsiderForm,
 	RejectOfferForm,
-	ResignationForm,
-	TerminationForm,
 	WithdrawApplicationForm,
 } from "@/domains/Employees/StatusChange"
 import { StatusDesk } from "@/features"
@@ -113,9 +112,9 @@ const Status = ({ employee }: StatusProps) => {
 	} else if(selectedTransition === "process_offer" && openOffer) {
 		form = <ProcessOfferForm employee={ employee } offer={ openOffer } />
 	} else if(selectedTransition === "record_resignation") {
-		form = <ResignationForm employee={ employee } />
+		form = <OffboardingForm kind="resignation" employee={ employee } />
 	} else if(selectedTransition === "process_termination") {
-		form = <TerminationForm employee={ employee } />
+		form = <OffboardingForm kind="termination" employee={ employee } />
 	} else if(selectedTransition === "reconsider") {
 		form = <ReconsiderForm employee={ employee } />
 	}

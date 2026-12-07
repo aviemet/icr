@@ -60,6 +60,7 @@ export const chrome = css`
 		padding: 7px 12px;
 		line-height: 1;
 		border-radius: ${ vars.radius.sm };
+		cursor: pointer;
 		transition: color 120ms ease, background-color 120ms ease;
 
 		&:not([data-active]):hover {

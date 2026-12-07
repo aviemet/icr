@@ -45,7 +45,7 @@ RSpec.describe Person do
   describe "Attributes" do
     describe "#name" do
       it "includes the first and last names" do
-        person = build_stubbed(:person, middle_name: Faker::Name.middle_name)
+        person = build_stubbed(:person, first_name: "Ada", middle_name: "Quincy", last_name: "Lovelace")
 
         expect(person.name).to include(person.first_name)
         expect(person.name).to include(person.last_name)
@@ -53,7 +53,7 @@ RSpec.describe Person do
       end
 
       it "only include the middle name if the argument is true" do
-        person = build_stubbed(:person, middle_name: Faker::Name.middle_name)
+        person = build_stubbed(:person, first_name: "Ada", middle_name: "Quincy", last_name: "Lovelace")
 
         expect(person.name(include_middle_name: true)).to include(person.middle_name)
       end

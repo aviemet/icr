@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { Grid } from "@/components"
 import { Form } from "@/components/Form"
-import { BrandColorInput, LanguageInput } from "@/components/Inputs"
+import { FullColorInput, LanguageInput } from "@/components/Inputs"
 import {
 	CurrenciesDropdown,
 	TimezonesDropdown,
@@ -66,7 +66,7 @@ export function GeneralForm({ settings }: GeneralFormProps) {
 				>
 					<Grid>
 						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
-							<BrandColorInput
+							<FullColorInput
 								label={ t("views.settings.general.primary_color") }
 								name="settings.primary_color"
 								initialValue={ settings.primary_color || DEFAULT_BRAND_COLOR }

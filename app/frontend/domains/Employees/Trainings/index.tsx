@@ -4,7 +4,7 @@ import { Group, Stack } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { Form, Submit } from "@/components/Form"
 import { DateTimeFormatter } from "@/components/Formatters"
-import { DateInput, HiddenInput, Select } from "@/components/Inputs"
+import { DateInput, Select } from "@/components/Inputs"
 import { CollectionAddModal, CollectionPanel, RecordRow } from "@/features"
 import { Routes } from "@/lib"
 import { useRecordCanUpdate } from "@/lib/hooks"
@@ -103,11 +103,12 @@ export function EmployeeTrainings({
 									<Form
 										action={ Routes.employeeTraining(employee.slug, row.id) }
 										method="put"
+										initialData={ {
+											employees_training: {
+												completed_at: new Date().toISOString(),
+											},
+										} }
 									>
-										<HiddenInput
-											name="employees_training.completed_at"
-											defaultValue={ new Date().toISOString() }
-										/>
 										<Submit size="xs" variant="light">
 											{ t("views.employees.show.trainings.mark_complete") }
 										</Submit>

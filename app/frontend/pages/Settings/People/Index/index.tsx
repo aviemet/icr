@@ -2,9 +2,9 @@ import { useTranslation } from "react-i18next"
 
 import { Box } from "@/components"
 import { PersonTable } from "@/domains/Settings/People/Table"
+import { SettingsPageHeader } from "@/domains/Settings/SettingsPageHeader"
 import { withLayout } from "@/lib"
 
-import { SettingsPageHeader } from "../../SettingsPageHeader"
 
 interface PersonIndexProps {
 	people: Schema.PeopleIndex[]

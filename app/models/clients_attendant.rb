@@ -22,6 +22,8 @@
 #  fk_rails_...  (client_id => clients.id)
 #
 class ClientsAttendant < ApplicationRecord
+  COLOR_ENTITY = "employees".freeze
+
   belongs_to :attendant, class_name: "Employee"
   belongs_to :client, inverse_of: :clients_attendants
 
@@ -37,6 +39,10 @@ class ClientsAttendant < ApplicationRecord
   }
 
   validate :requirement_gates_for_assignment, if: -> { new_record? || client_id_changed? }
+  validates :color, format: { with: ServiceType::COLOR_FORMAT }, if: -> { @color.present? }
+  validate :custom_attendant_colors_enabled, if: -> { @color.present? }
+
+  after_save :sync_color
 
   scope :current, -> { where(starts_at: ..Time.current) }
   scope :attendants, -> { where(role: :attendant) }
@@ -44,7 +50,36 @@ class ClientsAttendant < ApplicationRecord
 
   scope :includes_associated, -> { includes([:attendant, :client]) }
 
+  def color
+    @color.presence || client&.color_for(COLOR_ENTITY, attendant_id)
+  end
+
+  def color=(value)
+    @color = value.presence
+  end
+
+  def seed_color
+    return if client.color_for(COLOR_ENTITY, attendant_id).present? || attendant.color.blank?
+
+    client.set_color(COLOR_ENTITY, attendant_id, attendant.color)
+  end
+
   private
+
+  def sync_color
+    if @color.present?
+      client.set_color(COLOR_ENTITY, attendant_id, @color)
+      @color = nil
+    elsif saved_change_to_id? && client.custom_attendant_colors?
+      seed_color
+    end
+  end
+
+  def custom_attendant_colors_enabled
+    return if client&.custom_attendant_colors?
+
+    errors.add(:color, :custom_colors_disabled)
+  end
 
   def requirement_gates_for_assignment
     return if attendant.blank? || client.blank?

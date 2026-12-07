@@ -54,7 +54,7 @@ class Employee::EmployeesJobTitle < ApplicationRecord
   validates :starts_at, presence: true
   validates :application_type, presence: true
   validates :offer_status, presence: true
-  validate :ends_at_after_starts_at, if: :ends_at?
+  validates :ends_at, ends_after_starts: { allow_equal: true }
   validate :ensure_single_active_title, on: :create
 
   scope :current, -> { where("starts_at <= ? AND (ends_at IS NULL OR ends_at >= ?)", Time.current, Time.current) }
@@ -63,12 +63,6 @@ class Employee::EmployeesJobTitle < ApplicationRecord
   scope :includes_associated, -> { includes([:employee, :job_title]) }
 
   private
-
-  def ends_at_after_starts_at
-    return if ends_at.blank?
-
-    errors.add(:ends_at, "must be after starts_at") if ends_at < starts_at
-  end
 
   def ensure_single_active_title
     return if ends_at.present? || employee.blank?

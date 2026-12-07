@@ -3,7 +3,7 @@ import clsx from "clsx"
 import { useMemo } from "react"
 
 import { EventResources, BaseCalendarEvent, useCalendarContext } from "@/components/Calendar"
-import { accentBorderColor } from "@/components/Calendar/lib/accentBorderColor"
+import { eventDimClasses } from "@/components/Calendar/lib/eventDimClasses"
 import { BaseViewProps, createViewComponent, NAVIGATION, VIEWS } from "@/components/Calendar/views"
 import { FormattedTitle } from "@/components/FormattedTitle"
 
@@ -52,13 +52,13 @@ function AgendaViewComponent<TEventResources extends EventResources>({
 				key={ event.id }
 				className={ clsx(classes.eventItem, {
 					"all-day": !!event.allDay,
-				}) }
+				}, eventDimClasses(event)) }
 				style={ event.open === true
 					? {
-						borderLeftColor: accentBorderColor(event),
+						borderLeftColor: event.borderLeftColor,
 						backgroundColor: event.color,
 					}
-					: ((event.borderColor || event.color) ? { borderLeftColor: event.borderColor || event.color } : undefined) }
+					: ((event.borderLeftColor || event.color) ? { borderLeftColor: event.borderLeftColor || event.color } : undefined) }
 			>
 				<Box>
 					<span className={ classes.eventTime }>

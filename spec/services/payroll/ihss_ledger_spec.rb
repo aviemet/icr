@@ -3,18 +3,6 @@
 require "rails_helper"
 
 RSpec.describe Payroll::IhssLedger do
-  def stub_collector(intervals)
-    Class.new(Payroll::WorkIntervalCollector) do
-      def initialize(rows)
-        @intervals = rows
-      end
-
-      def intervals_for_clients(client_ids:, range_start: nil, range_end: nil) # rubocop:disable Lint/UnusedMethodArgument
-        @intervals.select { |work_interval| work_interval.client_ids.intersect?(client_ids.map(&:to_s)) }
-      end
-    end.new(intervals)
-  end
-
   def interval(employee_id:, starts_at:, hours:, client_ids:, **attrs)
     Payroll::WorkInterval.new(
       id: attrs[:id] || SecureRandom.uuid,

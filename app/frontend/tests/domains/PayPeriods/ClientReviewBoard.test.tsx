@@ -77,6 +77,7 @@ function periodClient(ihssAuthorizedHours?: number): Schema.ClientsPersisted {
 		person_id: "person-1",
 		person: { id: "person-1", name: "Roscoe Morgan" } as Schema.PeoplePersisted,
 		color_mappings: {},
+		custom_attendant_colors: false,
 		requires_24_hour_coverage: true,
 		created_at: new Date("2024-03-01"),
 		updated_at: new Date("2024-03-01"),
@@ -100,7 +101,6 @@ function reviewShift(): Schema.ShiftsReview {
 		service_type: {
 			id: "st-1",
 			active: true,
-			allows_multi_client: false,
 			assignable: true,
 			billable: true,
 			counts_toward_coverage: true,

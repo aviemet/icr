@@ -1,7 +1,7 @@
 import { Input } from "@mantine/core"
 import React from "react"
 
-import { useFormFieldError } from "@/components/Form"
+import { useFormField, useFormFieldError } from "@/components/Form"
 
 import { InputWrapper } from "./InputWrapper"
 import { Label } from "./Label"
@@ -14,6 +14,7 @@ export interface FileInputProps extends Omit<BaseInputProps, "disableAutofill"> 
 	id?: string
 	accept?: string
 	error?: string
+	onChange?: (file: File | null) => void
 }
 
 export function FileInput({
@@ -24,9 +25,11 @@ export function FileInput({
 	accept,
 	wrapper,
 	error,
+	onChange,
 	ref,
 }: FileInputProps) {
 	const fieldError = useFormFieldError(name)
+	const [, setFieldValue] = useFormField(name, null)
 	const inputId = id || name
 
 	return (
@@ -43,6 +46,11 @@ export function FileInput({
 				accept={ accept }
 				required={ required }
 				error={ error ?? fieldError }
+				onChange={ (event: React.ChangeEvent<HTMLInputElement>) => {
+					const selectedFile = event.currentTarget.files?.[0] ?? null
+					setFieldValue(selectedFile)
+					onChange?.(selectedFile)
+				} }
 			/>
 		</InputWrapper>
 	)

@@ -40,6 +40,7 @@ declare global {
       created_at: Date
       current_attendants: EmployeesPersisted[]
       current_manager: EmployeesPersisted
+      custom_attendant_colors: boolean
       diagnoses: ClientDiagnosesPersisted[]
       doctors: DoctorsPersisted[]
       doctors_clients: DoctorsClientsPersisted[]

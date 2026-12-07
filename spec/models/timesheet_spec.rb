@@ -28,6 +28,8 @@
 require "rails_helper"
 
 RSpec.describe Timesheet do
+  include_context "with frozen time"
+
   describe "Validations" do
     it "is valid with valid attributes" do
       expect(build(:timesheet)).to be_valid

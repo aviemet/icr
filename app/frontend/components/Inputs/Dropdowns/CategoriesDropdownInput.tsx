@@ -14,6 +14,7 @@ export interface CategoriesDropdownProps extends Omit<AsyncDropdown<Schema.Categ
 	categoryType: CategoryType
 	valueKey?: CategoryValueKey
 	defaultValue?: string
+	includeSlug?: string
 }
 
 export function CategoriesDropdown({
@@ -23,10 +24,11 @@ export function CategoriesDropdown({
 	valueKey = "id",
 	initialData,
 	defaultValue,
+	includeSlug,
 	...props
 }: CategoriesDropdownProps) {
 	const { data, isStale, refetch } = useGetCategoriesAsOptions(
-		{ categoryType },
+		{ categoryType, includeSlug },
 		{ initialData },
 	)
 

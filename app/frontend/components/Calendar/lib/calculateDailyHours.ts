@@ -1,4 +1,4 @@
-import { BaseCalendarEvent, EventResources } from "@/components/Calendar"
+import { BaseCalendarEvent, DailyTotalGroup, EventResources } from "@/components/Calendar"
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 
 type DayInterval = { start: Date, end: Date }
@@ -59,4 +59,18 @@ export function calculateDailyHours<TEventResources extends EventResources = Eve
 	})
 
 	return dailyTotals
+}
+
+export function calculateDailyHoursByGroup<TEventResources extends EventResources = EventResources>(
+	events: BaseCalendarEvent<TEventResources>[],
+	localizer: CalendarLocalizer,
+	groups: DailyTotalGroup[]
+): Map<string, Map<string, number>> {
+	return new Map(groups.map(group => [
+		group.id,
+		calculateDailyHours(
+			events.filter(event => event.dailyTotalGroupIds?.includes(group.id)),
+			localizer,
+		),
+	]))
 }

@@ -1,102 +1,85 @@
+import { router } from "@inertiajs/react"
 import { MantineProvider } from "@mantine/core"
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { Form, Submit } from "@/components/Form"
+import { TextInput } from "@/components/Inputs"
 import { ContactAttributesList } from "@/domains/Settings/Company/ContactAttributesList/ContactAttributesList"
 import { theme } from "@/lib/theme"
 
-const formData = vi.hoisted(() => ({
-	company: {
-		phones: [
+describe("ContactAttributesList", () => {
+	beforeEach(() => {
+		cleanup()
+		Object.defineProperty(window, "matchMedia", {
+			writable: true,
+			value: () => ({
+				matches: false,
+				media: "",
+				onchange: null,
+				addListener: () => {},
+				removeListener: () => {},
+				addEventListener: () => {},
+				removeEventListener: () => {},
+				dispatchEvent: () => false,
+			}),
+		})
+	})
+
+	afterEach(() => {
+		vi.restoreAllMocks()
+	})
+
+	it("keeps the remaining persisted id aligned after removing an earlier row", async () => {
+		const user = userEvent.setup()
+		const putSpy = vi.spyOn(router, "put").mockImplementation(() => {})
+
+		const initialPhones = [
 			{ id: "phone-1", name: "Primary" },
 			{ id: "phone-2", name: "Backup" },
-		],
-	},
-}))
+		]
 
-function setPath(path: string, value: unknown) {
-	const parts = path.split(".")
-	let current: Record<string, unknown> = formData as unknown as Record<string, unknown>
-
-	parts.forEach((part, index) => {
-		if(index === parts.length - 1) {
-			current[part] = value
-			return
-		}
-
-		const next = current[part]
-		if(next && typeof next === "object") {
-			current = next as Record<string, unknown>
-			return
-		}
-
-		current[part] = {}
-		current = current[part] as Record<string, unknown>
-	})
-}
-
-vi.mock("@/components/Form", async importOriginal => ({
-	...(await importOriginal<typeof import("@/components/Form")>()),
-	useFormFieldContext: () => ({
-		getFormData: () => formData,
-		setValue: (path: string, value: unknown) => setPath(path, value),
-		clearPathsStartingWith: () => {},
-	}),
-}))
-
-beforeEach(() => {
-	formData.company.phones = [
-		{ id: "phone-1", name: "Primary" },
-		{ id: "phone-2", name: "Backup" },
-	]
-
-	Object.defineProperty(window, "matchMedia", {
-		writable: true,
-		value: () => ({
-			matches: false,
-			media: "",
-			onchange: null,
-			addListener: () => {},
-			removeListener: () => {},
-			addEventListener: () => {},
-			removeEventListener: () => {},
-			dispatchEvent: () => false,
-		}),
-	})
-})
-
-afterEach(() => {
-	cleanup()
-})
-
-describe("ContactAttributesList", () => {
-	it("keeps the remaining persisted id aligned after removing an earlier row", async () => {
 		render(
 			<MantineProvider theme={ theme }>
-				<ContactAttributesList
-					basePath="company.phones"
-					title="Phones"
-					addLabel="Add Phone"
-					emptyLabel="None"
-					initialItems={ formData.company.phones }
-					emptyData={ {} }
-					draftFields={ () => <div>Draft</div> }
+				<Form
+					action="/settings/company"
+					method="put"
+					initialData={ {
+						company: {
+							phones: initialPhones,
+						},
+					} }
 				>
-					{ (index, namePrefix) => (
-						<div>
-							<label htmlFor={ `${namePrefix}.name` }>Phone { index + 1 }</label>
-							<input id={ `${namePrefix}.name` } name={ `${namePrefix}.name` } defaultValue={ String(formData.company.phones[index]?.name ?? "") } />
-						</div>
-					) }
-				</ContactAttributesList>
+					<ContactAttributesList
+						basePath="company.phones"
+						title="Phones"
+						addLabel="Add Phone"
+						emptyLabel="None"
+						initialItems={ initialPhones }
+						emptyData={ { name: "" } }
+						draftFields={ () => <div>Draft</div> }
+					>
+						{ (index, namePrefix) => (
+							<TextInput name={ `${namePrefix}.name` } label={ `Phone ${index + 1}` } />
+						) }
+					</ContactAttributesList>
+					<Submit>Save</Submit>
+				</Form>
 			</MantineProvider>,
 		)
 
-		await userEvent.click(screen.getByRole("button", { name: "Remove Phones item 1" }))
+		await user.click(screen.getByRole("button", { name: "Remove Phones item 1" }))
+		await user.click(screen.getByRole("button", { name: "Save" }))
 
-		const hiddenInputs = document.querySelectorAll('input[type="hidden"][name$=".id"]')
-		expect(hiddenInputs).toHaveLength(1)
-		expect(hiddenInputs[0]).toHaveValue("phone-2")
+		expect(putSpy).toHaveBeenCalledTimes(1)
+		expect(putSpy.mock.calls[0][1]).toEqual({
+			company: {
+				phones_attributes: [
+					{ id: "phone-1", _destroy: true },
+					{ id: "phone-2", name: "Backup" },
+				],
+			},
+		})
 	})
 })

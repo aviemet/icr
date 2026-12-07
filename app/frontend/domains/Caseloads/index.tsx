@@ -2,6 +2,7 @@ import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Box, Section, Title } from "@/components"
+import { board } from "@/features/RecordShow/BoardPrimitives.css"
 
 import * as classes from "./Board.css"
 import { CaseloadMetrics } from "./CaseloadMetrics"
@@ -64,7 +65,7 @@ export function CaseloadsBoard({
 
 	return (
 		<Box className={ classes.viewport }>
-			<Box className={ classes.board }>
+			<Box className={ board }>
 				<Section variant="panel" className={ classes.chrome }>
 					<Box className={ classes.identity }>
 						<Title order={ 2 }>{ t("views.caseloads.title") }</Title>

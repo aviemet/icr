@@ -4,9 +4,11 @@
 #
 #  id                     :uuid             not null, primary key
 #  active                 :boolean          default(TRUE), not null
-#  allows_multi_client    :boolean          default(FALSE), not null
 #  assignable             :boolean          default(TRUE), not null
+#  bar_left_color         :string
+#  bar_right_color        :string
 #  billable               :boolean          default(TRUE), not null
+#  border_left_color      :string
 #  color                  :string           default("#2F6FED"), not null
 #  counts_toward_coverage :boolean          default(TRUE), not null
 #  name                   :string           not null
@@ -39,9 +41,11 @@ class ServiceTypeSerializer < ApplicationSerializer
     :billable,
     :counts_toward_coverage,
     :payable,
-    :allows_multi_client,
     :requires_notes,
     :tracks_mileage,
     :color,
+    :border_left_color,
+    :bar_left_color,
+    :bar_right_color,
   )
 end

@@ -68,6 +68,76 @@ RSpec.describe Calendar::Event do
     end
   end
 
+  describe "shift clients" do
+    def shift_event_with(clients)
+      event = described_class.find(create(:shift).calendar_event_id)
+      clients.each { |client| create(:event_participant, calendar_event: event, participant: client) }
+      described_class.find(event.id)
+    end
+
+    def join_household(household, client, starts_at:, ends_at: nil)
+      create(:households_client, household: household, client: client, starts_at: starts_at, ends_at: ends_at)
+    end
+
+    it "is valid without clients" do
+      expect(shift_event_with([])).to be_valid
+    end
+
+    it "is valid with a single client outside any household" do
+      expect(shift_event_with([create(:client)])).to be_valid
+    end
+
+    it "is valid for several members of the same household" do
+      household = create(:household)
+      first = create(:client)
+      second = create(:client)
+      event = shift_event_with([first, second])
+      join_household(household, first, starts_at: event.starts_at.to_date - 30)
+      join_household(household, second, starts_at: event.starts_at.to_date - 30)
+
+      expect(event).to be_valid
+    end
+
+    it "rejects clients from different households" do
+      first = create(:client)
+      second = create(:client)
+      event = shift_event_with([first, second])
+      join_household(create(:household), first, starts_at: event.starts_at.to_date - 30)
+      join_household(create(:household), second, starts_at: event.starts_at.to_date - 30)
+
+      expect(event).not_to be_valid
+      expect(event.errors[:base]).to include(I18n.t("shifts.errors.clients_not_in_household"))
+    end
+
+    it "rejects a household member paired with a client outside the household" do
+      household = create(:household)
+      member = create(:client)
+      event = shift_event_with([member, create(:client)])
+      join_household(household, member, starts_at: event.starts_at.to_date - 30)
+
+      expect(event).not_to be_valid
+    end
+
+    it "rejects members whose membership ended before the shift" do
+      household = create(:household)
+      first = create(:client)
+      second = create(:client)
+      event = shift_event_with([first, second])
+      join_household(household, first, starts_at: event.starts_at.to_date - 30)
+      join_household(household, second, starts_at: event.starts_at.to_date - 30, ends_at: event.starts_at.to_date - 1)
+
+      expect(event).not_to be_valid
+    end
+
+    it "allows several clients on a non-shift event" do
+      event = create(:calendar_event)
+      create(:event_participant, calendar_event: event, participant: create(:client))
+      create(:event_participant, calendar_event: event, participant: create(:client))
+
+      expect(described_class.find(event.id)).to be_valid
+    end
+  end
+
   describe "Associations" do
     it { is_expected.to belong_to(:parent).optional }
 

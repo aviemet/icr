@@ -4,9 +4,11 @@
 #
 #  id                     :uuid             not null, primary key
 #  active                 :boolean          default(TRUE), not null
-#  allows_multi_client    :boolean          default(FALSE), not null
 #  assignable             :boolean          default(TRUE), not null
+#  bar_left_color         :string
+#  bar_right_color        :string
 #  billable               :boolean          default(TRUE), not null
+#  border_left_color      :string
 #  color                  :string           default("#2F6FED"), not null
 #  counts_toward_coverage :boolean          default(TRUE), not null
 #  name                   :string           not null
@@ -40,6 +42,8 @@ class ServiceType < ApplicationRecord
   validates :name, presence: true, uniqueness: true
   validates :slug, presence: true, uniqueness: true
   validates :color, presence: true, format: { with: COLOR_FORMAT }
+  validates :border_left_color, :bar_left_color, :bar_right_color, format: { with: COLOR_FORMAT }, allow_nil: true
+  before_validation :normalize_blank_adornment_colors
   validates :position, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validate :prevent_system_destroy, on: :destroy
 
@@ -62,7 +66,27 @@ class ServiceType < ApplicationRecord
     name
   end
 
+  def in_use?
+    shifts.exists? ||
+      ShiftTemplateEntry.exists?(service_type_id: id) ||
+      ShiftOccurrenceOverride.exists?(service_type_id: id)
+  end
+
+  def remove
+    if system? || in_use?
+      update(active: false) ? :archived : false
+    else
+      destroy ? :destroyed : false
+    end
+  end
+
   private
+
+  def normalize_blank_adornment_colors
+    %i[border_left_color bar_left_color bar_right_color].each do |attribute|
+      self[attribute] = nil if self[attribute].blank?
+    end
+  end
 
   def prevent_system_destroy
     return unless system?

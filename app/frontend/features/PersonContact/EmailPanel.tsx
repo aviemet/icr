@@ -5,7 +5,6 @@ import { Group } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { Form } from "@/components/Form"
 import { EmailFormatter } from "@/components/Formatters"
-import { HiddenInput } from "@/components/Inputs"
 import {
 	CollectionAddModal,
 	CollectionManageToggle,
@@ -15,9 +14,8 @@ import {
 import { useRecordCanUpdate } from "@/lib/hooks"
 
 import * as classes from "./Contacts.css"
-import { contactFieldName, contactUpdateData, destroyContactRecord, type PersonContactTarget } from "./contactUpdate"
+import { contactUpdateData, destroyContactRecord, type PersonContactTarget } from "./contactUpdate"
 import { EmailFields } from "./EmailFields"
-import { NestedContactIds } from "./NestedContactIds"
 
 interface EmailPanelProps {
 	target: PersonContactTarget
@@ -52,7 +50,6 @@ export function EmailPanel({ target }: EmailPanelProps) {
 								{ name: "", email: "", notes: "", category_id: "" },
 							]) }
 						>
-							<NestedContactIds target={ target } />
 							<EmailFields root={ target.root } submitLabel={ t("views.common.person_contact.add_email") } />
 						</Form>
 					</CollectionAddModal>
@@ -89,11 +86,6 @@ export function EmailPanel({ target }: EmailPanelProps) {
 											category_id: email.category_id ?? email.category?.id ?? "",
 										}]) }
 									>
-										<NestedContactIds target={ target } />
-										<HiddenInput
-											name={ contactFieldName(target.root, "emails", "id") }
-											defaultValue={ email.id }
-										/>
 										<EmailFields root={ target.root } submitLabel={ t("views.common.person_contact.save_email") } />
 									</Form>
 								</CollectionAddModal>

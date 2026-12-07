@@ -2,7 +2,7 @@ import dayjs from "dayjs"
 import { describe, expect, it } from "vitest"
 
 import { BaseCalendarEvent } from "@/components/Calendar"
-import { calculateDailyHours } from "@/components/Calendar/lib/calculateDailyHours"
+import { calculateDailyHours, calculateDailyHoursByGroup } from "@/components/Calendar/lib/calculateDailyHours"
 import { dayJsLocalizer } from "@/components/Calendar/lib/localizers"
 
 const localizer = dayJsLocalizer(dayjs)
@@ -93,5 +93,41 @@ describe("calculateDailyHours", () => {
 
 	it("returns an empty map without events", () => {
 		expect(calculateDailyHours([], localizer).size).toBe(0)
+	})
+})
+
+describe("calculateDailyHoursByGroup", () => {
+	const groups = [{ id: "ada", label: "Ada" }, { id: "ben", label: "Ben" }]
+
+	it("counts a shared shift in every group it covers", () => {
+		const sharedShift: BaseCalendarEvent = {
+			...buildEvent(1, new Date(2026, 10, 9, 8, 0), new Date(2026, 10, 9, 12, 0)),
+			dailyTotalGroupIds: ["ada", "ben"],
+		}
+
+		const byGroup = calculateDailyHoursByGroup([sharedShift], localizer, groups)
+
+		expect(byGroup.get("ada")?.get(dayKey(2026, 10, 9))).toBe(240)
+		expect(byGroup.get("ben")?.get(dayKey(2026, 10, 9))).toBe(240)
+	})
+
+	it("merges overlap within a group and keeps other groups separate", () => {
+		const byGroup = calculateDailyHoursByGroup([
+			{ ...buildEvent(1, new Date(2026, 10, 9, 8, 0), new Date(2026, 10, 9, 12, 0)), dailyTotalGroupIds: ["ada", "ben"] },
+			{ ...buildEvent(2, new Date(2026, 10, 9, 10, 0), new Date(2026, 10, 9, 14, 0)), dailyTotalGroupIds: ["ada"] },
+		], localizer, groups)
+
+		expect(byGroup.get("ada")?.get(dayKey(2026, 10, 9))).toBe(360)
+		expect(byGroup.get("ben")?.get(dayKey(2026, 10, 9))).toBe(240)
+	})
+
+	it("omits events outside every group", () => {
+		const byGroup = calculateDailyHoursByGroup([
+			{ ...buildEvent(1, new Date(2026, 10, 9, 8, 0), new Date(2026, 10, 9, 12, 0)), dailyTotalGroupIds: ["other"] },
+			buildEvent(2, new Date(2026, 10, 9, 8, 0), new Date(2026, 10, 9, 12, 0)),
+		], localizer, groups)
+
+		expect(byGroup.get("ada")?.size).toBe(0)
+		expect(byGroup.get("ben")?.size).toBe(0)
 	})
 })

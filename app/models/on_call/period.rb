@@ -40,7 +40,7 @@ class OnCall::Period < ApplicationRecord
   validates :source, inclusion: { in: SOURCES }
   validates :starts_at, :ends_at, presence: true
   validates :override, presence: true, if: :override_source?
-  validate :ends_after_starts
+  validates :ends_at, ends_after_starts: true
   validate :no_overlap
 
   scope :rotation_source, -> { where(source: SOURCE_ROTATION) }
@@ -58,13 +58,6 @@ class OnCall::Period < ApplicationRecord
   end
 
   private
-
-  def ends_after_starts
-    return if starts_at.blank? || ends_at.blank?
-    return if ends_at > starts_at
-
-    errors.add(:ends_at, "must be after the start")
-  end
 
   def no_overlap
     return if starts_at.blank? || ends_at.blank? || ends_at <= starts_at

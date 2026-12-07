@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 
-import { Avatar, Box, Link, Text } from "@/components"
+import { Box, Link, Text } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { CalendarIcon, CheckIcon, UserGroupIcon, WarningTriangleIcon } from "@/components/Icons"
 import { PendingTerminationBanner } from "@/domains/Employees/PendingTermination"
@@ -12,8 +12,11 @@ import {
 	MetricLine,
 	MetricTile,
 	RecordRow,
+	TeamMemberList,
+	TeamMemberRow,
 } from "@/features"
-import { initials, Routes } from "@/lib"
+import * as boardPrimitives from "@/features/RecordShow/BoardPrimitives.css"
+import { Routes } from "@/lib"
 import { useRecordCanUpdate } from "@/lib/hooks"
 
 import * as classes from "./Overview.css"
@@ -37,28 +40,22 @@ export function EmployeeOverview({
 	const alertTone = alertCount > 0 ? "alert" : "default"
 
 	return (
-		<Box className={ classes.board }>
+		<Box className={ boardPrimitives.board }>
 			<PendingTerminationBanner employee={ employee } canCancel={ canUpdate } />
 
-			<Box className={ classes.tileRow }>
+			<Box className={ boardPrimitives.tileRow }>
 				<MetricTile
 					title={ t("views.employees.show.overview.assignments") }
 					icon={ <UserGroupIcon size={ 16 } /> }
 				>
-					<Box className={ classes.teamList }>
+					<TeamMemberList>
 						{ employee.primary_manager
 							? (
-								<Box className={ classes.teamRow }>
-									<Avatar radius="xl" size={ 32 } color="brand">
-										{ initials(employee.primary_manager.person.name) ?? "?" }
-									</Avatar>
-									<Box className={ classes.teamMeta }>
-										<Text size="sm" fw={ 600 }>{ employee.primary_manager.person.name }</Text>
-										<span className={ classes.teamRole }>
-											{ t("views.employees.show.overview.manager") }
-										</span>
-									</Box>
-								</Box>
+								<TeamMemberRow
+									name={ employee.primary_manager.person.name }
+									role={ t("views.employees.show.overview.manager") }
+									avatarColor="brand"
+								/>
 							)
 							: (
 								<Text size="sm" c="dimmed">{ t("views.employees.show.overview.none") }</Text>
@@ -67,7 +64,7 @@ export function EmployeeOverview({
 							label={ t("views.employees.show.overview.assigned_clients") }
 							value={ <CountChip value={ employee.assigned_clients_count } /> }
 						/>
-					</Box>
+					</TeamMemberList>
 				</MetricTile>
 
 				<MetricTile

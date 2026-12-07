@@ -11,6 +11,7 @@ export interface AttendantTableRow {
 	role: "attendant" | "backup"
 	starts_at?: string | Date | null
 	met_training_ids: string[]
+	color?: string
 }
 
 export interface AttendantTableFilters {

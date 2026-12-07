@@ -1,5 +1,4 @@
 export { type FlashMessage } from "./FlashMessage"
-export { type InputType } from "./InputTypes"
 export { type PaginatedModel } from "./PaginatedModel"
 export { type AppAlert } from "./AppAlert"
 export { type TwoFactorEnforcement } from "./TwoFactorEnforcement"

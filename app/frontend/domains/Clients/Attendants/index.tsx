@@ -2,21 +2,24 @@ import { Checkbox } from "@mantine/core"
 import { useCallback, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { DataTable, Link, Table, Text, type TableColumn } from "@/components"
+import { DataTable, Group, Link, Table, Text, type TableColumn } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { CheckIcon, CrossIcon } from "@/components/Icons"
+import { ColumnTextFilter } from "@/components/Table"
 import {
 	DateRangeFilterInput,
 	type DateRangeFilterValue,
 } from "@/components/Table/Filters"
-import { ColumnTextFilter } from "@/domains/Employees/Table/ColumnTextFilter"
 import { CollectionAddModal, CollectionPanel } from "@/features"
+import { attendantColor } from "@/features/CalendarSchedule"
 import { Routes } from "@/lib"
 import { useLocation, useRecordCanUpdate } from "@/lib/hooks"
 import { useGetClientAttendantOptions } from "@/queries"
 
 import { AssignAttendantForm } from "./AssignAttendantForm"
+import { AttendantColorSwatch } from "./AttendantColorSwatch"
+import { CustomAttendantColorsSwitch } from "./CustomAttendantColorsSwitch"
 import {
 	emptyAttendantTableFilters,
 	filterAssignedRows,
@@ -53,8 +56,9 @@ export function ClientAttendants({ client }: ClientAttendantsProps) {
 			role: assignment.role,
 			starts_at: assignment.starts_at,
 			met_training_ids: assignedById.get(assignment.attendant_id) ?? [],
+			color: attendantColor(client, assignment.attendant),
 		}))
-	), [assignedById, client.clients_attendants])
+	), [assignedById, client])
 
 	const visibleRows = useMemo(() => {
 		const filtered = filterAssignedRows(rows, filters)
@@ -132,6 +136,20 @@ export function ClientAttendants({ client }: ClientAttendantsProps) {
 				render: (row) => t(`views.clients.show.care.roles.${row.role}`),
 			},
 			{
+				accessor: "color",
+				title: t("views.clients.show.care.columns.color"),
+				sortable: false,
+				render: (row) => (
+					<AttendantColorSwatch
+						clientSlug={ client.slug }
+						assignmentId={ row.id }
+						name={ row.name }
+						color={ row.color }
+						editable={ canUpdate && client.custom_attendant_colors }
+					/>
+				),
+			},
+			{
 				accessor: "starts_at",
 				title: t("views.clients.show.care.columns.starts"),
 				sortable: true,
@@ -170,6 +188,7 @@ export function ClientAttendants({ client }: ClientAttendantsProps) {
 		]
 	}, [
 		canUpdate,
+		client.custom_attendant_colors,
 		client.slug,
 		filters.metOnlyTrainingIds,
 		filters.name,
@@ -186,12 +205,20 @@ export function ClientAttendants({ client }: ClientAttendantsProps) {
 			title={ t("views.clients.show.care.attendants") }
 			emptyLabel={ t("views.clients.show.care.empty_attendants") }
 			actions={ (
-				<CollectionAddModal
-					canUpdate={ canUpdate }
-					label={ t("views.clients.show.care.add_attendant") }
-				>
-					<AssignAttendantForm clientSlug={ client.slug } />
-				</CollectionAddModal>
+				<Group gap="md">
+					{ canUpdate && (
+						<CustomAttendantColorsSwitch
+							clientSlug={ client.slug }
+							enabled={ client.custom_attendant_colors }
+						/>
+					) }
+					<CollectionAddModal
+						canUpdate={ canUpdate }
+						label={ t("views.clients.show.care.add_attendant") }
+					>
+						<AssignAttendantForm clientSlug={ client.slug } />
+					</CollectionAddModal>
+				</Group>
 			) }
 		>
 			<Table.Provider>

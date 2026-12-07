@@ -238,6 +238,67 @@ export abstract class BaseDisplayStrategy<
 	}
 
 	/**
+	 * Splits a timed event at day boundaries and places each segment in the time grid.
+	 */
+	protected processTimedEvent(
+		event: BaseCalendarEvent<EventResources>,
+		columnHeadings: TimeGridHeading[],
+		compare: (a: EventDisplayDetails<TEventResources, TimeGridDisplayProperties>, b: EventDisplayDetails<TEventResources, TimeGridDisplayProperties>) => number,
+	): EventDisplayDetails<TEventResources, TimeGridDisplayProperties>[] {
+		const { localizer } = this.config
+		const daySegments = this.splitAtDayBoundaries(event)
+		const processedDetails: EventDisplayDetails<TEventResources, TimeGridDisplayProperties>[] = []
+
+		const totalColumns = columnHeadings.length
+
+		for(let index = 0; index < daySegments.length; index++) {
+			const segment = daySegments[index]
+			const segmentStartDay = localizer.startOf(segment.displayStart, "day")
+
+			const columnIndex = columnHeadings.findIndex(heading =>
+				localizer.isSame(heading.date, segmentStartDay, "day")
+			)
+
+			if(columnIndex === -1) {
+				// eslint-disable-next-line no-console
+				console.warn("Segment start date not found in columnHeadings for event", event.id, segment)
+				continue
+			}
+
+			const gridPlacement = this.calculateTimeGridPlacement(columnIndex, totalColumns)
+			const timeRows = this.calculateTimeGridRows(
+				segment.displayStart,
+				segment.displayEnd
+			)
+
+			if(!timeRows || !gridPlacement) {
+				// eslint-disable-next-line no-console
+				console.warn(`Skipping event segment due to missing grid/time config or placement error: ${event.id}`, segment)
+				return []
+			}
+
+			processedDetails.push({
+				event,
+				displayProperties: {
+					displayStart: segment.displayStart,
+					displayEnd: segment.displayEnd,
+					columnStart: gridPlacement.columnStart,
+					columnSpan: gridPlacement.columnSpan,
+					rowStart: timeRows.rowStart,
+					rowEnd: timeRows.rowEnd,
+					className: clsx(
+						"filled",
+						this.getContinuationClasses(index, daySegments.length)
+					),
+				},
+				compare,
+			})
+		}
+
+		return processedDetails
+	}
+
+	/**
    * Create common continuation CSS classes.
    */
 	protected getContinuationClasses(index: number, totalSegments: number): string {

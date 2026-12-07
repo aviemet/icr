@@ -6,18 +6,6 @@ RSpec.describe "Password sign-in and two-factor challenge", type: :request do
   let(:password) { "Password1!" }
   let!(:user) { create(:user, password: password, password_confirmation: password) }
 
-  def enroll_totp(target_user)
-    credential = TotpCredential.new(user: target_user)
-    credential.secret = ROTP::Base32.random
-    credential.confirmed_at = Time.current
-    credential.save!
-    credential
-  end
-
-  def sign_in_with_password(email: user.email, pass: password)
-    post user_session_path, params: { user: { email: email, password: pass } }
-  end
-
   describe "POST /login" do
     it "signs in and registers a session when no second factor is enrolled" do
       sign_in_with_password

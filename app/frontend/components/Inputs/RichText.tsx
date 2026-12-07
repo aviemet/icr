@@ -1,9 +1,9 @@
+import { Input } from "@mantine/core"
 import React from "react"
 
-import { useFormField } from "@/components/Form"
+import { useFormField, useFormFieldError } from "@/components/Form"
 
 import { RichTextEditor, type RichTextEditorProps } from "../RichTextEditor"
-import { HiddenInput } from "./HiddenInput"
 import { InputWrapper } from "./InputWrapper"
 import { Label } from "./Label"
 
@@ -19,6 +19,7 @@ export interface RichTextInputProps
 	id?: string
 	name: string
 	value?: string
+	error?: string
 	onChange?: (value: string) => void
 }
 
@@ -28,16 +29,19 @@ export function RichText({
 	required = false,
 	id,
 	value: valueProp,
+	error,
 	onChange,
 	wrapper,
 	ref,
 	...props
 }: RichTextInputProps) {
 	const inputId = id || name
+	const fieldError = useFormFieldError(name)
 	const [fieldValue, setFieldValue] = useFormField(name)
 	const value = valueProp !== undefined
 		? valueProp
 		: (typeof fieldValue === "string" ? fieldValue : "")
+	const resolvedError = error ?? fieldError
 
 	const handleChange = (next: string) => {
 		setFieldValue(next)
@@ -49,7 +53,6 @@ export function RichText({
 			{ label && <Label required={ required } htmlFor={ inputId }>
 				{ label }
 			</Label> }
-			<HiddenInput name={ name } value={ value } id={ inputId } />
 			<RichTextEditor
 				ref={ ref }
 				id={ inputId }
@@ -58,6 +61,7 @@ export function RichText({
 			>
 				{ value }
 			</RichTextEditor>
+			{ resolvedError && <Input.Error>{ resolvedError }</Input.Error> }
 		</InputWrapper>
 	)
 }

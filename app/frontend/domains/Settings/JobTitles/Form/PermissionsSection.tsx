@@ -1,10 +1,10 @@
+import aOrAn from "indefinite"
 import { useTranslation } from "react-i18next"
 
 import { Box, Grid, Paper, Table, Text, Title } from "@/components"
 import { useFormField } from "@/components/Form"
 import { Switch } from "@/components/Inputs"
 import { pageChrome } from "@/components/PageChrome"
-import { aOrAn } from "@/lib/strings"
 
 import { ColumnToggle } from "./ColumnToggle"
 import { tableRows } from "./formData"

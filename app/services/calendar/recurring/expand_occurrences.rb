@@ -293,13 +293,13 @@ module Calendar
 
       def cancelled?(exceptions, original_starts_at)
         exceptions.any? do |exception|
-          exception.cancelled.present? && same_instant?(exception.cancelled, original_starts_at)
+          exception.cancelled.present? && OccurrenceTime.same_instant?(exception.cancelled, original_starts_at)
         end
       end
 
       def display_times(exceptions, original_starts_at, duration)
         reschedule = exceptions.find do |exception|
-          exception.rescheduled.present? && same_instant?(exception.rescheduled, original_starts_at)
+          exception.rescheduled.present? && OccurrenceTime.same_instant?(exception.rescheduled, original_starts_at)
         end
 
         if reschedule&.starts_at.present? && reschedule.ends_at.present?
@@ -309,10 +309,6 @@ module Calendar
         else
           [original_starts_at, original_starts_at + duration]
         end
-      end
-
-      def same_instant?(left, right)
-        left.to_i == right.to_i
       end
     end
   end

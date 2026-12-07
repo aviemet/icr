@@ -9,6 +9,7 @@ import {
 	SafePhoneFormatter,
 } from "@/components/Formatters"
 import {
+	ColumnTextFilter,
 	DateRangeFilterInput,
 	type DateRangeFilterValue,
 } from "@/components/Table/Filters"
@@ -16,7 +17,6 @@ import { employeeStatusBadgeColor } from "@/domains/Employees/employeeStatusBadg
 import { Routes } from "@/lib"
 import { languageLabel } from "@/lib/languages"
 
-import { ColumnTextFilter } from "./ColumnTextFilter"
 import { EligibleForRehireFilter } from "./EligibleForRehireFilter"
 import {
 	employeeDepartmentName,

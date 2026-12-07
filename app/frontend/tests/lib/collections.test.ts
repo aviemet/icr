@@ -6,11 +6,11 @@ import {
 	flattenToPaths,
 	hasUniqueValues,
 	matchesAtPosition,
-	NestedObject,
-	NestedURLSearchParams,
 	renameObjectWithAttributes,
 	withDefaults,
 } from "@/lib/collections"
+import { NestedObject } from "@/lib/Collections/NestedObject"
+import { NestedURLSearchParams } from "@/lib/Collections/NestedURLSearchParams"
 
 describe("coerceArray", () => {
 	it("returns empty array for null and undefined", () => {
@@ -195,5 +195,30 @@ describe("renameObjectWithAttributes", () => {
 	it("leaves empty scalar arrays unchanged", () => {
 		const data = { foo: { client_ids: [] } }
 		expect(renameObjectWithAttributes(data)).toEqual({ foo: { client_ids: [] } })
+	})
+
+	it("does not double-append _attributes when keys already end with the suffix", () => {
+		const data = {
+			company: {
+				contact_attributes: {
+					id: "contact-1",
+					phones_attributes: [{ number: "5105550199" }],
+				},
+			},
+		}
+		expect(renameObjectWithAttributes(data)).toEqual({
+			company: {
+				contact_attributes: {
+					id: "contact-1",
+					phones_attributes: [{ number: "5105550199" }],
+				},
+			},
+		})
+	})
+
+	it("preserves File instances by reference", () => {
+		const file = new File(["bytes"], "avatar.png", { type: "image/png" })
+		const result = renameObjectWithAttributes({ employee: { avatar: file } })
+		expect(result.employee.avatar).toBe(file)
 	})
 })

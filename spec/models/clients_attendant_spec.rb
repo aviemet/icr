@@ -85,6 +85,70 @@ RSpec.describe ClientsAttendant, type: :model do
     end
   end
 
+  describe "calendar color" do
+    it "persists a staged color into the client's employee color map when custom colors are on" do
+      client = create(:client)
+      client.update_custom_attendant_colors!(true)
+      assignment = create(:clients_attendant, client: client)
+
+      assignment.update!(color: "#112233")
+
+      expect(client.reload.color_for("employees", assignment.attendant_id)).to eq("#112233")
+      expect(assignment.reload.color).to eq("#112233")
+    end
+
+    it "rejects a color write while custom colors are off" do
+      assignment = create(:clients_attendant)
+
+      assignment.color = "#112233"
+
+      expect(assignment).not_to be_valid
+      expect(assignment.errors[:color]).to be_present
+    end
+
+    it "rejects a color that is not a hex value" do
+      client = create(:client)
+      client.update_custom_attendant_colors!(true)
+      assignment = create(:clients_attendant, client: client)
+
+      assignment.color = "rgb(1, 2, 3)"
+
+      expect(assignment).not_to be_valid
+    end
+
+    it "keeps colors independent per client for the same attendant" do
+      attendant = create(:employee)
+      first_client = create(:client)
+      second_client = create(:client)
+      [first_client, second_client].each { |client| client.update_custom_attendant_colors!(true) }
+      first = create(:clients_attendant, client: first_client, attendant: attendant)
+      second = create(:clients_attendant, client: second_client, attendant: attendant)
+
+      first.update!(color: "#111111")
+      second.update!(color: "#222222")
+
+      expect(first_client.reload.color_for("employees", attendant.id)).to eq("#111111")
+      expect(second_client.reload.color_for("employees", attendant.id)).to eq("#222222")
+    end
+
+    it "seeds the attendant's employee color when assigned while custom colors are on" do
+      client = create(:client)
+      client.update_custom_attendant_colors!(true)
+
+      assignment = create(:clients_attendant, client: client)
+
+      expect(client.reload.color_for("employees", assignment.attendant_id)).to eq(assignment.attendant.color)
+    end
+
+    it "leaves the color map untouched when assigned while custom colors are off" do
+      client = create(:client)
+
+      assignment = create(:clients_attendant, client: client)
+
+      expect(client.reload.color_for("employees", assignment.attendant_id)).to be_nil
+    end
+  end
+
   describe "defaults" do
     it "sets starts_at to current time by default" do
       freeze_time do

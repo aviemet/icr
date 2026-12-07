@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next"
 import { Box, Group } from "@/components"
 import { DeleteButton, EditButton } from "@/components/Button"
 import { RequirementShowDetails } from "@/domains/Settings/Requirements/Show"
+import { SettingsPageHeader } from "@/domains/Settings/SettingsPageHeader"
 import { Routes, withLayout } from "@/lib"
 
-import { SettingsPageHeader } from "../../SettingsPageHeader"
 
 interface ShowRequirementProps {
 	requirement: Schema.RequirementRequirementsShow

@@ -31,26 +31,28 @@ if Rails.env.development?
     end
   end
 
-  create_shift_attendant = lambda do |client:|
+  create_shift_attendant = lambda do |clients:|
     employee = FactoryBot.create(:employee, :employed)
     employee.assign_job_title(attendant_job)
     FactoryBot.create(:pay_rate, :active, employee: employee)
-    fulfill_client_schedule_requirements.call(employee: employee, client: client)
-    FactoryBot.create(:clients_attendant, attendant: employee, client: client)
+    clients.each do |client|
+      fulfill_client_schedule_requirements.call(employee: employee, client: client)
+      FactoryBot.create(:clients_attendant, attendant: employee, client: client)
+    end
     FactoryBot.create(:address, contact: employee.contact, category: Category.type("Contact::Address").sample)
     FactoryBot.create(:email, contact: employee.contact, category: Category.type("Contact::Email").sample)
     FactoryBot.create(:phone, contact: employee.contact, category: Category.type("Contact::Phone").sample)
     employee
   end
 
-  create_shift = lambda do |client:, starts_at:, ends_at:, employee: nil, support_contact: nil, service_type: nil, name: nil|
+  create_shift = lambda do |client:, starts_at:, ends_at:, employee: nil, support_contact: nil, service_type: nil, name: nil, also_clients: []|
     event_attrs = { starts_at: starts_at, ends_at: ends_at }
     event_attrs[:name] = name if name.present?
     calendar_event = FactoryBot.create(:calendar_event, event_attrs)
     shift_attrs = { calendar_event: calendar_event, employee: employee, support_contact: support_contact }
     shift_attrs[:service_type] = service_type if service_type.present?
     FactoryBot.create(:shift, shift_attrs)
-    client.calendar_events << calendar_event
+    [client, *also_clients].each { |participant| participant.calendar_events << calendar_event }
     calendar_event
   end
 
@@ -71,23 +73,45 @@ if Rails.env.development?
     Time.zone.local(actual_date.year, actual_date.month, actual_date.day, hour % 24, 0, 0)
   end
 
+  open_slots_for = lambda do |client_index|
+    slots = [[3, 1], [12, 0], [20, 2], [-9, 2], [-20, 1]].map do |day_offset, slot_index|
+      [Date.current + day_offset + client_index, slot_index]
+    end
+    if client_index == 1
+      open_day = Date.current + 10
+      slots += [[open_day - 1, 2], [open_day, 0], [open_day, 1], [open_day, 2]]
+    end
+    slots
+  end
+
+  shared_slot = lambda do |day, slot_index|
+    (slot_index == 1 && !day.saturday?) || (slot_index == 2 && (day.friday? || day.saturday?))
+  end
+
   if Client.any?
     ActiveRecord::Base.transaction do
-      Client.order(:created_at).each_with_index do |client, client_index|
-        next if client.calendar_events.exists?
+      all_clients = Client.order(:created_at).to_a
+      client_indexes = all_clients.each_with_index.to_h { |client, client_index| [client.id, client_index] }
+      seed_targets = all_clients.reject { |client| client.calendar_events.exists? }
 
-        crew = Array.new(4) { create_shift_attendant.call(client: client) }
-        floater = create_shift_attendant.call(client: client)
+      household = Household.joins(:households_clients).distinct.first
+      household_members = household ? household.clients.order(:created_at).to_a : []
+      household_members = [] unless household_members.size > 1 && (household_members - seed_targets).empty?
+      shared_crew = household_members.any? ? Array.new(3) { create_shift_attendant.call(clients: household_members) } : []
+      shared_rotation = 0
+      member_open_slots = household_members.to_h { |member| [member.id, open_slots_for.call(client_indexes[member.id])] }
+
+      seed_targets.each do |client|
+        client_index = client_indexes[client.id]
+        shared_lead = household_members.first
+        shared_partners = household_members - [client]
+
+        crew = Array.new(4) { create_shift_attendant.call(clients: [client]) }
+        floater = create_shift_attendant.call(clients: [client])
         natural_support = client.support_contacts.first || FactoryBot.create(:client_support_contact, client: client)
         day_program_weekdays = client_index.even? ? [1, 2, 3, 4, 5] : [2, 4]
 
-        open_slots = [[3, 1], [12, 0], [20, 2], [-9, 2], [-20, 1]].map do |day_offset, slot_index|
-          [Date.current + day_offset + client_index, slot_index]
-        end
-        if client_index == 1
-          open_day = Date.current + 10
-          open_slots += [[open_day - 1, 2], [open_day, 0], [open_day, 1], [open_day, 2]]
-        end
+        open_slots = open_slots_for.call(client_index)
 
         rotation = 0
         (schedule_start..schedule_end).each do |day|
@@ -113,6 +137,22 @@ if Rails.env.development?
                 ends_at: clock_at.call(day, 9),
                 service_type: regular_service_type,
               )
+              next
+            end
+
+            if household_members.include?(client) && shared_slot.call(day, slot_index) &&
+                household_members.none? { |member| member_open_slots[member.id].include?([day, slot_index]) }
+              if client == shared_lead
+                create_shift.call(
+                  client: client,
+                  also_clients: shared_partners,
+                  employee: shared_crew[shared_rotation % shared_crew.length],
+                  starts_at: clock_at.call(day, slot[:starts_hour]),
+                  ends_at: clock_at.call(day, slot[:ends_hour]),
+                  service_type: slot[:service_type],
+                )
+                shared_rotation += 1
+              end
               next
             end
 

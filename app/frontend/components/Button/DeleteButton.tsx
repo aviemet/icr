@@ -10,6 +10,7 @@ import * as classes from "./IconActionButton.css"
 interface DeleteButtonProps {
 	href?: string
 	label?: string
+	confirmMessage?: string
 	onDelete?: () => void
 	disabled?: boolean
 	loading?: boolean
@@ -18,6 +19,7 @@ interface DeleteButtonProps {
 export function DeleteButton({
 	href,
 	label,
+	confirmMessage,
 	onDelete,
 	disabled = false,
 	loading = false,
@@ -31,7 +33,7 @@ export function DeleteButton({
 			title: usedLabel,
 			children: (
 				<Text size="sm">
-					{ `Delete ${confirmName}? This cannot be undone.` }
+					{ confirmMessage ?? `Delete ${confirmName}? This cannot be undone.` }
 				</Text>
 			),
 			labels: { confirm: "Delete", cancel: "Cancel" },

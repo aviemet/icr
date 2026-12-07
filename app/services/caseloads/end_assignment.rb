@@ -1,4 +1,6 @@
 class Caseloads::EndAssignment
+  include Caseloads::DayParsing
+
   Result = Struct.new(:success?, :error_message, keyword_init: true)
 
   def self.call(assignment:, ends_at: nil)
@@ -28,15 +30,5 @@ class Caseloads::EndAssignment
     Result.new(success?: true)
   rescue ActiveRecord::RecordInvalid => e
     Result.new(success?: false, error_message: e.record.errors.full_messages.to_sentence)
-  end
-
-  private
-
-  def parse_day(value)
-    case value
-    when Date then value
-    when Time, ActiveSupport::TimeWithZone then value.to_date
-    else Date.parse(value.to_s)
-    end
   end
 end

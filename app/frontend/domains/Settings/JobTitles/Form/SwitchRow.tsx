@@ -17,17 +17,14 @@ export function SwitchRow({ label, model, permissions }: SwitchRowProps) {
 	const { getValue, setValue } = useFormFieldContext()
 	const [isAdmin] = useFormField("permissions.admin")
 
-	const columnProperties = useCallback(() => {
-		return permissions.reduce(({ length, selected }, permission) => {
-			length++
-			if(getValue(`permissions.${model}.${permission}`)) {
-				selected++
-			}
-			return { length, selected }
-		}, { length: 0, selected: 0 })
-	}, [getValue, model, permissions])
+	const { length, selected } = permissions.reduce(({ length: currentLength, selected: currentSelected }, permission) => {
+		currentLength++
+		if(getValue(`permissions.${model}.${permission}`) === true) {
+			currentSelected++
+		}
+		return { length: currentLength, selected: currentSelected }
+	}, { length: 0, selected: 0 })
 
-	const { length, selected } = columnProperties()
 	const { allChecked, indeterminate } = useCheckboxState(length, selected)
 
 	const setRow = useCallback((checked: boolean) => {
@@ -40,10 +37,10 @@ export function SwitchRow({ label, model, permissions }: SwitchRowProps) {
 		<Table.Row>
 			<Table.Cell>
 				<Checkbox
-					onChange={ (e) => setRow(e.target.checked) }
+					onChange={ (event) => setRow(event.target.checked) }
 					checked={ allChecked }
 					indeterminate={ indeterminate }
-					disabled={ Boolean(isAdmin) }
+					disabled={ isAdmin === true }
 				/>
 			</Table.Cell>
 			<Table.Cell>{ label }</Table.Cell>
@@ -56,7 +53,7 @@ export function SwitchRow({ label, model, permissions }: SwitchRowProps) {
 					<Table.Cell key={ `${model}_${permission}` }>
 						<Switch
 							name={ `permissions.${model}.${permission}` }
-							disabled={ Boolean(isAdmin) }
+							disabled={ isAdmin === true }
 						/>
 					</Table.Cell>
 				)

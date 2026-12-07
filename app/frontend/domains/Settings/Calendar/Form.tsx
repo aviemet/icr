@@ -8,7 +8,6 @@ import { SettingsSaveButton } from "@/domains/Settings/SettingsSaveButton"
 import { FormBand, FormBandStack } from "@/features"
 import { Routes } from "@/lib"
 
-import { EventAccentColorInput } from "./EventAccentColorInput"
 import { ShiftTitleFormatInput } from "./ShiftTitleFormatInput"
 
 interface CalendarFormProps {
@@ -104,26 +103,6 @@ export function CalendarForm({ settings }: CalendarFormProps) {
 									{ label: t("views.settings.calendar.first_day_sunday"), value: "0" },
 									{ label: t("views.settings.calendar.first_day_monday"), value: "1" },
 								] }
-							/>
-						</Grid.Col>
-					</Grid>
-				</FormBand>
-
-				<FormBand
-					title={ t("views.settings.calendar.event_colors_band_title") }
-					description={ t("views.settings.calendar.event_colors_band_description") }
-				>
-					<Grid>
-						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
-							<EventAccentColorInput
-								name="settings.open_shift_border_color"
-								label={ t("views.settings.calendar.open_shift_border_color_label") }
-							/>
-						</Grid.Col>
-						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
-							<EventAccentColorInput
-								name="settings.non_shift_event_border_color"
-								label={ t("views.settings.calendar.non_shift_event_border_color_label") }
 							/>
 						</Grid.Col>
 					</Grid>

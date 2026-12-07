@@ -115,7 +115,7 @@ export function shiftAssigneeOptions({
 	now = new Date(),
 	currentEmployee,
 }: {
-	client: ShiftAssigneeClient
+	client: ShiftAssigneeClient | ShiftAssigneeClient[]
 	directors: ShiftAssigneePerson[]
 	labels: ShiftAssigneeLabels
 	now?: Date
@@ -126,22 +126,28 @@ export function shiftAssigneeOptions({
 	const backupItems: ShiftAssigneeOption[] = []
 	const facilitatorItems: ShiftAssigneeOption[] = []
 	const directorItems: ShiftAssigneeOption[] = []
+	const clients = Array.isArray(client) ? client : [client]
 
-	for(const assignment of client.clients_attendants ?? []) {
-		if(!hasStarted(assignment.starts_at, now)) continue
-		const items = assignment.role === "backup" ? backupItems : attendantItems
-		pushEmployee(items, seenEmployeeIds, assignment.attendant)
+	for(const source of clients) {
+		for(const assignment of source.clients_attendants ?? []) {
+			if(!hasStarted(assignment.starts_at, now)) continue
+			const items = assignment.role === "backup" ? backupItems : attendantItems
+			pushEmployee(items, seenEmployeeIds, assignment.attendant)
+		}
 	}
 
-	if(client.current_manager) {
-		pushEmployee(facilitatorItems, seenEmployeeIds, client.current_manager)
+	for(const source of clients) {
+		if(source.current_manager) {
+			pushEmployee(facilitatorItems, seenEmployeeIds, source.current_manager)
+		}
 	}
 
 	for(const director of directors) {
 		pushEmployee(directorItems, seenEmployeeIds, director)
 	}
 
-	const supportItems: ShiftAssigneeOption[] = (client.support_contacts ?? []).map(contact => ({
+	const supportContacts = clients.length === 1 ? (clients[0].support_contacts ?? []) : []
+	const supportItems: ShiftAssigneeOption[] = supportContacts.map(contact => ({
 		value: supportAssigneeValue(contact.id),
 		label: contact.name,
 	}))

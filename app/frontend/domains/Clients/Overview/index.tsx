@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 
-import { Avatar, Badge, Box, Group, Link, Presence, Text } from "@/components"
+import { Box, Link, Presence, Text } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { CalendarIcon, CoinsIcon, DownloadIcon, HomeIcon, UserGroupIcon, WarningTriangleIcon } from "@/components/Icons"
 import { isPendingTermination } from "@/domains/Employees/PendingTermination/isPendingTermination"
@@ -10,8 +10,11 @@ import {
 	CountChip,
 	MetricLine,
 	MetricTile,
+	TeamMemberList,
+	TeamMemberRow,
 } from "@/features"
-import { formatter, initials, Routes } from "@/lib"
+import * as boardPrimitives from "@/features/RecordShow/BoardPrimitives.css"
+import { formatter, Routes } from "@/lib"
 
 import { CustomLinks } from "./CustomLinks"
 import * as classes from "./Overview.css"
@@ -46,8 +49,8 @@ export function ClientOverview({
 	const scheduleTone = canViewOpenShifts && openShiftsCount > 0 ? "alert" : "default"
 
 	return (
-		<Box className={ classes.board }>
-			<Box className={ classes.tileRow }>
+		<Box className={ boardPrimitives.board }>
+			<Box className={ boardPrimitives.tileRow }>
 				<MetricTile
 					title={ t("views.clients.show.overview.funding") }
 					icon={ <CoinsIcon size={ 16 } /> }
@@ -107,52 +110,37 @@ export function ClientOverview({
 					title={ t("views.clients.show.overview.care_team") }
 					icon={ <UserGroupIcon size={ 16 } /> }
 				>
-					<Box className={ classes.teamList }>
+					<TeamMemberList>
 						{ client.current_manager
 							? (
-								<Box className={ classes.teamRow }>
-									<Avatar radius="xl" size={ 32 } color="brand">
-										{ initials(client.current_manager.person.name) ?? "?" }
-									</Avatar>
-									<Box className={ classes.teamMeta }>
-										<GroupLabel
-											name={ client.current_manager.person.name }
-											badges={ [
-												t("views.clients.show.overview.lead"),
-												lastDayBadge(client.current_manager, formatLastDay),
-											].filter(
-												(badge): badge is string => badge !== undefined,
-											) }
-										/>
-										<span className={ classes.teamRole }>
-											{ t("views.clients.show.overview.manager") }
-										</span>
-									</Box>
-								</Box>
+								<TeamMemberRow
+									name={ client.current_manager.person.name }
+									role={ t("views.clients.show.overview.manager") }
+									avatarColor="brand"
+									badges={ [
+										t("views.clients.show.overview.lead"),
+										lastDayBadge(client.current_manager, formatLastDay),
+									].filter(
+										(badge): badge is string => badge !== undefined,
+									) }
+								/>
 							)
 							: (
 								<Text size="sm" c="dimmed">{ t("views.clients.show.overview.none") }</Text>
 							) }
 
 						{ client.current_attendants.map(attendant => (
-							<Box key={ attendant.id } className={ classes.teamRow }>
-								<Avatar radius="xl" size={ 32 } color="gray">
-									{ initials(attendant.person.name) ?? "?" }
-								</Avatar>
-								<Box className={ classes.teamMeta }>
-									<GroupLabel
-										name={ attendant.person.name }
-										badges={ [
-											lastDayBadge(attendant, formatLastDay),
-										].filter(
-											(badge): badge is string => badge !== undefined,
-										) }
-									/>
-									<span className={ classes.teamRole }>
-										{ t("views.clients.show.overview.attendants") }
-									</span>
-								</Box>
-							</Box>
+							<TeamMemberRow
+								key={ attendant.id }
+								name={ attendant.person.name }
+								role={ t("views.clients.show.overview.attendants") }
+								avatarColor="gray"
+								badges={ [
+									lastDayBadge(attendant, formatLastDay),
+								].filter(
+									(badge): badge is string => badge !== undefined,
+								) }
+							/>
 						)) }
 
 						{ client.household && (
@@ -165,7 +153,7 @@ export function ClientOverview({
 								) }
 							/>
 						) }
-					</Box>
+					</TeamMemberList>
 				</MetricTile>
 
 				<MetricTile
@@ -203,16 +191,5 @@ export function ClientOverview({
 				</MetricTile>
 			</Box>
 		</Box>
-	)
-}
-
-function GroupLabel({ name, badges }: { name: string, badges: string[] }) {
-	return (
-		<Group gap="xs">
-			<Text size="sm" fw={ 600 }>{ name }</Text>
-			{ badges.map(badge => (
-				<Badge key={ badge } size="xs" variant="light">{ badge }</Badge>
-			)) }
-		</Group>
 	)
 }

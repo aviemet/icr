@@ -1,27 +1,118 @@
+import { type FormDataConvertible } from "@inertiajs/core"
 import { toPath } from "es-toolkit/compat"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useLayoutEffect } from "react"
 
 import { isMoney } from "@/types"
 
-import { useFormFieldContext } from "./FormFieldContext"
+import { useFormFieldContext, type FormState } from "./FormFieldContext"
 
 export function nameToPath(name: string) {
 	return toPath(name).join(".")
 }
 
-type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+function toFormDataConvertible(value: unknown): FormDataConvertible {
+	if(isMoney(value)) {
+		return {
+			amount: value.amount,
+			cents: value.cents,
+			currency_iso: value.currency_iso,
+		}
+	}
+	if(
+		value === null ||
+		value === undefined ||
+		typeof value === "string" ||
+		typeof value === "number" ||
+		typeof value === "boolean" ||
+		typeof value === "bigint"
+	) {
+		return value
+	}
+	if(value instanceof Date || value instanceof Blob) {
+		return value
+	}
+	if(Array.isArray(value)) {
+		return value.map(toFormDataConvertible)
+	}
+	if(typeof value === "object") {
+		const record: Record<string, FormDataConvertible> = {}
+		for(const [key, entry] of Object.entries(value)) {
+			record[key] = toFormDataConvertible(entry)
+		}
+		return record
+	}
+	return undefined
+}
 
-export function useSlotProps() {
-	return useFormFieldContext().slotProps
+export function toFormDataRecord(
+	data: Record<string, unknown> | undefined
+): Record<string, FormDataConvertible> {
+	if(!data) return {}
+	const result: Record<string, FormDataConvertible> = {}
+	for(const [key, entry] of Object.entries(data)) {
+		result[key] = toFormDataConvertible(entry)
+	}
+	return result
+}
+
+function serializeMoneyValue(value: unknown): FormDataConvertible {
+	if(isMoney(value)) return value.amount
+	if(
+		value === null ||
+		value === undefined ||
+		typeof value === "string" ||
+		typeof value === "number" ||
+		typeof value === "boolean" ||
+		typeof value === "bigint"
+	) {
+		return value
+	}
+	if(value instanceof Date || value instanceof Blob) {
+		return value
+	}
+	if(Array.isArray(value)) {
+		return value.map(serializeMoneyValue)
+	}
+	if(typeof value === "object") {
+		const record: Record<string, FormDataConvertible> = {}
+		for(const [key, entry] of Object.entries(value)) {
+			record[key] = serializeMoneyValue(entry)
+		}
+		return record
+	}
+	return undefined
+}
+
+export function serializeMoney(data: Record<string, unknown>): Record<string, FormDataConvertible> {
+	const result: Record<string, FormDataConvertible> = {}
+	for(const [key, entry] of Object.entries(data)) {
+		result[key] = serializeMoneyValue(entry)
+	}
+	return result
+}
+
+export function toFormFieldConvertible(value: unknown): FormDataConvertible {
+	return toFormDataConvertible(value)
+}
+
+export function useSlotProps(): FormState | null {
+	const context = useFormFieldContext(false)
+	return context?.state ?? null
+}
+
+export function useIsFormBound(name?: string): boolean {
+	const context = useFormFieldContext(false)
+	return Boolean(name && context)
 }
 
 export function formFieldErrorMessage(
-	errors: Record<string, string | string[]> | undefined,
+	errors: Record<string, string | string[] | undefined> | undefined,
 	name: string,
 ): string | undefined {
 	if(!errors) return undefined
 
-	const segments = name.split(".")
+	const normalizedName = nameToPath(name)
+	const segments = normalizedName.split(".")
 	const candidates: string[] = []
 
 	for(let start = 0; start < segments.length; start++) {
@@ -43,120 +134,33 @@ export function useFormFieldError(name?: string): string | undefined {
 	const context = useFormFieldContext(false)
 	if(!name || !context) return undefined
 
-	return formFieldErrorMessage(context.slotProps?.errors, name)
+	return formFieldErrorMessage(context.state.errors, name)
 }
 
-export function useFormField(path?: string): [unknown, (value: unknown) => void] {
+export function useFormField(
+	path?: string,
+	defaultValue?: unknown,
+): [unknown, (value: unknown) => void] {
 	const context = useFormFieldContext(false)
-	const [value, setState] = useState(() => {
-		if(path === undefined || context === null) return undefined
-		return context.getValue(path)
-	})
+	const setContextValue = context?.setValue
+	const seedContextDefault = context?.seedDefault
+	const storedValue = path !== undefined && context !== null ? context.getValue(path) : undefined
 
-	useEffect(() => {
-		if(path === undefined || context === null) return
-		return context.subscribe(path, setState)
-	}, [path, context])
+	useLayoutEffect(() => {
+		if(path === undefined || seedContextDefault === undefined || defaultValue === undefined) return
+		if(storedValue !== undefined) return
+		seedContextDefault(path, defaultValue)
+	}, [path, seedContextDefault, defaultValue, storedValue])
 
 	const setValueForPath = useCallback(
 		(newValue: unknown) => {
-			if(path === undefined || context === null) return
-			context.setValue(path, newValue)
+			if(path === undefined || setContextValue === undefined) return
+			setContextValue(path, newValue)
 		},
-		[path, context]
+		[path, setContextValue]
 	)
 
-	return [value, setValueForPath]
-}
+	const resolvedValue = storedValue !== undefined ? storedValue : defaultValue
 
-export function getInputValue(element: FormControl) {
-	if(element instanceof HTMLInputElement) {
-		if(element.type === "checkbox") return element.checked
-
-		if(element.type === "radio" && !element.checked) return undefined
-	}
-
-	if(element instanceof HTMLSelectElement && element.multiple) {
-		return Array.from(element.selectedOptions).map(option => option.value)
-	}
-
-	return element.value
-}
-
-export function getFormValueByName(form: HTMLFormElement, name: string) {
-	const field = form.elements.namedItem(name)
-
-	if(field === null) return undefined
-
-	if(field instanceof RadioNodeList) return field.value
-
-	if(
-		field instanceof HTMLInputElement ||
-		field instanceof HTMLSelectElement ||
-		field instanceof HTMLTextAreaElement
-	) {
-		return getInputValue(field)
-	}
-
-	return undefined
-}
-
-export function setFormValue(form: HTMLFormElement, path: string, value: unknown) {
-	const field = form.elements.namedItem(path)
-
-	if(field === null) return
-	if(field instanceof RadioNodeList) return setRadioNodeListValue(field, value)
-	if(field instanceof HTMLInputElement) return setInputElementValue(field, value)
-	if(field instanceof HTMLSelectElement) return setSelectElementValue(field, value)
-	if(field instanceof HTMLTextAreaElement) return setTextAreaElementValue(field, value)
-}
-
-function dispatchInputAndChange(element: HTMLElement) {
-	element.dispatchEvent(new Event("input", { bubbles: true }))
-	element.dispatchEvent(new Event("change", { bubbles: true }))
-}
-
-function setRadioNodeListValue(field: RadioNodeList, value: unknown) {
-	const valueStr = String(value)
-	for(let i = 0; i < field.length; i++) {
-		const input = field[i]
-		if(input instanceof HTMLInputElement) {
-			input.checked = input.value === valueStr
-		}
-	}
-	const first = field[0]
-	if(first instanceof HTMLInputElement) {
-		first.dispatchEvent(new Event("input", { bubbles: true }))
-	}
-}
-
-function setInputElementValue(field: HTMLInputElement, value: unknown) {
-	if(field.type === "file") return
-
-	if(field.type === "checkbox") {
-		field.checked = Boolean(value)
-	} else if(field.type === "radio") {
-		field.checked = field.value === String(value)
-	} else if(isMoney(value)) {
-		field.value = String(value.amount)
-	} else {
-		field.value = value === null || value === undefined ? "" : String(value)
-	}
-	dispatchInputAndChange(field)
-}
-
-function setSelectElementValue(field: HTMLSelectElement, value: unknown) {
-	if(field.multiple && Array.isArray(value)) {
-		Array.from(field.options).forEach(option => {
-			option.selected = value.includes(option.value)
-		})
-	} else {
-		field.value = value === null ? "" : String(value)
-	}
-	dispatchInputAndChange(field)
-}
-
-function setTextAreaElementValue(field: HTMLTextAreaElement, value: unknown) {
-	field.value = value === null ? "" : String(value)
-	dispatchInputAndChange(field)
+	return [resolvedValue, setValueForPath]
 }

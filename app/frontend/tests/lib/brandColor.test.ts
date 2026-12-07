@@ -8,7 +8,43 @@ import {
 	hexToHsl,
 	hslToHex,
 	isValidBrandColor,
+	normalizeColor,
+	resolveColor,
 } from "@/lib/brandColor"
+
+describe("resolveColor", () => {
+	it("normalizes legacy and pasted values and falls back to the default for garbage", () => {
+		expect(resolveColor("rgb(51, 102, 153)", false)).toBe("#336699")
+		expect(resolveColor("336699", false)).toBe("#336699")
+		expect(resolveColor("garbage", false)).toBe(DEFAULT_BRAND_COLOR)
+	})
+
+	it("clamps lightness only when restricted", () => {
+		expect(resolveColor("#ffffff", false)).toBe("#ffffff")
+		expect(hexToHsl(resolveColor("#ffffff", true))!.l).toBeLessThanOrEqual(BRAND_COLOR_MAX_LIGHTNESS + 0.01)
+	})
+})
+
+describe("normalizeColor", () => {
+	it("accepts pasted hex with or without the hash, short form, whitespace and uppercase", () => {
+		expect(normalizeColor("#336699")).toBe("#336699")
+		expect(normalizeColor("336699")).toBe("#336699")
+		expect(normalizeColor("  #369  ")).toBe("#336699")
+		expect(normalizeColor("#ABCDEF")).toBe("#abcdef")
+	})
+
+	it("converts legacy rgb and rgba strings", () => {
+		expect(normalizeColor("rgb(51, 102, 153)")).toBe("#336699")
+		expect(normalizeColor("rgba(51,102,153,0.5)")).toBe("#336699")
+	})
+
+	it("rejects malformed input and out-of-range channels", () => {
+		expect(normalizeColor("")).toBeNull()
+		expect(normalizeColor("#12345")).toBeNull()
+		expect(normalizeColor("blue")).toBeNull()
+		expect(normalizeColor("rgb(300, 0, 0)")).toBeNull()
+	})
+})
 
 describe("hexToHsl", () => {
 	it("parses six and three digit hex and rejects malformed input", () => {

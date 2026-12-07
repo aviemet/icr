@@ -9,17 +9,6 @@ RSpec.describe ShiftOccurrenceApproval do
     example.run
   end
 
-  def create_discrete_shifts(employee:, starts:)
-    starts.map do |master_starts|
-      event = create(
-        :calendar_event,
-        starts_at: master_starts,
-        ends_at: master_starts + 8.hours,
-      )
-      create(:shift, employee: employee, calendar_event: event)
-    end
-  end
-
   describe "approve one occurrence" do
     it "leaves sibling shifts pending" do
       travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do

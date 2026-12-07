@@ -29,6 +29,8 @@ import {
 import { RecurringEditScopePrompt } from "./RecurringEditScopePrompt"
 import { RepeatFields } from "./RepeatFields"
 import { ShiftAssigneeSelect } from "./ShiftAssigneeSelect"
+import { clientParticipantIds, clientParticipants, initialShiftClientIds } from "./shiftClientParticipants"
+import { ShiftClientsSelect } from "./ShiftClientsSelect"
 
 const DEFAULT_SERVICE_TYPE_SLUG = "regular"
 
@@ -122,8 +124,20 @@ function isAbortError(error: unknown) {
 		&& error.name === "AbortError"
 }
 
+export type EventFormClient = Schema.ClientsPersisted
+	& Partial<Pick<Schema.ClientsShow, "clients_attendants" | "current_manager" | "support_contacts" | "household">>
+
+function getClientsFromResources(resources: BaseCalendarEvent["resources"]): EventFormClient[] | undefined {
+	if(typeof resources !== "object" || resources === null || !("clients" in resources)) return undefined
+	const clients = resources.clients
+	if(!Array.isArray(clients) || clients.length === 0) return undefined
+	return clients
+}
+
 interface ClientEventFormProps {
-	client: Schema.ClientsPersisted & Partial<Pick<Schema.ClientsShow, "clients_attendants" | "current_manager" | "support_contacts">>
+	client: EventFormClient
+	memberClients?: EventFormClient[]
+	initialClientIds?: string[]
 	directors?: Schema.EmployeesPersisted[]
 	event?: BaseCalendarEvent
 	selectedDate?: Date
@@ -136,6 +150,8 @@ interface ClientEventFormProps {
 
 export function EventForm({
 	client,
+	memberClients,
+	initialClientIds,
 	directors = [],
 	event: existingEvent,
 	selectedDate = nearestHalfHour(),
@@ -163,16 +179,27 @@ export function EventForm({
 	const [choosingScope, setChoosingScope] = useState(false)
 	const repeatConfigRef = useRef(repeatConfig)
 	const scopeResolverRef = useRef<((scope: CalendarEventEditScope | null) => void) | null>(null)
-	const createEvent = useCreateClientCalendarEvent({ params: { slug: client.slug } })
+	const householdSlug = client.household?.slug
+	const createEvent = useCreateClientCalendarEvent({ params: { slug: client.slug, householdSlug } })
 	const updateEvent = useUpdateClientCalendarEvent({
-		params: { slug: client.slug, id: masterEventId },
+		params: { slug: client.slug, id: masterEventId, householdSlug },
 	})
+	const pickableClients = !isEdit && memberClients && memberClients.length > 1 ? memberClients : undefined
+	const [initialParticipantIds] = useState<string[]>(() => {
+		if(!pickableClients) return [client.id]
+		return initialShiftClientIds(pickableClients.map(member => member.id), initialClientIds)
+	})
+	const [selectedClientIds, setSelectedClientIds] = useState<string[]>(initialParticipantIds)
+	const assigneeClients = useMemo(() => {
+		if(pickableClients) {
+			return pickableClients.filter(member => selectedClientIds.includes(member.id))
+		}
+		return (existingEvent ? getClientsFromResources(existingEvent.resources) : undefined) ?? [client]
+	}, [client, existingEvent, pickableClients, selectedClientIds])
 	const scheduleAlertExplanation = useScheduleAlertExplanation()
 
 	const initialData = useMemo<EventData>(() => {
-		const baseParticipants = [
-			{ participant_type: "Client", participant_id: client.id },
-		]
+		const baseParticipants = clientParticipants(initialParticipantIds)
 		if(isEdit && existingEvent && initialEventType !== CALENDAR_EVENT_SHIFT) {
 			return {
 				calendar_event: {
@@ -220,7 +247,7 @@ export function EventForm({
 				event_participants: baseParticipants,
 			},
 		}
-	}, [client.id, existingEvent, initialEventType, isEdit, masterEventId, selectedDate, selectedEndDate])
+	}, [existingEvent, initialEventType, initialParticipantIds, isEdit, masterEventId, selectedDate, selectedEndDate])
 
 	const currentEmployee = existingEvent
 		? {
@@ -236,6 +263,11 @@ export function EventForm({
 		const slug = data.calendar_event.category_slug
 		if(isNonEmptyString(slug)) {
 			setEventType(slug)
+		}
+		if(pickableClients) {
+			const participants = data.calendar_event.event_participants_attributes ?? data.calendar_event.event_participants
+			const ids = clientParticipantIds(participants)
+			if(ids.length > 0) setSelectedClientIds(ids)
 		}
 		onChange?.(data)
 	}
@@ -415,16 +447,23 @@ export function EventForm({
 									categoryType="Calendar::Event"
 									valueKey="slug"
 									defaultValue={ initialEventType }
+									includeSlug={ existingCategorySlug || undefined }
 									comboboxProps={ { withinPortal: false } }
 									clearable={ false }
 								/>
 							</Grid.Col>
 
+							{ pickableClients &&
+								<Grid.Col>
+									<ShiftClientsSelect clients={ pickableClients } />
+								</Grid.Col>
+							}
+
 							{ isShiftType &&
 							<>
 								<Grid.Col>
 									<ShiftAssigneeSelect
-										client={ client }
+										client={ assigneeClients }
 										directors={ directors }
 										currentEmployee={ currentEmployee?.id ? currentEmployee : null }
 									/>

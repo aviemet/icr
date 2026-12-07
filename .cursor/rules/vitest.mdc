@@ -32,5 +32,5 @@ Prefer smoke checks for shared chrome only when the chrome has a public contract
 
 ## Form and provider setup
 
-- Forms: `remember={false}`; for form-context tests use Form from `use-inertia-form`, wrap with `MantineProvider`, stub `matchMedia` in `beforeEach`, wrap `Grid.Col` in `Grid`.
+- Forms: render `Form` from `@/components/Form` inside `MantineProvider` (wrap `Grid.Col` children in `Grid`), stub `window.matchMedia` in `beforeEach`, spy on `router.post` / `router.patch` / `router.put` (or pass `submitWith`), submit the `<form>`, and assert the exact typed payload sent.
 - Translated assertion stability (backend messages in shared flows): use a stable locale; frontend tests that mock `t` as identity should still assert roles/actions over key laundry lists.

@@ -70,4 +70,9 @@ class ClientSerializer < ApplicationSerializer
 
   type :string, optional: true
   delegate :referral_label, to: :@object
+
+  type :boolean, optional: false
+  def custom_attendant_colors # rubocop:disable Naming/PredicateMethod
+    @object.custom_attendant_colors?
+  end
 end

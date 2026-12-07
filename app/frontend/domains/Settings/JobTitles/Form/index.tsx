@@ -29,6 +29,7 @@ export function JobTitleForm({
 		<Form
 			action={ to }
 			method={ method }
+			railsAttributes={ false }
 			initialData={ {
 				job_title,
 				permissions: permissions ?? emptyPermissions.permissions,

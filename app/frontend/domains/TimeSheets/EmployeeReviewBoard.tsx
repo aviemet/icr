@@ -25,10 +25,10 @@ import {
 	MetricTile,
 	MetricValue,
 } from "@/features"
-import { formatter, Routes } from "@/lib"
+import * as classes from "@/features/RecordShow/BoardPrimitives.css"
+import { formatter, initials, Routes } from "@/lib"
 
 import { AddShiftForm } from "./AddShiftForm"
-import * as classes from "./Board.css"
 import {
 	applyIhssToggleToShifts,
 	type IhssToggleDelta,
@@ -167,7 +167,7 @@ export function EmployeeReviewBoard({
 							size="lg"
 							color={ employee.color ?? "gray" }
 						>
-							{ employeeName.slice(0, 2).toUpperCase() }
+							{ initials(employeeName) ?? "?" }
 						</Avatar>
 						<Box className={ classes.identity }>
 							<Group gap="sm" wrap="wrap" align="center">

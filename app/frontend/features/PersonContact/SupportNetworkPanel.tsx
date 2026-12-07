@@ -5,7 +5,6 @@ import { Group } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { Form } from "@/components/Form"
 import { PhoneFormatter } from "@/components/Formatters"
-import { HiddenInput } from "@/components/Inputs"
 import {
 	CollectionAddModal,
 	CollectionManageToggle,
@@ -146,22 +145,6 @@ export function SupportNetworkPanel({
 											},
 										} }
 									>
-										<HiddenInput
-											name="support_contact.person.id"
-											defaultValue={ supportContact.person.id }
-										/>
-										{ supportContact.person.contact?.id && (
-											<HiddenInput
-												name="support_contact.person.contact.id"
-												defaultValue={ supportContact.person.contact.id }
-											/>
-										) }
-										{ supportContact.person.contact?.phones?.[0]?.id && (
-											<HiddenInput
-												name="support_contact.person.contact.phones[0].id"
-												defaultValue={ supportContact.person.contact.phones[0].id }
-											/>
-										) }
 										<SupportContactFields
 											relationshipOptions={ relationshipOptions }
 											submitLabel={ t("views.common.person_contact.save_support_contact") }

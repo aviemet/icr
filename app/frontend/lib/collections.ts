@@ -2,9 +2,6 @@ import { isPlainObject } from "es-toolkit"
 
 import { isMoney } from "@/types"
 
-export { NestedObject } from "./Collections/NestedObject"
-export { NestedURLSearchParams } from "./Collections/NestedURLSearchParams"
-
 export const coerceArray = <T extends unknown>(arg: T | T[] | null | undefined) => {
 	if(arg === null || arg === undefined) return []
 
@@ -69,10 +66,26 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 	return isPlainObject(value) && !Array.isArray(value)
 }
 
+function clonePreservingBlobs<T>(value: T): T {
+	if(value === null || typeof value !== "object") return value
+	if(value instanceof Blob || value instanceof Date) return value
+	if(Array.isArray(value)) {
+		return value.map(item => clonePreservingBlobs(item)) as unknown as T
+	}
+	if(isRecord(value)) {
+		const copy: Record<string, unknown> = {}
+		for(const [key, entry] of Object.entries(value)) {
+			copy[key] = clonePreservingBlobs(entry)
+		}
+		return copy as T
+	}
+	return value
+}
+
 export const renameObjectWithAttributes = <T>(data: T, str = "_attributes"): T => {
 	if(typeof data !== "object" || data === null) return data
 
-	const clone = structuredClone(data)
+	const clone = clonePreservingBlobs(data)
 	for(const value of Object.values(clone)) {
 		if(isRecord(value)) {
 			recursiveAppendString(value, str)
@@ -86,10 +99,17 @@ function recursiveAppendString(data: Record<string, unknown>, str: string): void
 		if(isMoney(value)) return
 
 		if(isRecord(value)) {
-			renameKey(data, key, `${key}${str}`)
+			const nextKey = key.endsWith(str) ? key : `${key}${str}`
+			renameKey(data, key, nextKey)
 			recursiveAppendString(value, str)
 		} else if(Array.isArray(value) && value.some(child => isRecord(child))) {
-			renameKey(data, key, `${key}${str}`)
+			const nextKey = key.endsWith(str) ? key : `${key}${str}`
+			renameKey(data, key, nextKey)
+			value.forEach((child) => {
+				if(isRecord(child)) {
+					recursiveAppendString(child, str)
+				}
+			})
 		}
 	})
 }

@@ -1,241 +1,326 @@
-import { type FormComponentProps, type FormComponentSlotProps, type FormDataConvertible } from "@inertiajs/core"
-import { Form as InertiaForm, useFormContext } from "@inertiajs/react"
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react"
+import {
+	type FormDataConvertible,
+	type FormDataConvertibleValue,
+	type Method,
+	type PendingVisit,
+	type UrlMethodPair,
+	type UseFormSubmitOptions,
+} from "@inertiajs/core"
+import { useForm } from "@inertiajs/react"
+import { cloneDeep } from "es-toolkit"
+import { get, set } from "es-toolkit/compat"
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
-import { Box } from "@/components"
 import { useModalContext } from "@/components/Modal"
 import { renameObjectWithAttributes } from "@/lib/collections"
 
 import {
-	mergeSlotPropsWithSyntheticFallback,
 	defaultNormalizeSubmitError,
-	runSubmitWithIntercept,
 	type NormalizeSubmitError,
 	type SubmitWith,
 } from "./customSubmit"
 import { FormBaseErrors } from "./FormBaseErrors"
-import { FormFieldProvider, useFormFieldContext } from "./FormFieldContext"
-import { useSlotProps } from "./formFieldUtils"
+import { FormFieldContextProvider, type FormContextValue, type FormState } from "./FormFieldContext"
+import {
+	nameToPath,
+	serializeMoney,
+	toFormDataRecord,
+	toFormFieldConvertible,
+} from "./formFieldUtils"
 
 type InertiaFormData = Record<string, FormDataConvertible>
-type HTMLInputType = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+type FormDepth1 = FormDataConvertibleValue | FormDataConvertibleValue[] | Record<string, FormDataConvertibleValue>
+type FormDepth2 = FormDataConvertibleValue | FormDepth1[] | Record<string, FormDepth1>
+type FormDepth3 = FormDataConvertibleValue | FormDepth2[] | Record<string, FormDepth2>
+type FormDepth4 = FormDataConvertibleValue | FormDepth3[] | Record<string, FormDepth3>
+type FormDepth5 = FormDataConvertibleValue | FormDepth4[] | Record<string, FormDepth4>
+type BoundedInertiaFormData = Record<string, FormDepth5>
 
-const REMEMBER_PREFIX = "form:"
+const RECENTLY_SUCCESSFUL_TIMEOUT_MS = 2000
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-	return value !== null && typeof value === "object" && !Array.isArray(value)
+function normalizeMethod(method: Method | Uppercase<Method> | undefined): Method {
+	const lowered = (method ?? "post").toLowerCase()
+	if(
+		lowered === "get" ||
+		lowered === "post" ||
+		lowered === "put" ||
+		lowered === "patch" ||
+		lowered === "delete"
+	) {
+		return lowered
+	}
+	return "post"
+}
+
+function isUrlMethodPair(action: string | UrlMethodPair | undefined): action is UrlMethodPair {
+	return typeof action === "object" && action !== null && "url" in action && "method" in action
 }
 
 export interface FormProps<TFormData extends Record<string, unknown> = Record<string, unknown>>
-	extends FormComponentProps<InertiaFormData>,
-	Omit<React.FormHTMLAttributes<HTMLFormElement>, keyof FormComponentProps<InertiaFormData> | "children">,
-	Omit<React.AllHTMLAttributes<HTMLFormElement>, keyof FormComponentProps<InertiaFormData> | "children"> {
-
+	extends Omit<
+		React.FormHTMLAttributes<HTMLFormElement>,
+		"action" | "children" | "method" | "onError" | "onProgress"
+	> {
+	action?: string | UrlMethodPair
 	children: ReactNode
 	initialData?: TFormData
+	method?: Method | Uppercase<Method>
 	normalizeSubmitError?: NormalizeSubmitError
+	onBefore?: (visit?: PendingVisit) => boolean | void
+	onCancel?: UseFormSubmitOptions["onCancel"]
+	onError?: UseFormSubmitOptions["onError"]
+	onFinish?: UseFormSubmitOptions["onFinish"]
+	onProgress?: UseFormSubmitOptions["onProgress"]
+	onSuccess?: UseFormSubmitOptions["onSuccess"]
 	railsAttributes?: boolean
-	rememberKey?: string
 	submitWith?: SubmitWith<TFormData>
+	transform?: (data: InertiaFormData) => InertiaFormData
 }
 
-function InertiaFormSlotPropsSync() {
-	const inertiaForm = useFormContext()
-	const { setSlotProps, slotProps } = useFormFieldContext()
-
-	useLayoutEffect(() => {
-		if(!inertiaForm) return
-
-		const inertiaErrors = inertiaForm.errors ?? {}
-		const currentErrors = slotProps?.errors ?? {}
-		const inertiaHasErrors = Object.keys(inertiaErrors).length > 0
-		const currentHasErrors = Object.keys(currentErrors).length > 0
-		if(!inertiaHasErrors && currentHasErrors && slotProps) {
-			setSlotProps({ ...inertiaForm, errors: slotProps.errors, hasErrors: true })
-			return
-		}
-
-		setSlotProps(inertiaForm)
-	}, [inertiaForm, setSlotProps, slotProps])
-
-	return null
-}
-
-function loadRememberedData(key: string): Record<string, unknown> | undefined {
-	try {
-		const raw = localStorage.getItem(REMEMBER_PREFIX + key)
-		if(!raw) return undefined
-		const parsed = JSON.parse(raw)
-		return isPlainObject(parsed) ? parsed : undefined
-	} catch{
-		return undefined
-	}
-}
-
-function FormInner<TFormData extends Record<string, unknown>>({
+export function Form<TFormData extends Record<string, unknown> = Record<string, unknown>>({
+	action,
 	children,
 	initialData,
 	method = "post",
 	normalizeSubmitError = defaultNormalizeSubmitError,
 	onBefore,
+	onCancel,
+	onError,
+	onFinish,
+	onProgress,
 	onSuccess,
+	onSubmit,
 	railsAttributes = true,
-	rememberKey,
 	submitWith,
 	transform,
-	...props
+	...htmlFormProps
 }: FormProps<TFormData>) {
 	const modal = useModalContext(false)
+	const [initialFormData] = useState<BoundedInertiaFormData>(() => toFormDataRecord(initialData) as BoundedInertiaFormData)
+	const form = useForm<BoundedInertiaFormData>(initialFormData)
 
-	const composedTransform = useMemo((): ((data: InertiaFormData) => InertiaFormData) | undefined => {
-		if(!railsAttributes && !transform) return undefined
+	const [customProcessing, setCustomProcessing] = useState(false)
+	const [customWasSuccessful, setCustomWasSuccessful] = useState(false)
+	const [customRecentlySuccessful, setCustomRecentlySuccessful] = useState(false)
+	const recentlySuccessfulTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+	const isMountedRef = useRef(true)
 
-		return (data: InertiaFormData) => {
-			const next = railsAttributes ? renameObjectWithAttributes(data) : data
-			return transform ? transform(next) : next
-		}
-	}, [railsAttributes, transform])
-
-	const modalClosingSubmitWith = useMemo((): SubmitWith<TFormData> | undefined => {
-		if(!submitWith) return undefined
-		if(!modal) return submitWith
-
-		return (data: TFormData) => submitWith(data).then((result) => {
-			modal.close()
-			return result
-		})
-	}, [submitWith, modal])
-
-	const handleSuccess = useCallback(
-		(page: Parameters<NonNullable<FormComponentProps<InertiaFormData>["onSuccess"]>>[0]) => {
-			modal?.close()
-			onSuccess?.(page)
-		},
-		[modal, onSuccess],
-	)
-
-	const wrapperRef = useRef<HTMLDivElement>(null)
-	const appliedInitialDataRef = useRef(false)
-	const initialDataRef = useRef(initialData)
-	const rememberKeyRef = useRef(rememberKey)
-	const { registerForm, handleFormChange, setSlotProps, applyInitialData, subscribeFormData } = useFormFieldContext()
-	const slotProps = useSlotProps()
-	const latestSlotPropsRef = useRef<FormComponentSlotProps | null>(null)
 	useEffect(() => {
-		latestSlotPropsRef.current = slotProps
-	}, [slotProps])
-
-	useLayoutEffect(() => {
-		const form = wrapperRef.current?.querySelector("form") ?? null
-		registerForm(form)
-
-		let animationFrameId: number | undefined
-
-		if(!appliedInitialDataRef.current) {
-			const rememberedKey = rememberKeyRef.current
-			const dataToApply = rememberedKey ? loadRememberedData(rememberedKey) : undefined
-			const data = dataToApply ?? initialDataRef.current
-
-			if(data) {
-				animationFrameId = requestAnimationFrame(() => {
-					const formEl = wrapperRef.current?.querySelector("form") ?? null
-					if(formEl) registerForm(formEl)
-					applyInitialData(data)
-					appliedInitialDataRef.current = true
-				})
-			} else {
-				appliedInitialDataRef.current = true
-			}
-		}
-
+		isMountedRef.current = true
 		return () => {
-			if(animationFrameId !== undefined) {
-				cancelAnimationFrame(animationFrameId)
+			isMountedRef.current = false
+			if(recentlySuccessfulTimeoutRef.current !== null) {
+				clearTimeout(recentlySuccessfulTimeoutRef.current)
 			}
-			registerForm(null)
 		}
-	}, [registerForm, applyInitialData])
+	}, [])
 
-	useEffect(() => {
-		if(!rememberKey) return
-		return subscribeFormData((data) => {
-			try {
-				localStorage.setItem(REMEMBER_PREFIX + rememberKey, JSON.stringify(data))
-			} catch{
-				// ignore quota / private mode
-			}
+	const resolvedMethod: Method = isUrlMethodPair(action)
+		? action.method
+		: normalizeMethod(method)
+	const resolvedUrl: string = isUrlMethodPair(action)
+		? action.url
+		: (action ?? "")
+
+	const dataRef = useRef<BoundedInertiaFormData>(form.data)
+	useLayoutEffect(() => {
+		dataRef.current = form.data
+	}, [form.data])
+
+	const setFormData = form.setData
+	const setFormDefaults = form.setDefaults
+
+	const getValue = useCallback(
+		(name: string): unknown => {
+			const path = nameToPath(name)
+			return get(form.data, path)
+		},
+		[form.data],
+	)
+
+	const setValue = useCallback(
+		(name: string, value: unknown) => {
+			const path = nameToPath(name)
+			const convertible = toFormFieldConvertible(value) as FormDepth5
+			const nextData = set(cloneDeep(dataRef.current), path, convertible)
+			dataRef.current = nextData
+			setFormData(nextData)
+		},
+		[setFormData],
+	)
+
+	const seedDefault = useCallback(
+		(name: string, value: unknown) => {
+			const path = nameToPath(name)
+			if(get(dataRef.current, path) !== undefined) return
+			const convertible = toFormFieldConvertible(value) as FormDepth5
+			const nextData = set(cloneDeep(dataRef.current), path, convertible)
+			dataRef.current = nextData
+			setFormData(nextData)
+			setFormDefaults(path, convertible)
+		},
+		[setFormData, setFormDefaults],
+	)
+
+	const buildPayload = useCallback(
+		(currentData: InertiaFormData): InertiaFormData => {
+			const serialized = serializeMoney(currentData)
+			const renamed = railsAttributes ? renameObjectWithAttributes(serialized) : serialized
+			return transform ? transform(renamed) : renamed
+		},
+		[railsAttributes, transform],
+	)
+
+	const runSubmit = useCallback(() => {
+		if(submitWith) {
+			if(onBefore?.() === false) return
+
+			const payload = buildPayload(dataRef.current)
+			form.clearErrors()
+			setCustomProcessing(true)
+
+			submitWith(payload as TFormData)
+				.then(() => {
+					form.setDefaults()
+					modal?.close()
+					if(!isMountedRef.current) return
+					setCustomProcessing(false)
+					setCustomWasSuccessful(true)
+					setCustomRecentlySuccessful(true)
+					if(recentlySuccessfulTimeoutRef.current !== null) {
+						clearTimeout(recentlySuccessfulTimeoutRef.current)
+					}
+					recentlySuccessfulTimeoutRef.current = setTimeout(() => {
+						if(isMountedRef.current) {
+							setCustomRecentlySuccessful(false)
+						}
+					}, RECENTLY_SUCCESSFUL_TIMEOUT_MS)
+				})
+				.catch((caughtError: unknown) => {
+					if(!isMountedRef.current) return
+					setCustomProcessing(false)
+					const normalizedErrors = normalizeSubmitError(caughtError)
+					if(Object.keys(normalizedErrors).length > 0) {
+						form.setError(normalizedErrors)
+					}
+				})
+			return
+		}
+
+		const payload = buildPayload(dataRef.current)
+		form.transform(() => payload)
+		form.submit(resolvedMethod, resolvedUrl, {
+			onBefore,
+			onCancel,
+			onError,
+			onFinish,
+			onProgress,
+			onSuccess: (page) => {
+				form.setDefaults()
+				modal?.close()
+				return onSuccess?.(page)
+			},
 		})
-	}, [rememberKey, subscribeFormData])
+	}, [
+		buildPayload,
+		form,
+		modal,
+		normalizeSubmitError,
+		onBefore,
+		onCancel,
+		onError,
+		onFinish,
+		onProgress,
+		onSuccess,
+		resolvedMethod,
+		resolvedUrl,
+		submitWith,
+	])
 
-	useEffect(() => {
-		if(!rememberKey || !slotProps?.wasSuccessful) return
-		try {
-			localStorage.removeItem(REMEMBER_PREFIX + rememberKey)
-		} catch{
-			// ignore
-		}
-	}, [rememberKey, slotProps?.wasSuccessful])
-
-	const handleInput = useCallback(
-		(event: React.FormEvent<HTMLDivElement>) => {
-			const el = event.target
-			if(!(el instanceof Element)) return
-
-			const target = el.closest<HTMLInputType>("input, select, textarea")
-			if(target) handleFormChange({ target })
+	const setErrorFromState = useCallback(
+		(field: string, message: string) => {
+			form.setError(field, message)
 		},
-		[handleFormChange]
+		[form],
 	)
 
-	const handleOnBefore = useCallback(
-		(visit: Parameters<NonNullable<FormComponentProps<InertiaFormData>["onBefore"]>>[0]) => {
-			const beforeResult = onBefore?.(visit)
-			if(beforeResult === false) return false
-			if(modalClosingSubmitWith) {
-				const payload = visit.data
-				if(!(payload instanceof FormData)) {
-					const base = mergeSlotPropsWithSyntheticFallback(latestSlotPropsRef.current)
-					runSubmitWithIntercept(
-						payload,
-						(data) => modalClosingSubmitWith(data as TFormData),
-						setSlotProps,
-						normalizeSubmitError,
-						base
-					)
-				}
-				return false
-			}
-			return beforeResult
+	const clearErrorsFromState = useCallback(
+		(...fields: string[]) => {
+			form.clearErrors(...fields)
 		},
-		[modalClosingSubmitWith, setSlotProps, normalizeSubmitError, onBefore]
+		[form],
 	)
+
+	const resetFromState = useCallback(
+		(...fields: string[]) => {
+			form.reset(...fields)
+		},
+		[form],
+	)
+
+	const processing = submitWith ? customProcessing : form.processing
+	const wasSuccessful = submitWith ? customWasSuccessful : form.wasSuccessful
+	const recentlySuccessful = submitWith ? customRecentlySuccessful : form.recentlySuccessful
+
+	const state = useMemo<FormState>(
+		() => ({
+			errors: form.errors,
+			hasErrors: form.hasErrors,
+			processing,
+			progress: form.progress,
+			isDirty: form.isDirty,
+			wasSuccessful,
+			recentlySuccessful,
+			setError: setErrorFromState,
+			clearErrors: clearErrorsFromState,
+			reset: resetFromState,
+			submit: runSubmit,
+		}),
+		[
+			clearErrorsFromState,
+			form.errors,
+			form.hasErrors,
+			form.isDirty,
+			form.progress,
+			processing,
+			recentlySuccessful,
+			resetFromState,
+			runSubmit,
+			setErrorFromState,
+			wasSuccessful,
+		],
+	)
+
+	const contextValue = useMemo<FormContextValue>(
+		() => ({
+			data: form.data,
+			getValue,
+			setValue,
+			seedDefault,
+			state,
+		}),
+		[form.data, getValue, setValue, seedDefault, state],
+	)
+
+	const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
+		onSubmit?.(event)
+		if(event.defaultPrevented) return
+		event.preventDefault()
+		event.stopPropagation()
+		runSubmit()
+	}
 
 	return (
-		<Box ref={ wrapperRef } onInput={ handleInput } onChange={ handleInput }>
-			<InertiaForm<InertiaFormData>
-				method={ method }
-				onBefore={ handleOnBefore }
-				onSuccess={ handleSuccess }
-				transform={ composedTransform }
-				{ ...props }
+		<FormFieldContextProvider value={ contextValue }>
+			<form
+				action={ resolvedUrl || undefined }
+				method={ resolvedMethod }
+				onSubmit={ handleSubmit }
+				{ ...htmlFormProps }
 			>
-				<InertiaFormSlotPropsSync />
 				<FormBaseErrors />
 				{ children }
-			</InertiaForm>
-		</Box>
-	)
-}
-
-export function Form<TFormData extends Record<string, unknown>>({
-	children,
-	...props
-}: FormProps<TFormData>) {
-	return (
-		<FormFieldProvider>
-			<FormInner<TFormData> { ...props }>
-				{ children }
-			</FormInner>
-		</FormFieldProvider>
+			</form>
+		</FormFieldContextProvider>
 	)
 }

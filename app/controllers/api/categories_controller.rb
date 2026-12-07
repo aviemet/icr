@@ -13,7 +13,9 @@ class Api::CategoriesController < Api::ApiController
   # @route GET /api/options/categories/:category_type (api_category_options)
   def options
     authorize Category, :index?
-    render json: categories.render(:options)
+    visible = categories.active
+    visible = visible.or(categories.where(slug: params[:include])) if params[:include].present?
+    render json: visible.render(:options)
   end
 
   # @route POST /api/categories (api_categories)

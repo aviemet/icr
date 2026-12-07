@@ -6,7 +6,7 @@ import {
 } from "@mantine/core"
 import React from "react"
 
-import { useFormField, useFormFieldError } from "@/components/Form"
+import { useFormField, useFormFieldError, useIsFormBound } from "@/components/Form"
 import { coerceArray } from "@/lib"
 
 import { InputWrapper } from "./InputWrapper"
@@ -20,9 +20,8 @@ export interface SelectInputProps extends Omit<SelectProps, "data">, BaseInputPr
 	fetchOnOpen?: string
 }
 
-function selectValueFromField(value: unknown) {
-	if(value === undefined) return undefined
-	if(value === null || value === "") return null
+function selectValueFromField(value: unknown): string | null {
+	if(value === undefined || value === null || value === "") return null
 
 	return String(value)
 }
@@ -38,6 +37,7 @@ export function Select({
 	onDropdownOpen,
 	onChange,
 	value,
+	defaultValue,
 	wrapper,
 	wrapperProps,
 	disableAutofill = true,
@@ -45,12 +45,18 @@ export function Select({
 	ref,
 	...props
 }: SelectInputProps) {
+	const isFormBound = useIsFormBound(name)
 	const fieldError = useFormFieldError(name)
-	const [fieldValue, setFieldValue] = useFormField(name)
+	const defaultSeed = isFormBound && value === undefined && defaultValue !== undefined
+		? defaultValue
+		: undefined
+	const [fieldValue, setFieldValue] = useFormField(name, defaultSeed)
 	const inputId = id || name
 	const resolvedValue = value !== undefined
 		? selectValueFromField(value)
-		: selectValueFromField(fieldValue)
+		: isFormBound
+			? selectValueFromField(fieldValue)
+			: undefined
 
 	const handleDropdownOpen = () => {
 		if(fetchOnOpen) {
@@ -70,16 +76,15 @@ export function Select({
 				// Add "search" suffix to prevent password managers trying to autofill dropdowns
 				id={ `${inputId}-search` }
 				autoComplete="off"
-				name={ name }
 				data={ options }
 				required={ required }
-				{ ...(resolvedValue !== undefined && { value: resolvedValue }) }
+				{ ...(resolvedValue !== undefined ? { value: resolvedValue } : { defaultValue }) }
 				error={ error ?? fieldError }
 				maxDropdownHeight={ maxDropdownHeight }
 				onDropdownOpen={ handleDropdownOpen }
 				nothingFoundMessage="No Results"
 				onChange={ (nextValue, option) => {
-					setFieldValue(nextValue ?? "")
+					setFieldValue(nextValue)
 					onChange?.(nextValue, option)
 				} }
 				{ ...withInjectedProps(props, {

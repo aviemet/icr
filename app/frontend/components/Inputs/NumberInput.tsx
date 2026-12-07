@@ -4,7 +4,7 @@ import {
 } from "@mantine/core"
 import React from "react"
 
-import { useFormField, useFormFieldError } from "@/components/Form"
+import { useFormField, useFormFieldError, useIsFormBound } from "@/components/Form"
 
 import { InputWrapper } from "./InputWrapper"
 import { Label } from "./Label"
@@ -15,12 +15,21 @@ export interface NumberInputProps extends MantineNumberInputProps, BaseInputProp
 	ref?: React.Ref<HTMLInputElement>
 }
 
-function numberInputValue(value: unknown) {
-	if(value === null || value === undefined || value === "") return undefined
-	if(typeof value === "number") return Number.isFinite(value) ? value : undefined
+function numberInputValue(value: unknown): number | "" {
+	if(value === null || value === undefined || value === "") return ""
+	if(typeof value === "number") return Number.isFinite(value) ? value : ""
 
 	const parsed = Number(value)
-	return Number.isFinite(parsed) ? parsed : undefined
+	return Number.isFinite(parsed) ? parsed : ""
+}
+
+function normalizeCommittedNumber(nextValue: string | number): number | "" {
+	if(typeof nextValue === "number") {
+		return Number.isFinite(nextValue) ? nextValue : ""
+	}
+	if(nextValue.trim() === "") return ""
+	const parsed = Number(nextValue)
+	return Number.isFinite(parsed) ? parsed : ""
 }
 
 export function NumberInput({
@@ -28,6 +37,7 @@ export function NumberInput({
 	name,
 	required = false,
 	value,
+	defaultValue,
 	onChange,
 	id,
 	wrapper,
@@ -37,10 +47,18 @@ export function NumberInput({
 	ref,
 	...props
 }: NumberInputProps) {
+	const isFormBound = useIsFormBound(name)
 	const fieldError = useFormFieldError(name)
-	const [fieldValue, setFieldValue] = useFormField(name)
+	const defaultSeed = isFormBound && value === undefined && defaultValue !== undefined
+		? normalizeCommittedNumber(defaultValue)
+		: undefined
+	const [fieldValue, setFieldValue] = useFormField(name, defaultSeed)
 	const inputId = id || name
-	const resolvedValue = value !== undefined ? value : numberInputValue(fieldValue)
+	const resolvedValue = value !== undefined
+		? value
+		: isFormBound
+			? numberInputValue(fieldValue)
+			: undefined
 
 	return (
 		<InputWrapper wrapper={ wrapper } wrapperProps={ wrapperProps }>
@@ -51,11 +69,11 @@ export function NumberInput({
 				ref={ ref }
 				id={ inputId }
 				name={ name }
-				value={ resolvedValue }
+				{ ...(resolvedValue !== undefined ? { value: resolvedValue } : { defaultValue }) }
 				required={ required }
 				error={ error ?? fieldError }
 				onChange={ (nextValue) => {
-					setFieldValue(nextValue ?? "")
+					setFieldValue(normalizeCommittedNumber(nextValue))
 					onChange?.(nextValue)
 				} }
 				{ ...withInjectedProps(props, {

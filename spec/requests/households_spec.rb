@@ -2,6 +2,8 @@ require "rails_helper"
 require_relative "../support/devise"
 
 RSpec.describe "/households" do
+  include_context "with frozen time"
+
   login_user(:admin)
 
   describe "GET /index" do
@@ -244,6 +246,30 @@ RSpec.describe "/households" do
       schedule_ids = inertia.props[:schedules].pluck(:id)
       expect(schedule_ids).to include(inside_event.id)
       expect(schedule_ids).not_to include(outside_event.id)
+    end
+  end
+
+  describe "GET /schedule member lockstep" do
+    it "ships coverage, schedule clients and event clients for the same current members" do
+      household = create(:household)
+      members = create_list(:client, 2)
+      members.each do |member|
+        create(:households_client, household: household, client: member, starts_at: Time.current.beginning_of_month.to_date)
+      end
+      starts_at = Time.current.beginning_of_month + 5.days
+      event = create(:calendar_event, starts_at: starts_at, ends_at: starts_at + 6.hours)
+      create(:shift, employee: create(:employee), calendar_event: event)
+      members.each { |member| create(:event_participant, calendar_event: event, participant: member) }
+
+      get schedule_household_url(household), params: { view: "month", date: Time.current.to_date.to_s }
+
+      member_ids = members.map(&:id)
+      expect(inertia.props[:schedule_clients].pluck(:id)).to match_array(member_ids)
+      expect(inertia.props[:coverage].pluck(:client_id)).to match_array(member_ids)
+      expect(inertia.props[:household][:current_memberships].map { |row| row[:client][:id] }).to match_array(member_ids)
+      shared_row = inertia.props[:schedules].find { |row| row[:id] == event.id }
+      expect(shared_row[:clients].pluck(:id)).to match_array(member_ids)
+      expect(inertia.props).to have_key(:directors)
     end
   end
 

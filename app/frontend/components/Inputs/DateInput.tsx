@@ -27,18 +27,22 @@ export interface DateInputProps
 	onChange?: (date: DateInputValue) => void
 }
 
-function toLocalDateInputValue(value: unknown, valueFormat: string): DateInputValue {
-	if(isUnset(value)) return undefined
-	if(isDate(value)) return dayjs(value).format(valueFormat)
-	if(Array.isArray(value)) {
-		return value.map((entry) => {
-			if(isDate(entry)) return dayjs(entry).format(valueFormat)
-			if(typeof entry === "string") return entry
-			return ""
-		})
+function normalizeDateString(entry: unknown): string | null {
+	if(entry === null || entry === undefined || entry === "") return null
+	if(isDate(entry)) return dayjs(entry).format("YYYY-MM-DD")
+	if(typeof entry === "string") {
+		if(/^\d{4}-\d{2}-\d{2}$/.test(entry)) return entry
+		return dayjs(entry).isValid() ? dayjs(entry).format("YYYY-MM-DD") : entry
 	}
-	if(typeof value === "string") return value
-	return undefined
+	return null
+}
+
+function toLocalDateInputValue(value: unknown): DateInputValue {
+	if(isUnset(value)) return undefined
+	if(Array.isArray(value)) {
+		return value.map((entry) => normalizeDateString(entry) ?? "")
+	}
+	return normalizeDateString(value) ?? undefined
 }
 
 export function DateInput({
@@ -62,21 +66,23 @@ export function DateInput({
 	const resolvedValue = value !== undefined ? value : fieldValue
 
 	const [localValue, setLocalValue] = useState<DateInputValue>(() => (
-		toLocalDateInputValue(resolvedValue, valueFormat)
+		toLocalDateInputValue(resolvedValue)
 	))
 	const [trackedValue, setTrackedValue] = useState(resolvedValue)
-	const [trackedFormat, setTrackedFormat] = useState(valueFormat)
 	const [datePickerType, setDatePickerType] = useState(type)
 
-	if(resolvedValue !== trackedValue || valueFormat !== trackedFormat) {
+	if(resolvedValue !== trackedValue) {
 		setTrackedValue(resolvedValue)
-		setTrackedFormat(valueFormat)
-		setLocalValue(toLocalDateInputValue(resolvedValue, valueFormat))
+		setLocalValue(toLocalDateInputValue(resolvedValue))
 	}
 
 	const handleChange = (changeValue: DateInputValue | undefined) => {
 		setLocalValue(changeValue)
-		setFieldValue(changeValue ?? "")
+		if(Array.isArray(changeValue)) {
+			setFieldValue(changeValue.map((entry) => normalizeDateString(entry) ?? ""))
+		} else {
+			setFieldValue(normalizeDateString(changeValue) ?? "")
+		}
 		onChange?.(changeValue)
 	}
 
@@ -110,8 +116,7 @@ export function DateInput({
 			<DatePickerInput
 				ref={ ref }
 				id={ inputId }
-				name={ name }
-				value={ localValue as DatePickerInputProps["value"] }
+				value={ (localValue ?? null) as DatePickerInputProps["value"] }
 				type={ datePickerType }
 				onChange={ handleChange }
 				valueFormat={ valueFormat }

@@ -4,6 +4,7 @@ require "rails_helper"
 
 RSpec.describe "Time off request actions", type: :request do
   include_context "with leave service types"
+  include_context "with frozen time"
 
   def employee_user(roles:, employee: create(:employee, :employed))
     job_title = create(:job_title)

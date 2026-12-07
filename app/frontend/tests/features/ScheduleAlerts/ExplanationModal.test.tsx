@@ -23,6 +23,19 @@ vi.mock("react-i18next", () => ({
 describe("ExplanationModal", () => {
 	beforeEach(() => {
 		cleanup()
+		Object.defineProperty(window, "matchMedia", {
+			writable: true,
+			value: () => ({
+				matches: false,
+				media: "",
+				onchange: null,
+				addListener: () => {},
+				removeListener: () => {},
+				addEventListener: () => {},
+				removeEventListener: () => {},
+				dispatchEvent: () => false,
+			}),
+		})
 	})
 
 	it("requires an explanation before confirming", async () => {
@@ -51,7 +64,7 @@ describe("ExplanationModal", () => {
 		expect(screen.getByRole("button", { name: "views.schedule_alerts.confirm" })).toBeDisabled()
 
 		await userEvent.type(
-			screen.getByLabelText("views.schedule_alerts.explanation_label"),
+			screen.getByLabelText(/views\.schedule_alerts\.explanation_label/),
 			"Client requested this attendant",
 		)
 		await userEvent.click(screen.getByRole("button", { name: "views.schedule_alerts.confirm" }))

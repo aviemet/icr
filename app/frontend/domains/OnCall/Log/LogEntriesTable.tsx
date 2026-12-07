@@ -5,12 +5,12 @@ import { Badge, DataTable, Group, Link, Text, type TableColumn } from "@/compone
 import { EditButton } from "@/components/Button"
 import * as dataTableClasses from "@/components/DataTable/DataTable.css"
 import { DateTimeFormatter } from "@/components/Formatters"
+import { ColumnTextFilter } from "@/components/Table"
 import {
 	DateRangeFilterInput,
 	type DateRangeFilterValue,
 } from "@/components/Table/Filters"
 import { useServerTableFilters } from "@/components/Table/useServerTableFilters"
-import { ColumnTextFilter } from "@/domains/Employees/Table/ColumnTextFilter"
 import { Routes } from "@/lib"
 
 import {

@@ -11,7 +11,7 @@ module Calendar
         @event = event
         @attrs = attrs
         @edit_scope = edit_scope.to_s
-        @occurrence_starts_at = parse_time(occurrence_starts_at)
+        @occurrence_starts_at = OccurrenceTime.parse(occurrence_starts_at)
       end
 
       def call
@@ -29,17 +29,13 @@ module Calendar
       private
 
       def edit_all!
-        form_starts_at = parse_time(@attrs[:starts_at]) || @event.starts_at
-        form_ends_at = parse_time(@attrs[:ends_at]) || @event.ends_at
+        form_starts_at = OccurrenceTime.parse(@attrs[:starts_at]) || @event.starts_at
+        form_ends_at = OccurrenceTime.parse(@attrs[:ends_at]) || @event.ends_at
         duration = form_ends_at - form_starts_at
-        previous_starts_at = @event.starts_at
         series_starts_at, series_ends_at = series_times_for_all(form_starts_at, duration)
-        shift = master_shift
-        approval_snapshot = SyncOccurrenceApprovals.snapshot(shift)
-        override_snapshot = SyncOccurrenceOverrides.snapshot(shift)
-        delta = series_starts_at - previous_starts_at
 
         update_attrs = @attrs.except(:edit_scope, :occurrence_starts_at, :recurring_patterns_attributes)
+        update_attrs = with_existing_participant_ids(update_attrs)
         update_attrs[:starts_at] = series_starts_at
         update_attrs[:ends_at] = series_ends_at
 
@@ -47,22 +43,20 @@ module Calendar
           @event.update!(update_attrs)
           replace_patterns!(@attrs[:recurring_patterns_attributes]) if pattern_attrs_provided?
         end
+      end
 
-        SyncOccurrenceApprovals.restore_remapped(
-          shift,
-          snapshot: approval_snapshot,
-          delta: delta,
-        )
-        SyncOccurrenceOverrides.restore_remapped(
-          shift,
-          snapshot: override_snapshot,
-          delta: delta,
-        )
-        if pattern_attrs_provided?
-          reloaded = @event.reload
-          SyncOccurrenceApprovals.purge_unexpanded(shift, event: reloaded)
-          SyncOccurrenceOverrides.purge_unexpanded(shift, event: reloaded)
+      def with_existing_participant_ids(update_attrs)
+        return update_attrs unless update_attrs.key?(:event_participants_attributes)
+
+        rows = Array(update_attrs[:event_participants_attributes]).map do |row|
+          existing = @event.event_participants.find do |participant|
+            participant.participant_type == row[:participant_type].to_s &&
+              participant.participant_id.to_s == row[:participant_id].to_s
+          end
+          existing ? row.merge(id: existing.id) : row
         end
+
+        update_attrs.merge(event_participants_attributes: rows)
       end
 
       def series_times_for_all(form_starts_at, duration)
@@ -87,15 +81,13 @@ module Calendar
       def edit_one!
         raise ArgumentError, "occurrence_starts_at is required" if @occurrence_starts_at.blank?
 
-        form_starts_at = parse_time(@attrs[:starts_at]) || @occurrence_starts_at
-        form_ends_at = parse_time(@attrs[:ends_at]) || (@occurrence_starts_at + series_duration)
+        form_starts_at = OccurrenceTime.parse(@attrs[:starts_at]) || @occurrence_starts_at
+        form_ends_at = OccurrenceTime.parse(@attrs[:ends_at]) || (@occurrence_starts_at + series_duration)
 
         ActiveRecord::Base.transaction do
           @event.event_exceptions.create!(
             cancelled: @occurrence_starts_at,
           )
-          SyncOccurrenceApprovals.delete_slot(master_shift, @occurrence_starts_at)
-          SyncOccurrenceOverrides.delete_slot(master_shift, @occurrence_starts_at)
 
           build_detached_event(form_starts_at, form_ends_at).save!
         end
@@ -104,10 +96,10 @@ module Calendar
       def edit_future!
         raise ArgumentError, "occurrence_starts_at is required" if @occurrence_starts_at.blank?
         return edit_all! if @event.recurring_patterns.empty? && !pattern_attrs_provided?
-        return edit_all! if same_instant?(@occurrence_starts_at, @event.starts_at)
+        return edit_all! if OccurrenceTime.same_instant?(@occurrence_starts_at, @event.starts_at)
 
-        form_starts_at = parse_time(@attrs[:starts_at]) || @occurrence_starts_at
-        form_ends_at = parse_time(@attrs[:ends_at]) || (@occurrence_starts_at + series_duration)
+        form_starts_at = OccurrenceTime.parse(@attrs[:starts_at]) || @occurrence_starts_at
+        form_ends_at = OccurrenceTime.parse(@attrs[:ends_at]) || (@occurrence_starts_at + series_duration)
         continuation_patterns = if pattern_attrs_provided?
                                   normalize_pattern_attrs(@attrs[:recurring_patterns_attributes])
                                 else
@@ -283,21 +275,6 @@ module Calendar
 
       def series_duration
         @event.ends_at - @event.starts_at
-      end
-
-      def same_instant?(left, right)
-        left.to_i == right.to_i
-      end
-
-      def parse_time(value)
-        return if value.blank?
-        return value if value.acts_like?(:time)
-
-        Time.zone.parse(value.to_s)
-      end
-
-      def master_shift
-        Shift.find_by(calendar_event_id: @event.id)
       end
     end
   end

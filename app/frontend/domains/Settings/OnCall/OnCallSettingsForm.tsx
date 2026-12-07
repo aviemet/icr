@@ -47,6 +47,7 @@ export function OnCallSettingsForm({ settings, panel }: OnCallSettingsFormProps)
 					on_call_shared_phone: settings.on_call_shared_phone,
 					on_call_auto_add_members: settings.on_call_auto_add_members,
 					on_call_requirement_ids: settings.on_call_requirement_ids,
+					employee_ids: panel.members.map(member => member.employee_id),
 				},
 			} }
 			transform={ (data) => {

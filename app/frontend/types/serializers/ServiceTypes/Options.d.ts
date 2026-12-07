@@ -6,8 +6,10 @@ declare global {
     interface ServiceTypesOptions {
       id: string
       active: boolean
-      allows_multi_client: boolean
+      bar_left_color?: string
+      bar_right_color?: string
       billable: boolean
+      border_left_color?: string
       color: string
       counts_toward_coverage: boolean
       created_at: Date

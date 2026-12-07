@@ -2,18 +2,27 @@ import { useTranslation } from "react-i18next"
 
 import { Button, Group, Stack } from "@/components"
 import { Form, Submit } from "@/components/Form"
-import { BrandColorInput, Switch, TextInput } from "@/components/Inputs"
+import { TextInput } from "@/components/Inputs"
 import { Routes, type HTTPVerb } from "@/lib"
+
+import { OptionalColorField } from "./OptionalColorField"
+import { ServiceTypeFlagRow } from "./ServiceTypeFlagRow"
+import { ServiceTypeFlagSection } from "./ServiceTypeFlagSection"
+import { ServiceTypePreviewRow } from "./ServiceTypePreviewRow"
+import { ServiceTypeRemoveRow } from "./ServiceTypeRemoveRow"
+
+export const SERVICE_TYPE_MODAL_WIDTH = 560
 
 export type ServiceTypeFormValues = {
 	name: string
 	color: string
-	active: boolean
+	border_left_color: string
+	bar_left_color: string
+	bar_right_color: string
 	assignable: boolean
 	billable: boolean
 	counts_toward_coverage: boolean
 	payable: boolean
-	allows_multi_client: boolean
 	requires_notes: boolean
 	tracks_mileage: boolean
 }
@@ -23,7 +32,7 @@ type ServiceTypeFormData = {
 }
 
 interface ServiceTypeFormProps {
-	serviceType?: Schema.ServiceType
+	serviceType?: Schema.ServiceTypesIndex
 	onCancel: () => void
 }
 
@@ -31,27 +40,29 @@ function emptyServiceType(): ServiceTypeFormValues {
 	return {
 		name: "",
 		color: "#2F6FED",
-		active: true,
+		border_left_color: "",
+		bar_left_color: "",
+		bar_right_color: "",
 		assignable: true,
 		billable: true,
 		counts_toward_coverage: true,
 		payable: true,
-		allows_multi_client: false,
 		requires_notes: false,
 		tracks_mileage: false,
 	}
 }
 
-export function toFormValues(serviceType: Schema.ServiceType): ServiceTypeFormValues {
+export function toFormValues(serviceType: Schema.ServiceTypesIndex): ServiceTypeFormValues {
 	return {
 		name: serviceType.name,
 		color: serviceType.color,
-		active: serviceType.active,
+		border_left_color: serviceType.border_left_color ?? "",
+		bar_left_color: serviceType.bar_left_color ?? "",
+		bar_right_color: serviceType.bar_right_color ?? "",
 		assignable: serviceType.assignable,
 		billable: serviceType.billable,
 		counts_toward_coverage: serviceType.counts_toward_coverage,
 		payable: serviceType.payable,
-		allows_multi_client: serviceType.allows_multi_client,
 		requires_notes: serviceType.requires_notes,
 		tracks_mileage: serviceType.tracks_mileage,
 	}
@@ -79,64 +90,83 @@ export function ServiceTypeForm({ serviceType, onCancel }: ServiceTypeFormProps)
 			railsAttributes={ false }
 		>
 			<Stack>
-				<Group align="flex-end" grow>
-					<TextInput
-						name="service_type.name"
-						label={ t("views.settings.calendar.service_types_name_label") }
-						placeholder={ t("views.settings.calendar.service_types_name_placeholder") }
-						defaultValue={ values.name }
-						required
-					/>
-					<BrandColorInput
-						name="service_type.color"
-						label={ t("views.settings.calendar.service_types_color_label") }
-						initialValue={ values.color }
-						restrictLightness={ false }
-					/>
-				</Group>
+				<TextInput
+					name="service_type.name"
+					label={ t("views.settings.calendar.service_types_name_label") }
+					placeholder={ t("views.settings.calendar.service_types_name_placeholder") }
+					defaultValue={ values.name }
+					required
+				/>
 
-				<Group gap="md" wrap="wrap">
-					<Switch
-						name="service_type.active"
-						label={ t("views.settings.calendar.service_types_flag_active") }
-						defaultChecked={ values.active }
+				<ServiceTypeFlagSection title={ t("views.settings.calendar.service_types_section_appearance") }>
+					<ServiceTypePreviewRow initialColor={ values.color } />
+					<OptionalColorField
+						name="service_type.bar_left_color"
+						label={ t("views.settings.calendar.service_types_bar_left_label") }
+						description={ t("views.settings.calendar.service_types_bar_left_description") }
+						initialValue={ values.bar_left_color }
 					/>
-					<Switch
-						name="service_type.assignable"
-						label={ t("views.settings.calendar.service_types_flag_assignable") }
-						defaultChecked={ values.assignable }
+					<OptionalColorField
+						name="service_type.bar_right_color"
+						label={ t("views.settings.calendar.service_types_bar_right_label") }
+						description={ t("views.settings.calendar.service_types_bar_right_description") }
+						initialValue={ values.bar_right_color }
 					/>
-					<Switch
+					<OptionalColorField
+						name="service_type.border_left_color"
+						label={ t("views.settings.calendar.service_types_border_left_label") }
+						description={ t("views.settings.calendar.service_types_border_left_description") }
+						initialValue={ values.border_left_color }
+					/>
+				</ServiceTypeFlagSection>
+
+				<ServiceTypeFlagSection title={ t("views.settings.calendar.service_types_section_billing") }>
+					<ServiceTypeFlagRow
 						name="service_type.billable"
 						label={ t("views.settings.calendar.service_types_flag_billable") }
+						description={ t("views.settings.calendar.service_types_flag_billable_description") }
 						defaultChecked={ values.billable }
 					/>
-					<Switch
-						name="service_type.counts_toward_coverage"
-						label={ t("views.settings.calendar.service_types_flag_counts_toward_coverage") }
-						defaultChecked={ values.counts_toward_coverage }
-					/>
-					<Switch
+					<ServiceTypeFlagRow
 						name="service_type.payable"
 						label={ t("views.settings.calendar.service_types_flag_payable") }
+						description={ t("views.settings.calendar.service_types_flag_payable_description") }
 						defaultChecked={ values.payable }
 					/>
-					<Switch
-						name="service_type.allows_multi_client"
-						label={ t("views.settings.calendar.service_types_flag_multi_client") }
-						defaultChecked={ values.allows_multi_client }
+					<ServiceTypeFlagRow
+						name="service_type.assignable"
+						label={ t("views.settings.calendar.service_types_flag_assignable") }
+						description={ t("views.settings.calendar.service_types_flag_assignable_description") }
+						defaultChecked={ values.assignable }
 					/>
-					<Switch
+				</ServiceTypeFlagSection>
+
+				<ServiceTypeFlagSection title={ t("views.settings.calendar.service_types_section_scheduling") }>
+					<ServiceTypeFlagRow
+						name="service_type.counts_toward_coverage"
+						label={ t("views.settings.calendar.service_types_flag_counts_toward_coverage") }
+						description={ t("views.settings.calendar.service_types_flag_counts_toward_coverage_description") }
+						defaultChecked={ values.counts_toward_coverage }
+					/>
+					<ServiceTypeFlagRow
 						name="service_type.requires_notes"
 						label={ t("views.settings.calendar.service_types_flag_notes") }
+						description={ t("views.settings.calendar.service_types_flag_notes_description") }
 						defaultChecked={ values.requires_notes }
 					/>
-					<Switch
+					<ServiceTypeFlagRow
 						name="service_type.tracks_mileage"
 						label={ t("views.settings.calendar.service_types_flag_mileage") }
+						description={ t("views.settings.calendar.service_types_flag_mileage_description") }
 						defaultChecked={ values.tracks_mileage }
 					/>
-				</Group>
+				</ServiceTypeFlagSection>
+
+				{ isEdit && (
+					<ServiceTypeFlagSection title={ t("views.settings.calendar.service_types_section_danger") }>
+						<ServiceTypeRemoveRow serviceType={ serviceType } onDone={ onCancel } />
+					</ServiceTypeFlagSection>
+				) }
 
 				<Group>
 					<Submit>

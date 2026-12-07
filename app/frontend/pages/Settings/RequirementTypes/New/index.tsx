@@ -2,9 +2,9 @@ import { useTranslation } from "react-i18next"
 
 import { Box } from "@/components"
 import { RequirementTypeForm } from "@/domains/Settings/RequirementTypes/Form"
+import { SettingsPageHeader } from "@/domains/Settings/SettingsPageHeader"
 import { Routes, withLayout } from "@/lib"
 
-import { SettingsPageHeader } from "../../SettingsPageHeader"
 
 interface NewRequirementTypeProps {
 	requirement_type: Schema.RequirementTypesFormData

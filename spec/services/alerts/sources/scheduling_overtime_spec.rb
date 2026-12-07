@@ -3,31 +3,11 @@
 require "rails_helper"
 
 RSpec.describe Alerts::Sources::SchedulingOvertime do
-  def build_shift_event(employee:, starts_at:, ends_at:, client:)
-    event = Calendar::Event.new(
-      starts_at: starts_at,
-      ends_at: ends_at,
-      category_id: Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
-        category.system = true
-      }.id,
-    )
-    event.event_participants.build(participant: client)
-    ClientsAttendant.find_or_create_by!(client: client, attendant: employee) do |assignment|
-      assignment.starts_at = 4.years.ago
-    end
-    event.build_shift(
-      employee: employee,
-      service_type: ServiceType.find_by(slug: "regular") || create(:service_type, :system),
-    )
-    event.save!
-    event
-  end
-
   it "lists unacknowledged overtime notices for admins" do
     admin = create(:user, :admin)
     employee = create(:employee, :employed)
     client = create(:client)
-    event = build_shift_event(
+    event = create_shift_event(
       employee: employee,
       client: client,
       starts_at: Time.zone.parse("2026-11-16 09:00"),
@@ -53,7 +33,7 @@ RSpec.describe Alerts::Sources::SchedulingOvertime do
     user = create(:user)
     employee = create(:employee, :employed)
     client = create(:client)
-    event = build_shift_event(
+    event = create_shift_event(
       employee: employee,
       client: client,
       starts_at: Time.zone.parse("2026-11-16 09:00"),
@@ -74,7 +54,7 @@ RSpec.describe Alerts::Sources::SchedulingOvertime do
     admin = create(:user, :admin)
     employee = create(:employee, :employed)
     client = create(:client)
-    event = build_shift_event(
+    event = create_shift_event(
       employee: employee,
       client: client,
       starts_at: Time.zone.parse("2026-11-16 09:00"),

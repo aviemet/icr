@@ -33,7 +33,7 @@ beforeEach(() => {
 function UpdateTimesButton() {
 	const [, setStarts] = useFormField("calendar_event.starts_at")
 	const [, setEnds] = useFormField("calendar_event.ends_at")
-	const base = dayjs().startOf("day")
+	const base = dayjs("2026-06-15").startOf("day")
 	return (
 		<button
 			type="button"
@@ -84,7 +84,7 @@ describe("parseTimeString (SplitDateTimeInput)", () => {
 
 describe("EventTotalHours", () => {
 	it("shows duration from initial form data", async () => {
-		const base = dayjs().startOf("day")
+		const base = dayjs("2026-06-15").startOf("day")
 		const initialData = {
 			calendar_event: {
 				starts_at: base.hour(9).minute(0).toDate(),
@@ -100,7 +100,7 @@ describe("EventTotalHours", () => {
 	})
 
 	it("updates duration when form data calendar_event.starts_at and ends_at change", async () => {
-		const base = dayjs().startOf("day")
+		const base = dayjs("2026-06-15").startOf("day")
 		const initialData = {
 			calendar_event: {
 				starts_at: base.hour(9).minute(0).toDate(),

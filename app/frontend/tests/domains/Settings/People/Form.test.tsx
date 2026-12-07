@@ -5,9 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { PersonForm } from "@/domains/Settings/People/Form"
 import { theme } from "@/lib/theme"
 
-vi.mock("@inertiajs/react", () => ({
-	Form: ({ children }: { children?: React.ReactNode }) => <form>{ children }</form>,
-	useFormContext: () => null,
+vi.mock("@inertiajs/react", async importOriginal => ({
+	...(await importOriginal<typeof import("@inertiajs/react")>()),
 	router: {
 		visit: vi.fn(),
 		reload: vi.fn(),

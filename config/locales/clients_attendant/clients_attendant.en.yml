@@ -7,3 +7,5 @@ en:
           attributes:
             attendant_id:
               already_attends: Already attends this client
+            color:
+              custom_colors_disabled: can only be set while custom attendant colors are on

@@ -5,7 +5,6 @@ import { Group } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { Form } from "@/components/Form"
 import { PhoneFormatter } from "@/components/Formatters"
-import { HiddenInput } from "@/components/Inputs"
 import {
 	CollectionAddModal,
 	CollectionManageToggle,
@@ -15,8 +14,7 @@ import {
 import { useRecordCanUpdate } from "@/lib/hooks"
 
 import * as classes from "./Contacts.css"
-import { contactFieldName, contactUpdateData, destroyContactRecord, type PersonContactTarget } from "./contactUpdate"
-import { NestedContactIds } from "./NestedContactIds"
+import { contactUpdateData, destroyContactRecord, type PersonContactTarget } from "./contactUpdate"
 import { PhoneFields } from "./PhoneFields"
 
 interface PhonePanelProps {
@@ -52,7 +50,6 @@ export function PhonePanel({ target }: PhonePanelProps) {
 								{ name: "", number: "", extension: "", notes: "", category_id: "" },
 							]) }
 						>
-							<NestedContactIds target={ target } />
 							<PhoneFields root={ target.root } submitLabel={ t("views.common.person_contact.add_phone") } />
 						</Form>
 					</CollectionAddModal>
@@ -90,11 +87,6 @@ export function PhonePanel({ target }: PhonePanelProps) {
 											category_id: phone.category?.id ?? "",
 										}]) }
 									>
-										<NestedContactIds target={ target } />
-										<HiddenInput
-											name={ contactFieldName(target.root, "phones", "id") }
-											defaultValue={ phone.id }
-										/>
 										<PhoneFields root={ target.root } submitLabel={ t("views.common.person_contact.save_phone") } />
 									</Form>
 								</CollectionAddModal>

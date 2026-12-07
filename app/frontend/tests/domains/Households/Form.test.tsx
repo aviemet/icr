@@ -11,9 +11,8 @@ vi.mock("react-i18next", () => ({
 	}),
 }))
 
-vi.mock("@inertiajs/react", () => ({
-	Form: ({ children }: { children?: React.ReactNode }) => <form>{ children }</form>,
-	useFormContext: () => null,
+vi.mock("@inertiajs/react", async importOriginal => ({
+	...(await importOriginal<typeof import("@inertiajs/react")>()),
 	router: {
 		visit: vi.fn(),
 		reload: vi.fn(),

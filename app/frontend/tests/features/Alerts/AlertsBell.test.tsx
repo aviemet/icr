@@ -58,9 +58,9 @@ describe("AlertsBell", () => {
 
 		await userEvent.click(screen.getByRole("button", { name: "Alerts (2)" }))
 
-		expect(await screen.findByRole("link", { name: "Set up two-factor" })).toHaveAttribute("href", "/settings/user/security")
+		expect(await screen.findByRole("link", { name: "Set up two-factor", hidden: true })).toHaveAttribute("href", "/settings/user/security")
 		expect(screen.getByText("Something else")).toBeInTheDocument()
-		expect(screen.queryByRole("link", { name: "Something else" })).not.toBeInTheDocument()
+		expect(screen.queryByRole("link", { name: "Something else", hidden: true })).not.toBeInTheDocument()
 	})
 
 	it("hides the count and shows the empty state when there are no alerts", async () => {

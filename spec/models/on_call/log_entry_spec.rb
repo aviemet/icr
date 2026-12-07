@@ -31,9 +31,9 @@ require "rails_helper"
 #  fk_rails_...  (on_call_period_id => on_call_periods.id)
 #
 RSpec.describe OnCall::LogEntry do
+  include_context "with on-call roster"
+
   let(:job_title) { create(:job_title) }
-  let(:alpha) { create_on_call_employee(last_name: "Alpha", job_title: job_title) }
-  let(:bravo) { create_on_call_employee(last_name: "Bravo", job_title: job_title) }
 
   around { |example| travel_to(pacific_time(2026, 12, 2, 10, 0)) { example.run } }
 

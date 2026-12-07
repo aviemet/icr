@@ -4,8 +4,6 @@ import { generateRandomColor } from "@/lib/colors"
 
 import { Inputs, type EmployeeInputProps } from "./Inputs"
 
-export type { EmployeeInputProps }
-
 export interface EmployeeFormProps extends EmployeeInputProps {
 	to: string
 	method?: HTTPVerb

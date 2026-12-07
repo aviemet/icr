@@ -13,6 +13,7 @@ interface ReviewRowTimesProps {
 	startsAt: Date
 	endsAt: Date
 	initialData: ReviewRowFormData
+	startLocked?: boolean
 	reloadHref: string
 	submitWith: SubmitWith<ReviewRowFormData>
 	onTimesChange: (startTime: string, endTime: string) => void
@@ -24,6 +25,7 @@ export function ReviewRowTimes({
 	startsAt,
 	endsAt,
 	initialData,
+	startLocked = false,
 	reloadHref,
 	submitWith,
 	onTimesChange,
@@ -46,6 +48,7 @@ export function ReviewRowTimes({
 			>
 				<ReviewRowFormFields
 					initialData={ initialData }
+					startLocked={ startLocked }
 					onTimesChange={ onTimesChange }
 					onCancel={ () => {
 						onCancelEdit()

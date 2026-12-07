@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe OnCall::Shifts::Destroy do
+  include_context "with on-call roster"
+
   let(:job_title) { create(:job_title) }
-  let(:alpha) { create_on_call_employee(last_name: "Alpha", job_title: job_title) }
-  let(:bravo) { create_on_call_employee(last_name: "Bravo", job_title: job_title) }
   let(:manual) do
     OnCall::Shifts::Assign.call(employee_id: bravo.id, starts_at: pacific_time(2026, 12, 3, 9, 0), ends_at: pacific_time(2026, 12, 4, 9, 0)).shift
   end

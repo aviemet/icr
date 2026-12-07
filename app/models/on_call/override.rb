@@ -26,16 +26,8 @@ class OnCall::Override < ApplicationRecord
   has_one :period, class_name: "OnCall::Period", inverse_of: :override, dependent: :destroy
 
   validates :starts_at, :ends_at, presence: true
-  validate :ends_after_starts
+  validates :ends_at, ends_after_starts: true
 
   scope :ordered, -> { order(:starts_at) }
 
-  private
-
-  def ends_after_starts
-    return if starts_at.blank? || ends_at.blank?
-    return if ends_at > starts_at
-
-    errors.add(:ends_at, "must be after the start")
-  end
 end

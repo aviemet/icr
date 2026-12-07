@@ -87,22 +87,35 @@ RSpec.describe Setting, type: :model do
       end
     end
 
-    %i(open_shift_border_color non_shift_event_border_color).each do |key|
+    Setting::SPECIAL_EVENT_ADORNMENT_KEYS.each do |key|
       describe key.to_s do
-        it "defaults to a hex color" do
+        it "defaults to the configured value" do
           expect(described_class.public_send(key)).to eq(Setting::DEFAULT_SETTINGS[key])
-          expect(described_class.public_send(key)).to match(/\A#\h{6}\z/)
         end
 
         it "accepts a hex color" do
           expect { described_class.public_send("#{key}=", "#abc") }.not_to raise_error
+          expect(described_class.public_send(key)).to eq("#abc")
+        end
+
+        it "stores a blank value as the cleared adornment" do
+          described_class.public_send("#{key}=", "#abc")
+          described_class.public_send("#{key}=", "")
+
+          expect(described_class.public_send(key)).to eq("")
         end
 
         it "rejects a value that is not a hex color" do
           expect { described_class.public_send("#{key}=", "teal") }.to raise_error(ActiveRecord::RecordInvalid)
-          expect { described_class.public_send("#{key}=", nil) }.to raise_error(ActiveRecord::RecordInvalid)
         end
       end
+    end
+
+    it "keeps the legacy accent colors as the default left borders" do
+      expect(described_class.open_shift_border_left_color).to match(/\A#\h{6}\z/)
+      expect(described_class.non_shift_event_border_left_color).to match(/\A#\h{6}\z/)
+      expect(described_class.open_shift_bar_left_color).to eq("")
+      expect(described_class.non_shift_event_bar_right_color).to eq("")
     end
 
     describe "shift_title_format" do

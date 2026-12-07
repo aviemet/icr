@@ -3,6 +3,7 @@ import timezone from "dayjs/plugin/timezone"
 import utc from "dayjs/plugin/utc"
 
 import { vars } from "@/lib"
+import { ensureDate } from "@/lib/dates"
 
 dayjs.extend(utc)
 dayjs.extend(timezone)
@@ -40,6 +41,21 @@ interface TimeSpan {
 
 interface DaySegment extends TimeSpan {
 	fullDay: boolean
+}
+
+export function coverageWindowFor(
+	range: { start: Date, end: Date },
+	coverage: Pick<Schema.ClientsCoverage, "requires_24_hour_coverage" | "coverage_scheduled_through">,
+	userTimezone: string,
+): CoverageWindow {
+	return {
+		rangeStart: range.start,
+		rangeEnd: range.end,
+		now: new Date(),
+		timezone: userTimezone,
+		requires24HourCoverage: coverage.requires_24_hour_coverage,
+		scheduledThrough: coverage.coverage_scheduled_through ? ensureDate(coverage.coverage_scheduled_through) : undefined,
+	}
 }
 
 export function isCoverageEvent(event: CoverageSource): boolean {

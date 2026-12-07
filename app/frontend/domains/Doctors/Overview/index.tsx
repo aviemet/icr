@@ -9,9 +9,8 @@ import {
 	MetricLine,
 	MetricTile,
 } from "@/features"
+import * as boardPrimitives from "@/features/RecordShow/BoardPrimitives.css"
 import { Routes } from "@/lib"
-
-import * as classes from "./Overview.css"
 
 interface DoctorOverviewProps {
 	doctor: Schema.DoctorsShow
@@ -22,8 +21,8 @@ export function DoctorOverview({ doctor }: DoctorOverviewProps) {
 	const phones = doctor.person?.contact?.phones ?? []
 
 	return (
-		<Box className={ classes.board }>
-			<Box className={ classes.tileRow }>
+		<Box className={ boardPrimitives.board }>
+			<Box className={ boardPrimitives.tileRow }>
 				<MetricTile title={ t("views.doctors.show.overview.specialty") }>
 					<MetricLine
 						label={ t("views.doctors.show.overview.specialty") }
@@ -56,7 +55,7 @@ export function DoctorOverview({ doctor }: DoctorOverviewProps) {
 				</MetricTile>
 			</Box>
 
-			<Box className={ classes.tileRow }>
+			<Box className={ boardPrimitives.tileRow }>
 				<MetricTile title={ t("views.doctors.show.tabs.overview") }>
 					<MetricLine
 						label={ t("views.doctors.show.overview.clients") }

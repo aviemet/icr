@@ -1,17 +1,13 @@
-import { set } from "es-toolkit/compat"
 import { useCallback, useRef, useState, type ComponentType } from "react"
 
 import { Box, Button, Modal } from "@/components"
 import { useFormFieldContext } from "@/components/Form"
 import { MinusCircleIcon } from "@/components/Icons"
-import { HiddenInput } from "@/components/Inputs"
 import { CollectionPanel } from "@/features"
-import { flattenToPaths } from "@/lib"
 
+import { type DraftFieldsProps } from "./AddEntryDraftForm"
 import { AddEntryModalBody } from "./AddEntryModalBody"
 import * as classes from "./ContactAttributesList.css"
-import { type DraftFieldsProps } from "./draftFieldsTypes"
-import { getArrayAtPath } from "./helpers"
 
 interface ContactAttributeItem {
 	id?: string
@@ -28,6 +24,15 @@ export interface ContactAttributesListProps {
 	draftFields: ComponentType<DraftFieldsProps>
 }
 
+function persistedItemId(entry: unknown): string | undefined {
+	if(typeof entry !== "object" || entry === null || !("id" in entry)) return undefined
+	return typeof entry.id === "string" && entry.id !== "" ? entry.id : undefined
+}
+
+function isDestroyedItem(entry: unknown): boolean {
+	return typeof entry === "object" && entry !== null && "_destroy" in entry && entry._destroy === true
+}
+
 export function ContactAttributesList({
 	basePath,
 	title,
@@ -38,37 +43,45 @@ export function ContactAttributesList({
 	children,
 	draftFields,
 }: ContactAttributesListProps) {
-	const { getFormData, setValue, clearPathsStartingWith } = useFormFieldContext()
-	const [count, setCount] = useState(initialItems.length)
+	const { getValue, setValue } = useFormFieldContext()
 	const nextEntryKey = useRef(initialItems.length)
 	const [entryKeys, setEntryKeys] = useState(() => initialItems.map((item, index) => item.id ?? `draft-${index}`))
 
-	const syncArray = useCallback((nextArray: unknown[]) => {
-		const data = getFormData()
-		set(data, basePath, nextArray)
-		clearPathsStartingWith(basePath)
-		flattenToPaths({ [basePath]: nextArray }).forEach(([path, value]) => setValue(path, value))
-		setCount(nextArray.length)
-	}, [basePath, clearPathsStartingWith, getFormData, setValue])
+	const rawValue = getValue(basePath)
+	const currentItems = Array.isArray(rawValue) ? rawValue : initialItems
 
 	const handleAdd = useCallback((item: Record<string, unknown>) => {
-		const current = getArrayAtPath(getFormData(), basePath)
+		const latestValue = getValue(basePath)
+		const latestItems = Array.isArray(latestValue) ? latestValue : []
 		setEntryKeys((currentKeys) => [...currentKeys, `draft-${nextEntryKey.current++}`])
-		syncArray([...current, item])
-	}, [basePath, getFormData, syncArray])
+		setValue(basePath, [...latestItems, item])
+	}, [basePath, getValue, setValue])
 
-	const handleRemove = useCallback((removeIndex: number) => {
-		const current = getArrayAtPath(getFormData(), basePath)
-		const nextArray = [...current]
-		nextArray.splice(removeIndex, 1)
-		setEntryKeys((currentKeys) => currentKeys.filter((_key, index) => index !== removeIndex))
-		syncArray(nextArray)
-	}, [basePath, getFormData, syncArray])
+	const handleRemove = useCallback((removeArrayIndex: number) => {
+		const latestValue = getValue(basePath)
+		const latestItems = Array.isArray(latestValue) ? latestValue : []
+		const existingId = persistedItemId(latestItems[removeArrayIndex])
+		if(existingId !== undefined) {
+			const nextArray = latestItems.map((entry, index) => (
+				index === removeArrayIndex ? { id: existingId, _destroy: true } : entry
+			))
+			setValue(basePath, nextArray)
+			return
+		}
+
+		const nextArray = latestItems.filter((_entry, index) => index !== removeArrayIndex)
+		setEntryKeys((currentKeys) => currentKeys.filter((_key, index) => index !== removeArrayIndex))
+		setValue(basePath, nextArray)
+	}, [basePath, getValue, setValue])
+
+	const visibleEntries = currentItems
+		.map((entry, arrayIndex) => ({ entry, arrayIndex }))
+		.filter(({ entry }) => !isDestroyedItem(entry))
 
 	return (
 		<CollectionPanel
 			title={ title }
-			count={ count }
+			count={ visibleEntries.length }
 			emptyLabel={ emptyLabel }
 			actions={ (
 				<Modal
@@ -87,25 +100,20 @@ export function ContactAttributesList({
 				</Modal>
 			) }
 		>
-			{ Array.from({ length: count }, (_, index) => {
-				const namePrefix = `${basePath}.${index}`
-				const currentItems = getArrayAtPath(getFormData(), basePath) as ContactAttributeItem[]
-				const existingId = currentItems[index]?.id
+			{ visibleEntries.map(({ arrayIndex }, visibleIndex) => {
+				const namePrefix = `${basePath}.${arrayIndex}`
 
 				return (
-					<Box key={ entryKeys[index] ?? `${namePrefix}-${index}` } className={ classes.entry }>
+					<Box key={ entryKeys[arrayIndex] ?? `${namePrefix}-${arrayIndex}` } className={ classes.entry }>
 						<Box className={ classes.entryBody }>
-							{ existingId !== undefined && (
-								<HiddenInput name={ `${namePrefix}.id` } defaultValue={ String(existingId) } />
-							) }
-							{ children(index, namePrefix) }
+							{ children(visibleIndex, namePrefix) }
 						</Box>
 						<Button
 							variant="subtle"
 							color="red"
 							size="xs"
-							aria-label={ `Remove ${title} item ${index + 1}` }
-							onClick={ () => handleRemove(index) }
+							aria-label={ `Remove ${title} item ${visibleIndex + 1}` }
+							onClick={ () => handleRemove(arrayIndex) }
 						>
 							<MinusCircleIcon size={ 16 } />
 						</Button>

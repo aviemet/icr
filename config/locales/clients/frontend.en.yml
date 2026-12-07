@@ -47,7 +47,6 @@ en:
         language: Language
         household: Household
         household_membership: "%{name} household"
-        household_schedule: Household Schedule
         phone: Phone
         email: Email
         city: City
@@ -71,10 +70,11 @@ en:
         uci_number: Regional Center Client ID
       schedule:
         new_shift: New Shift
+        show_open_shifts: Show Open Shifts
         title: "%{name}'s Schedule"
-        household_schedule: "%{name} Household Schedule"
         event_form:
           employee: Employee
+          clients: Clients
           assignee_groups:
             attendants: Attendants
             backups: Backups
@@ -137,6 +137,9 @@ en:
           start: Start
           end: End
           hours: Hours
+          type: Type
+          mileage: Mileage
+          notes: Notes
           all_day: All day event
           shift: shift
           event: event
@@ -356,7 +359,11 @@ en:
             attendant: Attendant
             role: Role
             starts: Starts
+            color: Color
             actions: Actions
+          custom_colors: Custom Attendant Colors
+          color_for: "Calendar color for %{name}"
+          save_color: Save
           filters:
             title: Filter by requirements
             requirements: Requirements

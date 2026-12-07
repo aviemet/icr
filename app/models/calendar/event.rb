@@ -86,6 +86,7 @@ class Calendar::Event < ApplicationRecord
   validate :pay_period_allows_mutation
   validate :requirement_gates_for_schedule
   validate :assignee_eligible_for_schedule
+  validate :shift_clients_share_household
 
   accepts_nested_attributes_for :shift
   accepts_nested_attributes_for :event_participants
@@ -240,28 +241,9 @@ class Calendar::Event < ApplicationRecord
   end
 
   def mutation_locked?(at)
-    return false if recurring_patterns.any? && series_reaches_open_period?
-
-    mutation_period_finalized?(at)
-  end
-
-  def mutation_period_finalized?(at)
     period_start_date, = Payroll::Period.period_dates(at.to_date)
     period = PayPeriod.where(starts_at: period_start_date.in_time_zone.beginning_of_day.all_day).first
     period&.finalized? || false
-  end
-
-  def series_reaches_open_period?
-    open_periods = PayPeriod.where(finalized_at: nil)
-    return false if open_periods.none?
-
-    pattern_end = recurring_patterns.filter_map(&:end_date).max
-    open_periods.any? do |period|
-      next false if period.ends_at < starts_at
-      next true if pattern_end.nil?
-
-      pattern_end >= period.starts_at.to_date
-    end
   end
 
   def set_shift_category_when_shift_present
@@ -297,6 +279,28 @@ class Calendar::Event < ApplicationRecord
     return if error_key.nil?
 
     errors.add(:base, I18n.t(error_key))
+  end
+
+  def shift_clients_share_household
+    return if shift.blank? || starts_at.blank?
+
+    client_ids = event_participants
+      .reject(&:marked_for_destruction?)
+      .select { |row| row.participant_type == "Client" }
+      .map { |row| row.participant_id.to_s }
+      .uniq
+    return if client_ids.size < 2
+
+    day = starts_at.to_date
+    shared = HouseholdsClient
+      .overlapping(day, day)
+      .where(client_id: client_ids)
+      .group(:household_id)
+      .having("COUNT(DISTINCT client_id) = ?", client_ids.size)
+      .exists?
+    return if shared
+
+    errors.add(:base, I18n.t("shifts.errors.clients_not_in_household"))
   end
 
   def requirement_gates_for_schedule

@@ -23,6 +23,10 @@ export function EscalateForm({ logEntry, reportedToEmployeeOptions }: EscalateFo
 		<Form
 			action={ Routes.escalateOnCallLogEntry(logEntry.id) }
 			method="post"
+			initialData={ {
+				...(logEntry.client_id ? {} : { client_id: "" }),
+				reported_to_employee_id: "",
+			} }
 		>
 			<Grid>
 				{ !logEntry.client_id && (

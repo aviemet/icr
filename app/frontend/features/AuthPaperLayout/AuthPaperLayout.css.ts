@@ -1,7 +1,7 @@
 import { css } from "@linaria/core"
+import { rem } from "@mantine/core"
 
 import { vars } from "@/lib/theme"
-import { rem } from "@/lib/units"
 
 export const loginWrapper = css`
 	width: 100%;

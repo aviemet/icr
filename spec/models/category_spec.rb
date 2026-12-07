@@ -3,6 +3,7 @@
 # Table name: categories
 #
 #  id                     :uuid             not null, primary key
+#  active                 :boolean          default(TRUE), not null
 #  categorizable_type     :string           not null
 #  counts_toward_coverage :boolean          default(FALSE), not null
 #  description            :text
@@ -15,6 +16,7 @@
 #
 # Indexes
 #
+#  index_categories_on_active                       (active)
 #  index_categories_on_name_and_categorizable_type  (name,categorizable_type) UNIQUE
 #  index_categories_on_parent_id                    (parent_id)
 #  index_categories_on_slug                         (slug) UNIQUE
@@ -63,6 +65,60 @@ RSpec.describe Category do
     it "allows toggling counts_toward_coverage" do
       expect(category.update(counts_toward_coverage: true)).to be(true)
       expect(category.reload.counts_toward_coverage).to be(true)
+    end
+  end
+
+  describe "removal" do
+    let(:calendar_type) { "Calendar::Event" }
+
+    it "keeps system categories out of every removal path" do
+      category = create(:category, categorizable_type: calendar_type, system: true)
+
+      expect(category.remove).to be(false)
+      expect(category.update(active: false)).to be(false)
+      expect(category.reload).to be_active
+      expect(described_class.exists?(category.id)).to be(true)
+    end
+
+    it "destroys an unused category" do
+      category = create(:category, categorizable_type: calendar_type)
+
+      expect(category.remove).to eq(:destroyed)
+      expect(described_class.exists?(category.id)).to be(false)
+    end
+
+    it "archives a category that events use and keeps them pointing at it" do
+      category = create(:category, categorizable_type: calendar_type)
+      event = create(:calendar_event, category_id: category.id)
+
+      expect(category).to be_in_use
+      expect(category.remove).to eq(:archived)
+      expect(category.reload.active).to be(false)
+      expect(event.reload.category).to eq(category)
+    end
+
+    it "treats a category used only by a shift as in use" do
+      category = create(:category, categorizable_type: calendar_type)
+      shift = create(:shift)
+      shift.update_columns(category_id: category.id) # rubocop:disable Rails/SkipsModelValidations
+
+      expect(category).to be_in_use
+    end
+
+    it "refuses a direct destroy while records use the category" do
+      category = create(:category, categorizable_type: "Vendor")
+      create(:vendor, category: category)
+
+      expect(category.destroy).to be(false)
+      expect(category.errors[:base]).to include(I18n.t("categories.errors.in_use"))
+    end
+
+    it "limits the active scope to categories that are not archived" do
+      archived = create(:category, categorizable_type: calendar_type, active: false)
+      live = create(:category, categorizable_type: calendar_type)
+
+      expect(described_class.active).to include(live)
+      expect(described_class.active).not_to include(archived)
     end
   end
 

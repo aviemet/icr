@@ -1,7 +1,7 @@
 import { Box, type BoxProps } from "@mantine/core"
 import clsx from "clsx"
 
-import { type InputType } from "@/types"
+export type InputType = "button" | "checkbox" | "color" | "currency" | "date" | "datetime-local" | "email" | "file" | "hidden" | "image" | "month" | "number" | "password" | "radio" | "range" | "reset" | "search" | "select" | "submit" | "tel" | "text" | "textarea" | "time" | "url"
 
 export interface FieldProps extends BoxProps {
 	children: React.ReactNode

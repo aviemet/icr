@@ -1,9 +1,9 @@
 import { css } from "@linaria/core"
+import { rem } from "@mantine/core"
 
 import { borderColor } from "../../Calendar.css"
 
 import { vars } from "@/lib/theme"
-import { rem } from "@/lib/units"
 
 const headingHeight = rem(25)
 export const eventHeight = rem(22)
@@ -65,7 +65,7 @@ export const row = css`
 	border-top-color: ${ borderColor };
 	border-top-width: 1px;
 	border-top-style: solid;
-	padding-bottom: calc(${ vars.spacing.md } + 2px);
+	padding-bottom: calc(${ vars.spacing.md } * var(--footer-lines, 1) + 2px);
 `
 
 export const columnHeading = css`
@@ -210,5 +210,5 @@ export const footerLayer = css`
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   pointer-events: none;
-  height: ${ vars.spacing.md };
+  height: calc(${ vars.spacing.md } * var(--footer-lines, 1));
 `

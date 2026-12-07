@@ -1,8 +1,10 @@
+import { router } from "@inertiajs/react"
 import { MantineProvider } from "@mantine/core"
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { Form, Submit } from "@/components/Form"
 import { RotationOrderInput } from "@/domains/Settings/OnCall/RotationOrderInput"
 import { type OnCallSettingsPanel } from "@/domains/Settings/OnCall/settingsPanel"
 import { theme } from "@/lib/theme"
@@ -17,10 +19,6 @@ const members: OnCallSettingsPanel["members"] = [
 	{ id: "m2", employee_id: "e2", employee_name: "Bravo Person", employee_color: "#f7ab33", position: 1 },
 	{ id: "m3", employee_id: "e3", employee_name: "Charlie Person", employee_color: "#4caf50", position: 2 },
 ]
-
-function submittedIds(container: HTMLElement) {
-	return Array.from(container.querySelectorAll<HTMLInputElement>("input[name='on_call.employee_ids[]']")).map(input => input.value)
-}
 
 beforeEach(() => {
 	Object.defineProperty(window, "matchMedia", {
@@ -40,29 +38,70 @@ beforeEach(() => {
 
 afterEach(() => {
 	cleanup()
+	vi.restoreAllMocks()
 })
 
 describe("RotationOrderInput", () => {
-	it("submits employee ids in the order shown", () => {
-		const { container } = render(
+	it("submits employee ids in the order shown", async () => {
+		const user = userEvent.setup()
+		const patchSpy = vi.spyOn(router, "patch").mockImplementation(() => {})
+
+		render(
 			<MantineProvider theme={ theme }>
-				<RotationOrderInput members={ members } eligibleEmployees={ [] } />
+				<Form
+					action="/settings/on_call"
+					method="patch"
+					railsAttributes={ false }
+					initialData={ {
+						on_call: {
+							employee_ids: members.map(member => member.employee_id),
+						},
+					} }
+				>
+					<RotationOrderInput members={ members } eligibleEmployees={ [] } />
+					<Submit>Save</Submit>
+				</Form>
 			</MantineProvider>,
 		)
 
-		expect(submittedIds(container)).toEqual(["e1", "e2", "e3"])
+		await user.click(screen.getByRole("button", { name: "Save" }))
+
+		expect(patchSpy).toHaveBeenCalledWith(
+			"/settings/on_call",
+			{ on_call: { employee_ids: ["e1", "e2", "e3"] } },
+			expect.any(Object),
+		)
 	})
 
 	it("removes an employee from the submitted order with the trash button", async () => {
 		const user = userEvent.setup()
-		const { container } = render(
+		const patchSpy = vi.spyOn(router, "patch").mockImplementation(() => {})
+
+		render(
 			<MantineProvider theme={ theme }>
-				<RotationOrderInput members={ members } eligibleEmployees={ [] } />
+				<Form
+					action="/settings/on_call"
+					method="patch"
+					railsAttributes={ false }
+					initialData={ {
+						on_call: {
+							employee_ids: members.map(member => member.employee_id),
+						},
+					} }
+				>
+					<RotationOrderInput members={ members } eligibleEmployees={ [] } />
+					<Submit>Save</Submit>
+				</Form>
 			</MantineProvider>,
 		)
 
 		await user.click(screen.getAllByRole("button", { name: "views.on_call.settings.rotation.remove" })[1])
+		await user.click(screen.getByRole("button", { name: "Save" }))
 
-		expect(submittedIds(container)).toEqual(["e1", "e3"])
+		expect(patchSpy).toHaveBeenCalledWith(
+			"/settings/on_call",
+			{ on_call: { employee_ids: ["e1", "e3"] } },
+			expect.any(Object),
+		)
 	})
 })

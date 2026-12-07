@@ -14,6 +14,9 @@ export const handlers = [
 		const body = await request.json().catch(() => ({}))
 		return HttpResponse.json({ id: "123", ...(typeof body === "object" && body ? body : {}) }, { status: 200 })
 	}),
+	http.post(Routes.apiScheduleAlerts(), () => {
+		return HttpResponse.json({ alerts: [], requires_explanation: false })
+	}),
 	http.get(Routes.apiEmployeesOptions(), () => {
 		return HttpResponse.json([])
 	}),
@@ -30,7 +33,6 @@ export const handlers = [
 				color: "#15803D",
 				billable: true,
 				payable: true,
-				allows_multi_client: false,
 				requires_notes: false,
 				tracks_mileage: false,
 				created_at: new Date().toISOString(),

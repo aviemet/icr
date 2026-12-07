@@ -4,8 +4,7 @@ import { useTranslation } from "react-i18next"
 import { Button, Grid, Group, Tooltip } from "@/components"
 import { useFormField, Submit } from "@/components/Form"
 import { RandomizeIcon } from "@/components/Icons"
-import { ColorPickerInput, CurrencyInput, DateInput, FileInput, RadioGroup, RichText, Select, TextInput } from "@/components/Inputs"
-import { type DateInputValue } from "@/components/Inputs"
+import { FullColorInput, CurrencyInput, DateInput, FileInput, RadioGroup, RichText, Select, TextInput } from "@/components/Inputs"
 import { JobTitlesDropdown } from "@/components/Inputs/Dropdowns"
 import { FormBand, FormBandStack } from "@/features"
 import { generateRandomColor } from "@/lib"
@@ -15,18 +14,10 @@ export interface EmployeeInputProps {
 	jobTitles?: Schema.EmployeeJobTitlesOptions[]
 }
 
-function toDateInputValue(v: unknown): DateInputValue {
-	if(v === undefined || v === null) return undefined
-	if(typeof v === "string" || v instanceof Date) return v
-	if(Array.isArray(v)) return v
-	return undefined
-}
-
 export function Inputs({ employee }: EmployeeInputProps) {
 	const { t } = useTranslation()
 	const [status] = useFormField("employee.status")
-	const [color, setColor] = useFormField("employee.color")
-	const [activeAt, setActiveAt] = useFormField("employee.active_at")
+	const [, setColor] = useFormField("employee.color")
 
 	const statusOptions = [
 		{ value: "applicant", label: t("views.employees.form.status_options.applicant") },
@@ -91,8 +82,6 @@ export function Inputs({ employee }: EmployeeInputProps) {
 								<DateInput
 									name="employee.active_at"
 									label={ t("views.common.dates.start_date") }
-									value={ toDateInputValue(activeAt) }
-									onChange={ (value) => setActiveAt(value) }
 								/>
 							</Grid.Col>
 						</>
@@ -101,18 +90,17 @@ export function Inputs({ employee }: EmployeeInputProps) {
 						<JobTitlesDropdown name="employee.job_title_id" />
 					</Grid.Col>
 					<Grid.Col span={ { xxs: 12, sm: 6 } }>
-						<ColorPickerInput
+						<FullColorInput
 							name="employee.color"
+							restrictLightness={ false }
 							label={ t("views.employees.show.profile.fields.calendar_color") }
-							value={ typeof color === "string" ? color : undefined }
-							onChange={ (value: string) => setColor(value) }
 						>
 							<Tooltip label={ t("views.common.actions.random") } position="right-end">
 								<Button variant="transparent" mx={ 0 } px="xxs" onClick={ handleRandomizeColor }>
 									<RandomizeIcon />
 								</Button>
 							</Tooltip>
-						</ColorPickerInput>
+						</FullColorInput>
 					</Grid.Col>
 					{ status === "applicant" && (
 						<>

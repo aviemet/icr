@@ -3,62 +3,92 @@ import { useTranslation } from "react-i18next"
 
 import {
 	Calendar,
+	Group,
 	Page,
 	Stack,
 	Title,
 } from "@/components"
 import { Breadcrumb } from "@/components/Breadcrumbs"
-import { BaseCalendarEvent, EventResources } from "@/components/Calendar"
+import { BaseCalendarEvent, DailyTotalGroup, EventResources } from "@/components/Calendar"
 import { type PopoverContentMap } from "@/components/Calendar/components/CalendarPopover"
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
-import { DateRange, NAVIGATION_ACTION, VIEW_NAMES } from "@/components/Calendar/views"
+import { DateRange } from "@/components/Calendar/views"
 import { EventPopoverContent } from "@/domains/Clients/EventPopoverContent"
-import { MemberScheduleLinks } from "@/domains/Households/schedule/MemberScheduleLinks"
+import { type EventFormClient } from "@/domains/Clients/schedule/EventForm"
+import { EventCalendarPopover } from "@/domains/Clients/schedule/NewEventCalendarPopover"
+import { HouseholdScheduleActions } from "@/domains/Households/schedule/HouseholdScheduleActions"
+import { HouseholdScheduleScopeControl } from "@/domains/Households/schedule/HouseholdScheduleScopeControl"
+import { isEventInScope } from "@/domains/Households/schedule/resolveScheduleScope"
+import { useHouseholdScheduleScope } from "@/domains/Households/schedule/useHouseholdScheduleScope"
 import {
-	CATEGORY_EVENT_COLOR,
+	coverageWindowFor,
 	deriveCoverageGaps,
 	isCoverageEvent,
 	openShiftEvents,
-	useEventBorderColors,
-	recurrenceResources,
+	useOpenShiftHighlight,
+	useSpecialEventAdornments,
+	scheduleEventBase,
+	scheduleEventResourceFields,
+	scheduleEventTitle,
+	type ScheduleEventResourceFields,
 	SchedulePage,
+	shiftEventColor,
 } from "@/features/CalendarSchedule"
-import { ensureViewName, Routes } from "@/lib"
+import { Routes } from "@/lib"
 import { ensureDate } from "@/lib/dates"
-import { datetime } from "@/lib/formatters"
-import { useCalendarScheduleQueryInitialData, useLocation } from "@/lib/hooks"
+import { useCalendarScheduleQueryInitialData, useCalendarUrlState, usePermissions } from "@/lib/hooks"
 import { useEventTitleFormatter } from "@/lib/hooks/useEventTitleFormatter"
 import { useGetHouseholdScheduleCoverage, useGetHouseholdSchedules } from "@/queries/households"
 
 interface ScheduleProps {
 	household: Schema.HouseholdsShow
+	directors: Schema.EmployeesPersisted[]
+	schedule_clients: EventFormClient[]
 	coverage: Schema.ClientsCoverage[]
 	schedules: Schema.CalendarEventsHousehold[]
 }
 
-type ScheduleResources = Record<string, object> & {
-	client?: Schema.ClientsPersisted
+type ScheduleResources = Record<string, object> & Partial<ScheduleEventResourceFields> & {
+	client?: EventFormClient
+	clients?: EventFormClient[]
 	employee?: Schema.EmployeesPersisted
 	support_contact?: Schema.ClientSupportContactsPersisted
-	recurrence?: ReturnType<typeof recurrenceResources>
-	shift?: { service_type_id: string, mileage?: string | number | null }
-	category?: { slug: string }
 }
 
 function isScheduleResources(resources: EventResources | undefined): resources is ScheduleResources {
 	return resources !== undefined && ("client" in resources || "employee" in resources)
 }
 
-const Schedule = ({ household, coverage: initialCoverage, schedules: initialSchedules }: ScheduleProps) => {
+const Schedule = ({
+	household,
+	directors,
+	schedule_clients: scheduleClients,
+	coverage: initialCoverage,
+	schedules: initialSchedules,
+}: ScheduleProps) => {
 	const { t } = useTranslation()
+	const { can } = usePermissions()
+	const canCreateShift = can("calendar/events", "create")
 
 	const formatEventTitle = useEventTitleFormatter()
-	const borderColors = useEventBorderColors()
-	const location = useLocation()
-	const userTimezone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, [])
+	const specialAdornments = useSpecialEventAdornments()
+	const {
+		location,
+		userTimezone,
+		calendarDate,
+		calendarView,
+		scheduleQueryParams,
+		handleNavigate,
+		handleViewChange,
+	} = useCalendarUrlState()
+	const [showOpenShifts, setShowOpenShifts] = useState(true)
 
-	const [calendarDate, setCalendarDate] = useState<Date>(ensureDate(location.params.get("date")))
-	const [calendarView, setCalendarView] = useState<VIEW_NAMES>(ensureViewName(location.params.get("view")))
+	const { scope, selectScope } = useHouseholdScheduleScope(household.current_memberships)
+
+	const scheduleClientsById = useMemo(
+		() => new Map(scheduleClients.map(scheduleClient => [scheduleClient.id, scheduleClient])),
+		[scheduleClients],
+	)
 
 	const scheduleQueryInitialData = useCalendarScheduleQueryInitialData(
 		`households/${household.slug}/schedule`,
@@ -71,9 +101,7 @@ const Schedule = ({ household, coverage: initialCoverage, schedules: initialSche
 
 	const { data } = useGetHouseholdSchedules({
 		slug: household.slug,
-		date: datetime.dateUrl(calendarDate),
-		view: calendarView,
-		timezone: userTimezone,
+		...scheduleQueryParams,
 	}, {
 		initialData: scheduleQueryInitialData,
 		refetchOnWindowFocus: false,
@@ -84,73 +112,62 @@ const Schedule = ({ household, coverage: initialCoverage, schedules: initialSche
 		refetchOnWindowFocus: false,
 	})
 
-	const handleViewChange = useCallback((newView: VIEW_NAMES) => {
-		setCalendarView(newView)
+	const scopedClient = scope.kind === "client" ? scheduleClientsById.get(scope.clientId) : undefined
 
-		const params = new URLSearchParams(location.params)
-		params.set("view", newView)
-		window.history.replaceState({}, "", `${location.pathname}?${params.toString()}`)
-	}, [location.pathname, location.params])
-
-	const handleNavigate = useCallback((newDate: Date, _action: NAVIGATION_ACTION, view: VIEW_NAMES) => {
-		setCalendarDate(newDate)
-		setCalendarView(view)
-
-		const params = new URLSearchParams(location.params)
-		params.set("date", datetime.dateUrl(newDate))
-		params.set("view", view)
-		window.history.replaceState({}, "", `${location.pathname}?${params.toString()}`)
-	}, [location.pathname, location.params])
+	const scopedData = useMemo(
+		() => data?.filter(event => isEventInScope(scope, event.clients ?? [])),
+		[data, scope],
+	)
 
 	const processedSchedules = useMemo((): BaseCalendarEvent<ScheduleResources>[] => {
-		if(!data) return []
-		return data.map((event) => {
-			const client = event.clients?.[0]
+		if(!scopedData) return []
+		return scopedData.map((event) => {
+			const eventClients: EventFormClient[] = (event.clients ?? []).map(
+				eventClient => scheduleClientsById.get(eventClient.id) ?? eventClient,
+			)
+			const client = scopedClient ?? eventClients[0]
 			const hasShift = Boolean(event.shift)
 			const employee = event.shift?.employee
 			const supportContact = event.shift?.support_contact
 			const hasSupportContact = supportContact !== undefined && supportContact !== null
-			const totalClients = event.clients?.length ?? 0
+			const totalClients = eventClients.length
 			const clientInitial = client?.first_name?.trim()?.[0] || client?.full_name?.trim()?.[0] || client?.name?.trim()?.[0]
 			const indicatorLabel = totalClients > 1 ? "+" : (clientInitial ? clientInitial.toUpperCase() : undefined)
-			const resources: ScheduleResources = {
-				recurrence: recurrenceResources(event),
-				shift: {
-					service_type_id: event.shift?.service_type?.slug ?? event.shift?.service_type_id ?? "",
-					mileage: event.shift?.mileage ?? null,
-				},
-				category: { slug: event.category?.slug ?? "" },
-			}
+			const resources: ScheduleResources = scheduleEventResourceFields(event)
 			if(client) resources.client = client
+			if(eventClients.length > 0) resources.clients = eventClients
 			if(employee) resources.employee = employee
 			if(hasSupportContact) resources.support_contact = supportContact
 
 			return {
-				id: event.id,
+				...scheduleEventBase(event, specialAdornments.nonShift),
 				title: hasSupportContact
 					? (supportContact?.name || event.name || "")
 					: hasShift && client
 						? (client.full_name || client.name)
 						: (event.name ?? ""),
-				start: ensureDate(event.starts_at),
-				end: ensureDate(event.ends_at),
-				allDay: event.all_day,
-				countsTowardDailyTotal: isCoverageEvent(event),
-				borderColor: hasShift ? undefined : borderColors.nonShift,
-				color: employee?.color ?? event.shift?.service_type?.color ?? (event.shift ? undefined : CATEGORY_EVENT_COLOR),
-				indicatorColor: client?.color,
-				indicatorLabel,
+				dailyTotalGroupIds: eventClients.map(eventClient => eventClient.id),
+				color: shiftEventColor({
+					client,
+					employee,
+					serviceTypeColor: event.shift?.service_type?.color,
+					isShift: hasShift,
+				}),
+				...(scopedClient ? {} : { indicatorColor: client?.color, indicatorLabel }),
 				resources,
 			}
 		})
-	}, [borderColors.nonShift, data])
+	}, [specialAdornments.nonShift, scopedData, scopedClient, scheduleClientsById])
+
+	const { highlightedEvents, setLabelHovered } = useOpenShiftHighlight(processedSchedules, showOpenShifts)
 
 	const openShiftTitle = t("views.clients.schedule.popover.open_shift")
 
 	const deriveOpenShifts = useCallback((range: DateRange): BaseCalendarEvent<ScheduleResources>[] => {
-		if(!data || !coverage) return []
+		if(!showOpenShifts || !data || !coverage) return []
 
 		return coverage.flatMap((clientCoverage) => {
+			if(scope.kind === "client" && clientCoverage.client_id !== scope.clientId) return []
 			const client = household.clients.find(member => member.id === clientCoverage.client_id)
 			if(!client) return []
 
@@ -158,26 +175,33 @@ const Schedule = ({ household, coverage: initialCoverage, schedules: initialSche
 				data
 					.filter(event => isCoverageEvent(event) && event.clients.some(participant => participant.id === client.id))
 					.map(event => ({ start: ensureDate(event.starts_at), end: ensureDate(event.ends_at) })),
-				{
-					rangeStart: range.start,
-					rangeEnd: range.end,
-					now: new Date(),
-					timezone: userTimezone,
-					requires24HourCoverage: clientCoverage.requires_24_hour_coverage,
-					scheduledThrough: clientCoverage.coverage_scheduled_through
-						? ensureDate(clientCoverage.coverage_scheduled_through)
-						: undefined,
-				},
+				coverageWindowFor(range, clientCoverage, userTimezone),
 			)
 
 			return openShiftEvents(gaps, {
 				clientId: client.id,
 				title: openShiftTitle,
-				borderColor: borderColors.openShift,
-				resources: { client },
-			}).map(openShift => ({ ...openShift, indicatorColor: client.color, indicatorLabel: client.first_name?.trim()?.[0]?.toUpperCase() }))
+				adornments: specialAdornments.openShift,
+				resources: { client: scheduleClientsById.get(client.id) ?? client },
+			}).map(openShift => scope.kind === "client"
+				? openShift
+				: { ...openShift, indicatorColor: client.color, indicatorLabel: client.first_name?.trim()?.[0]?.toUpperCase() })
 		})
-	}, [borderColors.openShift, coverage, data, household.clients, openShiftTitle, userTimezone])
+	}, [specialAdornments.openShift, coverage, data, household.clients, openShiftTitle, scheduleClientsById, scope, showOpenShifts, userTimezone])
+
+	const dailyTotalGroups = useMemo((): DailyTotalGroup[] => {
+		return household.current_memberships.map(membership => ({
+			id: membership.client.id,
+			label: membership.client.first_name || membership.client.full_name,
+			color: membership.client.color,
+			flagIncomplete: coverage?.find(clientCoverage => clientCoverage.client_id === membership.client.id)
+				?.requires_24_hour_coverage === true,
+		}))
+	}, [coverage, household.current_memberships])
+
+	const scopedCoverage = scope.kind === "client"
+		? coverage?.find(clientCoverage => clientCoverage.client_id === scope.clientId)
+		: undefined
 
 	const breadcrumbs: Breadcrumb[] = [
 		{ title: "Households", href: Routes.households() },
@@ -188,35 +212,64 @@ const Schedule = ({ household, coverage: initialCoverage, schedules: initialSche
 	return (
 		<Page width="full" title={ `${household.name} Schedule` } breadcrumbs={ breadcrumbs }>
 			<SchedulePage>
-				<Stack gap="xs">
-					<Title>{ t("views.households.schedule.title", { name: household.name }) }</Title>
-					<MemberScheduleLinks memberships={ household.current_memberships } />
-				</Stack>
+				<Group justify="space-between" align="flex-start">
+					<Stack gap="xs">
+						<Title>{ t("views.households.schedule.title", { name: household.name }) }</Title>
+						<HouseholdScheduleScopeControl
+							memberships={ household.current_memberships }
+							scope={ scope }
+							onChange={ selectScope }
+						/>
+					</Stack>
+					<HouseholdScheduleActions
+						memberships={ household.current_memberships }
+						scheduleClients={ scheduleClients }
+						defaultClientIds={ scopedClient ? [scopedClient.id] : undefined }
+						directors={ directors }
+						showOpenShifts={ showOpenShifts }
+						onShowOpenShiftsChange={ setShowOpenShifts }
+						onOpenShiftsLabelHoverChange={ setLabelHovered }
+						canCreateShift={ canCreateShift }
+					/>
+				</Group>
 
 				<Calendar
 					defaultDate={ calendarDate }
 					defaultView={ calendarView }
-					events={ processedSchedules }
+					events={ highlightedEvents }
 					deriveRangeEvents={ deriveOpenShifts }
+					{ ...(scope.kind === "all"
+						? { dailyTotalGroups }
+						: { flagIncompleteDailyTotals: scopedCoverage?.requires_24_hour_coverage === true }) }
 					onNavigate={ handleNavigate }
 					onViewChange={ handleViewChange }
 					defaultTitleBuilder={ (event) => {
-						if(event.open === true) {
-							return formatEventTitle(event, event.title)
-						}
 						const resources = isScheduleResources(event.resources) ? event.resources : undefined
-						const supportContact = resources?.support_contact
-						if(supportContact?.person) {
-							return formatEventTitle(event, supportContact.person)
-						}
-						const employee = resources?.employee
-						const client = resources?.client
-						return formatEventTitle(event, employee ?? client ?? event.title)
+						return scheduleEventTitle(formatEventTitle, event, resources, resources?.client)
 					} }
 					popoverContent={ {
 						event: (event: BaseCalendarEvent, localizer: CalendarLocalizer) => (
-							<EventPopoverContent event={ event } localizer={ localizer } primaryResource="client" />
+							<EventPopoverContent
+								event={ event }
+								localizer={ localizer }
+								primaryResource="client"
+								directors={ directors }
+								canClaimOpenShift={ canCreateShift }
+							/>
 						),
+						...(canCreateShift && scheduleClients.length > 0
+							? {
+								background: (context: { date: Date, time?: Date }) => (
+									<EventCalendarPopover
+										client={ scopedClient ?? scheduleClients[0] }
+										memberClients={ scheduleClients }
+										initialClientIds={ scopedClient ? [scopedClient.id] : undefined }
+										directors={ directors }
+										selectedDate={ context.time ?? context.date }
+									/>
+								),
+							}
+							: {}),
 					} satisfies Partial<PopoverContentMap> }
 				/>
 			</SchedulePage>

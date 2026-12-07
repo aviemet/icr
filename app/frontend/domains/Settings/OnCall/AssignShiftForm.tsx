@@ -1,3 +1,4 @@
+import dayjs from "dayjs"
 import { useTranslation } from "react-i18next"
 
 import { Stack } from "@/components"
@@ -18,6 +19,8 @@ interface AssignShiftFormProps {
 type AssignShiftFormData = {
 	shift: {
 		employee_id: string
+		starts_at: string
+		ends_at: string
 		reason: string
 	}
 }
@@ -31,7 +34,14 @@ export function AssignShiftForm({ startsAt, endsAt, eligibleEmployees }: AssignS
 			action={ Routes.settingsOnCallShifts() }
 			method="post"
 			onSuccess={ closePopover }
-			initialData={ { shift: { employee_id: "", reason: "" } } }
+			initialData={ {
+				shift: {
+					employee_id: "",
+					starts_at: dayjs(startsAt).toISOString(),
+					ends_at: dayjs(endsAt).toISOString(),
+					reason: "",
+				},
+			} }
 		>
 			<Stack gap="sm">
 				<Select
@@ -41,7 +51,7 @@ export function AssignShiftForm({ startsAt, endsAt, eligibleEmployees }: AssignS
 					comboboxProps={ { withinPortal: false } }
 					required
 				/>
-				<ShiftWindowFields startsAt={ startsAt } endsAt={ endsAt } />
+				<ShiftWindowFields />
 				<TextInput name="shift.reason" label={ t("views.on_call.settings.schedule.reason") } />
 				<Submit>{ t("views.on_call.settings.schedule.assign") }</Submit>
 			</Stack>

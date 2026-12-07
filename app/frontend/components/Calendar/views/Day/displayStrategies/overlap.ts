@@ -1,5 +1,3 @@
-import clsx from "clsx"
-
 import { EventResources, BaseCalendarEvent } from "@/components/Calendar"
 import {
 	BaseDisplayStrategy,
@@ -19,7 +17,7 @@ export class DayOverlapStrategy<TEventResources extends EventResources>
 	extends BaseDisplayStrategy<TEventResources, TimeGridDisplayProperties> {
 
 	processEvent(event: BaseCalendarEvent<EventResources>): EventDisplayDetails<TEventResources, TimeGridDisplayProperties>[] {
-		const { columnHeadings, localizer } = this.config
+		const { columnHeadings } = this.config
 		if(!columnHeadings || columnHeadings.length === 0) {
 			// eslint-disable-next-line no-console
 			console.error("DayOverlapStrategy requires columnHeadings in config.")
@@ -45,59 +43,7 @@ export class DayOverlapStrategy<TEventResources extends EventResources>
 			}]
 		}
 
-		// Handle regular events
-		const daySegments = this.splitAtDayBoundaries(event)
-		const processedDetails: EventDisplayDetails<TEventResources, TimeGridDisplayProperties>[] = []
-
-		const totalColumns = columnHeadings.length
-
-		for(let index = 0; index < daySegments.length; index++) {
-			const segment = daySegments[index]
-			const segmentStartDay = localizer.startOf(segment.displayStart, "day")
-
-			const columnIndex = columnHeadings.findIndex(heading =>
-				localizer.isSame(heading.date, segmentStartDay, "day")
-			)
-
-			if(columnIndex === -1) {
-				// eslint-disable-next-line no-console
-				console.warn("Segment start date not found in columnHeadings for event", event.id, segment)
-				continue
-			}
-
-			const gridPlacement = this.calculateTimeGridPlacement(columnIndex, totalColumns)
-			const timeRows = this.calculateTimeGridRows(
-				segment.displayStart,
-				segment.displayEnd
-			)
-
-			if(!timeRows || !gridPlacement) {
-				// eslint-disable-next-line no-console
-				console.warn(`Skipping event segment due to missing grid/time config or placement error: ${event.id}`, segment)
-				return []
-			}
-
-			const displayProperties: TimeGridDisplayProperties = {
-				displayStart: segment.displayStart,
-				displayEnd: segment.displayEnd,
-				columnStart: gridPlacement.columnStart,
-				columnSpan: gridPlacement.columnSpan,
-				rowStart: timeRows.rowStart,
-				rowEnd: timeRows.rowEnd,
-				className: clsx(
-					"filled",
-					this.getContinuationClasses(index, daySegments.length)
-				),
-			}
-
-			processedDetails.push({
-				event: event,
-				displayProperties,
-				compare: this.compare,
-			})
-		}
-
-		return processedDetails
+		return this.processTimedEvent(event, columnHeadings, this.compare)
 	}
 
 	/**

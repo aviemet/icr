@@ -4,8 +4,7 @@ import React, { useCallback, useMemo } from "react"
 import { DateInput, TimeInput } from "@/components/Inputs"
 import { parseTimeString } from "@/lib/dates"
 
-import { HiddenInput } from "./HiddenInput"
-import { useFormField } from "../Form/formFieldUtils"
+import { useFormField, useFormFieldError } from "../Form/formFieldUtils"
 
 function parseValue(value: unknown): Date | undefined {
 	if(value === null || value === undefined || value === "") return undefined
@@ -38,6 +37,7 @@ function SplitDateTimeInputDate({
 			label={ label }
 			id={ context.inputId }
 			value={ context.dateValue }
+			error={ context.error }
 			onChange={ context.onDateChange }
 			wrapper={ wrapper }
 			clearable={ false }
@@ -70,6 +70,7 @@ type SplitDateTimeContextValue = {
 	inputId: string
 	dateValue: Date | undefined
 	timeValue: string
+	error: string | undefined
 	onDateChange: (newDate: Parameters<typeof DateInput>[0]["value"]) => void
 	onTimeChange: (timeString: string) => void
 }
@@ -89,6 +90,7 @@ export interface SplitDateTimeInputRootProps {
 
 export function SplitDateTimeInputRoot({ name, children }: SplitDateTimeInputRootProps) {
 	const [value, setValue] = useFormField(name)
+	const error = useFormFieldError(name)
 	const dateValue = useMemo(() => parseValue(value), [value])
 	const timeValue = dateValue ? dayjs(dateValue).format("HH:mm") : ""
 	const inputId = name.replace(/\./g, "-")
@@ -129,19 +131,15 @@ export function SplitDateTimeInputRoot({ name, children }: SplitDateTimeInputRoo
 			inputId,
 			dateValue: dateValue ?? undefined,
 			timeValue,
+			error,
 			onDateChange,
 			onTimeChange,
 		}),
-		[inputId, dateValue, timeValue, onDateChange, onTimeChange]
+		[inputId, dateValue, timeValue, error, onDateChange, onTimeChange]
 	)
-
-	const hiddenValue = dateValue
-		? dayjs(dateValue).toISOString()
-		: (typeof value === "string" ? value : "")
 
 	return (
 		<SplitDateTimeContext.Provider value={ contextValue }>
-			<HiddenInput name={ name } value={ hiddenValue } />
 			{ children }
 		</SplitDateTimeContext.Provider>
 	)

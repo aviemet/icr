@@ -24,6 +24,7 @@ vi.mock("react-i18next", () => ({
 				"views.timesheets.employee_review.clear_ihss": "Clear IHSS",
 				"views.timesheets.employee_review.client_calendar": "Client calendar",
 				"views.timesheets.employee_review.employee_calendar": "Employee calendar",
+				"views.timesheets.employee_review.times": "times",
 				"views.timesheets.index.no_value": "--",
 			}
 			return labels[key] ?? key
@@ -31,7 +32,8 @@ vi.mock("react-i18next", () => ({
 	}),
 }))
 
-vi.mock("@inertiajs/react", () => ({
+vi.mock("@inertiajs/react", async importOriginal => ({
+	...(await importOriginal<typeof import("@inertiajs/react")>()),
 	router: {
 		get: vi.fn(),
 		patch: vi.fn(),
@@ -61,7 +63,6 @@ function reviewShift(overrides: Partial<Schema.ShiftsReview> = {}): Schema.Shift
 		service_type: {
 			id: "st-1",
 			active: true,
-			allows_multi_client: false,
 			assignable: true,
 			billable: true,
 			counts_toward_coverage: true,
@@ -80,6 +81,20 @@ function reviewShift(overrides: Partial<Schema.ShiftsReview> = {}): Schema.Shift
 		updated_at: new Date("2024-03-18T12:00:00Z"),
 		...overrides,
 	}
+}
+
+function visibleTimeInputs(container: HTMLElement, name: string): HTMLInputElement[] {
+	const hidden = container.querySelector(`input[name='${name}']`)
+
+	return Array.from(hidden?.parentElement?.querySelectorAll<HTMLInputElement>("input[type='text']") ?? [])
+}
+
+function allDisabled(inputs: HTMLInputElement[]): boolean {
+	return inputs.length > 0 && inputs.every(input => input.disabled)
+}
+
+function allEnabled(inputs: HTMLInputElement[]): boolean {
+	return inputs.length > 0 && inputs.every(input => !input.disabled)
 }
 
 function renderRow(
@@ -175,6 +190,74 @@ describe("ReviewRow IHSS column", () => {
 			)
 		})
 		expect(onIhssToggle).toHaveBeenCalledWith({ ihss: true, shift_id: "shift-1" })
+	})
+
+	it("locks the start time when the shift began in an earlier pay period", async () => {
+		const user = userEvent.setup()
+		const { container } = render(
+			<MantineProvider theme={ theme }>
+				<Table>
+					<Table.Body>
+						<ReviewRow
+							shift={ reviewShift({
+								full_starts_at: new Date("2024-03-17T06:00:00Z"),
+								full_ends_at: new Date("2024-03-18T18:00:00Z"),
+							}) }
+							shiftExceptionReasons={ {} }
+							shiftOtHours={ {} }
+							canEditTimes
+							onDelete={ () => {} }
+							deleting={ false }
+							employeeSlug="carlton-ortiz"
+							payPeriodId="period-1"
+							reloadHref="/reload"
+							showClientColumn={ false }
+							canFacilitatorApprove={ false }
+							showIhss={ false }
+							canEditIhss={ false }
+							canEditShiftType={ false }
+						/>
+					</Table.Body>
+				</Table>
+			</MantineProvider>,
+		)
+
+		await user.click(screen.getByRole("button", { name: "Edit times" }))
+
+		expect(visibleTimeInputs(container, "start_time")).toSatisfy(allDisabled)
+		expect(visibleTimeInputs(container, "end_time")).toSatisfy(allEnabled)
+	})
+
+	it("keeps the start time editable when the shift began in this pay period", async () => {
+		const user = userEvent.setup()
+		const { container } = render(
+			<MantineProvider theme={ theme }>
+				<Table>
+					<Table.Body>
+						<ReviewRow
+							shift={ reviewShift() }
+							shiftExceptionReasons={ {} }
+							shiftOtHours={ {} }
+							canEditTimes
+							onDelete={ () => {} }
+							deleting={ false }
+							employeeSlug="carlton-ortiz"
+							payPeriodId="period-1"
+							reloadHref="/reload"
+							showClientColumn={ false }
+							canFacilitatorApprove={ false }
+							showIhss={ false }
+							canEditIhss={ false }
+							canEditShiftType={ false }
+						/>
+					</Table.Body>
+				</Table>
+			</MantineProvider>,
+		)
+
+		await user.click(screen.getByRole("button", { name: "Edit times" }))
+
+		expect(visibleTimeInputs(container, "start_time")).toSatisfy(allEnabled)
 	})
 
 	it("posts mileage with occurrence_starts_at on blur", async () => {

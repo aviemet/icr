@@ -27,6 +27,19 @@ function rgbToHex(r: number, g: number, b: number) {
 	return `#${toHex(r)}${toHex(g)}${toHex(b)}`
 }
 
+export function normalizeColor(input: string): string | null {
+	const trimmed = input.trim()
+	const rgbMatch = trimmed.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*[\d.]+\s*)?\)$/i)
+	if(rgbMatch) {
+		const [red, green, blue] = rgbMatch.slice(1, 4).map(Number)
+		if(red > 255 || green > 255 || blue > 255) return null
+		return rgbToHex(red, green, blue)
+	}
+
+	const rgb = hexToRgb(trimmed)
+	return rgb ? rgbToHex(rgb.r, rgb.g, rgb.b) : null
+}
+
 export function hexToHsl(hex: string): { h: number, s: number, l: number } | null {
 	const rgb = hexToRgb(hex)
 	if(!rgb) return null
@@ -101,6 +114,13 @@ export function clampBrandColor(color: string): string {
 		hsl.s,
 		clamp(hsl.l, BRAND_COLOR_MIN_LIGHTNESS, BRAND_COLOR_MAX_LIGHTNESS),
 	)
+}
+
+export function resolveColor(color: string, restrictLightness: boolean): string {
+	const normalized = normalizeColor(color)
+	if(normalized === null) return DEFAULT_BRAND_COLOR
+
+	return restrictLightness ? clampBrandColor(normalized) : normalized
 }
 
 export function isValidBrandColor(color: string): boolean {

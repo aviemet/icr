@@ -44,7 +44,7 @@
 #
 FactoryBot.define do
   factory :user do
-    email { Faker::Internet.email }
+    sequence(:email) { |number| "user#{number}@example.com" }
     password { Faker::Internet.password(min_length: 8, mix_case: true, special_characters: true) }
     confirmed_at { Time.current }
     time_zone { "America/Los_Angeles" }

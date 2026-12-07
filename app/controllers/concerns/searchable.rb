@@ -141,7 +141,7 @@ module Searchable
   # Filters ActiveRecord relation by advanced search params
   ##
   def advanced_search(model)
-    return model unless params[:adv] == "true"
+    return model unless ActiveModel::Type::Boolean.new.cast(params[:adv])
     return model unless defined?(advanced_search_params) == "method"
 
     advanced_search_params.each do |key, value|

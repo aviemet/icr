@@ -1,4 +1,6 @@
 class Caseloads::Reassign
+  include Caseloads::DayParsing
+
   Result = Struct.new(:success?, :error_message, :new_assignment, keyword_init: true)
 
   def self.call(assignment:, new_manager_id:, ends_at: nil, starts_at: nil)
@@ -75,14 +77,6 @@ class Caseloads::Reassign
       [parse_day(@ends_at).end_of_day, parse_day(@starts_at).beginning_of_day]
     else
       [Time.current, 1.second.from_now]
-    end
-  end
-
-  def parse_day(value)
-    case value
-    when Date then value
-    when Time, ActiveSupport::TimeWithZone then value.to_date
-    else Date.parse(value.to_s)
     end
   end
 

@@ -1,7 +1,6 @@
-import React, { useEffect, useRef } from "react"
+import React, { useCallback, useEffect, useMemo, useRef } from "react"
 
-import { useFormFieldContext } from "./FormFieldContext"
-import { type FormConsumerState } from "./FormFieldContext"
+import { useFormFieldContext, type FormConsumerState } from "./FormFieldContext"
 
 interface FormConsumerProps {
 	children?: (state: FormConsumerState) => React.ReactNode
@@ -9,22 +8,25 @@ interface FormConsumerProps {
 }
 
 export function FormConsumer({ children, onChange }: FormConsumerProps) {
-	const { getFormData, slotProps, subscribeFormData } = useFormFieldContext()
-	const stateRef = useRef<FormConsumerState>({ getFormData, slotProps })
+	const { data, state: formState } = useFormFieldContext()
+
+	const getFormData = useCallback(() => data, [data])
+
+	const consumerState = useMemo<FormConsumerState>(
+		() => ({
+			getFormData,
+			slotProps: formState,
+		}),
+		[getFormData, formState],
+	)
+
+	const previousDataRef = useRef(data)
 
 	useEffect(() => {
-		stateRef.current = { getFormData, slotProps }
-	}, [getFormData, slotProps])
+		if(previousDataRef.current === data) return
+		previousDataRef.current = data
+		onChange?.(consumerState)
+	}, [consumerState, data, onChange])
 
-	useEffect(() => {
-		if(!onChange) return
-
-		return subscribeFormData(() => {
-			onChange(stateRef.current)
-		})
-	}, [subscribeFormData, onChange])
-
-	const state: FormConsumerState = { getFormData, slotProps }
-
-	return <>{ children ? children(state) : null }</>
+	return <>{ children ? children(consumerState) : null }</>
 }

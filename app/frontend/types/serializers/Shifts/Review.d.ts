@@ -15,6 +15,8 @@ declare global {
       employee_name: string
       ends_at: Date
       facilitator_approved_at?: Date
+      full_ends_at?: Date
+      full_starts_at?: Date
       ihss: boolean
       ihss_hours?: number
       is_recurring: boolean

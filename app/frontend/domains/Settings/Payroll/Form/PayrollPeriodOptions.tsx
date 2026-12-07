@@ -1,26 +1,19 @@
-import { ComboboxItem } from "@mantine/core"
+import { ComboboxItem, rem } from "@mantine/core"
 import { useTranslation } from "react-i18next"
 
 import { Box } from "@/components"
 import { Select } from "@/components/Inputs"
-import { rem } from "@/lib"
 import { type PayrollPeriodType } from "@/types/PayrollPeriodType"
 
+import { useWeekdayOptions } from "../useWeekdayOptions"
+
 function DayOfWeekSelect() {
-	const { t } = useTranslation()
+	const weekdayOptions = useWeekdayOptions()
 
 	return (
 		<Select
 			name="settings.payroll_period_day"
-			options={ [
-				{ label: t("views.settings.weekdays.monday"), value: "monday" },
-				{ label: t("views.settings.weekdays.tuesday"), value: "tuesday" },
-				{ label: t("views.settings.weekdays.wednesday"), value: "wednesday" },
-				{ label: t("views.settings.weekdays.thursday"), value: "thursday" },
-				{ label: t("views.settings.weekdays.friday"), value: "friday" },
-				{ label: t("views.settings.weekdays.saturday"), value: "saturday" },
-				{ label: t("views.settings.weekdays.sunday"), value: "sunday" },
-			] }
+			options={ weekdayOptions }
 			wrapperProps={ {
 				style: { display: "inline-block", width: rem(150) },
 			} }

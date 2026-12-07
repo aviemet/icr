@@ -52,7 +52,7 @@ module TimeOff
 
     validates :starts_at, :ends_at, :hours, :kind, :status, presence: true
     validates :hours, numericality: { greater_than: 0 }
-    validate :ends_at_after_starts_at
+    validates :ends_at, ends_after_starts: true
 
     scope :pending_for_manager, ->(manager) {
       employee_ids = Employee::EmployeesManager.current
@@ -71,13 +71,5 @@ module TimeOff
       "sick"
     end
 
-    private
-
-    def ends_at_after_starts_at
-      return if starts_at.blank? || ends_at.blank?
-      return if ends_at > starts_at
-
-      errors.add(:ends_at, "must be after starts_at")
-    end
   end
 end

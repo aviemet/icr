@@ -107,20 +107,6 @@ class Api::CalendarEventsController < Api::ApiController
       end
     end
 
-    if edit_scope.to_s == "all" && calendar_event.recurring_patterns.any?
-      result = Calendar::Recurring::DestroySeries.call(calendar_event)
-      if result == :locked
-        calendar_event.errors.add(:base, I18n.t("pay_periods.finalized_locked"))
-        render json: { errors: calendar_event.errors }, status: :unprocessable_content
-        return
-      end
-
-      if result == :truncated
-        head :no_content
-        return
-      end
-    end
-
     if calendar_event.destroy
       head :no_content
     else
@@ -245,15 +231,6 @@ class Api::CalendarEventsController < Api::ApiController
     service_type = ServiceType.active.assignable.find_by(id: service_type_id)
     if service_type.blank?
       render json: { errors: { service_type_id: I18n.t("service_types.errors.not_assignable") } },
-        status: :unprocessable_content
-      return
-    end
-
-    participants = Array(params.dig(:calendar_event, :event_participants_attributes))
-    client_count = participants.count { |row| row[:participant_type].to_s == "Client" && row[:participant_id].present? }
-
-    if !service_type.allows_multi_client? && client_count > 1
-      render json: { errors: { base: I18n.t("service_types.errors.multi_client_not_allowed") } },
         status: :unprocessable_content
       return
     end

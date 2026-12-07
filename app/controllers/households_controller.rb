@@ -84,6 +84,8 @@ class HouseholdsController < ApplicationController
 
     render inertia: "Households/Schedule", props: {
       household: -> { household_for_show.render(:show) },
+      directors: -> { Employees::DirectorRoster.call.render(:persisted) },
+      schedule_clients: -> { Client.includes_show.where(id: household.clients.select(:id)).order(:created_at).render(:show) },
       coverage: -> { Clients::CoverageSerializer.render(Clients::CoverageGaps.coverage_for(household.clients)) },
       schedules: -> {
         Households::RenderSchedule.call(

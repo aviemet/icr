@@ -14,13 +14,6 @@ RSpec.describe "Passkey sign-in", type: :request do
     post webauthn_options_user_session_path
   end
 
-  def enroll_totp(target_user)
-    credential = TotpCredential.new(user: target_user)
-    credential.secret = ROTP::Base32.random
-    credential.confirmed_at = Time.current
-    credential.save!
-  end
-
   describe "POST /login/webauthn/options" do
     it "returns authentication options listing only primary passkeys" do
       primary = create(:webauthn_credential, user: user, usage: "primary")

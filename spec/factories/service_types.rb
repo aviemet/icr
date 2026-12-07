@@ -4,9 +4,11 @@
 #
 #  id                     :uuid             not null, primary key
 #  active                 :boolean          default(TRUE), not null
-#  allows_multi_client    :boolean          default(FALSE), not null
 #  assignable             :boolean          default(TRUE), not null
+#  bar_left_color         :string
+#  bar_right_color        :string
 #  billable               :boolean          default(TRUE), not null
+#  border_left_color      :string
 #  color                  :string           default("#2F6FED"), not null
 #  counts_toward_coverage :boolean          default(TRUE), not null
 #  name                   :string           not null
@@ -35,7 +37,6 @@ FactoryBot.define do
     position { 0 }
     billable { true }
     payable { true }
-    allows_multi_client { false }
     requires_notes { false }
     tracks_mileage { false }
     color { "#2F6FED" }
@@ -53,10 +54,6 @@ FactoryBot.define do
           row.position = 0
         end
       }
-    end
-
-    trait :multi_client do
-      allows_multi_client { true }
     end
 
     trait :notes_required do

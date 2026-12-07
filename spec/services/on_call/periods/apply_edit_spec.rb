@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe OnCall::Periods::ApplyEdit do
+  include_context "with on-call roster"
+
   let(:job_title) { create(:job_title) }
-  let(:alpha) { create_on_call_employee(last_name: "Alpha", job_title: job_title) }
-  let(:bravo) { create_on_call_employee(last_name: "Bravo", job_title: job_title) }
 
   before do
     enable_on_call!(job_title: job_title, starts_on: "2026-11-30", duration: 7)

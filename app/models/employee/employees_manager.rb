@@ -32,7 +32,7 @@ class Employee::EmployeesManager < ApplicationRecord
   attribute :starts_at, :datetime, default: -> { Time.current }
 
   validates :starts_at, presence: true
-  validate :ends_at_after_starts_at, if: :ends_at?
+  validates :ends_at, ends_after_starts: { allow_equal: true }
 
   # Only allow 1 employee/manager relationship per pair of employees
   validates :manager_id, uniqueness: {
@@ -54,14 +54,6 @@ class Employee::EmployeesManager < ApplicationRecord
 
     if manager_id == employee_id
       errors.add(:base, :no_self_management)
-    end
-  end
-
-  def ends_at_after_starts_at
-    return if ends_at.blank?
-
-    if ends_at < starts_at
-      errors.add(:ends_at, "must be after starts_at")
     end
   end
 end

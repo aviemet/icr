@@ -224,6 +224,15 @@ class Client < ApplicationRecord
     regional_center&.name.presence || referred_by_other.presence
   end
 
+  def custom_attendant_colors?
+    calendar_customization&.custom_attendant_colors == true
+  end
+
+  def update_custom_attendant_colors!(enabled)
+    customization = calendar_customization || build_calendar_customization
+    customization.update!(custom_attendant_colors: enabled)
+  end
+
   private
 
   def referral_source_presence

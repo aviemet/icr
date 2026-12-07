@@ -6,9 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { ClientForm } from "@/domains/Clients/Form"
 import { theme } from "@/lib/theme"
 
-vi.mock("@inertiajs/react", () => ({
-	Form: ({ children }: { children?: React.ReactNode }) => <form>{ children }</form>,
-	useFormContext: () => null,
+vi.mock("@inertiajs/react", async importOriginal => ({
+	...(await importOriginal<typeof import("@inertiajs/react")>()),
 	router: {
 		visit: vi.fn(),
 		reload: vi.fn(),
@@ -37,6 +36,7 @@ function buildClient(overrides: Partial<Schema.ClientsFormData> = {}): Schema.Cl
 		},
 		person_id: "",
 		color_mappings: {},
+		custom_attendant_colors: false,
 		requires_24_hour_coverage: true,
 		...overrides,
 	}

@@ -13,18 +13,7 @@ module Calendar
       end
 
       def call
-        time = @occurrence_starts_at
-        time = Time.zone.parse(time.to_s) unless time.acts_like?(:time)
-
-        ActiveRecord::Base.transaction do
-          @event.event_exceptions.create!(cancelled: time)
-          SyncOccurrenceApprovals.delete_slot(master_shift, time)
-          SyncOccurrenceOverrides.delete_slot(master_shift, time)
-        end
-      end
-
-      def master_shift
-        Shift.find_by(calendar_event_id: @event.id)
+        @event.event_exceptions.create!(cancelled: OccurrenceTime.parse(@occurrence_starts_at))
       end
     end
   end

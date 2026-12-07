@@ -10,17 +10,6 @@ RSpec.describe ShiftOccurrenceOverride do
     example.run
   end
 
-  def create_discrete_shifts(employee:, starts:, ihss: false)
-    starts.map do |master_starts|
-      event = create(
-        :calendar_event,
-        starts_at: master_starts,
-        ends_at: master_starts + 8.hours,
-      )
-      create(:shift, employee: employee, calendar_event: event, ihss: ihss)
-    end
-  end
-
   describe "marking IHSS on one shift" do
     it "leaves sibling shifts company hours" do
       travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do

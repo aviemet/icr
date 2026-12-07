@@ -1,22 +1,22 @@
 import { router } from "@inertiajs/react"
-import { UnstyledButton } from "@mantine/core"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Button, Group, Link, Stack } from "@/components"
+import { Group, Link, Stack } from "@/components"
 import { DeleteButton, ScheduleButton } from "@/components/Button"
 import { Form, Submit } from "@/components/Form"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { DateInput, Select } from "@/components/Inputs"
 import {
 	CollectionAddModal,
+	CollectionManageToggle,
 	CollectionPanel,
 	RecordRow,
 } from "@/features"
 import { Routes } from "@/lib"
+import { datetime } from "@/lib/formatters"
 import { useRecordCanUpdate } from "@/lib/hooks"
 
-import * as classes from "./Clients.css"
 import { MembershipEditModal } from "./MembershipEditModal"
 
 interface HouseholdClientsProps {
@@ -60,28 +60,13 @@ export function HouseholdClients({
 				count={ currentMemberships.length }
 				emptyLabel={ t("views.households.show.clients.empty_current") }
 				actions={ (
-					<Group gap="xs" wrap="nowrap">
-						{ showManageControl && (
-							managing
-								? (
-									<Button
-										size="xs"
-										variant="light"
-										onClick={ () => setManaging(false) }
-									>
-										{ t("views.households.show.clients.done") }
-									</Button>
-								)
-								: (
-									<UnstyledButton
-										type="button"
-										className={ classes.manageLink }
-										onClick={ () => setManaging(true) }
-									>
-										{ t("views.households.show.clients.manage") }
-									</UnstyledButton>
-								)
-						) }
+					<CollectionManageToggle
+						canManage={ showManageControl }
+						managing={ managing }
+						onManagingChange={ setManaging }
+						manageLabel={ t("views.households.show.clients.manage") }
+						doneLabel={ t("views.households.show.clients.done") }
+					>
 						<CollectionAddModal
 							canUpdate={ canUpdate }
 							label={ t("views.households.show.clients.add") }
@@ -112,7 +97,7 @@ export function HouseholdClients({
 								</Stack>
 							</Form>
 						</CollectionAddModal>
-					</Group>
+					</CollectionManageToggle>
 				) }
 			>
 				{ currentMemberships.map(membership => (
@@ -138,14 +123,14 @@ export function HouseholdClients({
 												onDelete={ () => {
 													router.put(
 														Routes.householdMembership(household.slug, membership.id),
-														{ households_client: { ends_at: new Date().toISOString().slice(0, 10) } },
+														{ households_client: { ends_at: datetime.dateUrl(new Date()) } },
 													)
 												} }
 											/>
 										</>
 									)
 									: (
-										<ScheduleButton href={ Routes.scheduleClient(membership.client.slug) } />
+										<ScheduleButton href={ Routes.scheduleHousehold(household.slug, { client: membership.client.slug }) } />
 									) }
 							</Group>
 						) }

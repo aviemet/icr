@@ -2,6 +2,8 @@ require "rails_helper"
 require_relative "../support/devise"
 
 RSpec.describe "/clients" do
+  include_context "with frozen time"
+
   def valid_attributes
     {
       client: {
@@ -508,6 +510,27 @@ RSpec.describe "/clients" do
       get schedule_client_url(client)
 
       expect(response).to have_http_status(:ok)
+      expect_inertia.to render_component "Clients/Schedule"
+    end
+
+    it "redirects a household member to the household schedule scoped to that client" do
+      client = create(:client)
+      household = create(:household)
+      create(:households_client, household: household, client: client, starts_at: 1.month.ago.to_date)
+
+      get schedule_client_url(client), params: { date: "2026-11-22", view: "week" }
+
+      expect(response).to redirect_to(
+        schedule_household_path(household, client: client.slug, date: "2026-11-22", view: "week"),
+      )
+    end
+
+    it "renders the client schedule after the household membership ended" do
+      client = create(:client)
+      create(:households_client, household: create(:household), client: client, starts_at: 2.months.ago.to_date, ends_at: 1.month.ago.to_date)
+
+      get schedule_client_url(client)
+
       expect_inertia.to render_component "Clients/Schedule"
     end
 

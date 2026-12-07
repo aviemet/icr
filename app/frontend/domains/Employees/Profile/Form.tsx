@@ -4,7 +4,7 @@ import { Box, Button, Grid, Group, Stack, Tooltip } from "@/components"
 import { Form, Submit, useFormField } from "@/components/Form"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { RandomizeIcon } from "@/components/Icons"
-import { ColorPickerInput, DateInput, LanguageInput, Textarea, TextInput } from "@/components/Inputs"
+import { FullColorInput, DateInput, LanguageInput, Textarea, TextInput } from "@/components/Inputs"
 import { JobTitlesDropdown } from "@/components/Inputs/Dropdowns"
 import {
 	DefinitionItem,
@@ -138,7 +138,7 @@ export function EmployeeProfileForm({ employee }: EmployeeProfileFormProps) {
 
 function ProfileFields() {
 	const { t } = useTranslation()
-	const [color, setColor] = useFormField("employee.color")
+	const [, setColor] = useFormField("employee.color")
 
 	return (
 		<FormBandStack>
@@ -171,18 +171,17 @@ function ProfileFields() {
 						<JobTitlesDropdown name="employee.job_title_id" />
 					</Grid.Col>
 					<Grid.Col span={ { xxs: 12, sm: 6 } }>
-						<ColorPickerInput
+						<FullColorInput
 							name="employee.color"
+							restrictLightness={ false }
 							label={ t("views.employees.show.profile.fields.calendar_color") }
-							value={ typeof color === "string" ? color : undefined }
-							onChange={ (value: string) => setColor(value) }
 						>
 							<Tooltip label={ t("views.common.actions.random") } position="right-end">
 								<Button variant="transparent" mx={ 0 } px="xxs" onClick={ () => setColor(generateRandomColor()) }>
 									<RandomizeIcon />
 								</Button>
 							</Tooltip>
-						</ColorPickerInput>
+						</FullColorInput>
 					</Grid.Col>
 					<Grid.Col span={ { xxs: 12, sm: 6 } }>
 						<DateInput name="employee.active_at" label={ t("views.employees.show.profile.fields.hire_date") } />

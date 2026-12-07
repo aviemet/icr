@@ -8,11 +8,6 @@ RSpec.describe Payroll::EmployeeQueue do
     Setting.payroll_period_day = "monday"
   end
 
-  def pay_period_for(date)
-    period_start, period_end = Payroll::Period.period_dates(date)
-    PayPeriod.for_period_dates(period_start, period_end)
-  end
-
   it "keeps employee_hours keys lockstep with rendered employee ids including leave totals" do
     pay_period = pay_period_for(Date.new(2024, 3, 15))
     employee = create(:employee, :employed)

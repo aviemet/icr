@@ -27,9 +27,9 @@ require "rails_helper"
 #  fk_rails_...  (override_id => on_call_overrides.id) ON DELETE => cascade
 #
 RSpec.describe OnCall::Period do
+  include_context "with on-call roster"
+
   let(:job_title) { create(:job_title) }
-  let(:alpha) { create_on_call_employee(last_name: "Alpha", job_title: job_title) }
-  let(:bravo) { create_on_call_employee(last_name: "Bravo", job_title: job_title) }
 
   before { enable_on_call!(job_title: job_title, starts_on: "2026-11-30", duration: 7)
            described_class.create!(

@@ -1,4 +1,3 @@
-import { TextInput } from "@mantine/core"
 import { useTranslation } from "react-i18next"
 
 import { Link, Presence, Text, type TableColumn } from "@/components"
@@ -8,6 +7,7 @@ import {
 	EmailFormatter,
 	SafePhoneFormatter,
 } from "@/components/Formatters"
+import { ColumnTextFilter } from "@/components/Table"
 import { Routes } from "@/lib"
 import { languageLabel } from "@/lib/languages"
 
@@ -19,25 +19,6 @@ type ClientColumnFilters = {
 	lastName: string
 	number: string
 	uciNumber: string
-}
-
-function ColumnTextFilter({
-	label,
-	value,
-	onChange,
-}: {
-	label: string
-	value: string
-	onChange: (value: string) => void
-}) {
-	return (
-		<TextInput
-			label={ label }
-			placeholder={ label }
-			value={ value }
-			onChange={ event => onChange(event.currentTarget.value) }
-		/>
-	)
 }
 
 function numericValue(value: string | number | null | undefined): number | null {

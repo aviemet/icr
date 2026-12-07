@@ -8,14 +8,6 @@ RSpec.describe "Settings user authentication factors", type: :request do
 
   before { login_as(user, scope: :user) }
 
-  def enroll_totp(target_user = user)
-    credential = TotpCredential.new(user: target_user)
-    credential.secret = ROTP::Base32.random
-    credential.confirmed_at = Time.current
-    credential.save!
-    credential
-  end
-
   describe "authenticator app" do
     it "issues a provisioning secret and QR code without confirming enrollment" do
       post settings_user_totp_path

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef } from "react"
 import { useTranslation } from "react-i18next"
 
 import { BaseCalendarEvent, useCalendarContext } from "@/components/Calendar"
-import { EventForm, type EventData } from "@/domains/Clients/schedule/EventForm"
+import { EventForm, type EventData, type EventFormClient } from "@/domains/Clients/schedule/EventForm"
 import {
 	findShiftAssigneeOption,
 	shiftAssigneeOptions,
@@ -14,16 +14,18 @@ import {
 interface ScheduleResources {
 	[key: string]: object
 	employee: Partial<Schema.Employee>
-	client: Schema.ClientsShow
+	client: EventFormClient
 }
 
 interface EventCalendarPopoverProps {
-	client: Schema.ClientsShow
+	client: EventFormClient
+	memberClients?: EventFormClient[]
+	initialClientIds?: string[]
 	directors?: Schema.EmployeesPersisted[]
 	selectedDate: Date
 }
 
-export function EventCalendarPopover({ client, directors = [], selectedDate }: EventCalendarPopoverProps) {
+export function EventCalendarPopover({ client, memberClients, initialClientIds, directors = [], selectedDate }: EventCalendarPopoverProps) {
 	const { t } = useTranslation()
 	const { upsertDraftEvent, patchDraftEvent, removeDraftEvent, closePopover } = useCalendarContext()
 	const draftIdRef = useRef<string>(crypto.randomUUID())
@@ -56,7 +58,7 @@ export function EventCalendarPopover({ client, directors = [], selectedDate }: E
 
 		const selected = findShiftAssigneeOption(
 			shiftAssigneeOptions({
-				client,
+				client: memberClients ?? client,
 				directors,
 				labels: assigneeLabels,
 			}),
@@ -80,7 +82,7 @@ export function EventCalendarPopover({ client, directors = [], selectedDate }: E
 		if(Object.keys(patchData).length > 0) {
 			patchDraftEvent(draftId, patchData)
 		}
-	}, [client, directors, newShiftTitle, patchDraftEvent, t])
+	}, [client, directors, memberClients, newShiftTitle, patchDraftEvent, t])
 
 	useEffect(() => {
 		const draftId = draftIdRef.current
@@ -102,6 +104,8 @@ export function EventCalendarPopover({ client, directors = [], selectedDate }: E
 	return (
 		<EventForm
 			client={ client }
+			memberClients={ memberClients }
+			initialClientIds={ initialClientIds }
 			directors={ directors }
 			selectedDate={ selectedDate }
 			onChange={ handleFormChange }

@@ -5,7 +5,7 @@ import {
 import clsx from "clsx"
 import React from "react"
 
-import { useFormField, useFormFieldError } from "@/components/Form"
+import { useFormField, useFormFieldError, useIsFormBound } from "@/components/Form"
 
 import { InputWrapper } from "./InputWrapper"
 import * as classes from "./Switch.css"
@@ -25,14 +25,21 @@ export function Switch({
 	error,
 	className,
 	checked,
+	defaultChecked,
 	onChange,
 	ref,
 	...props
 }: SwitchProps) {
+	const isFormBound = useIsFormBound(name)
 	const fieldError = useFormFieldError(name)
-	const [fieldValue, setFieldValue] = useFormField(name)
+	const defaultSeed = isFormBound && checked === undefined ? Boolean(defaultChecked) : undefined
+	const [fieldValue, setFieldValue] = useFormField(name, defaultSeed)
 	const inputId = id ?? name
-	const resolvedChecked = checked ?? (typeof fieldValue === "boolean" ? fieldValue : undefined)
+	const resolvedChecked = checked !== undefined
+		? checked
+		: isFormBound
+			? (fieldValue === true || fieldValue === "true")
+			: undefined
 
 	return (
 		<InputWrapper wrapper={ wrapper } wrapperProps={ wrapperProps }>
@@ -41,6 +48,7 @@ export function Switch({
 				id={ inputId }
 				name={ name }
 				checked={ resolvedChecked }
+				defaultChecked={ resolvedChecked === undefined ? defaultChecked : undefined }
 				onChange={ (event) => {
 					setFieldValue(event.currentTarget.checked)
 					onChange?.(event)

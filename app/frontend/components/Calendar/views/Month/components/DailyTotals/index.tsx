@@ -4,18 +4,35 @@ import { Box, Group } from "@/components"
 
 import * as classes from "./DailyTotals.css"
 
-export interface DailyTotalsProps {
-	dailyMinutesTotal: number
+export interface DailyTotalLine {
+	id: string
+	label: string
+	minutes: number
+	color?: string
 	isIncomplete?: boolean
 }
 
-export function DailyTotals({ dailyMinutesTotal, isIncomplete = false }: DailyTotalsProps) {
+export interface DailyTotalsProps {
+	lines: DailyTotalLine[]
+}
+
+export function DailyTotals({ lines }: DailyTotalsProps) {
 	return (
-		<Box className={ clsx(classes.dailyTotals, { [classes.incomplete]: isIncomplete }) }>
-			<Group justify="space-between">
-				<Box>Total Hours</Box>
-				<Box>{ Math.round(dailyMinutesTotal / 60) }</Box>
-			</Group>
+		<Box className={ classes.dailyTotals }>
+			{ lines.map(line => (
+				<Group
+					key={ line.id }
+					justify="space-between"
+					wrap="nowrap"
+					className={ clsx(classes.line, { [classes.incomplete]: line.isIncomplete }) }
+				>
+					<Group gap={ 4 } wrap="nowrap" className={ classes.label }>
+						{ line.color && <Box className={ classes.dot } style={ { backgroundColor: line.color } } /> }
+						<Box className={ classes.labelText }>{ line.label }</Box>
+					</Group>
+					<Box>{ Math.round(line.minutes / 60) }</Box>
+				</Group>
+			)) }
 		</Box>
 	)
 }

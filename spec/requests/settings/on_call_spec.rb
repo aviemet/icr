@@ -74,7 +74,7 @@ RSpec.describe "/settings/on_call" do
           reason: "Covering",
         },
       }
-      period = OnCall::Period.override_source.last
+      period = OnCall::Period.override_source.sole
       expect(OnCall::CurrentAssignment.call(time: pacific_time(2026, 12, 2, 13, 0)).employee).to eq(bravo)
 
       patch settings_on_call_shift_url(period), params: { shift: { ends_at: pacific_time(2026, 12, 2, 15, 0).iso8601 } }
@@ -100,7 +100,7 @@ RSpec.describe "/settings/on_call" do
     end
 
     it "returns field-keyed errors when a shift ends before it starts" do
-      period = OnCall::Period.rotation_source.first
+      period = OnCall::Period.rotation_source.order(:starts_at).first
 
       patch settings_on_call_shift_url(period), params: { shift: { ends_at: period.starts_at - 1.hour } }
 

@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next"
 
 import { Grid, Title, Link } from "@/components"
-import { Field, Form, Submit } from "@/components/Form"
-import { PasswordInput } from "@/components/Inputs"
+import { Form, Submit } from "@/components/Form"
+import { Field, PasswordInput } from "@/components/Inputs"
 import { AuthPaperLayout } from "@/features"
 import { Routes, withLayout } from "@/lib"
 import { usePageProps } from "@/lib/hooks"

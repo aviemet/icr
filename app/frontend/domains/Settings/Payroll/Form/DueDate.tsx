@@ -4,6 +4,8 @@ import { Grid } from "@/components"
 import { useFormField } from "@/components/Form"
 import { NumberInput, Select } from "@/components/Inputs"
 
+import { useWeekdayOptions } from "../useWeekdayOptions"
+
 export function DueDate() {
 	const { t } = useTranslation()
 	const [ruleType] = useFormField("settings.payroll_due_date_rule_type")
@@ -14,15 +16,7 @@ export function DueDate() {
 		{ label: t("views.settings.payroll.schedule.due_rule_day_of_month"), value: "day_of_month" },
 	]
 
-	const weekdayOptions = [
-		{ label: t("views.settings.weekdays.monday"), value: "monday" },
-		{ label: t("views.settings.weekdays.tuesday"), value: "tuesday" },
-		{ label: t("views.settings.weekdays.wednesday"), value: "wednesday" },
-		{ label: t("views.settings.weekdays.thursday"), value: "thursday" },
-		{ label: t("views.settings.weekdays.friday"), value: "friday" },
-		{ label: t("views.settings.weekdays.saturday"), value: "saturday" },
-		{ label: t("views.settings.weekdays.sunday"), value: "sunday" },
-	]
+	const weekdayOptions = useWeekdayOptions()
 
 	const dayOfMonthOptions = [
 		{ label: t("views.settings.payroll.schedule.due_day_of_month_1"), value: "1" },

@@ -22,6 +22,7 @@ class CreateClients < ActiveRecord::Migration[8.0]
       t.decimal :ihss_authorized_hours, precision: 8, scale: 2
       t.decimal :ihss_share_of_cost, precision: 10, scale: 2
       t.text :ihss_notes
+      t.boolean :requires_24_hour_coverage, null: false, default: true
 
       t.timestamps
     end

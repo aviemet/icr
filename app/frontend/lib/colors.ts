@@ -31,5 +31,5 @@ export const generateRandomColor = () => {
 	const r = Math.floor(Math.random() * 256)
 	const g = Math.floor(Math.random() * 256)
 	const b = Math.floor(Math.random() * 256)
-	return `rgb(${r}, ${g}, ${b})`
+	return `#${[r, g, b].map(channel => channel.toString(16).padStart(2, "0")).join("")}`
 }

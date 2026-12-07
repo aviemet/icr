@@ -13,26 +13,40 @@ RSpec.describe "Settings::Notifications", type: :request do
   end
 
   describe "PATCH /settings/notifications" do
-    it "updates the payroll approval reminders toggle" do
+    it "updates the payroll approval reminders toggle on and off via JSON payload" do
       Setting.notifications_payroll_approval_reminders = true
 
-      patch settings_notifications_url, params: {
-        settings: { notifications_payroll_approval_reminders: false },
-      }
+      patch settings_notifications_url,
+        params: { settings: { notifications_payroll_approval_reminders: false } },
+        as: :json
 
       expect(response).to redirect_to(settings_notifications_path)
       expect(Setting.notifications_payroll_approval_reminders).to be(false)
+
+      patch settings_notifications_url,
+        params: { settings: { notifications_payroll_approval_reminders: true } },
+        as: :json
+
+      expect(response).to redirect_to(settings_notifications_path)
+      expect(Setting.notifications_payroll_approval_reminders).to be(true)
     end
 
-    it "updates the schedule alerts email toggle" do
+    it "updates the schedule alerts email toggle on and off via JSON payload" do
       Setting.notifications_schedule_alerts = true
 
-      patch settings_notifications_url, params: {
-        settings: { notifications_schedule_alerts: false },
-      }
+      patch settings_notifications_url,
+        params: { settings: { notifications_schedule_alerts: false } },
+        as: :json
 
       expect(response).to redirect_to(settings_notifications_path)
       expect(Setting.notifications_schedule_alerts).to be(false)
+
+      patch settings_notifications_url,
+        params: { settings: { notifications_schedule_alerts: true } },
+        as: :json
+
+      expect(response).to redirect_to(settings_notifications_path)
+      expect(Setting.notifications_schedule_alerts).to be(true)
     end
 
     it "rolls back the update when persistence raises" do

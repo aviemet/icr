@@ -13,6 +13,7 @@ declare global {
       color_mappings: Record<string, Record<string, string>>
       communication_notes?: string
       created_at: Date
+      custom_attendant_colors: boolean
       email_address?: string
       facilitator_name?: string
       first_name: string

@@ -2,7 +2,7 @@ import { Radio as MantineRadio, type RadioGroupProps as MantineRadioGroupProps }
 import React from "react"
 
 import { Group, Stack } from "@/components"
-import { useFormField, useFormFieldError } from "@/components/Form"
+import { useFormField, useFormFieldError, useIsFormBound } from "@/components/Form"
 
 import { InputWrapper } from "./InputWrapper"
 import { Label } from "./Label"
@@ -25,10 +25,11 @@ export interface RadioGroupProps
 	options: RadioGroupOption[]
 	id?: string
 	value?: string | null
+	defaultValue?: string | null
 	onChange?: (value: string) => void
 }
 
-function radioValueFromField(value: unknown) {
+function radioValueFromField(value: unknown): string | null {
 	if(value === undefined || value === null || value === "") return null
 
 	return String(value)
@@ -41,6 +42,7 @@ export function RadioGroup({
 	id,
 	required,
 	value,
+	defaultValue,
 	onChange,
 	wrapper,
 	wrapperProps,
@@ -48,12 +50,18 @@ export function RadioGroup({
 	ref,
 	...props
 }: RadioGroupProps) {
+	const isFormBound = useIsFormBound(name)
 	const fieldError = useFormFieldError(name)
-	const [fieldValue, setFieldValue] = useFormField(name)
+	const defaultSeed = isFormBound && value === undefined && defaultValue !== undefined
+		? defaultValue
+		: undefined
+	const [fieldValue, setFieldValue] = useFormField(name, defaultSeed)
 	const inputId = id || name
 	const resolvedValue = value !== undefined
 		? radioValueFromField(value)
-		: radioValueFromField(fieldValue)
+		: isFormBound
+			? radioValueFromField(fieldValue)
+			: undefined
 	const hasDescriptions = options.some(option => Boolean(option.description))
 	const OptionsLayout = hasDescriptions ? Stack : Group
 
@@ -66,7 +74,7 @@ export function RadioGroup({
 				ref={ ref }
 				id={ inputId }
 				name={ name }
-				value={ resolvedValue }
+				{ ...(resolvedValue !== undefined ? { value: resolvedValue } : { defaultValue: defaultValue ?? undefined }) }
 				required={ required }
 				error={ error ?? fieldError }
 				onChange={ (nextValue) => {

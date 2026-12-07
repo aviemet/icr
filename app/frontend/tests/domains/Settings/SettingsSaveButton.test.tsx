@@ -1,30 +1,18 @@
 import { MantineProvider } from "@mantine/core"
-import { act, cleanup, render, screen } from "@testing-library/react"
+import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { Form } from "@/components/Form"
+import { NumberInput } from "@/components/Inputs"
 import { SettingsSaveButton } from "@/domains/Settings/SettingsSaveButton"
 import { theme } from "@/lib/theme"
 
-const useSlotProps = vi.hoisted(() => vi.fn())
-const getFormData = vi.hoisted(() => vi.fn(() => ({ settings: { weekly: "40" } })))
-const subscribeFormData = vi.hoisted(() => vi.fn(() => () => {}))
 const translate = vi.hoisted(() => vi.fn((key: string) => {
 	if(key === "views.settings.save") return "Update settings"
 	if(key === "views.settings.saving") return "Saving..."
 	return key
 }))
-
-vi.mock("@/components/Form", async () => {
-	const actual = await vi.importActual<typeof import("@/components/Form")>("@/components/Form")
-	return {
-		...actual,
-		useSlotProps: () => useSlotProps(),
-		useFormFieldContext: () => ({
-			getFormData,
-			subscribeFormData,
-		}),
-	}
-})
 
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({ t: translate }),
@@ -33,13 +21,7 @@ vi.mock("react-i18next", () => ({
 describe("SettingsSaveButton", () => {
 	beforeEach(() => {
 		cleanup()
-		useSlotProps.mockReset()
-		getFormData.mockReset()
-		subscribeFormData.mockReset()
 		translate.mockClear()
-		getFormData.mockReturnValue({ settings: { weekly: "40" } })
-		subscribeFormData.mockReturnValue(() => {})
-		useSlotProps.mockReturnValue({ processing: false })
 		Object.defineProperty(window, "matchMedia", {
 			writable: true,
 			value: () => ({
@@ -55,92 +37,67 @@ describe("SettingsSaveButton", () => {
 		})
 	})
 
-	it("is disabled until the form data changes", async () => {
+	it("is disabled until form data changes and clears dirty state on successful save", async () => {
+		const user = userEvent.setup()
+		const submitWith = vi.fn().mockResolvedValue(undefined)
+
 		render(
 			<MantineProvider theme={ theme }>
-				<form>
+				<Form
+					submitWith={ submitWith }
+					initialData={ { settings: { weekly: 40 } } }
+				>
+					<NumberInput name="settings.weekly" label="Weekly" />
 					<SettingsSaveButton />
-				</form>
+				</Form>
 			</MantineProvider>,
 		)
 
-		await act(async () => {
-			await new Promise<void>(resolve => {
-				requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-			})
+		const saveButton = screen.getByRole("button", { name: "Update settings" })
+		expect(saveButton).toBeDisabled()
+
+		const weeklyInput = screen.getByLabelText("Weekly")
+		await user.clear(weeklyInput)
+		await user.type(weeklyInput, "45")
+
+		expect(saveButton).toBeEnabled()
+
+		await user.click(saveButton)
+
+		await waitFor(() => {
+			expect(saveButton).toBeDisabled()
 		})
-
-		expect(screen.getByRole("button", { name: "Update settings" })).toBeDisabled()
-
-		getFormData.mockReturnValue({ settings: { weekly: "45" } })
-		const form = screen.getByRole("button", { name: "Update settings" }).closest("form")
-		expect(form).toBeTruthy()
-		await act(async () => {
-			form?.dispatchEvent(new Event("input", { bubbles: true }))
-		})
-
-		expect(screen.getByRole("button", { name: "Update settings" })).toBeEnabled()
 	})
 
 	it("shows saving state while processing", async () => {
-		useSlotProps.mockReturnValue({ processing: true })
+		const user = userEvent.setup()
+		let resolveSubmit: (() => void) | undefined
+		const submitWith = vi.fn(() => new Promise<void>((resolve) => {
+			resolveSubmit = resolve
+		}))
 
 		render(
 			<MantineProvider theme={ theme }>
-				<form>
+				<Form
+					submitWith={ submitWith }
+					initialData={ { settings: { weekly: 40 } } }
+				>
+					<NumberInput name="settings.weekly" label="Weekly" />
 					<SettingsSaveButton />
-				</form>
+				</Form>
 			</MantineProvider>,
 		)
 
-		await act(async () => {
-			await new Promise<void>(resolve => {
-				requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-			})
+		const weeklyInput = screen.getByLabelText("Weekly")
+		await user.clear(weeklyInput)
+		await user.type(weeklyInput, "45")
+		await user.click(screen.getByRole("button", { name: "Update settings" }))
+
+		expect(await screen.findByRole("button", { name: "Saving..." })).toBeDisabled()
+
+		resolveSubmit?.()
+		await waitFor(() => {
+			expect(screen.getByRole("button", { name: "Update settings" })).toBeDisabled()
 		})
-
-		expect(screen.getByRole("button", { name: "Saving..." })).toBeDisabled()
-	})
-
-	it("clears dirty state after a successful save", async () => {
-		useSlotProps.mockReturnValue({ processing: false, wasSuccessful: false })
-
-		const { rerender } = render(
-			<MantineProvider theme={ theme }>
-				<form>
-					<SettingsSaveButton />
-				</form>
-			</MantineProvider>,
-		)
-
-		await act(async () => {
-			await new Promise<void>(resolve => {
-				requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-			})
-		})
-
-		getFormData.mockReturnValue({ settings: { weekly: "45" } })
-		const form = screen.getByRole("button", { name: "Update settings" }).closest("form")
-		await act(async () => {
-			form?.dispatchEvent(new Event("input", { bubbles: true }))
-		})
-		expect(screen.getByRole("button", { name: "Update settings" })).toBeEnabled()
-
-		useSlotProps.mockReturnValue({ processing: false, wasSuccessful: true })
-		rerender(
-			<MantineProvider theme={ theme }>
-				<form>
-					<SettingsSaveButton />
-				</form>
-			</MantineProvider>,
-		)
-
-		await act(async () => {
-			await new Promise<void>(resolve => {
-				requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-			})
-		})
-
-		expect(screen.getByRole("button", { name: "Update settings" })).toBeDisabled()
 	})
 })

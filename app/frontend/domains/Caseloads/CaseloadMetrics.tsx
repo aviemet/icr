@@ -3,8 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Box } from "@/components"
 import { PeopleIcon, ClientIcon, WarningTriangleIcon } from "@/components/Icons"
 import { CountChip, MetricLine, MetricTile, MetricValue } from "@/features"
-
-import * as classes from "./Board.css"
+import { tileRow } from "@/features/RecordShow/BoardPrimitives.css"
 
 interface CaseloadMetricsProps {
 	facilitatorCount: number
@@ -22,7 +21,7 @@ export function CaseloadMetrics({
 	const unassignedTone = hasUnassigned ? "alert" : "default"
 
 	return (
-		<Box className={ classes.tileRow }>
+		<Box className={ tileRow }>
 			<MetricTile
 				title={ t("views.caseloads.metrics.facilitators") }
 				icon={ <PeopleIcon size={ 16 } /> }

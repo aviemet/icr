@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe TimeOff::SubmitRequest do
+  include_context "with frozen time"
+
   it "creates a pending request" do
     employee = create(:employee)
 

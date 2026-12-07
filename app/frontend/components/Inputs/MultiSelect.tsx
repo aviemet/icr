@@ -6,7 +6,7 @@ import {
 } from "@mantine/core"
 import React from "react"
 
-import { useFormField, useFormFieldError } from "@/components/Form"
+import { useFormField, useFormFieldError, useIsFormBound } from "@/components/Form"
 import { coerceArray } from "@/lib"
 
 import { InputWrapper } from "./InputWrapper"
@@ -20,9 +20,8 @@ export interface MultiSelectInputProps extends Omit<MantineMultiSelectInputProps
 	fetchOnOpen?: string
 }
 
-function multiSelectValueFromField(value: unknown) {
-	if(value === undefined) return undefined
-	if(value === null || value === "") return []
+function multiSelectValueFromField(value: unknown): string[] {
+	if(value === undefined || value === null || value === "") return []
 	if(Array.isArray(value)) return value.map(String)
 
 	return [String(value)]
@@ -41,17 +40,22 @@ export function MultiSelect({
 	onDropdownOpen,
 	onChange,
 	value,
+	defaultValue,
 	disableAutofill = true,
 	error,
 	ref,
 	...props
 }: MultiSelectInputProps) {
+	const isFormBound = useIsFormBound(name)
 	const fieldError = useFormFieldError(name)
-	const [fieldValue, setFieldValue] = useFormField(name)
+	const defaultSeed = isFormBound && value === undefined ? (defaultValue ?? []) : undefined
+	const [fieldValue, setFieldValue] = useFormField(name, defaultSeed)
 	const inputId = id || name
 	const resolvedValue = value !== undefined
 		? value
-		: multiSelectValueFromField(fieldValue)
+		: isFormBound
+			? multiSelectValueFromField(fieldValue)
+			: undefined
 
 	const handleDropdownOpen = () => {
 		if(fetchOnOpen) {
@@ -60,8 +64,6 @@ export function MultiSelect({
 
 		onDropdownOpen?.()
 	}
-
-	const selectedValues = resolvedValue ?? []
 
 	return (
 		<InputWrapper wrapper={ wrapper } wrapperProps={ wrapperProps }>
@@ -74,7 +76,7 @@ export function MultiSelect({
 				autoComplete="off"
 				data={ options }
 				required={ required }
-				value={ selectedValues }
+				{ ...(resolvedValue !== undefined ? { value: resolvedValue } : { defaultValue }) }
 				error={ error ?? fieldError }
 				maxDropdownHeight={ maxDropdownHeight }
 				onDropdownOpen={ handleDropdownOpen }
@@ -87,14 +89,6 @@ export function MultiSelect({
 					disableAutofill,
 				}) }
 			/>
-			{ name && selectedValues.map(entry => (
-				<input
-					key={ entry }
-					type="hidden"
-					name={ `${name}[]` }
-					value={ entry }
-				/>
-			)) }
 		</InputWrapper>
 	)
 }

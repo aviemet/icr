@@ -204,34 +204,59 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       expect(shift.mileage).to be_nil
     end
 
-    it "rejects multi-client participants when the service type disallows them" do
-      client_one = create(:client)
-      client_two = create(:client)
-      employee = create(:employee, :employed)
-      event_category = Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
-        category.system = true
-      }
-      service_type = create(:service_type, allows_multi_client: false)
-      params = {
-        calendar_event: {
-          starts_at: 1.day.from_now,
-          ends_at: 1.day.from_now + 8.hours,
-          category_id: event_category.id,
-          shift_attributes: {
-            employee_id: employee.id,
-            service_type_id: service_type.id,
+    context "with a shift for two clients" do
+      let(:client_one) { create(:client) }
+      let(:client_two) { create(:client) }
+      let(:employee) { create(:employee, :employed) }
+
+      def shift_params_for(*clients)
+        event_category = Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
+          category.system = true
+        }
+        {
+          calendar_event: {
+            starts_at: 1.day.from_now,
+            ends_at: 1.day.from_now + 8.hours,
+            category_id: event_category.id,
+            shift_attributes: {
+              employee_id: employee.id,
+              service_type_id: ServiceType.default.id,
+            },
+            event_participants_attributes: clients.map { |client|
+              { participant_id: client.id, participant_type: "Client" }
+            },
           },
-          event_participants_attributes: [
-            { participant_id: client_one.id, participant_type: "Client" },
-            { participant_id: client_two.id, participant_type: "Client" },
-          ],
-        },
-      }
+        }
+      end
 
-      post api_calendar_events_url, params: params
+      before do
+        [client_one, client_two].each do |client|
+          create(:clients_attendant, client: client, attendant: employee)
+        end
+      end
 
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.parsed_body.dig("errors", "base")).to be_present
+      it "rejects clients who do not share a household" do
+        expect {
+          post api_calendar_events_url, params: shift_params_for(client_one, client_two)
+        }.not_to change(Shift, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body.dig("errors", "base")).to eq(I18n.t("shifts.errors.clients_not_in_household"))
+      end
+
+      it "creates one shift covering both members of a household" do
+        household = create(:household)
+        [client_one, client_two].each do |client|
+          create(:households_client, household: household, client: client, starts_at: Date.current - 30)
+        end
+
+        expect {
+          post api_calendar_events_url, params: shift_params_for(client_one, client_two)
+        }.to change(Shift, :count).by(1)
+
+        expect(response).to have_http_status(:created)
+        expect(Calendar::Event.find(response.parsed_body["id"]).clients).to contain_exactly(client_one, client_two)
+      end
     end
 
     it "requires notes when the service type requires them" do

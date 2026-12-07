@@ -14,11 +14,14 @@ import {
 import { DeleteButton, EditButton } from "@/components/Button"
 import { Routes } from "@/lib"
 
+import { SERVICE_TYPE_MODAL_WIDTH } from "./ServiceTypeForm"
 import { ServiceTypeFormModalBody } from "./ServiceTypeFormModalBody"
+import { removalMessageKey } from "./serviceTypeRemoval"
 import * as classes from "./ServiceTypes.css"
+import { ServiceTypeSwatch } from "./ServiceTypeSwatch"
 
 interface ServiceTypesTableProps {
-	serviceTypes: Schema.ServiceType[]
+	serviceTypes: Schema.ServiceTypesIndex[]
 }
 
 export function ServiceTypesTable({ serviceTypes }: ServiceTypesTableProps) {
@@ -30,16 +33,13 @@ export function ServiceTypesTable({ serviceTypes }: ServiceTypesTableProps) {
 		})
 	}
 
-	const columns: TableColumn<Schema.ServiceType>[] = [
+	const columns: TableColumn<Schema.ServiceTypesIndex>[] = [
 		{
 			accessor: "name",
 			title: t("views.settings.calendar.service_types_column_name"),
 			render: (serviceType) => (
 				<Group gap="sm">
-					<Box
-						className={ classes.colorSwatch }
-						style={ { backgroundColor: serviceType.color } }
-					/>
+					<ServiceTypeSwatch serviceType={ serviceType } />
 					<Text fw={ 500 }>{ serviceType.name }</Text>
 					{ Boolean(serviceType.system) && (
 						<Badge size="sm" variant="light" color="gray">
@@ -63,7 +63,6 @@ export function ServiceTypesTable({ serviceTypes }: ServiceTypesTableProps) {
 					{ serviceType.billable && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_billable") }</Badge> }
 					{ serviceType.counts_toward_coverage && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_counts_toward_coverage") }</Badge> }
 					{ serviceType.payable && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_payable") }</Badge> }
-					{ serviceType.allows_multi_client && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_multi_client") }</Badge> }
 					{ serviceType.requires_notes && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_notes") }</Badge> }
 					{ serviceType.tracks_mileage && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_mileage") }</Badge> }
 				</Box>
@@ -72,15 +71,17 @@ export function ServiceTypesTable({ serviceTypes }: ServiceTypesTableProps) {
 		{
 			accessor: "actions",
 			title: t("views.settings.calendar.service_types_column_actions"),
+			textAlign: "left",
 			titleClassName: "actionsCell",
 			cellsClassName: "actionsCell",
 			render: (serviceType) => {
 				const slug = serviceType.slug
 
 				return (
-					<Group gap="xs" justify="center" wrap="nowrap">
+					<Group gap="xs" justify="flex-start" wrap="nowrap">
 						{ slug && (
 							<Modal
+								size={ SERVICE_TYPE_MODAL_WIDTH }
 								title={ t("views.settings.calendar.service_types_form_title_edit") }
 								trigger={ <EditButton label={ serviceType.name } /> }
 							>
@@ -90,6 +91,7 @@ export function ServiceTypesTable({ serviceTypes }: ServiceTypesTableProps) {
 						{ !serviceType.system && slug && (
 							<DeleteButton
 								label={ serviceType.name }
+								confirmMessage={ t(removalMessageKey(serviceType), { name: serviceType.name }) }
 								onDelete={ () => handleDelete(slug) }
 							/>
 						) }

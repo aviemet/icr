@@ -82,12 +82,38 @@ en:
         strategy_span_help: Like Stack, but events are only broken at week boundaries. Within a week, each event is one bar across the days it covers; it splits into a new bar only when it continues into the next week.
         split_times_label: Show the full times for split events
         split_times_info: How to display the times in a multi-day event when it's been visually split
-        coverage_categories_title: Coverage event categories
-        coverage_categories_description: Timed calendar events in these categories count as client coverage. Gaps without coverage appear as open shifts.
-        event_colors_band_title: Event accents
-        event_colors_band_description: The left edge color that sets open shifts and non-shift events apart from regular shifts on the calendar.
-        open_shift_border_color_label: Open shift accent
-        non_shift_event_border_color_label: Non-shift event accent
+        event_categories_page_title: Event Categories
+        event_categories_page_description: Categories for non-shift calendar events.
+        event_categories_title: Categories
+        event_categories_description: Timed events in categories that count toward coverage fill client coverage. Gaps without coverage appear as open shifts. Removing a category that events already use hides it from new events and keeps it on past ones.
+        event_categories_column_name: Category
+        event_categories_column_coverage: Counts toward coverage
+        event_categories_column_actions: Actions
+        event_categories_system_badge: System
+        event_categories_inactive_badge: Removed
+        event_categories_empty: No event categories yet.
+        event_categories_add: Add category
+        event_categories_restore: Restore
+        event_categories_form_title_create: New event category
+        event_categories_form_title_edit: Edit event category
+        event_categories_name_label: Name
+        event_categories_name_placeholder: e.g. Respite Day
+        event_categories_description_label: Description
+        event_categories_counts_toward_coverage: Counts toward coverage
+        event_categories_counts_toward_coverage_aria: "%{name} counts toward coverage"
+        event_categories_save_create: Create category
+        event_categories_save_update: Update category
+        event_categories_cancel: Cancel
+        special_events_title: Special calendar events
+        special_events_description: Open shifts and non-shift events take the same left bar, right bar, and left border adornments as service types.
+        special_events_column_name: Event
+        special_events_save: Save changes
+        special_events_column_description: Description
+        special_events_form_title: "Edit %{name}"
+        special_events_open_shift_label: Open shift
+        special_events_open_shift_description: Scheduled time with no employee assigned to cover a client.
+        special_events_non_shift_label: Non-shift event
+        special_events_non_shift_description: Calendar events that have no shift, such as category events and appointments.
         shift_title_band_title: Shift title
         shift_title_band_description: Template for how shift titles appear on the calendar.
         shift_title_format_label: Shift Title Format
@@ -131,15 +157,39 @@ en:
         service_types_add_description: Create a type for scheduling, overtime rules, and calendar colors.
         service_types_name_label: Name
         service_types_name_placeholder: e.g. Community Outing
-        service_types_color_label: Color
-        service_types_flag_active: Active
+        service_types_section_appearance: Calendar Appearance
+        service_types_bar_left_label: Left bar
+        service_types_bar_left_description: A colored bar on the outer left edge of the event.
+        service_types_bar_right_label: Right bar
+        service_types_bar_right_description: A colored bar on the outer right edge of the event.
+        service_types_border_left_label: Left border
+        service_types_border_left_description: A colored border on the left edge of the event itself, curving with its corners.
+        service_types_preview_label: Calendar preview
+        service_types_preview_placeholder: Service type name
+        service_types_section_billing: Billing and Pay
+        service_types_section_scheduling: Scheduling Rules
+        service_types_section_danger: Danger Zone
+        service_types_remove_label: Delete service type
+        service_types_remove_description: Deleted permanently when nothing uses it. Otherwise it is disabled and hidden from new shifts.
+        service_types_remove_button: Delete
+        service_types_remove_confirm_title: Delete Service Type
+        service_types_remove_confirm_delete: "%{name} is not used by anything, so it will be permanently deleted."
+        service_types_remove_confirm_disable: "%{name} cannot be permanently deleted, so it will be disabled instead. Existing shifts can continue to reference it, and it is hidden from new shifts."
+        service_types_restore_label: Restore service type
+        service_types_restore_description: Makes it available for new shifts again.
+        service_types_restore_button: Restore
         service_types_flag_assignable: Assignable to shifts
+        service_types_flag_assignable_description: Staff can pick this type when creating or editing a shift.
         service_types_flag_billable: Billable
-        service_types_flag_counts_toward_coverage: Counts toward coverage
+        service_types_flag_billable_description: Hours of this type are billable to the client and flagged as billable in reports.
         service_types_flag_payable: Payable
-        service_types_flag_multi_client: Multi-client
+        service_types_flag_payable_description: Hours of this type are paid to the employee.
+        service_types_flag_counts_toward_coverage: Counts toward coverage
+        service_types_flag_counts_toward_coverage_description: Shifts of this type fill coverage, so they close open-shift gaps on client calendars.
         service_types_flag_notes: Notes required
+        service_types_flag_notes_description: A shift of this type cannot be saved without notes.
         service_types_flag_mileage: Tracks mileage
+        service_types_flag_mileage_description: Marks shifts of this type as ones where employee mileage is tracked.
         service_types_add: Add service type
         service_types_add_button: Add
         service_types_form_title_create: New service type

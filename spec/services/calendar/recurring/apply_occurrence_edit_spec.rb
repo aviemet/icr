@@ -72,6 +72,22 @@ RSpec.describe Calendar::Recurring::ApplyOccurrenceEdit do
     expect(event.ends_at).to eq(Time.zone.parse("2026-11-18 18:00"))
   end
 
+  it "keeps one participant row per client when an all-scope edit resubmits the participants" do
+    2.times do
+      described_class.call(
+        event,
+        attrs: {
+          starts_at: event.starts_at,
+          ends_at: event.ends_at,
+          event_participants_attributes: [{ participant_type: "Client", participant_id: client.id }],
+        },
+        edit_scope: "all",
+      )
+    end
+
+    expect(event.reload.event_participants.pluck(:participant_id)).to eq([client.id])
+  end
+
   it "preserves notes when detaching one occurrence" do
     occurrence = Time.zone.parse("2026-11-23 09:00")
 
@@ -88,5 +104,22 @@ RSpec.describe Calendar::Recurring::ApplyOccurrenceEdit do
     detached = Calendar::Event.where.not(id: event.id).order(:created_at).last
     expect(detached.notes).to eq("Original notes")
     expect(detached.shift).to be_nil
+  end
+
+  it "clears a shift's approval and override rows when its time changes" do
+    shift_event = create(:calendar_event, starts_at: starts_at + 1.week, ends_at: ends_at + 1.week)
+    shift = create(:shift, employee: employee, calendar_event: shift_event)
+    slot = shift_event.starts_at
+    ShiftOccurrenceApproval.approve!(shift: shift, occurrence_starts_at: slot)
+    ShiftOccurrenceOverride.set_mileage!(shift: shift, occurrence_starts_at: slot, mileage: 5)
+
+    described_class.call(
+      shift_event,
+      attrs: { starts_at: slot + 1.hour, ends_at: shift_event.ends_at + 1.hour },
+      edit_scope: "all",
+    )
+
+    expect(shift.occurrence_approvals.reload).to be_empty
+    expect(shift.occurrence_overrides.reload).to be_empty
   end
 end

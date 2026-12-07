@@ -9,6 +9,7 @@ import {
 	Resource,
 	CalendarClickTarget,
 	CalendarEventTitleCallback,
+	DailyTotalGroup,
 	EventResources,
 } from "@/components/Calendar"
 import { Toolbar } from "@/components/Calendar/components/Toolbar"
@@ -46,6 +47,7 @@ export interface CalendarProps {
 	defaultTitleBuilder?: CalendarEventTitleCallback
 	showDailyTotals?: boolean
 	flagIncompleteDailyTotals?: boolean
+	dailyTotalGroups?: DailyTotalGroup[]
 	stickyWeekdays?: boolean
 	toolbar?: ReactNode | false
 }
@@ -68,6 +70,7 @@ export function Calendar({
 	defaultTitleBuilder,
 	showDailyTotals,
 	flagIncompleteDailyTotals,
+	dailyTotalGroups,
 	stickyWeekdays,
 	toolbar,
 }: CalendarProps) {
@@ -275,6 +278,7 @@ export function Calendar({
 							displayStrategy={ localDisplayStrategies[currentView] }
 							showDailyTotals={ showDailyTotals }
 							flagIncompleteDailyTotals={ flagIncompleteDailyTotals }
+							dailyTotalGroups={ dailyTotalGroups }
 							stickyWeekdays={ stickyWeekdays }
 						/>
 					</div>

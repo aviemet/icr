@@ -17,18 +17,16 @@ require "rails_helper"
 #  employee_id             :uuid
 #  service_type_id         :uuid             not null
 #  support_contact_id      :uuid
-#  support_contract_id     :bigint
 #  timesheet_id            :uuid
 #
 # Indexes
 #
-#  index_shifts_on_calendar_event_id    (calendar_event_id) UNIQUE
-#  index_shifts_on_category_id          (category_id)
-#  index_shifts_on_employee_id          (employee_id)
-#  index_shifts_on_service_type_id      (service_type_id)
-#  index_shifts_on_support_contact_id   (support_contact_id)
-#  index_shifts_on_support_contract_id  (support_contract_id)
-#  index_shifts_on_timesheet_id         (timesheet_id)
+#  index_shifts_on_calendar_event_id   (calendar_event_id) UNIQUE
+#  index_shifts_on_category_id         (category_id)
+#  index_shifts_on_employee_id         (employee_id)
+#  index_shifts_on_service_type_id     (service_type_id)
+#  index_shifts_on_support_contact_id  (support_contact_id)
+#  index_shifts_on_timesheet_id        (timesheet_id)
 #
 # Foreign Keys
 #

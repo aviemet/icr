@@ -2,10 +2,10 @@ import { useTranslation } from "react-i18next"
 
 import { Box, Group, Text } from "@/components"
 import { DeleteButton, EditButton } from "@/components/Button"
+import { SettingsPageHeader } from "@/domains/Settings/SettingsPageHeader"
 import { FormBand, FormBandStack } from "@/features"
 import { Routes, withLayout } from "@/lib"
 
-import { SettingsPageHeader } from "../../SettingsPageHeader"
 
 interface ShowRequirementTypeProps {
 	requirement_type: Schema.RequirementTypesShow

@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next"
 import { Box, Button, Group, Link } from "@/components"
 import { PlusIcon } from "@/components/Icons"
 import { RequirementTable } from "@/domains/Settings/Requirements/Table"
+import { SettingsPageHeader } from "@/domains/Settings/SettingsPageHeader"
 import { Routes, withLayout } from "@/lib"
 
-import { SettingsPageHeader } from "../../SettingsPageHeader"
 
 interface RequirementIndexProps {
 	requirements: Schema.RequirementRequirementsIndex[]

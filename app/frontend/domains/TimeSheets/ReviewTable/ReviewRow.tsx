@@ -12,17 +12,13 @@ import { type IhssToggleDelta } from "@/domains/TimeSheets/ihssToggle"
 import { LastEditorAvatar } from "@/domains/TimeSheets/LastEditorAvatar"
 import { IhssShiftCell } from "@/features"
 import { formatter, Routes } from "@/lib"
-import { parseTimeString } from "@/lib/dates"
+import { hoursBetween, parseTimeString } from "@/lib/dates"
 import { useUpdateCalendarEvent } from "@/queries/calendarEvents/mutations"
 
 import { MileageCell } from "./MileageCell"
 import { type ReviewRowFormData } from "./ReviewRowFormFields"
 import { ReviewRowTimes } from "./ReviewRowTimes"
 import { ReviewStatusCell } from "./ReviewStatusCell"
-
-function shiftRowHours(startDate: Date, endDate: Date): number {
-	return (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60)
-}
 
 function mergedDateTime(baseDate: Date, timeString: string): Date | null {
 	const parsed = parseTimeString(timeString)
@@ -79,8 +75,19 @@ export function ReviewRow({
 
 	const startDate = useMemo(() => new Date(String(shift.starts_at)), [shift.starts_at])
 	const endDate = useMemo(() => new Date(String(shift.ends_at)), [shift.ends_at])
-	const [startTime, setStartTime] = useState(() => dayjs(String(shift.starts_at)).format("HH:mm"))
-	const [endTime, setEndTime] = useState(() => dayjs(String(shift.ends_at)).format("HH:mm"))
+	const fullStartDate = useMemo(
+		() => new Date(String(shift.full_starts_at ?? shift.starts_at)),
+		[shift.full_starts_at, shift.starts_at]
+	)
+	const fullEndDate = useMemo(
+		() => new Date(String(shift.full_ends_at ?? shift.ends_at)),
+		[shift.full_ends_at, shift.ends_at]
+	)
+	const startLocked = fullStartDate.getTime() < startDate.getTime()
+	const savedStartTime = dayjs(fullStartDate).format("HH:mm")
+	const savedEndTime = dayjs(fullEndDate).format("HH:mm")
+	const [startTime, setStartTime] = useState(savedStartTime)
+	const [endTime, setEndTime] = useState(savedEndTime)
 	const [ihssSaving, setIhssSaving] = useState(false)
 	const [mileageValue, setMileageValue] = useState(shift.mileage)
 	const [mileageSaving, setMileageSaving] = useState(false)
@@ -90,9 +97,10 @@ export function ReviewRow({
 		setMileageValue(shift.mileage)
 	}
 
-	const displayStart = mergedDateTime(startDate, startTime) ?? startDate
-	const displayEnd = mergedDateTime(endDate, endTime) ?? endDate
-	const hours = shiftRowHours(displayStart, displayEnd)
+	const timesChanged = startTime !== savedStartTime || endTime !== savedEndTime
+	const displayStart = timesChanged ? mergedDateTime(fullStartDate, startTime) ?? fullStartDate : startDate
+	const displayEnd = timesChanged ? mergedDateTime(fullEndDate, endTime) ?? fullEndDate : endDate
+	const hours = hoursBetween(displayStart, displayEnd)
 	const shiftDateParam = formatter.datetime.dateUrl(String(shift.starts_at))
 	const weekdayLabel = dayjs(String(shift.starts_at)).format("ddd")
 
@@ -107,16 +115,16 @@ export function ReviewRow({
 
 	const initialData = useMemo<ReviewRowFormData>(
 		() => ({
-			start_time: dayjs(startDate).format("HH:mm"),
-			end_time: dayjs(endDate).format("HH:mm"),
+			start_time: savedStartTime,
+			end_time: savedEndTime,
 		}),
-		[startDate, endDate]
+		[savedStartTime, savedEndTime]
 	)
 
 	const submitWith = useCallback(
 		(data: ReviewRowFormData) => {
-			const startsAt = mergedDateTime(startDate, data.start_time)
-			const endsAt = mergedDateTime(endDate, data.end_time)
+			const startsAt = mergedDateTime(fullStartDate, data.start_time)
+			const endsAt = mergedDateTime(fullEndDate, data.end_time)
 			if(startsAt === null || endsAt === null) return Promise.reject(new Error("Invalid times"))
 			return updateEvent.mutateAsync({
 				calendar_event: {
@@ -131,7 +139,7 @@ export function ReviewRow({
 				},
 			})
 		},
-		[startDate, endDate, updateEvent, shift.is_recurring, shift.occurrence_starts_at]
+		[fullStartDate, fullEndDate, updateEvent, shift.is_recurring, shift.occurrence_starts_at]
 	)
 
 	const onTimesChange = useCallback((start: string, end: string) => {
@@ -140,9 +148,9 @@ export function ReviewRow({
 	}, [])
 
 	const onCancelEditTimes = useCallback(() => {
-		setStartTime(dayjs(String(shift.starts_at)).format("HH:mm"))
-		setEndTime(dayjs(String(shift.ends_at)).format("HH:mm"))
-	}, [shift.ends_at, shift.starts_at])
+		setStartTime(savedStartTime)
+		setEndTime(savedEndTime)
+	}, [savedStartTime, savedEndTime])
 
 	const toggleIhss = useCallback(async (next: { ihss: boolean, ihssHours?: number | null }) => {
 		if(ihssSaving) return
@@ -216,7 +224,7 @@ export function ReviewRow({
 	const clientCalendarLabel = t("views.timesheets.employee_review.client_calendar")
 	const employeeCalendarLabel = t("views.timesheets.employee_review.employee_calendar")
 	const deleteShiftLabel = t("views.timesheets.employee_review.delete_shift")
-	const durationHours = shiftRowHours(startDate, endDate)
+	const durationHours = hoursBetween(startDate, endDate)
 	const ihssDisabled = !canEditIhss || (!shift.ihss && ihssRemaining <= 0)
 
 	return (
@@ -244,6 +252,7 @@ export function ReviewRow({
 						startsAt={ displayStart }
 						endsAt={ displayEnd }
 						initialData={ initialData }
+						startLocked={ startLocked }
 						reloadHref={ reloadHref }
 						submitWith={ submitWith }
 						onTimesChange={ onTimesChange }

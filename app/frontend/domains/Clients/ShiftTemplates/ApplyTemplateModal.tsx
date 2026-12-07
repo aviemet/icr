@@ -7,6 +7,7 @@ import { Box, Button, Group, Stack, Text } from "@/components"
 import { Textarea } from "@/components/Inputs"
 import { Modal, TriggerComponent, useModalContext } from "@/components/Modal"
 import { Routes } from "@/lib"
+import { datetime } from "@/lib/formatters"
 
 type ApplyTemplateModalProps = {
 	clientSlug: string
@@ -18,7 +19,7 @@ function weekStartKey(date: Date): string {
 	const monday = dayjs(date).day() === 0
 		? dayjs(date).subtract(6, "day")
 		: dayjs(date).day(1)
-	return monday.startOf("day").format("YYYY-MM-DD")
+	return datetime.dateUrl(monday.startOf("day").toDate())
 }
 
 function monthWeeks(anchor: Date): Date[][] {

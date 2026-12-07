@@ -5,6 +5,8 @@ require_relative "../../support/devise"
 
 RSpec.describe "/payroll/shifts", type: :request do
   describe "review branches" do
+    include_context "with frozen time"
+
     login_user(:admin)
 
     let(:employee) { create(:employee, :employed) }

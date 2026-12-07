@@ -89,8 +89,6 @@ export function ShiftTitleFormatInput() {
 				id="shift_title_format-search"
 				label={ t("views.settings.calendar.shift_title_format_label") }
 				name="settings.shift_title_format"
-				value={ String(inputValue ?? "") }
-				onChange={ (e) => setInputValue(e.target.value) }
 				placeholder="{start:h:mma - {end:h:mma}: {full_name}"
 				disableAutofill
 			/>

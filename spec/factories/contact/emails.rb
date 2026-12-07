@@ -24,7 +24,7 @@
 FactoryBot.define do
   factory :email, class: "Contact::Email" do
     name { Faker::Lorem.word.capitalize }
-    email { Faker::Internet.email }
+    sequence(:email) { |number| "contact#{number}@example.com" }
 
     contact
 

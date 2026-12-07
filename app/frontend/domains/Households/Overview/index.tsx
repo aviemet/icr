@@ -10,9 +10,8 @@ import {
 	MetricLine,
 	MetricTile,
 } from "@/features"
+import * as classes from "@/features/RecordShow/BoardPrimitives.css"
 import { Routes } from "@/lib"
-
-import * as classes from "./Overview.css"
 
 interface HouseholdOverviewProps {
 	household: Schema.HouseholdsShow

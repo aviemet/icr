@@ -55,9 +55,10 @@ module Payroll
       list
     end
 
-    def initialize(shift, occurrence)
+    def initialize(shift, occurrence, window: nil)
       super(shift)
       @occurrence = occurrence
+      @window = window
       @approval = nil
       @approval_bound = false
       @override = nil
@@ -72,9 +73,25 @@ module Payroll
       __getobj__.id
     end
 
-    delegate :starts_at, to: :@occurrence
+    def starts_at
+      return @occurrence.starts_at if @window.blank?
 
-    delegate :ends_at, to: :@occurrence
+      [@occurrence.starts_at, @window.starts_at].max
+    end
+
+    def ends_at
+      return @occurrence.ends_at if @window.blank?
+
+      [@occurrence.ends_at, @window.ends_at].min
+    end
+
+    def full_starts_at
+      @occurrence.starts_at
+    end
+
+    def full_ends_at
+      @occurrence.ends_at
+    end
 
     def start_time
       starts_at

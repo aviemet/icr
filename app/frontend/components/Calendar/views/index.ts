@@ -1,4 +1,4 @@
-import { BaseCalendarEvent, Resource, EventResources } from "@/components/Calendar"
+import { BaseCalendarEvent, DailyTotalGroup, Resource, EventResources } from "@/components/Calendar"
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 
 import { AgendaView } from "./Agenda"
@@ -38,6 +38,7 @@ export interface BaseViewProps<TEventResources extends EventResources = EventRes
 	titleBuilder?: ViewTitleBuilder<TEventResources>
 	showDailyTotals?: boolean
 	flagIncompleteDailyTotals?: boolean
+	dailyTotalGroups?: DailyTotalGroup[]
 	stickyWeekdays?: boolean
 }
 

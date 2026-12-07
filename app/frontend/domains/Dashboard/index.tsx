@@ -1,5 +1,6 @@
 import { Box } from "@/components"
 import { PendingTerminationsList } from "@/domains/Employees/PendingTermination"
+import * as boardPrimitives from "@/features/RecordShow/BoardPrimitives.css"
 
 import { ActivityPanel } from "./ActivityPanel"
 import * as classes from "./Board.css"
@@ -18,12 +19,12 @@ interface DashboardBoardProps {
 export function DashboardBoard({ dashboard }: DashboardBoardProps) {
 	return (
 		<Box className={ classes.viewport }>
-			<Box className={ classes.board }>
+			<Box className={ boardPrimitives.board }>
 				<Chrome />
 
 				{ dashboard.on_call && <OnCallPanel onCall={ dashboard.on_call } /> }
 
-				<Box className={ classes.tileRow }>
+				<Box className={ boardPrimitives.tileRow }>
 					<ClientsPanel dashboard={ dashboard } />
 					<TeamPanel dashboard={ dashboard } />
 					<TimePanel dashboard={ dashboard } />
@@ -33,7 +34,7 @@ export function DashboardBoard({ dashboard }: DashboardBoardProps) {
 					<PendingTerminationsList pendingTerminations={ dashboard.pending_terminations } />
 				) }
 
-				<Box className={ classes.secondaryRow }>
+				<Box className={ boardPrimitives.secondaryRow }>
 					<StaffingPanel dashboard={ dashboard } />
 					<MySchedulePanel dashboard={ dashboard } />
 					<ActivityPanel dashboard={ dashboard } />

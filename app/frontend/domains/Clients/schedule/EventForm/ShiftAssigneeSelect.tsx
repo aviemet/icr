@@ -2,7 +2,7 @@ import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 
 import { useFormField } from "@/components/Form"
-import { HiddenInput, Select } from "@/components/Inputs"
+import { Select } from "@/components/Inputs"
 
 import {
 	assigneeIdsFromValue,
@@ -13,10 +13,15 @@ import {
 } from "./shiftAssigneeOptions"
 
 interface ShiftAssigneeSelectProps {
-	client: ShiftAssigneeClient
+	client: ShiftAssigneeClient | ShiftAssigneeClient[]
 	directors?: ShiftAssigneePerson[]
 	currentEmployee?: ShiftAssigneePerson | null
 	includeNaturalSupport?: boolean
+}
+
+function withoutSupportContacts(client: ShiftAssigneeClient | ShiftAssigneeClient[]) {
+	if(Array.isArray(client)) return client.map(source => ({ ...source, support_contacts: [] }))
+	return { ...client, support_contacts: [] }
 }
 
 export function ShiftAssigneeSelect({
@@ -33,7 +38,7 @@ export function ShiftAssigneeSelect({
 
 	const options = useMemo(() => {
 		const grouped = shiftAssigneeOptions({
-			client: includeNaturalSupport ? client : { ...client, support_contacts: [] },
+			client: includeNaturalSupport ? client : withoutSupportContacts(client),
 			directors,
 			currentEmployee,
 			labels: {
@@ -59,24 +64,20 @@ export function ShiftAssigneeSelect({
 	const selectedValue = shiftAssigneeValue(employeeIdValue, supportContactIdValue)
 
 	return (
-		<>
-			<HiddenInput name="calendar_event.shift.employee_id" value={ employeeIdValue } />
-			<HiddenInput name="calendar_event.shift.support_contact_id" value={ supportContactIdValue } />
-			<Select
-				label={ t("views.clients.schedule.event_form.employee") }
-				name="calendar_event.shift.assignee"
-				options={ options }
-				value={ selectedValue }
-				required
-				clearable={ false }
-				searchable
-				comboboxProps={ { withinPortal: false } }
-				onChange={ (nextValue) => {
-					const ids = assigneeIdsFromValue(nextValue)
-					setEmployeeId(ids.employeeId)
-					setSupportContactId(ids.supportContactId)
-				} }
-			/>
-		</>
+		<Select
+			label={ t("views.clients.schedule.event_form.employee") }
+			id="calendar_event.shift.assignee"
+			options={ options }
+			value={ selectedValue }
+			required
+			clearable={ false }
+			searchable
+			comboboxProps={ { withinPortal: false } }
+			onChange={ (nextValue) => {
+				const ids = assigneeIdsFromValue(nextValue)
+				setEmployeeId(ids.employeeId)
+				setSupportContactId(ids.supportContactId)
+			} }
+		/>
 	)
 }

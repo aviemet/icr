@@ -1,0 +1,30 @@
+---
+description: Never run git commands that discard working-tree changes or rewrite history
+alwaysApply: true
+---
+
+# No destructive git
+
+Other agents and the user keep uncommitted work in this tree. Discarding it destroys their effort.
+
+## Forbidden
+
+- `git checkout <path>` / `git checkout -- <path>` / `git checkout .`
+- `git restore` (any form)
+- `git reset` (`--hard`, `--mixed`, `--soft`, or with paths)
+- `git stash` (including `push`, `pop`, `drop`)
+- `git clean`
+- `git revert`, `git rebase`, `git commit --amend`, `git push --force`
+- Any `git` command, `rm`, or script that overwrites or deletes files to "go back" to an earlier state
+
+## Allowed
+
+Read-only git for reference: `status`, `diff`, `show`, `log`, `blame`, `ls-files`.
+
+## Undoing your own change
+
+Use `git diff` or `git show <rev>:<path>` to see the earlier text, then make a targeted manual edit that removes or restores only the lines your change touched. Leave every other line in the file as found.
+
+## When a revert seems needed
+
+Ask the user. Name the files and lines, and wait for an explicit instruction before changing them.

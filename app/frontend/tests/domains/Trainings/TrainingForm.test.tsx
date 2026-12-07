@@ -1,5 +1,5 @@
 import { MantineProvider } from "@mantine/core"
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, render, waitFor, within } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { TrainingForm } from "@/domains/Trainings/Form"
@@ -11,7 +11,8 @@ vi.mock("react-i18next", () => ({
 	}),
 }))
 
-vi.mock("@inertiajs/react", () => ({
+vi.mock("@inertiajs/react", async importOriginal => ({
+	...(await importOriginal<typeof import("@inertiajs/react")>()),
 	router: {
 		visit: vi.fn(),
 	},
@@ -34,14 +35,7 @@ describe("TrainingForm", () => {
 	})
 
 	it("loads selected clients into the clients multiselect", async () => {
-		class ResizeObserverMock {
-			observe() {}
-			unobserve() {}
-			disconnect() {}
-		}
-		window.ResizeObserver = ResizeObserverMock
-
-		render(
+		const { container } = render(
 			<MantineProvider theme={ theme }>
 				<TrainingForm
 					method="put"
@@ -61,7 +55,7 @@ describe("TrainingForm", () => {
 		)
 
 		await waitFor(() => {
-			expect(screen.getByText("Ada Client")).toBeTruthy()
+			expect(within(container).getByText("Ada Client")).toBeTruthy()
 		})
 	})
 })

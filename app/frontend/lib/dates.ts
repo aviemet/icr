@@ -16,6 +16,10 @@ export const ensureDate = (value: unknown): Date => {
 	return new Date()
 }
 
+export const hoursBetween = (start: Date, end: Date): number => {
+	return (end.getTime() - start.getTime()) / (1000 * 60 * 60)
+}
+
 export const isDate = (value: unknown): value is Date => {
 	return value instanceof Date
 }

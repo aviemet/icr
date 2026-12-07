@@ -3,6 +3,7 @@
 # Table name: categories
 #
 #  id                     :uuid             not null, primary key
+#  active                 :boolean          default(TRUE), not null
 #  categorizable_type     :string           not null
 #  counts_toward_coverage :boolean          default(FALSE), not null
 #  description            :text
@@ -15,6 +16,7 @@
 #
 # Indexes
 #
+#  index_categories_on_active                       (active)
 #  index_categories_on_name_and_categorizable_type  (name,categorizable_type) UNIQUE
 #  index_categories_on_parent_id                    (parent_id)
 #  index_categories_on_slug                         (slug) UNIQUE
@@ -49,7 +51,8 @@ class Category < ApplicationRecord
   SYSTEM_EDITABLE_ATTRIBUTES = %w(counts_toward_coverage updated_at).freeze
 
   before_update :prevent_system_modification, unless: :only_system_editable_changes?
-  before_destroy :prevent_system_modification
+  before_destroy :prevent_system_destroy
+  before_destroy :prevent_in_use_destroy
 
   # Self-referential association to create parent-child relationships
   belongs_to :parent, class_name: "Category", optional: true
@@ -64,6 +67,7 @@ class Category < ApplicationRecord
   scope :type, ->(type){ where(categorizable_type: type.to_s.singularize.camelize) }
 
   scope :includes_associated, -> { includes([:parent]) }
+  scope :active, -> { where(active: true) }
 
   def to_s
     "#{categorizable_type.gsub('::', ' ')} - #{name}"
@@ -81,7 +85,38 @@ class Category < ApplicationRecord
     self.categorizable_type.constantize
   end
 
+  def in_use?
+    return true if subcategories.exists?
+    return true if records.exists?
+
+    categorizable_type == "Calendar::Event" && Shift.exists?(category_id: id)
+  end
+
+  def remove
+    return false if system?
+
+    if in_use?
+      update(active: false) ? :archived : false
+    else
+      destroy ? :destroyed : false
+    end
+  end
+
   private
+
+  def prevent_system_destroy
+    return unless system?
+
+    errors.add(:base, I18n.t("categories.errors.system_protected"))
+    throw(:abort)
+  end
+
+  def prevent_in_use_destroy
+    return unless in_use?
+
+    errors.add(:base, I18n.t("categories.errors.in_use"))
+    throw(:abort)
+  end
 
   def slug_from_category_type
     "#{self.categorizable_type}-#{self.name}".downcase

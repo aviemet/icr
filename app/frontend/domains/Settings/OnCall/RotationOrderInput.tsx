@@ -1,9 +1,9 @@
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd"
-import { useListState } from "@mantine/hooks"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Stack, Text } from "@/components"
+import { useFormField, useIsFormBound } from "@/components/Form"
 import { DragHandleIcon } from "@/components/Icons"
 import { Select } from "@/components/Inputs"
 
@@ -20,10 +20,28 @@ interface RotationEmployee {
 	color: string | undefined
 }
 
+function toStringArray(value: unknown, fallback: string[]): string[] {
+	if(!Array.isArray(value)) return fallback
+	return value.filter((entry): entry is string => typeof entry === "string")
+}
+
 export function RotationOrderInput({ members, eligibleEmployees }: RotationOrderInputProps) {
 	const { t } = useTranslation()
-	const [orderedEmployeeIds, handlers] = useListState<string>(members.map(member => member.employee_id))
+	const initialIds = members.map(member => member.employee_id)
+	const isFormBound = useIsFormBound("on_call.employee_ids")
+	const [fieldValue, setFieldValue] = useFormField("on_call.employee_ids", isFormBound ? initialIds : undefined)
+	const [localIds, setLocalIds] = useState<string[]>(initialIds)
 	const [pendingEmployeeId, setPendingEmployeeId] = useState<string | null>(null)
+
+	const orderedEmployeeIds = isFormBound ? toStringArray(fieldValue, initialIds) : localIds
+
+	const setOrderedEmployeeIds = (nextIds: string[]) => {
+		if(isFormBound) {
+			setFieldValue(nextIds)
+		} else {
+			setLocalIds(nextIds)
+		}
+	}
 
 	const employeesById = new Map<string, RotationEmployee>([
 		...members.map((member): [string, RotationEmployee] => [
@@ -40,8 +58,16 @@ export function RotationOrderInput({ members, eligibleEmployees }: RotationOrder
 
 	const addEmployee = (employeeId: string | null) => {
 		if(!employeeId) return
-		handlers.append(employeeId)
+		setOrderedEmployeeIds([...orderedEmployeeIds, employeeId])
 		setPendingEmployeeId(null)
+	}
+
+	const reorderEmployees = (fromIndex: number, toIndex: number) => {
+		const nextIds = [...orderedEmployeeIds]
+		const [moved] = nextIds.splice(fromIndex, 1)
+		if(moved === undefined) return
+		nextIds.splice(toIndex, 0, moved)
+		setOrderedEmployeeIds(nextIds)
 	}
 
 	return (
@@ -52,7 +78,7 @@ export function RotationOrderInput({ members, eligibleEmployees }: RotationOrder
 			<DragDropContext
 				onDragEnd={ ({ destination, source }) => {
 					if(!destination) return
-					handlers.reorder({ from: source.index, to: destination.index })
+					reorderEmployees(source.index, destination.index)
 				} }
 			>
 				<Droppable droppableId="on-call-rotation" direction="vertical">
@@ -64,7 +90,6 @@ export function RotationOrderInput({ members, eligibleEmployees }: RotationOrder
 										{ (provided, snapshot) => (
 											<div ref={ provided.innerRef } { ...provided.draggableProps }>
 												<RotationOrderItem
-													employeeId={ employeeId }
 													name={ employeesById.get(employeeId)?.name ?? "" }
 													color={ employeesById.get(employeeId)?.color }
 													position={ position }
@@ -74,7 +99,7 @@ export function RotationOrderInput({ members, eligibleEmployees }: RotationOrder
 															<DragHandleIcon size={ 20 } />
 														</div>
 													) }
-													onRemove={ () => handlers.filter(id => id !== employeeId) }
+													onRemove={ () => setOrderedEmployeeIds(orderedEmployeeIds.filter(id => id !== employeeId)) }
 												/>
 											</div>
 										) }

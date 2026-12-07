@@ -3,3 +3,6 @@ en:
   categories:
     validations:
       uniqueness: Category already exists for that category type
+    errors:
+      system_protected: System categories cannot be removed.
+      in_use: This category is in use and cannot be deleted.

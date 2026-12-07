@@ -8,13 +8,13 @@ import { type ReactQueryFunction, type ReactMutationFunction } from ".."
 
 export const useGetCategoriesAsOptions: ReactQueryFunction<
 	Schema.CategoriesOptions[],
-	{ categoryType: CategoryType }
+	{ categoryType: CategoryType, includeSlug?: string }
 > = (params, options) => {
 	return useQuery({
-		queryKey: ["categories", "options", params?.categoryType],
+		queryKey: ["categories", "options", params?.categoryType, params?.includeSlug],
 		queryFn: async () => {
 			if(!params?.categoryType) return []
-			const res = await axios.get(Routes.apiCategoryOptions(params.categoryType))
+			const res = await axios.get(Routes.apiCategoryOptions(params.categoryType, { include: params.includeSlug }))
 			return res.data
 		},
 		enabled: Boolean(params?.categoryType),

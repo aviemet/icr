@@ -117,6 +117,58 @@ describe("EventPopoverContent", () => {
 		expect(screen.queryByRole("button", { name: "Edit views.clients.schedule.popover.shift" })).not.toBeInTheDocument()
 	})
 
+	it("shows the service type, mileage and notes for a shift", () => {
+		render(
+			<EventPopoverContent
+				event={ {
+					id: "day-program-1",
+					title: "Client Name",
+					start: new Date("2026-01-01T09:00:00.000Z"),
+					end: new Date("2026-01-01T15:00:00.000Z"),
+					resources: {
+						client: { id: "client-id", slug: "client-slug", name: "Client Name", full_name: "Client Full Name" },
+						employee: { slug: "employee-slug", name: "Employee Name" },
+						shift: { service_type_id: "day-program", service_type_name: "Day Program", mileage: "12.5" },
+						event_notes: { text: "Bring lunch" },
+					},
+				} }
+				localizer={ localizer }
+				primaryResource="client"
+			/>,
+			{ wrapper: TestWrapper }
+		)
+
+		expect(screen.getByText("Day Program")).toBeInTheDocument()
+		expect(screen.getByText("12.5")).toBeInTheDocument()
+		expect(screen.getByText("Bring lunch")).toBeInTheDocument()
+	})
+
+	it("shows the category name for non-shift events and hides zero mileage", () => {
+		render(
+			<EventPopoverContent
+				event={ {
+					id: "appointment-1",
+					title: "Dentist",
+					start: new Date("2026-01-01T09:00:00.000Z"),
+					end: new Date("2026-01-01T10:00:00.000Z"),
+					resources: {
+						client: { id: "client-id", slug: "client-slug", name: "Client Name", full_name: "Client Full Name" },
+						employee: {},
+						shift: { service_type_id: "", service_type_name: "", mileage: "0.0" },
+						category: { slug: "appointment", name: "Appointment" },
+						event_notes: { text: "" },
+					},
+				} }
+				localizer={ localizer }
+			/>,
+			{ wrapper: TestWrapper }
+		)
+
+		expect(screen.getByText("Appointment")).toBeInTheDocument()
+		expect(screen.queryByText("views.clients.schedule.popover.mileage:")).not.toBeInTheDocument()
+		expect(screen.queryByText("views.clients.schedule.popover.notes:")).not.toBeInTheDocument()
+	})
+
 	it("shows both client and employee when client is primary", () => {
 		render(
 			<EventPopoverContent

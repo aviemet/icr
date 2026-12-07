@@ -26,7 +26,7 @@ class Settings::UserSessionsController < ApplicationController
       current_user,
       request: request,
       reason: "user_revoke_all",
-      except_id: params[:except_current] == "true" ? current_user_session&.id : nil,
+      except_id: ActiveModel::Type::Boolean.new.cast(params[:except_current]) ? current_user_session&.id : nil,
       actor: current_user,
     )
     redirect_back_or_to settings_user_security_path, notice: I18n.t("authentication.sessions_revoked")

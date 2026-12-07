@@ -2,6 +2,16 @@ import { css } from "@linaria/core"
 
 import { vars } from "@/lib/theme"
 
+export const hasBorderLeft = css``
+
+export const barLeft = css`
+  border-left: 3px solid var(--event-bar-left-color);
+`
+
+export const barRight = css`
+  border-right: 3px solid var(--event-bar-right-color);
+`
+
 export const event = css`
   font-size: ${ vars.fontSizes.xs };
   border-radius: ${ vars.radius.sm };
@@ -18,6 +28,10 @@ export const event = css`
     background-color: var(--event-color);
     color: var(--contrasting-color);
     box-shadow: ${ vars.shadows.xs };
+  }
+
+  &.${ hasBorderLeft } {
+    border-left: 3px solid var(--event-border-left-color);
   }
 `
 

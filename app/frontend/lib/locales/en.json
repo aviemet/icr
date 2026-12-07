@@ -53,6 +53,10 @@
       }
     },
     "categories": {
+      "errors": {
+        "in_use": "This category is in use and cannot be deleted.",
+        "system_protected": "System categories cannot be removed."
+      },
       "validations": {
         "uniqueness": "Category already exists for that category type"
       }
@@ -579,10 +583,12 @@
     },
     "service_types": {
       "errors": {
-        "multi_client_not_allowed": "This service type allows only one client.",
         "not_assignable": "That service type cannot be assigned to a shift.",
         "notes_required": "Notes are required for this service type.",
         "system_protected": "System service types cannot be deleted."
+      },
+      "notices": {
+        "archived": "%{name} was removed. Shifts that already use it keep it."
       }
     },
     "settings": {
@@ -600,6 +606,7 @@
       "errors": {
         "assignee_not_allowed": "Choose an attendant, backup, facilitator, or director for this client.",
         "assignee_required": "Choose an employee or a natural support person for this shift.",
+        "clients_not_in_household": "A shift can include several clients only when they are members of the same household.",
         "one_assignee": "Choose either an employee or a natural support person.",
         "overlap_more": {
           "one": " %{count} more overlapping shift.",
@@ -881,6 +888,7 @@
               "facilitator": "Facilitator",
               "natural_support": "Natural Support"
             },
+            "clients": "Clients",
             "delete_entire_series": "Entire series",
             "delete_recurring_body": "Delete this occurrence, this and all future events, or the entire series?",
             "delete_recurring_title": "Delete repeating event",
@@ -932,7 +940,6 @@
             "weekday_wed": "Wed",
             "weekdays": "Repeat on"
           },
-          "household_schedule": "%{name} Household Schedule",
           "new_shift": "New Shift",
           "popover": {
             "all_day": "All day event",
@@ -940,11 +947,15 @@
             "end": "End",
             "event": "event",
             "hours": "Hours",
+            "mileage": "Mileage",
+            "notes": "Notes",
             "open_shift": "Open shift",
             "open_shift_hint": "No coverage is scheduled for this window.",
             "shift": "shift",
-            "start": "Start"
+            "start": "Start",
+            "type": "Type"
           },
+          "show_open_shifts": "Show Open Shifts",
           "title": "%{name}'s Schedule"
         },
         "show": {
@@ -958,13 +969,16 @@
             "change_confirm": "Change Facilitator",
             "change_facilitator": "Change Facilitator",
             "change_hint": "Set %{current}'s last day and %{incoming}'s first day.",
+            "color_for": "Calendar color for %{name}",
             "columns": {
               "actions": "Actions",
               "attendant": "Attendant",
+              "color": "Color",
               "role": "Role",
               "starts": "Starts"
             },
             "current": "Current",
+            "custom_colors": "Custom Attendant Colors",
             "empty_attendants": "No attendants assigned.",
             "empty_enrollments": "No enrollments.",
             "empty_facilitator": "No facilitator assigned.",
@@ -997,6 +1011,7 @@
               "attendant": "Attendant",
               "backup": "Backup"
             },
+            "save_color": "Save",
             "sections": {
               "attendants": "Attendants",
               "details": "Details"
@@ -1267,7 +1282,6 @@
           "first_name": "First Name",
           "household": "Household",
           "household_membership": "%{name} household",
-          "household_schedule": "Household Schedule",
           "ihss_hours": "IHSS Hours",
           "ihss_notes": "IHSS Notes",
           "ihss_share_of_cost": "IHSS Share of Cost",
@@ -2103,7 +2117,7 @@
           "title": "New Household"
         },
         "schedule": {
-          "member_schedules": "Client schedules",
+          "all": "All",
           "title": "%{name}'s Schedule"
         },
         "show": {
@@ -2726,11 +2740,29 @@
       },
       "settings": {
         "calendar": {
-          "coverage_categories_description": "Timed calendar events in these categories count as client coverage. Gaps without coverage appear as open shifts.",
-          "coverage_categories_title": "Coverage event categories",
           "description": "Control how multi-day events appear on the calendar.",
-          "event_colors_band_description": "The left edge color that sets open shifts and non-shift events apart from regular shifts on the calendar.",
-          "event_colors_band_title": "Event accents",
+          "event_categories_add": "Add category",
+          "event_categories_cancel": "Cancel",
+          "event_categories_column_actions": "Actions",
+          "event_categories_column_coverage": "Counts toward coverage",
+          "event_categories_column_name": "Category",
+          "event_categories_counts_toward_coverage": "Counts toward coverage",
+          "event_categories_counts_toward_coverage_aria": "%{name} counts toward coverage",
+          "event_categories_description": "Timed events in categories that count toward coverage fill client coverage. Gaps without coverage appear as open shifts. Removing a category that events already use hides it from new events and keeps it on past ones.",
+          "event_categories_description_label": "Description",
+          "event_categories_empty": "No event categories yet.",
+          "event_categories_form_title_create": "New event category",
+          "event_categories_form_title_edit": "Edit event category",
+          "event_categories_inactive_badge": "Removed",
+          "event_categories_name_label": "Name",
+          "event_categories_name_placeholder": "e.g. Respite Day",
+          "event_categories_page_description": "Categories for non-shift calendar events.",
+          "event_categories_page_title": "Event Categories",
+          "event_categories_restore": "Restore",
+          "event_categories_save_create": "Create category",
+          "event_categories_save_update": "Update category",
+          "event_categories_system_badge": "System",
+          "event_categories_title": "Categories",
           "first_day_description": "Every calendar and date picker starts its weeks on this day.",
           "first_day_label": "Week Starts On",
           "first_day_monday": "Monday",
@@ -2738,14 +2770,17 @@
           "first_day_title": "First day of the week",
           "month_layout_description": "How multi-day events are drawn in the Month view. Day and Week views always use a time grid.",
           "month_layout_title": "Month layout",
-          "non_shift_event_border_color_label": "Non-shift event accent",
-          "open_shift_border_color_label": "Open shift accent",
           "service_types_add": "Add service type",
           "service_types_add_button": "Add",
           "service_types_add_description": "Create a type for scheduling, overtime rules, and calendar colors.",
           "service_types_add_title": "Add service type",
+          "service_types_bar_left_description": "A colored bar on the outer left edge of the event.",
+          "service_types_bar_left_label": "Left bar",
+          "service_types_bar_right_description": "A colored bar on the outer right edge of the event.",
+          "service_types_bar_right_label": "Right bar",
+          "service_types_border_left_description": "A colored border on the left edge of the event itself, curving with its corners.",
+          "service_types_border_left_label": "Left border",
           "service_types_cancel": "Cancel",
-          "service_types_color_label": "Color",
           "service_types_column_actions": "Actions",
           "service_types_column_flags": "Flags",
           "service_types_column_name": "Service Type",
@@ -2753,22 +2788,41 @@
           "service_types_empty": "No service types yet. Add one below.",
           "service_types_existing_description": "System types ship with the app and cannot be deleted. Custom types can be removed.",
           "service_types_existing_title": "Existing types",
-          "service_types_flag_active": "Active",
           "service_types_flag_assignable": "Assignable to shifts",
+          "service_types_flag_assignable_description": "Staff can pick this type when creating or editing a shift.",
           "service_types_flag_billable": "Billable",
+          "service_types_flag_billable_description": "Hours of this type are billable to the client and flagged as billable in reports.",
           "service_types_flag_counts_toward_coverage": "Counts toward coverage",
+          "service_types_flag_counts_toward_coverage_description": "Shifts of this type fill coverage, so they close open-shift gaps on client calendars.",
           "service_types_flag_mileage": "Tracks mileage",
-          "service_types_flag_multi_client": "Multi-client",
+          "service_types_flag_mileage_description": "Marks shifts of this type as ones where employee mileage is tracked.",
           "service_types_flag_notes": "Notes required",
+          "service_types_flag_notes_description": "A shift of this type cannot be saved without notes.",
           "service_types_flag_payable": "Payable",
+          "service_types_flag_payable_description": "Hours of this type are paid to the employee.",
           "service_types_form_title_create": "New service type",
           "service_types_form_title_edit": "Edit service type",
           "service_types_inactive_badge": "Inactive",
           "service_types_name_label": "Name",
           "service_types_name_placeholder": "e.g. Community Outing",
+          "service_types_preview_label": "Calendar preview",
+          "service_types_preview_placeholder": "Service type name",
           "service_types_protected": "Protected",
+          "service_types_remove_button": "Delete",
+          "service_types_remove_confirm_delete": "%{name} is not used by anything, so it will be permanently deleted.",
+          "service_types_remove_confirm_disable": "%{name} cannot be permanently deleted, so it will be disabled instead. Existing shifts can continue to reference it, and it is hidden from new shifts.",
+          "service_types_remove_confirm_title": "Delete Service Type",
+          "service_types_remove_description": "Deleted permanently when nothing uses it. Otherwise it is disabled and hidden from new shifts.",
+          "service_types_remove_label": "Delete service type",
+          "service_types_restore_button": "Restore",
+          "service_types_restore_description": "Makes it available for new shifts again.",
+          "service_types_restore_label": "Restore service type",
           "service_types_save_create": "Create service type",
           "service_types_save_update": "Update service type",
+          "service_types_section_appearance": "Calendar Appearance",
+          "service_types_section_billing": "Billing and Pay",
+          "service_types_section_danger": "Danger Zone",
+          "service_types_section_scheduling": "Scheduling Rules",
           "service_types_system_badge": "System",
           "service_types_title": "Service Types",
           "shift_title_band_description": "Template for how shift titles appear on the calendar.",
@@ -2799,6 +2853,16 @@
           "shift_types_protected": "Protected",
           "shift_types_system_badge": "System",
           "shift_types_title": "Shift Types",
+          "special_events_column_description": "Description",
+          "special_events_column_name": "Event",
+          "special_events_description": "Open shifts and non-shift events take the same left bar, right bar, and left border adornments as service types.",
+          "special_events_form_title": "Edit %{name}",
+          "special_events_non_shift_description": "Calendar events that have no shift, such as category events and appointments.",
+          "special_events_non_shift_label": "Non-shift event",
+          "special_events_open_shift_description": "Scheduled time with no employee assigned to cover a client.",
+          "special_events_open_shift_label": "Open shift",
+          "special_events_save": "Save changes",
+          "special_events_title": "Special calendar events",
           "split_times_info": "How to display the times in a multi-day event when it's been visually split",
           "split_times_label": "Show the full times for split events",
           "strategy_label": "Strategy",

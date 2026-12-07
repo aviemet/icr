@@ -1,6 +1,7 @@
+import { rem } from "@mantine/core"
 import { describe, it, expect } from "vitest"
 
-import { rem, px } from "@/lib/units"
+import { px } from "@/lib/units"
 
 describe("rem", () => {
 	it("converts number (pixels) to rem with scale variable", () => {

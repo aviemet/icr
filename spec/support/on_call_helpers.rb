@@ -30,6 +30,11 @@ module OnCallSpecHelpers
   end
 end
 
+RSpec.shared_context "with on-call roster" do
+  let(:alpha) { create_on_call_employee(last_name: "Alpha", job_title: job_title) }
+  let(:bravo) { create_on_call_employee(last_name: "Bravo", job_title: job_title) }
+end
+
 RSpec.configure do |config|
   config.include OnCallSpecHelpers
 end

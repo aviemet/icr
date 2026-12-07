@@ -1,10 +1,11 @@
+import { router } from "@inertiajs/react"
 import { MantineProvider } from "@mantine/core"
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import React, { useState } from "react"
-import { beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { Form } from "@/components/Form"
+import { Form, Submit } from "@/components/Form"
 import { MultiSelect, NumberInput, Select, TextInput } from "@/components/Inputs"
 import { theme } from "@/lib/theme"
 
@@ -26,7 +27,11 @@ describe("components/Form/Form", () => {
 		})
 	})
 
-	it("applies initialData to uncontrolled inputs", async () => {
+	afterEach(() => {
+		vi.restoreAllMocks()
+	})
+
+	it("applies initialData to TextInput", () => {
 		render(
 			<MantineProvider theme={ theme } defaultColorScheme="dark">
 				<Form
@@ -39,26 +44,19 @@ describe("components/Form/Form", () => {
 			</MantineProvider>,
 		)
 
-		await waitFor(() => {
-			const el = screen.getByLabelText("Email")
-			if(!(el instanceof HTMLInputElement)) throw new Error("Expected input element")
-			expect(el.value).toBe("test@example.com")
-		})
+		expect(screen.getByLabelText("Email")).toHaveValue("test@example.com")
 	})
 
-	it("applies initialData to Select inputs", async () => {
-		class ResizeObserverMock {
-			observe() {}
-			unobserve() {}
-			disconnect() {}
-		}
-		window.ResizeObserver = ResizeObserverMock
+	it("applies initialData to Select inputs and submits selected value", async () => {
+		const user = userEvent.setup()
+		const postSpy = vi.spyOn(router, "post").mockImplementation(() => {})
 
 		render(
 			<MantineProvider theme={ theme } defaultColorScheme="dark">
 				<Form
 					action="/test"
 					method="post"
+					railsAttributes={ false }
 					initialData={ { settings: { payroll_period_type: "semi_monthly" } } }
 				>
 					<Select
@@ -69,21 +67,21 @@ describe("components/Form/Form", () => {
 							{ label: "Semi Monthly", value: "semi_monthly" },
 						] }
 					/>
+					<Submit>Save</Submit>
 				</Form>
 			</MantineProvider>,
 		)
 
-		await waitFor(() => {
-			const hidden = document.querySelector('input[name="settings.payroll_period_type"]')
-			if(!(hidden instanceof HTMLInputElement)) throw new Error("Expected hidden select input")
-			expect(hidden.value).toBe("semi_monthly")
-			const combobox = screen.getByRole("combobox")
-			if(!(combobox instanceof HTMLInputElement)) throw new Error("Expected combobox input")
-			expect(combobox.value).toBe("Semi Monthly")
+		expect(screen.getByRole("combobox")).toHaveValue("Semi Monthly")
+
+		await user.click(screen.getByRole("button", { name: "Save" }))
+		expect(postSpy).toHaveBeenCalledTimes(1)
+		expect(postSpy.mock.calls[0][1]).toEqual({
+			settings: { payroll_period_type: "semi_monthly" },
 		})
 	})
 
-	it("applies initialData to NumberInput", async () => {
+	it("applies initialData to NumberInput", () => {
 		render(
 			<MantineProvider theme={ theme } defaultColorScheme="dark">
 				<Form
@@ -96,26 +94,19 @@ describe("components/Form/Form", () => {
 			</MantineProvider>,
 		)
 
-		await waitFor(() => {
-			const el = screen.getByLabelText("Weekly threshold")
-			if(!(el instanceof HTMLInputElement)) throw new Error("Expected input element")
-			expect(el.value).toBe("40")
-		})
+		expect(screen.getByLabelText("Weekly threshold")).toHaveValue("40")
 	})
 
-	it("applies initialData to MultiSelect inputs", async () => {
-		class ResizeObserverMock {
-			observe() {}
-			unobserve() {}
-			disconnect() {}
-		}
-		window.ResizeObserver = ResizeObserverMock
+	it("applies initialData to MultiSelect inputs and submits array", async () => {
+		const user = userEvent.setup()
+		const postSpy = vi.spyOn(router, "post").mockImplementation(() => {})
 
-		render(
+		const { container } = render(
 			<MantineProvider theme={ theme } defaultColorScheme="dark">
 				<Form
 					action="/test"
 					method="post"
+					railsAttributes={ false }
 					initialData={ { training: { client_ids: ["client-1"] } } }
 				>
 					<MultiSelect
@@ -126,18 +117,17 @@ describe("components/Form/Form", () => {
 							{ value: "client-2", label: "Other Client" },
 						] }
 					/>
+					<Submit>Save</Submit>
 				</Form>
 			</MantineProvider>,
 		)
 
-		await waitFor(() => {
-			expect(screen.getByText("Ada Client")).toBeTruthy()
-		})
+		expect(within(container).getByText("Ada Client")).toBeInTheDocument()
 
-		await waitFor(() => {
-			const hiddenInputs = document.querySelectorAll('input[type="hidden"][name="training.client_ids[]"]')
-			expect(hiddenInputs).toHaveLength(1)
-			expect((hiddenInputs[0] as HTMLInputElement).value).toBe("client-1")
+		await user.click(screen.getByRole("button", { name: "Save" }))
+		expect(postSpy).toHaveBeenCalledTimes(1)
+		expect(postSpy.mock.calls[0][1]).toEqual({
+			training: { client_ids: ["client-1"] },
 		})
 	})
 
@@ -189,20 +179,16 @@ describe("components/Form/Form", () => {
 		)
 
 		const emailInput = await screen.findByLabelText("Email")
-		if(!(emailInput instanceof HTMLInputElement)) throw new Error("Expected input element")
+		expect(emailInput).toHaveValue("test@example.com")
 
-		await waitFor(() => {
-			expect(emailInput.value).toBe("test@example.com")
-		})
-
-		await user.tripleClick(emailInput)
-		await user.keyboard("edited@example.com")
-		expect(emailInput.value).toBe("edited@example.com")
+		await user.clear(emailInput)
+		await user.type(emailInput, "edited@example.com")
+		expect(emailInput).toHaveValue("edited@example.com")
 
 		await user.click(screen.getByRole("button", { name: "Bump external state" }))
 
 		await waitFor(() => {
-			expect(emailInput.value).toBe("edited@example.com")
+			expect(emailInput).toHaveValue("edited@example.com")
 		})
 	})
 })

@@ -1,10 +1,10 @@
 import {
 	NumberInput as MantineNumberInput,
 } from "@mantine/core"
-import React, { useState } from "react"
+import React from "react"
 import { useTranslation } from "react-i18next"
 
-import { useFormField, useFormFieldError } from "@/components/Form"
+import { useFormField, useFormFieldError, useIsFormBound } from "@/components/Form"
 import { currencyInputFormat } from "@/lib/formatters"
 import { isMoney } from "@/types"
 
@@ -47,9 +47,8 @@ export function CurrencyInput({
 	name,
 	required = false,
 	value,
+	defaultValue,
 	onChange,
-	onFocus,
-	onBlur,
 	id,
 	wrapper,
 	wrapperProps,
@@ -64,8 +63,12 @@ export function CurrencyInput({
 	...props
 }: CurrencyInputProps) {
 	const { i18n } = useTranslation()
+	const isFormBound = useIsFormBound(name)
 	const fieldError = useFormFieldError(name)
-	const [fieldValue, setFieldValue] = useFormField(name)
+	const defaultSeed = isFormBound && value === undefined && defaultValue !== undefined
+		? (toFloat(defaultValue) ?? "")
+		: undefined
+	const [fieldValue, setFieldValue] = useFormField(name, defaultSeed)
 	const resolvedCurrency = currency
 		?? moneyCurrency(value)
 		?? moneyCurrency(fieldValue)
@@ -82,11 +85,11 @@ export function CurrencyInput({
 	)
 
 	const inputId = id || name
-	const numericValue = value !== undefined ? toFloat(value) : toFloat(fieldValue)
-
-	const [draft, setDraft] = useState<string | number | "">("")
-	const [editing, setEditing] = useState(false)
-	const displayValue = editing ? draft : (numericValue ?? "")
+	const resolvedValue: string | number | undefined = value !== undefined
+		? (toFloat(value) ?? "")
+		: isFormBound
+			? (toFloat(fieldValue) ?? "")
+			: undefined
 
 	const commitValue = (nextValue: string | number) => {
 		if(typeof nextValue === "number") {
@@ -107,17 +110,11 @@ export function CurrencyInput({
 			{ label && <Label required={ required } htmlFor={ inputId }>
 				{ label }
 			</Label> }
-			<input
-				type="hidden"
-				name={ name }
-				value={ numericValue ?? "" }
-				readOnly
-				tabIndex={ -1 }
-			/>
 			<MantineNumberInput
 				ref={ ref }
 				id={ inputId }
-				value={ displayValue === "" ? undefined : displayValue }
+				name={ name }
+				{ ...(resolvedValue !== undefined ? { value: resolvedValue } : { defaultValue }) }
 				required={ required }
 				error={ error ?? fieldError }
 				leftSection={ leftSection ?? symbol ?? format.currencySymbol }
@@ -127,20 +124,8 @@ export function CurrencyInput({
 				allowedDecimalSeparators={ resolvedAllowedDecimalSeparators }
 				decimalScale={ resolvedDecimalScale }
 				thousandsGroupStyle="thousand"
-				onFocus={ (event) => {
-					setEditing(true)
-					setDraft(numericValue ?? "")
-					onFocus?.(event)
-				} }
 				onChange={ (nextValue) => {
-					const resolved = nextValue ?? ""
-					setDraft(resolved)
-					commitValue(resolved)
-				} }
-				onBlur={ (event) => {
-					setEditing(false)
-					setDraft(numericValue ?? "")
-					onBlur?.(event)
+					commitValue(nextValue ?? "")
 				} }
 				{ ...withInjectedProps(props, {
 					disableAutofill,

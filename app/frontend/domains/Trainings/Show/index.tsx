@@ -10,10 +10,10 @@ import {
 	FormBandStack,
 	RecordRow,
 } from "@/features"
+import * as classes from "@/features/RecordShow/BoardPrimitives.css"
 import { Routes } from "@/lib"
 
 import { plainTextFromHtml } from "../plainTextFromHtml"
-import * as classes from "./Show.css"
 
 interface TrainingShowDetailsProps {
 	training: Schema.EmployeeTrainingsShow

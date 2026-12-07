@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 
 import { Button, Group, Stack, Text, Title } from "@/components"
 import { Form, FormConsumer, Submit, type FormConsumerState } from "@/components/Form"
-import { DateInput, HiddenInput } from "@/components/Inputs"
+import { DateInput } from "@/components/Inputs"
 import { EmployeesDropdown } from "@/components/Inputs/Dropdowns"
 import { Routes } from "@/lib"
 
@@ -102,7 +102,7 @@ export function SubmissionForm({ formSubmission }: SubmissionFormProps) {
 						inspected_on: formSubmission.inspected_on ? String(formSubmission.inspected_on) : "",
 						conducted_by_id: formSubmission.conducted_by_id ?? "",
 						form_answers: answerRows.map(row => ({
-							id: row.id,
+							...(row.id !== "" ? { id: row.id } : {}),
 							form_item_id: row.form_item_id,
 							check_value: row.check_value,
 							text_value: row.text_value,
@@ -134,16 +134,6 @@ export function SubmissionForm({ formSubmission }: SubmissionFormProps) {
 								<Title order={ 4 }>{ section.name }</Title>
 								{ rows.map(({ row, index }) => (
 									<Stack key={ row.form_item_id } gap="xs">
-										{ row.id !== "" && (
-											<HiddenInput
-												name={ `form_submission.form_answers.${index}.id` }
-												defaultValue={ row.id }
-											/>
-										) }
-										<HiddenInput
-											name={ `form_submission.form_answers.${index}.form_item_id` }
-											defaultValue={ row.form_item_id }
-										/>
 										<SubmissionAnswerFields
 											index={ index }
 											kind={ row.kind }

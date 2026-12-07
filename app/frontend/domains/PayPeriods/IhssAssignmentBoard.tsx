@@ -19,9 +19,9 @@ import {
 	IhssBudgetSummary,
 	type IhssMonthUsage,
 } from "@/features"
+import * as classes from "@/features/RecordShow/BoardPrimitives.css"
 import { formatter, Routes } from "@/lib"
 
-import * as classes from "./Board.css"
 
 export interface IhssAssignmentRow {
 	employee_id: string

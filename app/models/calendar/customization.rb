@@ -2,12 +2,13 @@
 #
 # Table name: calendar_customizations
 #
-#  id              :uuid             not null, primary key
-#  color_mappings  :jsonb            not null
-#  customizer_type :string           not null
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
-#  customizer_id   :uuid             not null
+#  id                      :uuid             not null, primary key
+#  color_mappings          :jsonb            not null
+#  custom_attendant_colors :boolean          default(FALSE), not null
+#  customizer_type         :string           not null
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  customizer_id           :uuid             not null
 #
 # Indexes
 #

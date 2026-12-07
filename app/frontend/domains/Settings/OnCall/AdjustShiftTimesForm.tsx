@@ -1,3 +1,4 @@
+import dayjs from "dayjs"
 import { useTranslation } from "react-i18next"
 
 import { Stack } from "@/components"
@@ -20,9 +21,15 @@ export function AdjustShiftTimesForm({ period }: AdjustShiftTimesFormProps) {
 			action={ Routes.settingsOnCallShift(period.id) }
 			method="patch"
 			onSuccess={ closePopover }
+			initialData={ {
+				shift: {
+					starts_at: dayjs(period.starts_at).toISOString(),
+					ends_at: dayjs(period.ends_at).toISOString(),
+				},
+			} }
 		>
 			<Stack gap="sm">
-				<ShiftWindowFields startsAt={ period.starts_at } endsAt={ period.ends_at } />
+				<ShiftWindowFields />
 				<Submit>{ t("views.on_call.settings.schedule.save_times") }</Submit>
 			</Stack>
 		</Form>

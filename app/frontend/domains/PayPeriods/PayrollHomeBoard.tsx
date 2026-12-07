@@ -12,9 +12,9 @@ import {
 } from "@/components"
 import { CheckIcon, ClockIcon, WarningTriangleIcon } from "@/components/Icons"
 import { MetricTile, MetricValue } from "@/features"
+import * as classes from "@/features/RecordShow/BoardPrimitives.css"
 import { formatter, Routes } from "@/lib"
 
-import * as classes from "./Board.css"
 import { payrollDueDateLabel } from "./dueDateLabel"
 import { PayPeriodsTable, type PayPeriodRow } from "./Table"
 import { periodWorkflowLabel } from "./workflow"

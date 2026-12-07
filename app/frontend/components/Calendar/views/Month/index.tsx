@@ -1,22 +1,20 @@
 import clsx from "clsx"
 import { chunk } from "es-toolkit"
-import { type CSSProperties, type ReactElement, useMemo, useRef, useState } from "react"
+import { type CSSProperties, useMemo, useRef, useState } from "react"
 
 import { useCalendarContext, EventResources } from "@/components/Calendar"
-import { calculateDailyHours } from "@/components/Calendar/lib/calculateDailyHours"
-import { calculateOpenDays } from "@/components/Calendar/lib/calculateOpenDays"
+import { calculateDailyHours, calculateDailyHoursByGroup } from "@/components/Calendar/lib/calculateDailyHours"
+import { calculateOpenDays, calculateOpenDaysByGroup } from "@/components/Calendar/lib/calculateOpenDays"
 import {
 	BaseViewProps,
 	createViewComponent,
 	NAVIGATION,
 	VIEWS,
 } from "@/components/Calendar/views"
-import { FormattedTitle } from "@/components/FormattedTitle"
 
-import { DailyTotals } from "./components/DailyTotals"
+import { DailyTotals, type DailyTotalLine } from "./components/DailyTotals"
 import { DaysHeading } from "./components/DaysHeading"
-import { EventWrapper, MonthEvent } from "./components/Event"
-import { ShowMore } from "./components/Event/ShowMore"
+import { buildDayEventCells } from "./components/Event"
 import * as classes from "./MonthView.css"
 import { useDynamicHoverStyles } from "./useDynamicHoverStyles"
 import { CalendarTransitionContainer } from "../../lib/CalendarTransitionContainer"
@@ -35,6 +33,7 @@ function MonthViewComponent<TEventResources extends EventResources>({
 	displayStrategy,
 	showDailyTotals = true,
 	flagIncompleteDailyTotals = false,
+	dailyTotalGroups,
 	stickyWeekdays = true,
 }: MonthViewProps<TEventResources>) {
 	const { date, localizer, events, maxEvents, onClick, getEventTitle } = useCalendarContext()
@@ -56,6 +55,18 @@ function MonthViewComponent<TEventResources extends EventResources>({
 		return calculateOpenDays(events, localizer)
 	}, [events, localizer])
 
+	const dailyTotalsByGroup = useMemo(() => {
+		if(!dailyTotalGroups || dailyTotalGroups.length === 0) return undefined
+		return calculateDailyHoursByGroup(events, localizer, dailyTotalGroups)
+	}, [dailyTotalGroups, events, localizer])
+
+	const openDaysByGroup = useMemo(() => {
+		if(!dailyTotalGroups || dailyTotalGroups.length === 0) return undefined
+		return calculateOpenDaysByGroup(events, localizer, dailyTotalGroups)
+	}, [dailyTotalGroups, events, localizer])
+
+	const footerLines = dailyTotalGroups && dailyTotalGroups.length > 0 ? dailyTotalGroups.length : 1
+
 	// Split the month into weeks for grid layout
 	const weekdays = useMemo(() => localizer.weekdays(), [localizer])
 	const weeks = useMemo(() => {
@@ -74,7 +85,7 @@ function MonthViewComponent<TEventResources extends EventResources>({
 	}
 
 	// Find the max rows displayed in a week
-	let numEventsRows = maxEvents === Infinity ? 0 : maxEvents
+	const minRows = { value: maxEvents === Infinity ? 0 : maxEvents }
 
 	const animationContainerRef = useRef<HTMLDivElement>(null)
 
@@ -127,73 +138,43 @@ function MonthViewComponent<TEventResources extends EventResources>({
 							const dayEvents = eventsByDay?.get(dayMapKey)
 
 							if(dayEvents) {
-								const visibleEvents: ReactElement[] = []
-								const overflowEvents: ReactElement[] = []
-
-								// Build and sort each event based on maxEvents prop
-								dayEvents.forEach(({ event, displayProperties }, dayEventsIndex) => {
-									if(
-										displayProperties.columnStart === undefined || displayProperties.columnSpan === undefined
-									) {
-										// eslint-disable-next-line no-console
-										console.warn("MonthView rendering missing grid properties", event, displayProperties)
-										return null
-									}
-
-									const eventKey = `${event.id}-${displayProperties.displayStart.toISOString()}-${dayEventsIndex}`
-									const eventComponent = (
-										<EventWrapper
-											key={ eventKey }
-											displayProperties={ displayProperties }
-											event={ event }
-											setHoverId={ setHoverId }
-										>
-											<MonthEvent
-												key={ eventKey }
-												event={ event }
-												displayProperties={ displayProperties }
-												localizer={ localizer }
-												className={ clsx(displayProperties.className) }
-											>
-												<FormattedTitle text={ getEventTitle(event, displayProperties) } />
-											</MonthEvent>
-										</EventWrapper>
-									)
-
-									if(dayEventsIndex < maxEvents) { // Build visible events list
-										visibleEvents.push(eventComponent)
-									} else { // Build overflow events list
-										overflowEvents.push(eventComponent)
-									}
-
-									if(numEventsRows !== Infinity && numEventsRows < dayEventsIndex) {
-										numEventsRows = dayEventsIndex
-									}
+								const { cells, highestRowIndex } = buildDayEventCells({
+									dayEvents,
+									weekDayIndex,
+									maxEvents,
+									localizer,
+									setHoverId,
+									getEventTitle,
 								})
 
-								// Add show more button to the end of the visible events
-								if(overflowEvents.length > 0) {
-									visibleEvents.push(
-										<ShowMore column={ weekDayIndex + 1 }>
-											{ overflowEvents }
-										</ShowMore>
-									)
+								if(minRows.value < highestRowIndex) {
+									minRows.value = highestRowIndex
 								}
 
-								acc.contentCells.push(visibleEvents)
+								acc.contentCells.push(cells)
 							}
 
 							/**
 							 * DAILY TOTALS LAYER
 							 */
 							if(showDailyTotals) {
-								const dailyMinutesTotal = dailyTotals.get(dayMapKey) || 0
+								const totalLines: DailyTotalLine[] = dailyTotalGroups && dailyTotalsByGroup && openDaysByGroup
+									? dailyTotalGroups.map(group => ({
+										id: group.id,
+										label: group.label,
+										color: group.color,
+										minutes: dailyTotalsByGroup.get(group.id)?.get(dayMapKey) ?? 0,
+										isIncomplete: group.flagIncomplete === true && openDaysByGroup.get(group.id)?.has(dayMapKey) === true,
+									}))
+									: [{
+										id: "total",
+										label: "Total Hours",
+										minutes: dailyTotals.get(dayMapKey) || 0,
+										isIncomplete: flagIncompleteDailyTotals && openDays.has(dayMapKey),
+									}]
 								acc.totalCells.push(
 									<div key={ `total_${dayMapKey}` } className={ clsx(classes.dateCellFooter) }>
-										<DailyTotals
-											dailyMinutesTotal={ dailyMinutesTotal }
-											isIncomplete={ flagIncompleteDailyTotals && openDays.has(dayMapKey) }
-										/>
+										<DailyTotals lines={ totalLines } />
 									</div>
 								)
 							}
@@ -210,7 +191,8 @@ function MonthViewComponent<TEventResources extends EventResources>({
 						// Uses the values built in the reducer to build week rows using 3 (possibly 4) layers
 						return (
 							<div className={ clsx(classes.row) } key={ `week_${index}` } style={ {
-								"--min-rows": numEventsRows,
+								"--min-rows": minRows.value,
+								"--footer-lines": footerLines,
 							} as CSSProperties }>
 								<div
 									className={ clsx(classes.rowLayerContainer, classes.backgroundLayer) }

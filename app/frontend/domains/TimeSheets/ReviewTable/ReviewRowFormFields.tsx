@@ -11,11 +11,12 @@ export type ReviewRowFormData = { start_time: string, end_time: string }
 
 interface ReviewRowFormFieldsProps {
 	initialData: ReviewRowFormData
+	startLocked?: boolean
 	onTimesChange: (startTime: string, endTime: string) => void
 	onCancel: () => void
 }
 
-export function ReviewRowFormFields({ initialData, onTimesChange, onCancel }: ReviewRowFormFieldsProps) {
+export function ReviewRowFormFields({ initialData, startLocked = false, onTimesChange, onCancel }: ReviewRowFormFieldsProps) {
 	const { t } = useTranslation()
 
 	const [startTime, setStartTime] = useFormField("start_time")
@@ -41,7 +42,7 @@ export function ReviewRowFormFields({ initialData, onTimesChange, onCancel }: Re
 				name="start_time"
 				value={ startStr }
 				onChange={ (value: string) => setStartTime(value || "") }
-				disabled={ slotProps?.processing }
+				disabled={ slotProps?.processing || startLocked }
 				wrapper={ false }
 				label=""
 				minutesStep={ 1 }

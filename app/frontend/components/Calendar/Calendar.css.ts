@@ -44,8 +44,6 @@ export const eventPopover = css`
 `
 
 export const allDayEvent = css`
-	background-color: ${ vars.colors.blue[6] };
-	color: ${ vars.colors.white };
 	border-radius: ${ vars.radius.sm };
 	margin-bottom: 0.25rem;
 	z-index: 2;

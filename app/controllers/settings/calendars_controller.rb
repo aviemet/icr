@@ -9,7 +9,6 @@ class Settings::CalendarsController < ApplicationController
 
     render inertia: "Settings/Calendar", props: {
       settings: -> { Setting.render },
-      coverage_categories: -> { Category.type("Calendar::Event").where.not(name: "Shift").order(:name).render },
     }
   end
 
@@ -17,6 +16,6 @@ class Settings::CalendarsController < ApplicationController
   # @route PUT /settings/calendar (settings_calendar)
   def update
     authorize Setting
-    persist_settings(redirect_path: settings_calendar_path)
+    persist_settings(fallback_path: settings_calendar_path)
   end
 end

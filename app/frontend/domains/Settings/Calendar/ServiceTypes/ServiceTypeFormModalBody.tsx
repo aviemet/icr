@@ -3,7 +3,7 @@ import { useModalContext } from "@/components/Modal"
 import { ServiceTypeForm } from "./ServiceTypeForm"
 
 interface ServiceTypeFormModalBodyProps {
-	serviceType?: Schema.ServiceType
+	serviceType?: Schema.ServiceTypesIndex
 }
 
 export function ServiceTypeFormModalBody({ serviceType }: ServiceTypeFormModalBodyProps) {

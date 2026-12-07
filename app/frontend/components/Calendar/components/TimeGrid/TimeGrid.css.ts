@@ -1,9 +1,9 @@
 import { css } from "@linaria/core"
+import { rem } from "@mantine/core"
 
 import { eventWrapper } from "./components/Event/Event.css"
 
 import { vars } from "@/lib/theme"
-import { rem } from "@/lib/units"
 
 const rowHeight = rem(60)
 const timeGridWidth = rem(50)

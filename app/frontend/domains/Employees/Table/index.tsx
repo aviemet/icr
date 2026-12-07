@@ -1,5 +1,6 @@
 import { DataTable } from "@/components"
 import { useServerTableFilters } from "@/components/Table/useServerTableFilters"
+import { employeeSelectionAvatar } from "@/domains/Employees/employeeSelectionAvatar"
 
 import { useEmployeeTableColumns } from "./columns"
 import {
@@ -46,16 +47,7 @@ export function EmployeeTable({
 			records={ records }
 			model={ model }
 			selectable
-			selectionAvatar={ (employee) => {
-				const firstInitial = employee.person.first_name?.[0] ?? ""
-				const lastInitial = employee.person.last_name?.[0] ?? ""
-				const initials = `${firstInitial}${lastInitial}`.toUpperCase()
-
-				return {
-					color: employee.color ?? "gray",
-					initials: initials === "" ? "?" : initials,
-				}
-			} }
+			selectionAvatar={ employeeSelectionAvatar }
 		/>
 	)
 }

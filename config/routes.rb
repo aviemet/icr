@@ -67,7 +67,7 @@ Rails.application.routes.draw do
     resources :service_types, path: "calendar/service_types", param: :slug, only: [:index, :create, :update, :destroy]
     get "calendar/scheduling_alerts", to: "calendar_scheduling_alerts#show", as: :calendar_scheduling_alerts
     match "calendar/scheduling_alerts", to: "calendar_scheduling_alerts#update", via: [:patch, :put]
-    patch "calendar/coverage_categories/:slug", to: "calendar_coverage_categories#update", as: :calendar_coverage_category
+    resources :event_categories, path: "calendar/event_categories", param: :slug, only: [:index, :create, :update, :destroy]
     resources :people, param: :slug, except: [:new, :create] do
       member do
         post "invite", to: "people/invites#create_for_person", as: :invite
@@ -174,6 +174,7 @@ Rails.application.routes.draw do
     resources :enrollments, controller: "clients/enrollments", only: [:create, :update, :destroy]
     resources :managers, controller: "clients/managers", only: [:create, :update, :destroy]
     resources :attendants, controller: "clients/attendants", only: [:create, :update, :destroy]
+    resource :attendant_colors, controller: "clients/attendant_colors", only: [:update]
     resources :doctors, controller: "clients/doctors", only: [:create, :destroy]
     resources :documents, controller: "clients/documents", only: [:create, :destroy] do
       member do

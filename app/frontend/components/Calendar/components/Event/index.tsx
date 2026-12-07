@@ -6,6 +6,7 @@ import { useStore } from "@/lib/store"
 import * as classes from "./Event.css"
 import { type BaseCalendarEvent, EventResources, useCalendarContext } from "../.."
 import { BaseDisplayProperties } from "../../lib/displayStrategies"
+import { eventBorderVars } from "../../lib/eventBorderVars"
 import { CalendarLocalizer } from "../../lib/localizers"
 
 
@@ -48,10 +49,12 @@ export function CalendarEvent<TEventResources extends EventResources>({
 		<div
 			className={ clsx(classes.event, className, {
 				[classes.hasIndicator]: Boolean(event.indicatorLabel && event.indicatorColor),
+				[classes.hasBorderLeft]: Boolean(event.borderLeftColor),
 			}) }
 			onClick={ handleClick }
 			style={ {
 				...indicatorVars,
+				...eventBorderVars(event),
 				...style,
 			} as React.CSSProperties }
 			{ ...props }

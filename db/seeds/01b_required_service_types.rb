@@ -20,7 +20,6 @@ defaults.each_with_index do |attributes, index|
     billable: attributes.fetch(:billable, true),
     counts_toward_coverage: attributes.fetch(:counts_toward_coverage, true),
     payable: attributes.fetch(:payable, true),
-    allows_multi_client: attributes.fetch(:allows_multi_client, false),
     requires_notes: attributes.fetch(:requires_notes, false),
     tracks_mileage: attributes.fetch(:tracks_mileage, false),
     color: attributes.fetch(:color, "#2F6FED"),

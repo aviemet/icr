@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe Payroll::ShiftExceptions do
+  include_context "with frozen time"
+
   let(:employee) { create(:employee) }
   let(:service_type) { create(:service_type) }
 

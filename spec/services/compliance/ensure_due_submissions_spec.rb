@@ -38,25 +38,27 @@ RSpec.describe Compliance::EnsureDueSubmissions do
   end
 
   it "creates the next quarterly draft when prior submission is past interval" do
-    household = create(:household)
-    client = create(:client)
-    create(:households_client, household: household, client: client)
-    create(
-      :compliance_form_submission,
-      :submitted,
-      form_template: template,
-      household: household,
-      client: client,
-      inspected_on: Date.current - 4.months,
-      due_on: Date.current - 4.months,
-    )
+    travel_to Time.zone.local(2026, 6, 15, 12, 0, 0) do
+      household = create(:household)
+      client = create(:client)
+      create(:households_client, household: household, client: client)
+      create(
+        :compliance_form_submission,
+        :submitted,
+        form_template: template,
+        household: household,
+        client: client,
+        inspected_on: Date.current - 4.months,
+        due_on: Date.current - 4.months,
+      )
 
-    created = described_class.call(as_of: Date.current, template: template)
-    draft = created.find { |row| row.household_id == household.id }
+      created = described_class.call(as_of: Date.current, template: template)
+      draft = created.find { |row| row.household_id == household.id }
 
-    expect(draft).to be_present
-    expect(draft).to be_started_via_quarterly
-    expect(draft.due_on).to eq(Date.current - 1.month)
+      expect(draft).to be_present
+      expect(draft).to be_started_via_quarterly
+      expect(draft.due_on).to eq(Date.current - 1.month)
+    end
   end
 
   it "skips households that are not yet due" do

@@ -1,3 +1,4 @@
+import { router } from "@inertiajs/react"
 import { MantineProvider } from "@mantine/core"
 import { ModalsProvider } from "@mantine/modals"
 import { cleanup, render, screen } from "@testing-library/react"
@@ -14,14 +15,11 @@ vi.mock("react-i18next", () => ({
 	}),
 }))
 
-vi.mock("@inertiajs/react", () => ({
+vi.mock("@inertiajs/react", async importOriginal => ({
+	...(await importOriginal<typeof import("@inertiajs/react")>()),
 	Link: ({ children, href, ...props }: { children?: React.ReactNode, href: string }) => (
 		<a href={ href } { ...props }>{ children }</a>
 	),
-	router: {
-		visit: vi.fn(),
-		delete: vi.fn(),
-	},
 }))
 
 vi.mock("@/lib/hooks", async (importOriginal) => ({
@@ -108,7 +106,10 @@ describe("EmployeeTrainings", () => {
 		})
 	})
 
-	it("shows mark complete when canCompleteTrainings is true", () => {
+	it("shows mark complete when canCompleteTrainings is true and submits completed_at", async () => {
+		const user = userEvent.setup()
+		const putSpy = vi.spyOn(router, "put").mockImplementation(() => {})
+
 		render(
 			<MantineProvider theme={ theme }>
 				<ModalsProvider>
@@ -123,11 +124,19 @@ describe("EmployeeTrainings", () => {
 
 		expect(screen.getByText("Orientation")).toBeTruthy()
 		const markComplete = screen.getByRole("button", { name: "views.employees.show.trainings.mark_complete" })
-		const form = markComplete.closest("form")
-		const completedAt = form?.elements.namedItem("employees_training.completed_at")
-		expect(completedAt).toBeInstanceOf(HTMLInputElement)
-		if(!(completedAt instanceof HTMLInputElement)) return
-		expect(completedAt.value).not.toBe("")
+		await user.click(markComplete)
+
+		expect(putSpy).toHaveBeenCalledTimes(1)
+		expect(putSpy).toHaveBeenCalledWith(
+			expect.stringContaining("/trainings/et-1"),
+			{
+				employees_training: {
+					completed_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+				},
+			},
+			expect.any(Object),
+		)
+		putSpy.mockRestore()
 	})
 
 	it("hides mark complete when canCompleteTrainings is false", () => {

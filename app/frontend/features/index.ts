@@ -32,9 +32,14 @@ export {
 	StatusDesk,
 	CollectionAddModal,
 	CollectionManageToggle,
+	GroupLabel,
 	ShowEditToggle,
+	TeamMemberList,
+	TeamMemberRow,
 	DefinitionList,
 	DefinitionItem,
 } from "./RecordShow"
+export { ComplianceHistoryPanel } from "./Compliance/ComplianceHistoryPanel"
 export { DocumentLibrary } from "./Documents/DocumentLibrary"
 export type { DocumentLibraryRecord } from "./Documents/DocumentLibrary"
+export { RecordDocumentsPanel } from "./Documents/RecordDocumentsPanel"

@@ -3,26 +3,6 @@
 require "rails_helper"
 
 RSpec.describe Shifts::ConsecutiveGap do
-  def build_shift_event(employee:, starts_at:, ends_at:, client:)
-    event = Calendar::Event.new(
-      starts_at: starts_at,
-      ends_at: ends_at,
-      category_id: Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
-        category.system = true
-      }.id,
-    )
-    event.event_participants.build(participant: client)
-    ClientsAttendant.find_or_create_by!(client: client, attendant: employee) do |assignment|
-      assignment.starts_at = 4.years.ago
-    end
-    event.build_shift(
-      employee: employee,
-      service_type: ServiceType.find_by(slug: "regular") || create(:service_type, :system),
-    )
-    event.save!
-    event
-  end
-
   around do |example|
     Setting.schedule_gap_alerts_enabled = true
     Setting.schedule_gap_alert_minutes = 120
@@ -36,7 +16,7 @@ RSpec.describe Shifts::ConsecutiveGap do
     employee = create(:employee, :employed)
     client = create(:client)
     first_end = Time.zone.parse("2026-11-16 09:00")
-    build_shift_event(
+    create_shift_event(
       employee: employee,
       client: client,
       starts_at: first_end - 4.hours,
@@ -58,7 +38,7 @@ RSpec.describe Shifts::ConsecutiveGap do
     employee = create(:employee, :employed)
     client = create(:client)
     ends_at = Time.zone.parse("2026-11-16 17:00")
-    build_shift_event(
+    create_shift_event(
       employee: employee,
       client: client,
       starts_at: ends_at - 8.hours,
@@ -78,7 +58,7 @@ RSpec.describe Shifts::ConsecutiveGap do
     employee = create(:employee, :employed)
     client = create(:client)
     ends_at = Time.zone.parse("2026-11-16 17:00")
-    build_shift_event(
+    create_shift_event(
       employee: employee,
       client: client,
       starts_at: ends_at - 8.hours,
@@ -98,7 +78,7 @@ RSpec.describe Shifts::ConsecutiveGap do
     employee = create(:employee, :employed)
     client = create(:client)
     starts_at = Time.zone.parse("2026-11-16 09:00")
-    existing = build_shift_event(
+    existing = create_shift_event(
       employee: employee,
       client: client,
       starts_at: starts_at,
@@ -133,7 +113,7 @@ RSpec.describe Shifts::ConsecutiveGap do
     employee = create(:employee, :employed)
     client = create(:client)
     ends_at = Time.zone.parse("2026-11-16 17:00")
-    build_shift_event(
+    create_shift_event(
       employee: employee,
       client: client,
       starts_at: ends_at - 8.hours,

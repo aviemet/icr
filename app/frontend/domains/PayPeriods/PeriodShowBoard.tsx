@@ -16,10 +16,10 @@ import {
 } from "@/components"
 import { CheckIcon, ClockIcon, PreviousIcon, WarningTriangleIcon } from "@/components/Icons"
 import { MetricTile, MetricValue } from "@/features"
+import * as classes from "@/features/RecordShow/BoardPrimitives.css"
 import { formatter, Routes } from "@/lib"
 
 import { AdjustmentForm } from "./AdjustmentForm"
-import * as classes from "./Board.css"
 import { payrollDueDateLabel } from "./dueDateLabel"
 import { periodWorkflowLabel } from "./workflow"
 import { WorkQueue } from "./WorkQueue"

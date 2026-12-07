@@ -1,3 +1,5 @@
+import { hoursBetween } from "@/lib/dates"
+
 export type ClientPeriodEmployee = {
 	id: string
 	name: string
@@ -63,7 +65,7 @@ function shiftDurationHours(shift: Schema.ShiftsReview): number {
 		return 0
 	}
 
-	return Number(((endsAt - startsAt) / (1000 * 60 * 60)).toFixed(2))
+	return Number(hoursBetween(new Date(startsAt), new Date(endsAt)).toFixed(2))
 }
 
 export function hoursForShifts(

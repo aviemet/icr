@@ -12,6 +12,13 @@ export interface Resource {
 
 export type EventResources = Record<string, object>
 
+export interface DailyTotalGroup {
+	id: string
+	label: string
+	color?: string
+	flagIncomplete?: boolean
+}
+
 export interface BaseCalendarEvent<TEventResources extends EventResources = EventResources> {
 	id: string | number
 	title: string
@@ -20,9 +27,13 @@ export interface BaseCalendarEvent<TEventResources extends EventResources = Even
 	end: Date
 	allDay?: boolean
 	countsTowardDailyTotal?: boolean
+	dailyTotalGroupIds?: string[]
 	color?: string
 	open?: boolean
-	borderColor?: string
+	dimmed?: boolean
+	barLeftColor?: string
+	barRightColor?: string
+	borderLeftColor?: string
 	indicatorColor?: string
 	indicatorLabel?: string
 	description?: string

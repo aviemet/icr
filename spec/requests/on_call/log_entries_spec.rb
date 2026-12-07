@@ -45,7 +45,7 @@ RSpec.describe "/on_call/log" do
     it "creates an entry linked to the covering handoff" do
       post on_call_log_entries_url, params: { log_entry: entry_attributes }
 
-      entry = OnCall::LogEntry.last
+      entry = OnCall::LogEntry.sole
       expect(response).to redirect_to(on_call_log_entry_path(entry))
       expect(entry.on_call_period.employee).to eq(facilitator)
     end
@@ -59,7 +59,7 @@ RSpec.describe "/on_call/log" do
         ),
       }
 
-      entry = OnCall::LogEntry.last
+      entry = OnCall::LogEntry.sole
       expect(response).to redirect_to(on_call_log_entry_path(entry))
       expect(entry.caller_employee).to eq(facilitator)
       expect(entry.caller_name).to eq(facilitator.person.name)

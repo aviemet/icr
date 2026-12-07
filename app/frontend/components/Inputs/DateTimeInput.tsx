@@ -64,7 +64,6 @@ export function DateTimeInput({
 			<DateTimePicker
 				ref={ ref }
 				id={ inputId }
-				name={ name }
 				value={ toPickerValue(resolvedValue) }
 				onChange={ nextValue => {
 					const normalized = toFormValue(nextValue)

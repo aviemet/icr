@@ -30,7 +30,7 @@ class HouseholdsClient < ApplicationRecord
   attribute :starts_at, :date, default: -> { Date.current }
 
   validates :starts_at, presence: true
-  validate :ends_at_after_starts_at, if: :ends_at?
+  validates :ends_at, ends_after_starts: { allow_equal: true }
   validate :no_overlapping_memberships
   validates :client_id, uniqueness: {
     conditions: -> { where(ends_at: nil) },
@@ -57,14 +57,6 @@ class HouseholdsClient < ApplicationRecord
   end
 
   private
-
-  def ends_at_after_starts_at
-    return if ends_at.blank? || starts_at.blank?
-
-    if ends_at < starts_at
-      errors.add(:ends_at, "must be after starts_at")
-    end
-  end
 
   def no_overlapping_memberships
     return if client_id.blank? || starts_at.blank?

@@ -34,7 +34,7 @@ class ShiftTemplateEntry < ApplicationRecord
   validates :day_of_week, presence: true, inclusion: { in: 0..6 }
   validates :starts_at, presence: true
   validates :ends_at, presence: true
-  validate :ends_at_after_starts_at
+  validates :ends_at, ends_after_starts: true
 
   before_validation :assign_default_service_type
 
@@ -44,13 +44,5 @@ class ShiftTemplateEntry < ApplicationRecord
     return if service_type_id.present?
 
     self.service_type = ServiceType.find_by(slug: "regular")
-  end
-
-  def ends_at_after_starts_at
-    return if ends_at.blank? || starts_at.blank?
-
-    if ends_at <= starts_at
-      errors.add(:ends_at, "must be after start time")
-    end
   end
 end

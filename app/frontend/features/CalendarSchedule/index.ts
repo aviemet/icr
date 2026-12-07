@@ -1,5 +1,12 @@
 export {
+	attendantColor,
+	shiftEventColor,
+	type ColorMappedClient,
+	type ColorMappedEmployee,
+} from "./attendantColor"
+export {
 	CATEGORY_EVENT_COLOR,
+	coverageWindowFor,
 	deriveCoverageGaps,
 	isCoverageEvent,
 	MAX_CONSECUTIVE_OPEN_DAYS,
@@ -8,11 +15,29 @@ export {
 	type CoverageSource,
 	type CoverageWindow,
 } from "./coverage"
+export { CalendarEventPreview } from "./CalendarEventPreview"
 export { openShiftEvents } from "./openShiftEvents"
+export { OpenShiftsSwitch } from "./OpenShiftsSwitch"
+export { useOpenShiftHighlight } from "./useOpenShiftHighlight"
 export {
 	recurrenceResources,
 	type ExpandablePattern,
 	type ScheduleRecurrenceResources,
 } from "./recurrenceResources"
 export { SchedulePage } from "./SchedulePage"
-export { useEventBorderColors } from "./useEventBorderColors"
+export {
+	scheduleEventBase,
+	scheduleEventResourceFields,
+	type ScheduleEventResourceFields,
+	type ScheduleEventSource,
+} from "./scheduleEvent"
+export { scheduleEventTitle, type ScheduleTitleAssignment } from "./scheduleEventTitle"
+export { serviceTypeAdornments } from "./serviceTypeAdornments"
+export {
+	specialEventAdornments,
+	specialEventSettingKey,
+	useSpecialEventAdornments,
+	type SpecialEventAdornmentField,
+	type SpecialEventPrefix,
+	type SpecialEventSettingKey,
+} from "./specialEventAdornments"

@@ -1,5 +1,5 @@
 import clsx from "clsx"
-import { type CSSProperties, type ReactElement, useMemo, useState } from "react"
+import { type CSSProperties, useMemo, useState } from "react"
 
 import { useCalendarContext, EventResources } from "@/components/Calendar"
 import {
@@ -13,11 +13,9 @@ import {
 	VIEWS,
 } from "@/components/Calendar/views"
 import { DaysHeading } from "@/components/Calendar/views/Month/components/DaysHeading"
-import { EventWrapper, MonthEvent } from "@/components/Calendar/views/Month/components/Event"
-import { ShowMore } from "@/components/Calendar/views/Month/components/Event/ShowMore"
+import { buildDayEventCells } from "@/components/Calendar/views/Month/components/Event"
 import * as monthClasses from "@/components/Calendar/views/Month/MonthView.css"
 import { useDynamicHoverStyles } from "@/components/Calendar/views/Month/useDynamicHoverStyles"
-import { FormattedTitle } from "@/components/FormattedTitle"
 
 interface WeekStripViewProps<TEventResources extends EventResources> extends BaseViewProps<TEventResources, "weekStrip"> {
 	stickyWeekdays?: boolean
@@ -53,7 +51,7 @@ function WeekStripViewComponent<TEventResources extends EventResources>({
 		}
 	}
 
-	let numEventsRows = maxEvents === Infinity ? 0 : maxEvents
+	const minRows = { value: maxEvents === Infinity ? 0 : maxEvents }
 
 	const { backgroundCells, contentCells } = week.reduce((acc, day, weekDayIndex) => {
 		const dayMapKey = day.toISOString()
@@ -68,56 +66,20 @@ function WeekStripViewComponent<TEventResources extends EventResources>({
 
 		const dayEvents = eventsByDay?.get(dayMapKey)
 		if(dayEvents) {
-			const visibleEvents: ReactElement[] = []
-			const overflowEvents: ReactElement[] = []
-
-			dayEvents.forEach(({ event, displayProperties }, dayEventsIndex) => {
-				if(
-					displayProperties.columnStart === undefined || displayProperties.columnSpan === undefined
-				) {
-					return
-				}
-
-				const eventKey = `${event.id}-${displayProperties.displayStart.toISOString()}-${dayEventsIndex}`
-				const eventComponent = (
-					<EventWrapper
-						key={ eventKey }
-						displayProperties={ displayProperties }
-						event={ event }
-						setHoverId={ setHoverId }
-					>
-						<MonthEvent
-							key={ eventKey }
-							event={ event }
-							displayProperties={ displayProperties }
-							localizer={ localizer }
-							className={ clsx(displayProperties.className) }
-						>
-							<FormattedTitle text={ getEventTitle(event, displayProperties) } />
-						</MonthEvent>
-					</EventWrapper>
-				)
-
-				if(dayEventsIndex < maxEvents) {
-					visibleEvents.push(eventComponent)
-				} else {
-					overflowEvents.push(eventComponent)
-				}
-
-				if(numEventsRows !== Infinity && numEventsRows < dayEventsIndex) {
-					numEventsRows = dayEventsIndex
-				}
+			const { cells, highestRowIndex } = buildDayEventCells({
+				dayEvents,
+				weekDayIndex,
+				maxEvents,
+				localizer,
+				setHoverId,
+				getEventTitle,
 			})
 
-			if(overflowEvents.length > 0) {
-				visibleEvents.push(
-					<ShowMore column={ weekDayIndex + 1 }>
-						{ overflowEvents }
-					</ShowMore>,
-				)
+			if(minRows.value < highestRowIndex) {
+				minRows.value = highestRowIndex
 			}
 
-			acc.contentCells.push(visibleEvents)
+			acc.contentCells.push(cells)
 		}
 
 		return acc
@@ -134,7 +96,7 @@ function WeekStripViewComponent<TEventResources extends EventResources>({
 
 			<div className={ clsx(monthClasses.daysContainer) }>
 				<div className={ clsx(monthClasses.row) } style={ {
-					"--min-rows": numEventsRows,
+					"--min-rows": minRows.value,
 				} as CSSProperties }>
 					<div
 						className={ clsx(monthClasses.rowLayerContainer, monthClasses.backgroundLayer) }

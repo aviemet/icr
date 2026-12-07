@@ -31,19 +31,19 @@ vi.mock("react-i18next", () => ({
 	}),
 }))
 
-const serviceTypes: Schema.ServiceType[] = [
+const serviceTypes: Schema.ServiceTypesIndex[] = [
 	{
 		id: "1",
 		name: "Regular",
 		slug: "regular",
 		active: true,
+		in_use: false,
 		assignable: true,
 		system: true,
 		position: 0,
 		billable: true,
 		counts_toward_coverage: true,
 		payable: true,
-		allows_multi_client: false,
 		requires_notes: false,
 		tracks_mileage: false,
 		color: "#2F6FED",
@@ -53,20 +53,20 @@ const serviceTypes: Schema.ServiceType[] = [
 		name: "Community Outing",
 		slug: "community-outing",
 		active: true,
+		in_use: false,
 		assignable: true,
 		system: false,
 		position: 1,
 		billable: true,
 		counts_toward_coverage: true,
 		payable: true,
-		allows_multi_client: true,
 		requires_notes: false,
 		tracks_mileage: true,
 		color: "#0B7A75",
 	},
 ]
 
-function renderServiceTypes(records: Schema.ServiceType[] = serviceTypes) {
+function renderServiceTypes(records: Schema.ServiceTypesIndex[] = serviceTypes) {
 	return render(
 		<MantineProvider theme={ theme } defaultColorScheme="dark">
 			<ModalsProvider>

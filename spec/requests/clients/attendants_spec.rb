@@ -85,6 +85,27 @@ RSpec.describe "Clients::Attendants", type: :request do
       expect(assignment.reload.role).to eq("backup")
     end
 
+    it "saves a color into the client's color map while custom colors are on" do
+      client = create(:client)
+      client.update_custom_attendant_colors!(true)
+      assignment = create(:clients_attendant, client: client)
+
+      patch client_attendant_url(client, assignment), params: { clients_attendant: { color: "#aa00bb" } }
+
+      expect(response).to redirect_to(client_url(client, tab: "care", section: "attendants"))
+      expect(client.reload.color_for("employees", assignment.attendant_id)).to eq("#aa00bb")
+    end
+
+    it "returns inertia errors for a color while custom colors are off" do
+      client = create(:client)
+      assignment = create(:clients_attendant, client: client)
+
+      patch client_attendant_url(client, assignment), params: { clients_attendant: { color: "#aa00bb" } }
+
+      expect(session[:inertia_errors]).to be_present
+      expect(client.reload.color_for("employees", assignment.attendant_id)).to be_nil
+    end
+
     it "returns inertia errors for an invalid role" do
       client = create(:client)
       assignment = create(:clients_attendant, client: client)

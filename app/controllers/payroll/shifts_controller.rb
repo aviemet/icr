@@ -7,40 +7,18 @@ class Payroll::ShiftsController < ApplicationController
   def approve
     authorize shift, :facilitator_approve?
 
-    period = action_period
-    if period&.finalized?
-      redirect_back_or_to(fallback_period_path(period), alert: t("pay_periods.finalized_locked"))
-      return
+    change_occurrence_approval(notice: t("shifts.facilitator_approved")) do |occurrence_starts_at|
+      ShiftOccurrenceApproval.approve!(shift: shift, occurrence_starts_at: occurrence_starts_at)
     end
-
-    occurrence_starts_at = occurrence_starts_at_param
-    if occurrence_starts_at.blank?
-      redirect_back_or_to(fallback_period_path(period), alert: t("shifts.occurrence_required"))
-      return
-    end
-
-    ShiftOccurrenceApproval.approve!(shift: shift, occurrence_starts_at: occurrence_starts_at)
-    redirect_back_or_to(fallback_period_path(period), notice: t("shifts.facilitator_approved"))
   end
 
   # @route POST /payroll/shifts/:id/unapprove (unapprove_shift)
   def unapprove
     authorize shift, :facilitator_unapprove?
 
-    period = action_period
-    if period&.finalized?
-      redirect_back_or_to(fallback_period_path(period), alert: t("pay_periods.finalized_locked"))
-      return
+    change_occurrence_approval(notice: t("shifts.facilitator_unapproved")) do |occurrence_starts_at|
+      ShiftOccurrenceApproval.unapprove!(shift: shift, occurrence_starts_at: occurrence_starts_at)
     end
-
-    occurrence_starts_at = occurrence_starts_at_param
-    if occurrence_starts_at.blank?
-      redirect_back_or_to(fallback_period_path(period), alert: t("shifts.occurrence_required"))
-      return
-    end
-
-    ShiftOccurrenceApproval.unapprove!(shift: shift, occurrence_starts_at: occurrence_starts_at)
-    redirect_back_or_to(fallback_period_path(period), notice: t("shifts.facilitator_unapproved"))
   end
 
   # @route PATCH /payroll/shifts/:id/ihss (ihss_shift)
@@ -192,6 +170,23 @@ class Payroll::ShiftsController < ApplicationController
   end
 
   private
+
+  def change_occurrence_approval(notice:)
+    period = action_period
+    if period&.finalized?
+      redirect_back_or_to(fallback_period_path(period), alert: t("pay_periods.finalized_locked"))
+      return
+    end
+
+    occurrence_starts_at = occurrence_starts_at_param
+    if occurrence_starts_at.blank?
+      redirect_back_or_to(fallback_period_path(period), alert: t("shifts.occurrence_required"))
+      return
+    end
+
+    yield occurrence_starts_at
+    redirect_back_or_to(fallback_period_path(period), notice: notice)
+  end
 
   def action_period
     requested_id = params[:pay_period_id].presence

@@ -225,6 +225,21 @@ function renderEditForm(onSuccess?: () => void) {
 
 describe("EventForm edit population", () => {
 	it("populates employee name and start/end dates from the existing event", async () => {
+		const user = userEvent.setup()
+		interface PatchedBody {
+			calendar_event?: {
+				starts_at?: string
+				ends_at?: string
+			}
+		}
+		const captured: { body: PatchedBody | null } = { body: null }
+		server.use(
+			http.patch<never, PatchedBody>(Routes.apiCalendarEvent("event-1"), async ({ request }) => {
+				captured.body = await request.json()
+				return HttpResponse.json({ id: "event-1" }, { status: 200 })
+			}),
+		)
+
 		renderEditForm()
 
 		await waitFor(() => {
@@ -233,20 +248,17 @@ describe("EventForm edit population", () => {
 		})
 
 		await waitFor(() => {
-			const startsAt = document.querySelector('input[name="calendar_event.starts_at"]')
-			const endsAt = document.querySelector('input[name="calendar_event.ends_at"]')
-			if(!(startsAt instanceof HTMLInputElement)) throw new Error("Expected starts_at hidden input")
-			if(!(endsAt instanceof HTMLInputElement)) throw new Error("Expected ends_at hidden input")
-			expect(startsAt.value).not.toBe("")
-			expect(endsAt.value).not.toBe("")
-			expect(dayjs(startsAt.value).isSame(start)).toBe(true)
-			expect(dayjs(endsAt.value).isSame(end)).toBe(true)
-		})
-
-		await waitFor(() => {
 			expect(screen.getByLabelText("Start date")).toHaveTextContent(dayjs(start).format("L"))
 			expect(screen.getByLabelText("End date")).toHaveTextContent(dayjs(end).format("L"))
 		})
+
+		await user.click(screen.getByRole("button", { name: "Save Shift" }))
+
+		await waitFor(() => {
+			expect(captured.body?.calendar_event?.starts_at).toBeDefined()
+		})
+		expect(dayjs(captured.body?.calendar_event?.starts_at).isSame(start)).toBe(true)
+		expect(dayjs(captured.body?.calendar_event?.ends_at).isSame(end)).toBe(true)
 	})
 
 	it("calls onSuccess after a successful save", async () => {

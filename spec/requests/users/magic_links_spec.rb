@@ -12,13 +12,6 @@ RSpec.describe "Magic link sign-in", type: :request do
     MagicLinkToken.issue!(user: target_user, request: request)
   end
 
-  def enroll_totp(target_user)
-    credential = TotpCredential.new(user: target_user)
-    credential.secret = ROTP::Base32.random
-    credential.confirmed_at = Time.current
-    credential.save!
-  end
-
   describe "GET /login/magic_link/:token" do
     it "signs the user in and consumes the token" do
       raw = issue_token

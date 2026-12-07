@@ -1,10 +1,8 @@
-import dayjs from "dayjs"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Grid, Text } from "@/components"
 import { DateInput, TimeInput } from "@/components/Inputs"
-import { HiddenInput } from "@/components/Inputs/HiddenInput"
 import { formatter } from "@/lib"
 
 import {
@@ -13,7 +11,7 @@ import {
 } from "./offboardingSchedule"
 
 export function useOffboardingLastDayState() {
-	const [date, setDate] = useState(() => dayjs().format("YYYY-MM-DD"))
+	const [date, setDate] = useState(() => formatter.datetime.dateUrl(new Date()))
 	const [time, setTime] = useState("")
 
 	return {
@@ -43,11 +41,9 @@ export function OffboardingLastDayFields({
 
 	return (
 		<>
-			<HiddenInput name="employee.inactive_at" value={ date } />
-			<HiddenInput name="employee.inactive_at_time" value={ time } />
-
 			<Grid.Col span={ { xxs: 12, xs: 4 } }>
 				<DateInput
+					name="employee.inactive_at"
 					label={ t("views.employees.status.offboarding.last_day") }
 					required
 					value={ date }
@@ -58,7 +54,7 @@ export function OffboardingLastDayFields({
 							return
 						}
 						if(value instanceof Date) {
-							onDateChange(dayjs(value).format("YYYY-MM-DD"))
+							onDateChange(formatter.datetime.dateUrl(value))
 							return
 						}
 						onDateChange("")
@@ -68,6 +64,7 @@ export function OffboardingLastDayFields({
 
 			<Grid.Col span={ { xxs: 12, xs: 4 } }>
 				<TimeInput
+					name="employee.inactive_at_time"
 					label={ t("views.employees.status.offboarding.time") }
 					value={ time }
 					onChange={ (value) => {

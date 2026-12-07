@@ -117,6 +117,10 @@ class ClientsController < ApplicationController
   def schedule
     authorize client
 
+    if (household = client.household)
+      return redirect_to schedule_household_path(household, client: client.slug, **params.permit(:date, :view).to_h.symbolize_keys)
+    end
+
     client_for_show = Client.includes_show.find(client.id)
 
     range_start, range_end = DateRangeCalculator.new(params).call

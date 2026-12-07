@@ -12,12 +12,11 @@ vi.mock("react-i18next", () => ({
 	}),
 }))
 
-vi.mock("@inertiajs/react", () => ({
+vi.mock("@inertiajs/react", async importOriginal => ({
+	...(await importOriginal<typeof import("@inertiajs/react")>()),
 	Link: ({ children, href, ...props }: { children?: React.ReactNode, href: string }) => (
 		<a href={ href } { ...props }>{ children }</a>
 	),
-	Form: ({ children }: { children?: React.ReactNode }) => <form>{ children }</form>,
-	useFormContext: () => null,
 	router: {
 		visit: vi.fn(),
 		reload: vi.fn(),
@@ -41,6 +40,7 @@ function buildClient(id: string, name: string): Schema.ClientsPersisted {
 		person_id: `person-${id}`,
 		person: { id: `person-${id}`, name } as Schema.PeoplePersisted,
 		color_mappings: {},
+		custom_attendant_colors: false,
 		requires_24_hour_coverage: true,
 		created_at: new Date("2024-01-01"),
 		updated_at: new Date("2024-01-01"),
@@ -134,7 +134,7 @@ describe("HouseholdClients", () => {
 
 		expect(screen.getByRole("link", { name: "Schedule" })).toHaveAttribute(
 			"href",
-			"/clients/maria-santos/schedule",
+			"/households/santos-home/schedule?client=maria-santos",
 		)
 		expect(screen.queryByRole("button", { name: "Edit Maria Santos" })).not.toBeInTheDocument()
 		expect(screen.queryByRole("button", { name: "Delete Maria Santos" })).not.toBeInTheDocument()

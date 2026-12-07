@@ -2,8 +2,8 @@ import { useTranslation } from "react-i18next"
 
 import { Badge, Group, Link, type TableColumn } from "@/components"
 import { EditButton } from "@/components/Button"
+import { ColumnTextFilter } from "@/components/Table"
 import { employeeStatusBadgeColor } from "@/domains/Employees/employeeStatusBadgeColor"
-import { ColumnTextFilter } from "@/domains/Employees/Table/ColumnTextFilter"
 import { JobTitleFilter } from "@/domains/Employees/Table/JobTitleFilter"
 import { Routes } from "@/lib"
 

@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next"
 import { Box, Button, Link } from "@/components"
 import { PlusIcon } from "@/components/Icons"
 import { JobTitleTable } from "@/domains/Settings/JobTitles/Table"
+import { SettingsPageHeader } from "@/domains/Settings/SettingsPageHeader"
 import { Routes, withLayout } from "@/lib"
 
-import { SettingsPageHeader } from "../../SettingsPageHeader"
 
 interface JobTitleIndexProps {
 	job_titles: Schema.EmployeeJobTitlesIndex[]

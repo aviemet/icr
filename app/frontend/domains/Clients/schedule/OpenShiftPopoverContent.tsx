@@ -7,12 +7,12 @@ import { Box, Group, Stack, Title } from "@/components"
 import { BaseCalendarEvent, useCalendarContext } from "@/components/Calendar"
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import * as classes from "@/domains/Clients/EventPopoverContent/EventPopoverContent.css"
-import { EventForm } from "@/domains/Clients/schedule/EventForm"
+import { EventForm, type EventFormClient } from "@/domains/Clients/schedule/EventForm"
 
 interface OpenShiftPopoverContentProps {
 	event: BaseCalendarEvent
 	localizer: CalendarLocalizer
-	client?: Schema.ClientsPersisted
+	client?: EventFormClient
 	directors: Schema.EmployeesPersisted[]
 	canClaim: boolean
 }

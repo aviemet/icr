@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next"
 
 import { Section, Stack } from "@/components"
+import { CurrentHolder } from "@/domains/OnCall/CurrentHolder"
 import { SettingsPageHeader } from "@/domains/Settings/SettingsPageHeader"
 import { FormBandSection } from "@/features"
 
-import { OnCallCurrentHolder } from "./OnCallCurrentHolder"
 import { OnCallEnabledSwitch } from "./OnCallEnabledSwitch"
 import { OnCallScheduleCalendar } from "./OnCallScheduleCalendar"
 import { OnCallSettingsForm } from "./OnCallSettingsForm"
@@ -32,7 +32,7 @@ export function OnCallSettings({ settings, panel }: OnCallSettingsProps) {
 						<FormBandSection
 							title={ t("views.on_call.settings.schedule.title") }
 							description={ t("views.on_call.settings.schedule.description") }
-							aside={ <OnCallCurrentHolder current={ panel.current } /> }
+							aside={ <CurrentHolder current={ panel.current } /> }
 						>
 							<OnCallScheduleCalendar
 								periods={ panel.periods }

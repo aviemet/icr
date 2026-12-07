@@ -9,8 +9,7 @@ module Calendar
 
       def initialize(event, occurrence_starts_at:)
         @event = event
-        @occurrence_starts_at = occurrence_starts_at
-        @occurrence_starts_at = Time.zone.parse(@occurrence_starts_at.to_s) unless @occurrence_starts_at.acts_like?(:time)
+        @occurrence_starts_at = OccurrenceTime.parse(occurrence_starts_at)
       end
 
       def call
@@ -29,20 +28,7 @@ module Calendar
               max_occurrences: nil,
             )
           end
-
-          SyncOccurrenceApprovals.delete_from(
-            master_shift,
-            occurrence_starts_at: @occurrence_starts_at,
-          )
-          SyncOccurrenceOverrides.delete_from(
-            master_shift,
-            occurrence_starts_at: @occurrence_starts_at,
-          )
         end
-      end
-
-      def master_shift
-        Shift.find_by(calendar_event_id: @event.id)
       end
     end
   end

@@ -10,11 +10,6 @@ RSpec.describe Payroll::EmployeePeriodHours do
     Setting.overtime_daily_hours = 8
   end
 
-  def pay_period_for(date)
-    period_start, period_end = Payroll::Period.period_dates(date)
-    PayPeriod.for_period_dates(period_start, period_end)
-  end
-
   describe ".call" do
     it "returns empty hash when employee_ids is empty" do
       pay_period = pay_period_for(Date.new(2024, 3, 15))
@@ -39,6 +34,35 @@ RSpec.describe Payroll::EmployeePeriodHours do
       expect(result[employee.id.to_s][:shift_ot_hours]).to eq(shift.id.to_s => 0.0)
       expect(result[employee.id.to_s][:pto_hours]).to eq(0.0)
       expect(result[employee.id.to_s][:sick_hours]).to eq(0.0)
+    end
+
+    it "pays every attendee of a client-less team meeting on a payable, billable, non-coverage service type" do
+      pay_period = pay_period_for(Date.new(2024, 3, 15))
+      meeting_type = create(:service_type, name: "Team Meeting", payable: true, billable: true, counts_toward_coverage: false)
+      attendees = create_list(:employee, 3)
+      events = attendees.map do |employee|
+        timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
+        event = create(
+          :calendar_event,
+          starts_at: Time.zone.local(2024, 3, 15, 10, 0, 0),
+          ends_at: Time.zone.local(2024, 3, 15, 12, 0, 0),
+        )
+        create(:shift, employee: employee, timesheet: timesheet, calendar_event: event, service_type: meeting_type)
+        Calendar::Event.find(event.id)
+      end
+
+      result = described_class.call(pay_period, attendees.map(&:id))
+      rows = Calendar::Event.schedule_occurrences_in(
+        Calendar::Event.where(id: events.map(&:id)).with_schedule_association_preloads,
+        range_start: Time.zone.local(2024, 3, 15).beginning_of_day,
+        range_end: Time.zone.local(2024, 3, 15).end_of_day,
+      )
+
+      expect(events).to all(be_valid)
+      expect(events.flat_map(&:clients)).to be_empty
+      expect(result.keys).to match_array(attendees.map { |employee| employee.id.to_s })
+      expect(attendees.map { |employee| result[employee.id.to_s][:regular_hours] }).to all(eq(2.0))
+      expect(rows.map { |row| Clients::CoverageGaps.coverage_row?(row) }).to all(be(false))
     end
 
     it "classifies vacation and sick leave separately and excludes them from OT pools" do
@@ -631,31 +655,4 @@ RSpec.describe Payroll::EmployeePeriodHours do
     end
   end
 
-  def stub_collector(intervals)
-    Class.new(Payroll::WorkIntervalCollector) do
-      def initialize(rows)
-        @intervals = rows
-      end
-
-      def intervals_for(pay_period:, employee_ids:, range_start: nil, range_end: nil) # rubocop:disable Lint/UnusedMethodArgument
-        @intervals.select { |work_interval| employee_ids.include?(work_interval.employee_id) }
-      end
-
-      def intervals_for_clients(client_ids:, range_start: nil, range_end: nil) # rubocop:disable Lint/UnusedMethodArgument
-        @intervals.select { |work_interval| work_interval.client_ids.intersect?(client_ids.map(&:to_s)) }
-      end
-    end.new(intervals)
-  end
-
-  def work_interval(employee, date, start_hour, end_hour, ihss:, client_ids: [])
-    Payroll::WorkInterval.new(
-      id: SecureRandom.uuid,
-      employee_id: employee.id,
-      starts_at: Time.zone.local(date.year, date.month, date.day, start_hour, 0, 0),
-      ends_at: Time.zone.local(date.year, date.month, date.day, end_hour, 0, 0),
-      category: nil,
-      ihss: ihss,
-      client_ids: client_ids,
-    )
-  end
 end

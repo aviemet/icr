@@ -23,6 +23,21 @@ RSpec.describe "Api::Categories", type: :request do
       expect(json.pluck("slug")).to match_array(categories.pluck(:slug))
     end
 
+    it "omits archived categories unless the caller asks to include one" do
+      category_type = "Calendar::Event"
+      archived = create(:category, categorizable_type: category_type, active: false)
+      live = create(:category, categorizable_type: category_type)
+
+      get api_category_options_url(category_type)
+      slugs = response.parsed_body.pluck("slug")
+      expect(slugs).to include(live.slug)
+      expect(slugs).not_to include(archived.slug)
+
+      get api_category_options_url(category_type), params: { include: archived.slug }
+      slugs = response.parsed_body.pluck("slug")
+      expect(slugs).to include(live.slug, archived.slug)
+    end
+
     it "allows a signed-in employee to load options" do
       sign_in create(:user, person: create(:employee, :employed).person)
 

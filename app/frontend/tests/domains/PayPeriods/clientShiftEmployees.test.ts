@@ -22,7 +22,6 @@ function reviewShift(
 		service_type: {
 			id: "st-1",
 			active: true,
-			allows_multi_client: false,
 			assignable: true,
 			billable: true,
 			counts_toward_coverage: true,

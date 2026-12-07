@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -101,6 +101,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_210000) do
     t.string "customizer_type", null: false
     t.uuid "customizer_id", null: false
     t.jsonb "color_mappings", default: {}, null: false
+    t.boolean "custom_attendant_colors", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["color_mappings"], name: "index_calendar_customizations_on_color_mappings", using: :gin
@@ -152,11 +153,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_210000) do
     t.text "description"
     t.string "categorizable_type", null: false
     t.boolean "system", default: false, null: false
+    t.boolean "counts_toward_coverage", default: false, null: false
+    t.boolean "active", default: true, null: false
     t.string "slug", null: false
     t.uuid "parent_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.boolean "counts_toward_coverage", default: false, null: false
+    t.index ["active"], name: "index_categories_on_active"
     t.index ["name", "categorizable_type"], name: "index_categories_on_name_and_categorizable_type", unique: true
     t.index ["parent_id"], name: "index_categories_on_parent_id"
     t.index ["slug"], name: "index_categories_on_slug", unique: true
@@ -271,9 +274,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_210000) do
     t.decimal "ihss_authorized_hours", precision: 8, scale: 2
     t.decimal "ihss_share_of_cost", precision: 10, scale: 2
     t.text "ihss_notes"
+    t.boolean "requires_24_hour_coverage", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.boolean "requires_24_hour_coverage", default: true, null: false
     t.index ["person_id"], name: "index_clients_on_person_id"
     t.index ["regional_center_id"], name: "index_clients_on_regional_center_id"
     t.index ["slug"], name: "index_clients_on_slug", unique: true
@@ -1222,13 +1225,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_210000) do
     t.integer "position", default: 0, null: false
     t.boolean "billable", default: true, null: false
     t.boolean "payable", default: true, null: false
-    t.boolean "allows_multi_client", default: false, null: false
+    t.boolean "counts_toward_coverage", default: true, null: false
     t.boolean "requires_notes", default: false, null: false
     t.boolean "tracks_mileage", default: false, null: false
     t.string "color", default: "#2F6FED", null: false
+    t.string "border_left_color"
+    t.string "bar_left_color"
+    t.string "bar_right_color"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.boolean "counts_toward_coverage", default: true, null: false
     t.index ["active"], name: "index_service_types_on_active"
     t.index ["name"], name: "index_service_types_on_name", unique: true
     t.index ["position"], name: "index_service_types_on_position"
@@ -1312,7 +1317,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_210000) do
     t.uuid "employee_id"
     t.uuid "calendar_event_id", null: false
     t.uuid "timesheet_id"
-    t.bigint "support_contract_id"
     t.date "facilitator_approved_at"
     t.boolean "ihss", default: false, null: false
     t.decimal "mileage", precision: 8, scale: 2
@@ -1326,7 +1330,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_210000) do
     t.index ["employee_id"], name: "index_shifts_on_employee_id"
     t.index ["service_type_id"], name: "index_shifts_on_service_type_id"
     t.index ["support_contact_id"], name: "index_shifts_on_support_contact_id"
-    t.index ["support_contract_id"], name: "index_shifts_on_support_contract_id"
     t.index ["timesheet_id"], name: "index_shifts_on_timesheet_id"
     t.check_constraint "employee_id IS NOT NULL OR support_contact_id IS NOT NULL", name: "shifts_require_assignee"
   end
@@ -1428,8 +1431,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_210000) do
     t.integer "failed_attempts", default: 0, null: false
     t.string "unlock_token"
     t.datetime "locked_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
     t.integer "invitation_limit"
     t.integer "invitations_count", default: 0
     t.boolean "active", default: true, null: false
@@ -1439,6 +1440,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_210000) do
     t.string "slug", null: false
     t.boolean "force_password_reset", default: false, null: false
     t.datetime "two_factor_grace_started_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true

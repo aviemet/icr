@@ -13,10 +13,6 @@ RSpec.describe "Two-factor grace period at sign-in", type: :request do
     Setting.two_factor_required = false
   end
 
-  def sign_in_with_password
-    post user_session_path, params: { user: { email: user.email, password: password } }
-  end
-
   def expire_grace!
     user.update_columns(two_factor_grace_started_at: (Setting.two_factor_grace_days + 1).days.ago) # rubocop:disable Rails/SkipsModelValidations
   end

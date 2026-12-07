@@ -81,17 +81,34 @@ RSpec.describe "Settings::Payrolls", type: :request do
   end
 
   describe "PATCH /settings/payroll/ihss" do
-    it "updates IHSS co-employer and assignment mode" do
-      patch settings_payroll_ihss_url, params: {
-        settings: {
-          ihss_co_employer: true,
-          ihss_assignment_mode: "period",
+    it "updates IHSS co-employer on and off and assignment mode via JSON payload" do
+      Setting.ihss_co_employer = true
+
+      patch settings_payroll_ihss_url,
+        params: {
+          settings: {
+            ihss_co_employer: false,
+            ihss_assignment_mode: "period",
+          },
         },
-      }
+        as: :json
+
+      expect(response).to redirect_to(settings_payroll_ihss_path)
+      expect(Setting.ihss_co_employer).to be(false)
+      expect(Setting.ihss_assignment_mode).to eq("period")
+
+      patch settings_payroll_ihss_url,
+        params: {
+          settings: {
+            ihss_co_employer: true,
+            ihss_assignment_mode: "shift",
+          },
+        },
+        as: :json
 
       expect(response).to redirect_to(settings_payroll_ihss_path)
       expect(Setting.ihss_co_employer).to be(true)
-      expect(Setting.ihss_assignment_mode).to eq("period")
+      expect(Setting.ihss_assignment_mode).to eq("shift")
     end
   end
 end

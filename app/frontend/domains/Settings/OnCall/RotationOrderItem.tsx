@@ -6,7 +6,6 @@ import { TrashIcon } from "@/components/Icons"
 import { vars } from "@/lib"
 
 interface RotationOrderItemProps {
-	employeeId: string
 	name: string
 	color: string | undefined
 	position: number
@@ -15,7 +14,7 @@ interface RotationOrderItemProps {
 	onRemove: () => void
 }
 
-export function RotationOrderItem({ employeeId, name, color, position, isDragging, handle, onRemove }: RotationOrderItemProps) {
+export function RotationOrderItem({ name, color, position, isDragging, handle, onRemove }: RotationOrderItemProps) {
 	const { t } = useTranslation()
 
 	return (
@@ -42,7 +41,6 @@ export function RotationOrderItem({ employeeId, name, color, position, isDraggin
 				>
 					<TrashIcon />
 				</ActionIcon>
-				<input type="hidden" name="on_call.employee_ids[]" value={ employeeId } />
 			</Group>
 		</Paper>
 	)

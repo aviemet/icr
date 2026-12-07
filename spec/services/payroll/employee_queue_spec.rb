@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Payroll::EmployeeQueue do
+  include_context "with frozen time"
+
   describe ".call" do
     it "builds timesheet and exception maps for the employee page" do
       pay_period = create(:pay_period)

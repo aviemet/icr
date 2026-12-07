@@ -4,22 +4,11 @@ import { Grid } from "@/components"
 import { NumberInput, Select } from "@/components/Inputs"
 import { FormBand } from "@/features"
 
-const WEEKDAY_OPTIONS = [
-	"monday",
-	"tuesday",
-	"wednesday",
-	"thursday",
-	"friday",
-	"saturday",
-	"sunday",
-] as const
+import { useWeekdayOptions } from "../useWeekdayOptions"
 
 export function Overtime() {
 	const { t } = useTranslation()
-	const weekdayOptions = WEEKDAY_OPTIONS.map(day => ({
-		value: day,
-		label: t(`views.settings.weekdays.${day}`),
-	}))
+	const weekdayOptions = useWeekdayOptions()
 
 	return (
 		<>

@@ -2,10 +2,10 @@ import { useTranslation } from "react-i18next"
 
 import { Box } from "@/components"
 import { PersonForm } from "@/domains/Settings/People/Form"
+import { SettingsPageHeader } from "@/domains/Settings/SettingsPageHeader"
 import { FormBand, FormBandStack } from "@/features"
 import { Routes, withLayout } from "@/lib"
 
-import { SettingsPageHeader } from "../../SettingsPageHeader"
 
 interface EditPersonProps {
 	person: Schema.PeopleFormData

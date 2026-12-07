@@ -3,29 +3,6 @@
 require "rails_helper"
 
 RSpec.describe Shifts::Overlap do
-  def build_shift_event(employee:, starts_at:, ends_at:, client: nil, name: nil, patterns: [])
-    event = Calendar::Event.new(
-      name: name,
-      starts_at: starts_at,
-      ends_at: ends_at,
-      category_id: Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
-        category.system = true
-      }.id,
-    )
-    if client
-      event.event_participants.build(participant: client)
-      ClientsAttendant.find_or_create_by!(client: client, attendant: employee) do |assignment|
-        assignment.starts_at = 4.years.ago
-      end
-    end
-    event.build_shift(
-      employee: employee,
-      service_type: ServiceType.find_by(slug: "regular") || create(:service_type, :system),
-    )
-    patterns.each { |attrs| event.recurring_patterns.build(attrs) }
-    event
-  end
-
   it "names the other client and the conflicting times" do
     employee = create(:employee, :employed)
     employee.person.update!(first_name: "Jordan", last_name: "Lee")

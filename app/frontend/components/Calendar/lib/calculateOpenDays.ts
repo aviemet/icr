@@ -1,4 +1,4 @@
-import { BaseCalendarEvent, EventResources } from "@/components/Calendar"
+import { BaseCalendarEvent, DailyTotalGroup, EventResources } from "@/components/Calendar"
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 
 export function calculateOpenDays<TEventResources extends EventResources = EventResources>(
@@ -21,4 +21,18 @@ export function calculateOpenDays<TEventResources extends EventResources = Event
 	})
 
 	return openDays
+}
+
+export function calculateOpenDaysByGroup<TEventResources extends EventResources = EventResources>(
+	events: BaseCalendarEvent<TEventResources>[],
+	localizer: CalendarLocalizer,
+	groups: DailyTotalGroup[]
+): Map<string, Set<string>> {
+	return new Map(groups.map(group => [
+		group.id,
+		calculateOpenDays(
+			events.filter(event => event.dailyTotalGroupIds?.includes(group.id)),
+			localizer,
+		),
+	]))
 }

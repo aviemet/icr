@@ -4,7 +4,7 @@ import {
 } from "@mantine/core"
 import React, { useRef } from "react"
 
-import { useFormFieldError } from "@/components/Form"
+import { useFormField, useFormFieldError, useIsFormBound } from "@/components/Form"
 import { mergeRefs } from "@/lib/mergeRefs"
 
 import { InputWrapper } from "./InputWrapper"
@@ -27,6 +27,7 @@ export function TextInput({
 	wrapperProps,
 	clearable = false,
 	value,
+	defaultValue,
 	onChange,
 	readOnly,
 	disableAutofill = true,
@@ -34,19 +35,31 @@ export function TextInput({
 	ref,
 	...props
 }: TextInputProps) {
+	const isFormBound = useIsFormBound(name)
 	const fieldError = useFormFieldError(name)
+	const defaultSeed = isFormBound && value === undefined && defaultValue !== undefined
+		? String(defaultValue)
+		: undefined
+	const [fieldValue, setFieldValue] = useFormField(name, defaultSeed)
 	const inputRef = useRef<HTMLInputElement>(null)
 	const resolvedRef = mergeRefs([ref, inputRef])
 
-	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		onChange?.(e)
+	const resolvedValue = value !== undefined
+		? value
+		: isFormBound
+			? (fieldValue === null || fieldValue === undefined ? "" : String(fieldValue))
+			: undefined
+
+	const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+		setFieldValue(event.currentTarget.value)
+		onChange?.(event)
 	}
 
 	const handleClear = () => {
+		setFieldValue("")
+
 		const input = inputRef.current
-		if(input === null) {
-			return
-		}
+		if(input === null) return
 
 		const nativeValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set
 		if(nativeValueSetter === undefined) {
@@ -59,6 +72,9 @@ export function TextInput({
 	}
 
 	const inputId = id || name
+	const hasClearableValue = resolvedValue !== undefined
+		? resolvedValue !== ""
+		: (defaultValue !== "" && defaultValue !== undefined)
 
 	return (
 		<InputWrapper wrapper={ wrapper } wrapperProps={ wrapperProps }>
@@ -69,12 +85,13 @@ export function TextInput({
 				ref={ resolvedRef }
 				name={ name }
 				id={ inputId }
-				{ ...(value !== undefined && { value }) }
+				{ ...(resolvedValue !== undefined ? { value: resolvedValue } : { defaultValue }) }
 				onChange={ handleChange }
 				required={ required }
+				readOnly={ readOnly }
 				error={ error ?? fieldError }
 				rightSection={
-					!readOnly && clearable && value !== "" && value !== undefined &&
+					!readOnly && clearable && hasClearableValue &&
 					<CrossIcon onClick={ handleClear } />
 				}
 				{ ...withInjectedProps(props, {

@@ -1,15 +1,6 @@
 import { css } from "@linaria/core"
 
-import {
-	board,
-	tileRow,
-} from "@/features/RecordShow/BoardPrimitives.css"
 import { vars } from "@/lib/theme"
-
-export {
-	board,
-	tileRow,
-}
 
 export const viewport = css`
 	width: 100%;

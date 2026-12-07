@@ -5,7 +5,8 @@ class Settings::ServiceTypesController < ApplicationController
     authorize ServiceType
 
     render inertia: "Settings/Calendar/ServiceTypes", props: {
-      service_types: -> { policy_scope(ServiceType).ordered.render },
+      service_types: -> { policy_scope(ServiceType).order(system: :desc).ordered.render(:index) },
+      settings: -> { Setting.render },
     }
   end
 
@@ -42,13 +43,11 @@ class Settings::ServiceTypesController < ApplicationController
     service_type = find_service_type
     authorize service_type
 
-    if service_type.system?
-      redirect_to settings_service_types_path, alert: t("service_types.errors.system_protected")
-      return
-    end
-
-    if service_type.destroy
+    case service_type.remove
+    when :destroyed
       redirect_to settings_service_types_path, notice: t("templates.controllers.notices.destroyed", model: ServiceType.model_name.human)
+    when :archived
+      redirect_to settings_service_types_path, notice: t("service_types.notices.archived", name: service_type.name)
     else
       redirect_to settings_service_types_path, alert: service_type.errors.full_messages.to_sentence
     end
@@ -69,10 +68,12 @@ class Settings::ServiceTypesController < ApplicationController
                      :billable,
                      :counts_toward_coverage,
                      :payable,
-                     :allows_multi_client,
                      :requires_notes,
                      :tracks_mileage,
-                     :color],
+                     :color,
+                     :border_left_color,
+                     :bar_left_color,
+                     :bar_right_color],
     )
   end
 end

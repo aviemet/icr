@@ -5,7 +5,6 @@ import { Group } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { Form } from "@/components/Form"
 import { AddressFormatter } from "@/components/Formatters"
-import { HiddenInput } from "@/components/Inputs"
 import {
 	CollectionAddModal,
 	CollectionManageToggle,
@@ -16,8 +15,7 @@ import { useRecordCanUpdate } from "@/lib/hooks"
 
 import { AddressFields } from "./AddressFields"
 import * as classes from "./Contacts.css"
-import { contactFieldName, contactUpdateData, destroyContactRecord, type PersonContactTarget } from "./contactUpdate"
-import { NestedContactIds } from "./NestedContactIds"
+import { contactUpdateData, destroyContactRecord, type PersonContactTarget } from "./contactUpdate"
 
 interface AddressPanelProps {
 	target: PersonContactTarget
@@ -60,7 +58,6 @@ export function AddressPanel({ target }: AddressPanelProps) {
 								category_id: "",
 							}]) }
 						>
-							<NestedContactIds target={ target } />
 							<AddressFields root={ target.root } submitLabel={ t("views.common.person_contact.add_address") } />
 						</Form>
 					</CollectionAddModal>
@@ -102,11 +99,6 @@ export function AddressPanel({ target }: AddressPanelProps) {
 											category_id: address.category_id ?? address.category?.id ?? "",
 										}]) }
 									>
-										<NestedContactIds target={ target } />
-										<HiddenInput
-											name={ contactFieldName(target.root, "addresses", "id") }
-											defaultValue={ address.id }
-										/>
 										<AddressFields root={ target.root } submitLabel={ t("views.common.person_contact.save_address") } />
 									</Form>
 								</CollectionAddModal>

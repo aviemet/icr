@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { Avatar, Badge, Button, Group, Link, Presence, Stack, DataTable, type TableColumn, Text } from "@/components"
 import { finalApproveWithWarning } from "@/domains/PayPeriods/finalApproveWithWarning"
 import { payrollApprovalStatus } from "@/domains/PayPeriods/payrollFilters"
-import { formatter, Routes } from "@/lib"
+import { formatter, initials, Routes } from "@/lib"
 
 interface EmployeeHoursMap {
 	regular_hours?: number
@@ -79,7 +79,7 @@ export function EmployeesTable({
 							size="sm"
 							color={ employee.color ?? "gray" }
 						>
-							{ (employee.full_name ?? employee.name ?? "?").slice(0, 2).toUpperCase() }
+							{ initials(employee.full_name ?? employee.name ?? "") ?? "?" }
 						</Avatar>
 						<span>{ employee.full_name ?? employee.name }</span>
 					</Group>

@@ -79,9 +79,10 @@ en:
     category_updated: Shift type updated.
     service_type_updated: Service type updated.
   service_types:
+    notices:
+      archived: "%{name} was removed. Shifts that already use it keep it."
     errors:
       system_protected: System service types cannot be deleted.
-      multi_client_not_allowed: This service type allows only one client.
       notes_required: Notes are required for this service type.
       not_assignable: That service type cannot be assigned to a shift.
   pay_periods:

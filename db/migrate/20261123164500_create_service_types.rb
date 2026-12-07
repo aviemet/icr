@@ -9,10 +9,13 @@ class CreateServiceTypes < ActiveRecord::Migration[8.1]
       t.integer :position, null: false, default: 0
       t.boolean :billable, null: false, default: true
       t.boolean :payable, null: false, default: true
-      t.boolean :allows_multi_client, null: false, default: false
+      t.boolean :counts_toward_coverage, null: false, default: true
       t.boolean :requires_notes, null: false, default: false
       t.boolean :tracks_mileage, null: false, default: false
       t.string :color, null: false, default: "#2F6FED"
+      t.string :border_left_color
+      t.string :bar_left_color
+      t.string :bar_right_color
 
       t.timestamps
     end

@@ -10,12 +10,13 @@ import * as iconActionClasses from "@/components/Button/IconActionButton.css"
 import { BaseCalendarEvent, useCalendarContext } from "@/components/Calendar"
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { TrashIcon } from "@/components/Icons"
-import { EventForm } from "@/domains/Clients/schedule/EventForm"
+import { EventForm, type EventFormClient } from "@/domains/Clients/schedule/EventForm"
 import { OpenShiftPopoverContent } from "@/domains/Clients/schedule/OpenShiftPopoverContent"
 import { type ScheduleRecurrenceResources } from "@/features/CalendarSchedule"
 import { Routes } from "@/lib"
 import { useDeleteClientCalendarEvent } from "@/queries/clients"
 
+import { eventPopoverDetails } from "./eventDetails"
 import * as classes from "./EventPopoverContent.css"
 
 export interface EventPopoverContentProps {
@@ -33,7 +34,7 @@ function isEmployeeResource(value: unknown): value is Schema.ShiftsClient["emplo
 	return typeof value.slug === "string" && typeof value.name === "string"
 }
 
-function isClientResource(value: unknown): value is Schema.ClientsPersisted {
+function isClientResource(value: unknown): value is EventFormClient {
 	if(typeof value !== "object" || value === null) return false
 	if(!("id" in value) || !("slug" in value)) return false
 
@@ -85,6 +86,7 @@ export function EventPopoverContent({
 	const { closePopover } = useCalendarContext()
 	const recurrence = getRecurrenceResources(event.resources)
 
+	const details = eventPopoverDetails(event.resources)
 	const color = event.color || "#000000"
 	const isOpenShift = event.open === true
 	const recordLabel = isShiftPopoverEvent(event)
@@ -112,6 +114,7 @@ export function EventPopoverContent({
 		params: {
 			slug: client?.slug ?? "",
 			id: recurrence?.masterId ?? String(event.id),
+			householdSlug: client?.household?.slug,
 		},
 	})
 
@@ -252,6 +255,13 @@ export function EventPopoverContent({
 				</Text>
 			) }
 
+			{ details.typeName && (
+				<Text size="sm">
+					<strong>{ t("views.clients.schedule.popover.type") }:</strong>{ " " }
+					{ details.typeName }
+				</Text>
+			) }
+
 			<Text size="sm">
 				<strong>{ t("views.clients.schedule.popover.start") }:</strong>{ " " }
 				{ localizer.format(event.start, "M/D h:mma") }
@@ -269,6 +279,20 @@ export function EventPopoverContent({
 					{ Math.round(localizer.duration(event.start, event.end) / 60) }
 				</Text>
 			}
+
+			{ details.mileage && (
+				<Text size="sm">
+					<strong>{ t("views.clients.schedule.popover.mileage") }:</strong>{ " " }
+					{ details.mileage }
+				</Text>
+			) }
+
+			{ details.notes && (
+				<Text size="sm" lineClamp={ 3 }>
+					<strong>{ t("views.clients.schedule.popover.notes") }:</strong>{ " " }
+					{ details.notes }
+				</Text>
+			) }
 		</Stack>
 	)
 }

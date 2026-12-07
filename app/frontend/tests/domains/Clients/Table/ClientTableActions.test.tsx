@@ -29,6 +29,7 @@ function buildClient(overrides: Partial<Schema.ClientsIndex> = {}): Schema.Clien
 		person: { id: "p-1", name: "Maria Santos", first_name: "Maria", last_name: "Santos" } as Schema.PeoplePersisted,
 		status: "active",
 		color_mappings: {},
+		custom_attendant_colors: false,
 		requires_24_hour_coverage: true,
 		household: {
 			id: "hh-1",
@@ -62,21 +63,20 @@ describe("ClientTableActions", () => {
 		})
 	})
 
-	it("includes the household schedule action when the client belongs to a household", () => {
+	it("links a household member to the All household schedule", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<ClientTableActions client={ buildClient() } />
 			</MantineProvider>,
 		)
 
-		expect(screen.getByLabelText("Schedule")).toHaveAttribute("href", "/clients/maria-santos/schedule")
-		expect(screen.getByLabelText("views.clients.table.household_schedule")).toHaveAttribute(
+		expect(screen.getByLabelText("Schedule")).toHaveAttribute(
 			"href",
 			"/households/santos-home/schedule",
 		)
 	})
 
-	it("omits the household schedule action when the client has no household", () => {
+	it("links a client without a household to the client schedule", () => {
 		const client = buildClient()
 		Reflect.deleteProperty(client, "household")
 
@@ -87,6 +87,5 @@ describe("ClientTableActions", () => {
 		)
 
 		expect(screen.getByLabelText("Schedule")).toHaveAttribute("href", "/clients/maria-santos/schedule")
-		expect(screen.queryByLabelText("views.clients.table.household_schedule")).toBeNull()
 	})
 })

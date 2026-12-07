@@ -6,8 +6,10 @@ declare global {
     interface Category {
       id?: string
       slug?: string
+      active: boolean
       counts_toward_coverage: boolean
       description?: string
+      in_use: boolean
       name: string
       system: boolean
     }

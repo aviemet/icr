@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Grid } from "@/components"
 import { TextInput } from "@/components/Inputs"
 
-import { type DraftFieldsProps } from "./draftFieldsTypes"
+import { type DraftFieldsProps } from "./AddEntryDraftForm"
 
 export function PhoneDraftFields({ draft, setDraft }: DraftFieldsProps) {
 	const { t } = useTranslation()

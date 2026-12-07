@@ -35,8 +35,8 @@ module Shifts
       scheduling_explanation: nil
     )
       @employee_id = employee_id
-      @starts_at = parse_time(starts_at)
-      @ends_at = parse_time(ends_at)
+      @starts_at = Calendar::Recurring::OccurrenceTime.parse(starts_at)
+      @ends_at = Calendar::Recurring::OccurrenceTime.parse(ends_at)
       @service_type_id = service_type_id
       @client_ids = Array(client_ids)
       @exclude_event_id = exclude_event_id
@@ -137,13 +137,6 @@ module Shifts
       return if alert.blank?
 
       alert.is_a?(Hash) ? alert[key] : alert.public_send(key)
-    end
-
-    def parse_time(value)
-      return if value.blank?
-      return value if value.acts_like?(:time)
-
-      Time.zone.parse(value.to_s)
     end
 
     def deliver_email!(notice, shift)

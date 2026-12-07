@@ -2,8 +2,7 @@ import { type ComponentType } from "react"
 
 import { useModalContext } from "@/components/Modal"
 
-import { AddEntryDraftForm } from "./AddEntryDraftForm"
-import { type DraftFieldsProps } from "./draftFieldsTypes"
+import { AddEntryDraftForm, type DraftFieldsProps } from "./AddEntryDraftForm"
 
 export interface AddEntryModalBodyProps {
 	emptyData: Record<string, unknown>

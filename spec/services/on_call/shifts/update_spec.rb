@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe OnCall::Shifts::Update do
+  include_context "with on-call roster"
+
   let(:job_title) { create(:job_title) }
-  let(:alpha) { create_on_call_employee(last_name: "Alpha", job_title: job_title) }
-  let(:bravo) { create_on_call_employee(last_name: "Bravo", job_title: job_title) }
   let(:first_shift) { OnCall::Period.rotation_source.find_by!(starts_at: pacific_time(2026, 11, 30)) }
   let(:second_shift) { OnCall::Period.rotation_source.find_by!(starts_at: pacific_time(2026, 12, 7)) }
 
@@ -48,7 +48,7 @@ RSpec.describe OnCall::Shifts::Update do
 
   it "moves a manual shift and its override together" do
     OnCall::Shifts::Assign.call(employee_id: bravo.id, starts_at: pacific_time(2026, 12, 3, 9, 0), ends_at: pacific_time(2026, 12, 4, 9, 0))
-    manual = OnCall::Period.override_source.last
+    manual = OnCall::Period.override_source.sole
 
     described_class.call(period: manual, attributes: { ends_at: pacific_time(2026, 12, 3, 20, 0) })
 

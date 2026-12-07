@@ -30,6 +30,20 @@ class Shifts::ReviewSerializer < ShiftSerializer
   end
 
   type "Date", optional: true
+  def full_starts_at
+    return unless @object.respond_to?(:full_starts_at)
+
+    @object.full_starts_at
+  end
+
+  type "Date", optional: true
+  def full_ends_at
+    return unless @object.respond_to?(:full_ends_at)
+
+    @object.full_ends_at
+  end
+
+  type "Date", optional: true
   def occurrence_starts_at
     return unless @object.respond_to?(:occurrence_starts_at)
 

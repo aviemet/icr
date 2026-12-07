@@ -1,7 +1,7 @@
 import { omit } from "es-toolkit"
 import { useState, useEffect, useMemo } from "react"
 
-import { NestedURLSearchParams } from "@/lib/collections"
+import { NestedURLSearchParams } from "@/lib/Collections/NestedURLSearchParams"
 
 export function useLocation() {
 	const [location, setLocation] = useState(window.location)

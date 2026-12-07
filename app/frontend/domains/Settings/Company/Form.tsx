@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { Grid, Stack } from "@/components"
 import { Form } from "@/components/Form"
-import { HiddenInput, RegionalCenterSelect, TextInput } from "@/components/Inputs"
+import { RegionalCenterSelect, TextInput } from "@/components/Inputs"
 import { SettingsPageHeader } from "@/domains/Settings/SettingsPageHeader"
 import { SettingsSaveButton } from "@/domains/Settings/SettingsSaveButton"
 import { FormBand, FormBandStack } from "@/features"
@@ -77,9 +77,6 @@ export function CompanyForm({
 				) }
 			/>
 
-			{ contact?.id !== undefined && (
-				<HiddenInput name="company.contact_attributes.id" defaultValue={ String(contact.id) } />
-			) }
 			<FormBandStack>
 				<FormBand
 					title={ t("views.settings.company.name_band_title") }
