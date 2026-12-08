@@ -27,9 +27,10 @@ FactoryBot.define do
   factory :pay_period do
     starts_at { generate(:pay_period_starts_at) }
     ends_at { (starts_at.to_date + 13.days).in_time_zone.end_of_day }
-    status { 1 }
-    approved_at { "2026-03-04 16:19:06" }
-    period_type { 1 }
-    config_snapshot { "" }
+    status { :open }
+    approved_at { nil }
+    period_type { :semi_monthly }
+    config_snapshot { {} }
+    finalized_at { nil }
   end
 end

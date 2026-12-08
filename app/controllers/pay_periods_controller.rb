@@ -14,23 +14,26 @@ class PayPeriodsController < ApplicationController
   def index
     authorize PayPeriod
     period_start, period_end = Payroll::Period.period_dates
-    current_period = PayPeriod.for_period_dates(period_start, period_end)
-    current_period.sync_shifts! unless current_period.finalized?
-    employee_ids = current_period.employee_ids
-    current_summary = Payroll::PeriodSummary.call(current_period, employee_ids: employee_ids)
+    current_period = PayPeriod.where(starts_at: period_start.in_time_zone.all_day).order(:created_at).first
+    if current_period.blank?
+      Payroll::EnsurePeriods.call
+      current_period = PayPeriod.where(starts_at: period_start.in_time_zone.all_day).order(:created_at).first ||
+        PayPeriod.for_period_dates(period_start, period_end)
+    end
+
+    current_summary = Payroll::PeriodSummary.current_summary(current_period)
     eligibility = Payroll::FinalizeEligibility.call(current_period, summary: current_summary)
     recent_periods = PayPeriod.recent_first.limit(10)
 
     render inertia: "PayPeriods/Index", props: {
       current_period: -> { current_period.render },
-      current_summary: -> { current_summary.except(:exception_counts) },
+      current_summary: -> { current_summary },
       can_finalize: -> { eligibility[:can_finalize] },
+      can_calculate: -> { eligibility[:can_calculate] },
       finalize_blocked_reason: -> { eligibility[:finalize_blocked_reason] },
       can_export: -> { eligibility[:can_export] },
       periods: -> {
-        recent_periods.map { |period|
-          Payroll::PeriodSummary.archive_row(period, employee_ids: period.employee_ids)
-        }
+        recent_periods.map { |period| Payroll::PeriodSummary.home_row(period) }
       },
     }
   end
@@ -45,31 +48,47 @@ class PayPeriodsController < ApplicationController
 
     pay_period.sync_shifts! unless pay_period.finalized?
 
-    summary_service = Payroll::PeriodSummary.new(pay_period, employee_ids: employees.pluck(:id))
-    summary = summary_service.call
-    eligibility = Payroll::FinalizeEligibility.call(pay_period, summary: summary)
+    employee_ids = employees.pluck(:id)
+    summary_service = Payroll::PeriodSummary.new(pay_period, employee_ids: employee_ids)
+    live_summary = summary_service.call
+    display_summary = if pay_period.calculated? || pay_period.finalized?
+                        Payroll::PeriodSummary.current_summary(pay_period, employee_ids: employee_ids)
+                      else
+                        live_summary
+                      end
+    eligibility = Payroll::FinalizeEligibility.call(pay_period, summary: live_summary)
     paginated_employees = paginate(employees, :employees)
     queue = Payroll::EmployeeQueue.call(
       period: pay_period,
       employees: paginated_employees,
       total_count: employees.count,
       pagination: pagination_data(paginated_employees),
-      exception_counts: summary[:exception_counts],
+      exception_counts: live_summary[:exception_counts],
     )
 
     render inertia: "PayPeriods/Show", props: {
       pay_period: -> { pay_period.render },
       period_dates: -> { [pay_period.starts_at, pay_period.ends_at].map { |date| date.strftime("%FT%T%:z") } },
-      payroll_due_date: -> { summary[:payroll_due_date] },
-      approval_window_open: -> { summary[:approval_window_open] },
-      workflow_status: -> { summary[:workflow_status] },
+      payroll_due_date: -> { display_summary[:payroll_due_date] },
+      approval_window_open: -> { display_summary[:approval_window_open] },
+      workflow_status: -> { display_summary[:workflow_status] },
+      run_status: -> { pay_period.run_status },
       finalized: -> { pay_period.finalized? },
       can_approve: -> { eligibility[:can_approve] && employee_combined_access? },
       can_finalize: -> { eligibility[:can_finalize] },
+      can_calculate: -> { eligibility[:can_calculate] && employee_combined_access? },
       finalize_blocked_reason: -> { eligibility[:finalize_blocked_reason] },
       can_export: -> { eligibility[:can_export] },
       can_view_clients: -> { true },
-      summary: -> { summary_service.show_counts },
+      summary: -> {
+        display_summary.slice(
+          :total_count,
+          :approved_count,
+          :pending_count,
+          :flagged_count,
+          :facilitator_pending_shift_count,
+        )
+      },
       adjustments: -> { pay_period.adjustments.order(created_at: :desc).limit(50).map(&:render) },
       ihss_assignment_mode: -> { Setting.ihss_assignment_mode },
       **queue.transform_values { |value| -> { value } },
@@ -236,6 +255,19 @@ class PayPeriodsController < ApplicationController
     )
   end
 
+  # @route POST /payroll/periods/:slug/calculate (calculate_period)
+  def calculate
+    authorize pay_period, :calculate?
+
+    if pay_period.finalized?
+      redirect_to period_path(pay_period), alert: t("pay_periods.already_finalized")
+      return
+    end
+
+    pay_period.calculate!(current_user)
+    redirect_to period_path(pay_period), notice: t("pay_periods.calculated")
+  end
+
   # @route POST /payroll/periods/:slug/finalize (finalize_period)
   def finalize
     authorize pay_period, :finalize?
@@ -246,8 +278,20 @@ class PayPeriodsController < ApplicationController
       return
     end
 
+    unless pay_period.calculated?
+      redirect_to period_path(pay_period), alert: t("pay_periods.finalize_requires_calculated")
+      return
+    end
+
     if Date.current <= period_end
       redirect_to period_path(pay_period), alert: t("pay_periods.finalize_before_period_end")
+      return
+    end
+
+    summary = Payroll::PeriodSummary.current_summary(pay_period)
+    eligibility = Payroll::FinalizeEligibility.call(pay_period, summary: summary)
+    unless eligibility[:can_finalize]
+      redirect_to period_path(pay_period), alert: t("pay_periods.finalize_blocked")
       return
     end
 

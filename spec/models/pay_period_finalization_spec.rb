@@ -6,18 +6,52 @@ RSpec.describe PayPeriod, type: :model do
 
   describe "#finalize!" do
     it "stamps the period and snapshots the finalized summary" do
+      pay_period.calculate!(user)
       pay_period.finalize!(user)
 
       expect(pay_period.reload).to be_finalized
+      expect(pay_period).to be_finalized
+      expect(pay_period.status).to eq("finalized")
       expect(pay_period.config_snapshot).to include("finalized_summary", "payroll_period_type")
     end
 
+    it "refuses to finalize before calculate" do
+      expect { pay_period.finalize!(user) }.to raise_error(ActiveRecord::RecordInvalid, /must be calculated/)
+      expect(pay_period.reload).not_to be_finalized
+    end
+
     it "refuses to finalize twice and keeps the first finalized_at" do
+      pay_period.calculate!(user)
       pay_period.finalize!(user)
       stamped_at = pay_period.reload.finalized_at
 
       expect { pay_period.finalize!(user) }.to raise_error(ActiveRecord::RecordInvalid, /already finalized/)
       expect(pay_period.reload.finalized_at).to eq(stamped_at)
+    end
+  end
+
+  describe "#calculate!" do
+    it "freezes summary and employee hours into config_snapshot" do
+      pay_period.calculate!(user)
+
+      expect(pay_period.reload).to be_calculated
+      expect(pay_period.config_snapshot).to include(
+        "calculated_summary",
+        "calculated_employee_hours",
+        "calculated_at",
+        "calculated_by_id",
+      )
+    end
+  end
+
+  describe "#invalidate_calculation!" do
+    it "returns a calculated period to open and clears calculated snapshot keys" do
+      pay_period.calculate!(user)
+
+      pay_period.invalidate_calculation!
+
+      expect(pay_period.reload).to be_open
+      expect(pay_period.config_snapshot).not_to include("calculated_summary")
     end
   end
 
@@ -28,6 +62,7 @@ RSpec.describe PayPeriod, type: :model do
     end
 
     it "records the exporting user on a finalized period" do
+      pay_period.calculate!(user)
       pay_period.finalize!(user)
 
       pay_period.record_export!(user)

@@ -65,6 +65,8 @@ module Payroll
           )
         end
       end
+
+      @period.invalidate_calculation!
     end
 
     private

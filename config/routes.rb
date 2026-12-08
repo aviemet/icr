@@ -256,6 +256,7 @@ Rails.application.routes.draw do
 
     resources :periods, controller: "pay_periods", only: [:show], param: :slug do
       member do
+        post :calculate
         post :finalize
         get :export
         get :clients

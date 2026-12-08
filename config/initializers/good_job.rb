@@ -16,6 +16,10 @@ Rails.application.configure do
       on_call_ensure_periods: {
         cron: "5 0 * * *",
         class: "OnCall::EnsurePeriodsJob"
+      },
+      payroll_ensure_periods: {
+        cron: "10 0 * * *",
+        class: "Payroll::EnsurePeriodsJob"
       }
     }
   }

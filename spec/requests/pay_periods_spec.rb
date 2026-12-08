@@ -22,9 +22,29 @@ RSpec.describe "/payroll", type: :request do
         expect(inertia.props[:current_period][:starts_at]).to start_with("2024-03-16")
         expect(inertia.props[:current_period][:ends_at]).to start_with("2024-03-31")
         expect(inertia.props[:current_summary][:pay_period_id]).to eq(pay_period.id.to_s)
+        expect(inertia.props[:current_summary][:run_status]).to eq("open")
         expect(inertia.props).not_to have_key(:employees)
         expect(inertia.props[:periods]).to be_an(Array)
         expect(inertia.props[:periods].first[:id]).to eq(pay_period.id.to_s)
+      end
+    end
+
+    it "builds archive rows without running the hours engine for open periods" do
+      Setting.payroll_period_type = Setting::PAY_PERIOD_TYPES[:semi_monthly]
+
+      travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
+        current = PayPeriod.for_period_dates(Date.new(2024, 3, 16), Date.new(2024, 3, 31))
+        prior = PayPeriod.for_period_dates(Date.new(2024, 3, 1), Date.new(2024, 3, 15))
+        employee = create(:employee)
+        create(:timesheet, pay_period: prior, employee: employee, approved_at: nil)
+
+        allow(Payroll::EmployeePeriodHours).to receive(:call).and_call_original
+
+        get payroll_periods_url
+
+        expect(response).to be_successful
+        expect(inertia.props[:periods].pluck(:id)).to include(prior.id.to_s, current.id.to_s)
+        expect(Payroll::EmployeePeriodHours).to have_received(:call).once
       end
     end
 
@@ -98,7 +118,9 @@ RSpec.describe "/payroll", type: :request do
         expect_inertia.to render_component "PayPeriods/Show"
         expect(inertia.props[:can_approve]).to be(true)
         expect(inertia.props[:can_finalize]).to be(false)
-        expect(inertia.props[:finalize_blocked_reason]).to eq("before_period_end")
+        expect(inertia.props[:can_calculate]).to be(true)
+        expect(inertia.props[:finalize_blocked_reason]).to eq("not_calculated")
+        expect(inertia.props[:run_status]).to eq("open")
         expect(inertia.props[:approved_at_by_employee]).to have_key(approved_employee.id.to_s)
         expect(inertia.props[:summary]).to include(
           approved_count: 1,
@@ -184,8 +206,8 @@ RSpec.describe "/payroll", type: :request do
     end
   end
 
-  describe "POST /payroll/periods/:id/finalize" do
-    it "finalizes a closed period after the period end" do
+  describe "POST /payroll/periods/:id/calculate" do
+    it "calculates the period and freezes a snapshot" do
       pay_period = create(
         :pay_period,
         starts_at: 20.days.ago.beginning_of_day,
@@ -196,6 +218,39 @@ RSpec.describe "/payroll", type: :request do
       employee = create(:employee)
       create(:timesheet, pay_period: pay_period, employee: employee, approved_at: Date.current)
 
+      post calculate_period_url(pay_period)
+
+      expect(response).to redirect_to(period_url(pay_period))
+      expect(pay_period.reload).to be_calculated
+      expect(pay_period.config_snapshot).to include("calculated_summary")
+    end
+  end
+
+  describe "POST /payroll/periods/:id/finalize" do
+    it "finalizes a calculated period after the period end" do
+      starts_at = 20.days.ago.beginning_of_day
+      ends_at = 6.days.ago.end_of_day
+      pay_period = create(
+        :pay_period,
+        starts_at: starts_at,
+        ends_at: ends_at,
+        finalized_at: nil,
+        approved_at: nil,
+      )
+      employee = create(:employee)
+      timesheet = create(:timesheet, pay_period: pay_period, employee: employee, approved_at: Date.current)
+      create(
+        :shift,
+        employee: employee,
+        timesheet: timesheet,
+        calendar_event: create(
+          :calendar_event,
+          starts_at: starts_at + 1.day + 9.hours,
+          ends_at: starts_at + 1.day + 17.hours,
+        ),
+      )
+      pay_period.calculate!(@user)
+
       post finalize_period_url(pay_period)
 
       expect(response).to redirect_to(period_url(pay_period))
@@ -203,7 +258,7 @@ RSpec.describe "/payroll", type: :request do
       expect(pay_period.config_snapshot).to include("finalized_summary")
     end
 
-    it "rejects finalize while the period is still open" do
+    it "rejects finalize while the period is still collecting" do
       pay_period = create(
         :pay_period,
         starts_at: Date.current.beginning_of_day,

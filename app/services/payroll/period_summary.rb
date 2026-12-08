@@ -28,23 +28,49 @@ module Payroll
       new(pay_period, employee_ids: employee_ids).archive_row
     end
 
+    def self.home_row(pay_period)
+      new(pay_period).home_row
+    end
+
+    def self.current_summary(pay_period, employee_ids: nil)
+      new(pay_period, employee_ids: employee_ids).current_summary
+    end
+
     def initialize(pay_period, employee_ids: nil)
       @pay_period = pay_period
-      @employee_ids = employee_ids || Employee.pluck(:id)
+      @employee_ids = employee_ids
     end
 
     def call
       summary
     end
 
+    def current_summary
+      if @pay_period.finalized? && @pay_period.finalized_summary.present?
+        return symbolize_summary(@pay_period.finalized_summary)
+      end
+
+      if @pay_period.calculated? && @pay_period.calculated_summary.present?
+        return symbolize_summary(@pay_period.calculated_summary)
+      end
+
+      summary.except(:exception_counts)
+    end
+
     def archive_row
-      summary.slice(*ARCHIVE_KEYS).merge(
-        id: @pay_period.id.to_s,
-        slug: @pay_period.slug,
-        starts_at: @pay_period.starts_at.iso8601,
-        ends_at: @pay_period.ends_at.iso8601,
-        finalized_at: @pay_period.finalized_at&.iso8601,
-      )
+      home_row
+    end
+
+    def home_row
+      if @pay_period.finalized? && @pay_period.finalized_summary.present?
+        return row_from_snapshot(@pay_period.finalized_summary)
+      end
+
+      if @pay_period.calculated? && @pay_period.calculated_summary.present?
+        return row_from_snapshot(@pay_period.calculated_summary)
+      end
+
+      lightweight_row
     end
 
     def show_counts
@@ -53,6 +79,10 @@ module Payroll
 
     private
 
+    def employee_ids
+      @employee_ids ||= @pay_period.employee_ids
+    end
+
     def summary
       @summary ||= build_summary
     end
@@ -60,11 +90,11 @@ module Payroll
     def build_summary
       exceptions = exception_counts
       approved_count = Timesheet
-        .where(pay_period_id: @pay_period.id, employee_id: @employee_ids)
+        .where(pay_period_id: @pay_period.id, employee_id: employee_ids)
         .where.not(approved_at: nil)
         .count
-      total_count = @employee_ids.size
-      hours = EmployeePeriodHours.call(@pay_period, @employee_ids)
+      total_count = employee_ids.size
+      hours = EmployeePeriodHours.call(@pay_period, employee_ids)
       overtime_hours = hours.values.sum { |row|
         row[:ot_hours].to_f + row[:double_time_hours].to_f
       }
@@ -78,6 +108,7 @@ module Payroll
         ends_at: @pay_period.ends_at.iso8601,
         payroll_due_date: due_date.strftime("%FT%T%:z"),
         finalized_at: @pay_period.finalized_at&.iso8601,
+        run_status: @pay_period.run_status,
         workflow_status: workflow_status(period_end, approved_count, total_count),
         approval_window_open: !@pay_period.finalized? && Period.approval_window_open?(period_end),
         total_count: total_count,
@@ -90,9 +121,63 @@ module Payroll
       }
     end
 
+    def lightweight_row
+      timesheets = Timesheet.where(pay_period_id: @pay_period.id)
+      total_count = timesheets.count
+      approved_count = timesheets.where.not(approved_at: nil).count
+      period_end = @pay_period.ends_at.to_date
+      due_date = Period.payroll_due_date(period_end)
+
+      {
+        id: @pay_period.id.to_s,
+        slug: @pay_period.slug,
+        starts_at: @pay_period.starts_at.iso8601,
+        ends_at: @pay_period.ends_at.iso8601,
+        finalized_at: @pay_period.finalized_at&.iso8601,
+        run_status: @pay_period.run_status,
+        workflow_status: workflow_status(period_end, approved_count, total_count),
+        approved_count: approved_count,
+        pending_count: total_count - approved_count,
+        flagged_count: 0,
+        facilitator_pending_shift_count: 0,
+        overtime_hours: 0.0,
+        payroll_due_date: due_date.strftime("%FT%T%:z"),
+      }
+    end
+
+    def row_from_snapshot(snapshot)
+      data = symbolize_summary(snapshot)
+      {
+        id: @pay_period.id.to_s,
+        slug: @pay_period.slug,
+        starts_at: @pay_period.starts_at.iso8601,
+        ends_at: @pay_period.ends_at.iso8601,
+        finalized_at: @pay_period.finalized_at&.iso8601,
+        run_status: @pay_period.run_status,
+        workflow_status: data[:workflow_status],
+        approved_count: data[:approved_count].to_i,
+        pending_count: data[:pending_count].to_i,
+        flagged_count: data[:flagged_count].to_i,
+        facilitator_pending_shift_count: data[:facilitator_pending_shift_count].to_i,
+        overtime_hours: data[:overtime_hours].to_f,
+        payroll_due_date: data[:payroll_due_date],
+      }
+    end
+
+    def symbolize_summary(snapshot)
+      data = snapshot.deep_symbolize_keys
+      data[:run_status] = @pay_period.run_status
+      data[:pay_period_id] ||= @pay_period.id.to_s
+      data[:pay_period_slug] ||= @pay_period.slug
+      data[:starts_at] ||= @pay_period.starts_at.iso8601
+      data[:ends_at] ||= @pay_period.ends_at.iso8601
+      data[:finalized_at] = @pay_period.finalized_at&.iso8601
+      data
+    end
+
     def facilitator_pending_shift_count
       shifts = PayPeriod.shifts_overlapping_period(@pay_period)
-        .where(employee_id: @employee_ids)
+        .where(employee_id: employee_ids)
         .includes(calendar_event: [:recurring_patterns, :event_exceptions])
         .to_a
 
@@ -100,10 +185,10 @@ module Payroll
     end
 
     def exception_counts
-      return {} if @employee_ids.empty?
+      return {} if employee_ids.empty?
 
       Timesheet
-        .where(pay_period_id: @pay_period.id, employee_id: @employee_ids)
+        .where(pay_period_id: @pay_period.id, employee_id: employee_ids)
         .includes(shifts: :calendar_event)
         .each_with_object({}) do |timesheet, hash|
           data = ShiftExceptions.call(timesheet.shifts)

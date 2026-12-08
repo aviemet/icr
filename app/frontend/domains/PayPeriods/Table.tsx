@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Badge, Group, Link, Table, DataTable, type TableColumn } from "@/components"
 import { formatter, Routes } from "@/lib"
 
-import { periodWorkflowLabel } from "./workflow"
+import { periodRunStatusLabel, periodWorkflowLabel } from "./workflow"
 
 export interface PayPeriodRow {
 	id: string
@@ -11,6 +11,7 @@ export interface PayPeriodRow {
 	starts_at: string
 	ends_at: string
 	finalized_at?: string
+	run_status?: string
 	workflow_status: string
 	approved_count: number
 	pending_count: number
@@ -46,10 +47,17 @@ export function PayPeriodsTable({ periods, currentPeriodId }: PayPeriodsTablePro
 			),
 		},
 		{
-			accessor: "status",
+			accessor: "run_status",
 			title: t("views.pay_periods.index.columns.status"),
 			sortable: false,
-			render: (period) => periodWorkflowLabel(period.workflow_status, t),
+			render: (period) => (
+				<Group gap="xs" wrap="nowrap">
+					<Badge variant="light" size="sm">
+						{ periodRunStatusLabel(period.run_status || period.workflow_status, t) }
+					</Badge>
+					<span>{ periodWorkflowLabel(period.workflow_status, t) }</span>
+				</Group>
+			),
 		},
 		{
 			accessor: "approved",

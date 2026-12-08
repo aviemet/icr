@@ -21,7 +21,7 @@ import { formatter, Routes } from "@/lib"
 
 import { AdjustmentForm } from "./AdjustmentForm"
 import { payrollDueDateLabel } from "./dueDateLabel"
-import { periodWorkflowLabel } from "./workflow"
+import { periodRunStatusLabel, periodWorkflowLabel } from "./workflow"
 import { WorkQueue } from "./WorkQueue"
 
 interface EmployeeHoursMap {
@@ -60,16 +60,24 @@ interface AdjustmentRow {
 	created_at: string
 }
 
-type FinalizeBlockedReason = "already_finalized" | "before_period_end" | "no_timesheets" | "pending_approvals" | null
+type FinalizeBlockedReason =
+	| "already_finalized"
+	| "before_period_end"
+	| "no_timesheets"
+	| "pending_approvals"
+	| "not_calculated"
+	| null
 
 export interface PeriodShowBoardProps {
 	pay_period: Schema.PayPeriod
 	period_dates: [string, string]
 	payroll_due_date: string
 	workflow_status: string
+	run_status?: string
 	finalized: boolean
 	can_approve: boolean
 	can_finalize: boolean
+	can_calculate?: boolean
 	finalize_blocked_reason: FinalizeBlockedReason
 	can_export: boolean
 	can_view_clients?: boolean
@@ -98,6 +106,8 @@ function finalizeBlockedMessage(
 			return translate("views.pay_periods.show.finalize_blocked_pending")
 		case "no_timesheets":
 			return translate("views.pay_periods.show.finalize_blocked_no_timesheets")
+		case "not_calculated":
+			return translate("views.pay_periods.show.finalize_blocked_not_calculated")
 		default:
 			return null
 	}
@@ -108,9 +118,11 @@ export function PeriodShowBoard({
 	period_dates,
 	payroll_due_date,
 	workflow_status,
+	run_status,
 	finalized,
 	can_approve,
 	can_finalize,
+	can_calculate = false,
 	finalize_blocked_reason,
 	can_export,
 	can_view_clients = true,
@@ -136,6 +148,7 @@ export function PeriodShowBoard({
 	const totalCount = summary?.total_count ?? employees.length
 	const pendingCount = summary?.pending_count ?? 0
 	const flaggedCount = summary?.flagged_count ?? 0
+	const resolvedRunStatus = run_status || (finalized ? "finalized" : "open")
 	const overtimeHours = Object.values(employee_hours).reduce(
 		(sum, hours) => sum + (hours.ot_hours ?? 0) + (hours.double_time_hours ?? 0),
 		0,
@@ -146,6 +159,9 @@ export function PeriodShowBoard({
 	const blockedMessage = finalizeBlockedMessage(finalize_blocked_reason, t)
 	const pendingTone = pendingCount > 0 ? "alert" : "default"
 	const flaggedTone = flaggedCount > 0 ? "alert" : "default"
+	const helpKey = resolvedRunStatus === "calculated"
+		? "views.pay_periods.show.calculated_help"
+		: "views.pay_periods.show.workflow_help"
 
 	return (
 		<Box className={ classes.viewport }>
@@ -156,8 +172,11 @@ export function PeriodShowBoard({
 						<Group gap="sm" wrap="wrap" align="center">
 							<Title order={ 2 }>{ t("views.pay_periods.show.title") }</Title>
 							<Badge variant="light" color={ finalized ? "gray" : "blue" }>
-								{ periodWorkflowLabel(workflow_status, t) }
+								{ periodRunStatusLabel(resolvedRunStatus, t) }
 							</Badge>
+							<span className={ classes.subtitle }>
+								{ periodWorkflowLabel(workflow_status, t) }
+							</span>
 						</Group>
 
 						{ periodRange && (
@@ -165,7 +184,7 @@ export function PeriodShowBoard({
 						) }
 
 						<span className={ classes.subtitle }>
-							{ t("views.pay_periods.show.workflow_help") }
+							{ t(helpKey) }
 						</span>
 
 						<Group gap="md" wrap="wrap">
@@ -201,6 +220,24 @@ export function PeriodShowBoard({
 					</Box>
 
 					<Group gap="sm" wrap="wrap">
+						{ can_calculate && resolvedRunStatus === "open" && (
+							<Button
+								variant="filled"
+								onClick={ () => router.post(Routes.calculatePeriod(payPeriodSlug)) }
+							>
+								{ t("views.pay_periods.show.calculate") }
+							</Button>
+						) }
+
+						{ can_calculate && resolvedRunStatus === "calculated" && (
+							<Button
+								variant="default"
+								onClick={ () => router.post(Routes.calculatePeriod(payPeriodSlug)) }
+							>
+								{ t("views.pay_periods.show.recalculate") }
+							</Button>
+						) }
+
 						{ !finalized && (
 							<Button
 								variant="filled"

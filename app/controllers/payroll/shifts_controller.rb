@@ -66,6 +66,7 @@ class Payroll::ShiftsController < ApplicationController
       ihss_hours: override.ihss_hours,
       client_id: params[:client_id],
     )
+    period.invalidate_calculation!
     render json: delta
   end
 
@@ -131,6 +132,7 @@ class Payroll::ShiftsController < ApplicationController
       occurrence_starts_at: occurrence_starts_at,
       service_type: service_type,
     )
+    period.invalidate_calculation!
     redirect_back_or_to(fallback_period_path(period), notice: t("shifts.service_type_updated"))
   end
 

@@ -10,10 +10,10 @@ declare global {
       created_at: Date
       ends_at?: Date
       finalized_at?: Date
-      period_type?: number
+      period_type: "weekly" | "bi_weekly" | "semi_monthly" | "monthly"
       slug: string
       starts_at?: Date
-      status?: number
+      status: "open" | "calculated" | "finalized"
       updated_at: Date
     }
   }

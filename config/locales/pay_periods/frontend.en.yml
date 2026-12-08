@@ -19,6 +19,10 @@ en:
           pending: Pending
           approved: Approved
           closed: Closed
+        run_status:
+          open: Collecting
+          calculated: Calculated
+          finalized: Finalized
         summary:
           pending: Pending
           flagged: Flagged
@@ -125,17 +129,22 @@ en:
         back_to_payroll: Back to Payroll
         view_clients: Client review
         view_ihss: IHSS assignments
-        workflow_help: Review and approve each employee timesheet, then close the period to lock it.
+        workflow_help: Approve timesheets while collecting. Calculate to freeze hours for review, then close to lock the period.
+        calculated_help: This period has a frozen calculation. Recalculate if hours changed, or close when approvals are done.
+        invalidated_hint: Schedule or IHSS changes cleared the calculation. Calculate again before closing.
         facilitator_progress: "%{reviewed} / %{total} shifts reviewed"
         approve_with_gaps_title: Approve with unreviewed shifts?
         approve_with_gaps_body: Some shifts still need facilitator review. You can still approve this timesheet for payroll.
         approve_with_gaps_confirm: Approve anyway
         approve_with_gaps_cancel: Cancel
         unreviewed_shift_line: "%{client} - %{when}"
+        calculate: Calculate
+        recalculate: Recalculate
         finalize: Close period
         finalize_blocked_before_period_end: Close is available after the period ends.
         finalize_blocked_pending: Approve all timesheets before closing.
         finalize_blocked_no_timesheets: No employee timesheets to close.
+        finalize_blocked_not_calculated: Calculate the period before closing.
         export: Export
         finalized_stamp: Closed %{date}
         adjustments_title: Adjustments

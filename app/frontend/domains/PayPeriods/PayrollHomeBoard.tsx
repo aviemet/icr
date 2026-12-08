@@ -3,6 +3,7 @@ import dayjs from "dayjs"
 import { useTranslation } from "react-i18next"
 
 import {
+	Badge,
 	Box,
 	Button,
 	Group,
@@ -17,7 +18,7 @@ import { formatter, Routes } from "@/lib"
 
 import { payrollDueDateLabel } from "./dueDateLabel"
 import { PayPeriodsTable, type PayPeriodRow } from "./Table"
-import { periodWorkflowLabel } from "./workflow"
+import { periodRunStatusLabel, periodWorkflowLabel } from "./workflow"
 
 interface PeriodSummary {
 	pay_period_id: string
@@ -26,6 +27,7 @@ interface PeriodSummary {
 	ends_at: string
 	payroll_due_date: string
 	finalized_at?: string
+	run_status?: string
 	workflow_status: string
 	approval_window_open: boolean
 	total_count: number
@@ -38,6 +40,7 @@ interface PeriodSummary {
 export interface PayrollHomeBoardProps {
 	current_summary: PeriodSummary
 	can_finalize: boolean
+	can_calculate?: boolean
 	can_export: boolean
 	periods: PayPeriodRow[]
 }
@@ -45,6 +48,7 @@ export interface PayrollHomeBoardProps {
 export function PayrollHomeBoard({
 	current_summary,
 	can_finalize,
+	can_calculate = false,
 	can_export,
 	periods,
 }: PayrollHomeBoardProps) {
@@ -55,6 +59,7 @@ export function PayrollHomeBoard({
 		: 0
 	const payPeriodId = current_summary.pay_period_id
 	const payPeriodSlug = current_summary.pay_period_slug
+	const runStatus = current_summary.run_status || (current_summary.finalized_at ? "finalized" : "open")
 	const reviewHref = Routes.period(payPeriodSlug)
 	const pendingHref = Routes.period(payPeriodSlug, { tab: "needs_approval" })
 	const flaggedHref = Routes.period(payPeriodSlug, { tab: "flagged" })
@@ -72,6 +77,9 @@ export function PayrollHomeBoard({
 							<Link as="button" href={ reviewHref }>
 								{ periodRange }
 							</Link>
+							<Badge variant="light" size="sm">
+								{ periodRunStatusLabel(runStatus, t) }
+							</Badge>
 							<span className={ classes.subtitle }>
 								{ periodWorkflowLabel(current_summary.workflow_status, t) }
 							</span>
@@ -93,8 +101,24 @@ export function PayrollHomeBoard({
 								</span>
 							) }
 					</Box>
-					{ (can_finalize || can_export) && (
+					{ (can_calculate || can_finalize || can_export) && (
 						<Group gap="sm" wrap="wrap">
+							{ can_calculate && runStatus === "open" && (
+								<Button
+									variant="filled"
+									onClick={ () => router.post(Routes.calculatePeriod(payPeriodSlug)) }
+								>
+									{ t("views.pay_periods.show.calculate") }
+								</Button>
+							) }
+							{ can_calculate && runStatus === "calculated" && (
+								<Button
+									variant="default"
+									onClick={ () => router.post(Routes.calculatePeriod(payPeriodSlug)) }
+								>
+									{ t("views.pay_periods.show.recalculate") }
+								</Button>
+							) }
 							{ can_finalize && (
 								<Button
 									variant="filled"

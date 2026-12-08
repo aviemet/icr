@@ -40,6 +40,10 @@ class PayPeriodPolicy < ApplicationPolicy
     timesheet_queue_access? || timesheet_review_access?
   end
 
+  def calculate?
+    update?
+  end
+
   def finalize?
     update?
   end

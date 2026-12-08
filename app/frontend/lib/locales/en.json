@@ -523,8 +523,11 @@
       "adjustment_recorded": "Adjustment recorded.",
       "adjustments_require_finalized": "Adjustments are only allowed on finalized pay periods.",
       "already_finalized": "This pay period is already finalized.",
+      "calculated": "Pay period calculated. Review the frozen package, then close when ready.",
       "export_requires_finalized": "Export is available after the pay period is finalized.",
       "finalize_before_period_end": "Close is available after the pay period ends.",
+      "finalize_blocked": "This pay period cannot be closed yet.",
+      "finalize_requires_calculated": "Calculate the pay period before closing it.",
       "finalized": "Pay period closed.",
       "finalized_locked": "This pay period is finalized. Record an adjustment to change values.",
       "ihss_assignments_updated": "IHSS period assignments saved.",
@@ -2550,6 +2553,11 @@
           },
           "current_badge": "Current",
           "periods": "Pay periods",
+          "run_status": {
+            "calculated": "Calculated",
+            "finalized": "Finalized",
+            "open": "Collecting"
+          },
           "summary": {
             "approved": "%{approved} / %{total}",
             "approved_label": "Approved",
@@ -2580,20 +2588,25 @@
           "approve_with_gaps_confirm": "Approve anyway",
           "approve_with_gaps_title": "Approve with unreviewed shifts?",
           "back_to_payroll": "Back to Payroll",
+          "calculate": "Calculate",
+          "calculated_help": "This period has a frozen calculation. Recalculate if hours changed, or close when approvals are done.",
           "export": "Export",
           "facilitator_progress": "%{reviewed} / %{total} shifts reviewed",
           "finalize": "Close period",
           "finalize_blocked_before_period_end": "Close is available after the period ends.",
           "finalize_blocked_no_timesheets": "No employee timesheets to close.",
+          "finalize_blocked_not_calculated": "Calculate the period before closing.",
           "finalize_blocked_pending": "Approve all timesheets before closing.",
           "finalized_stamp": "Closed %{date}",
           "hours": "%{count} hrs",
+          "invalidated_hint": "Schedule or IHSS changes cleared the calculation. Calculate again before closing.",
           "no_adjustments": "No adjustments recorded",
+          "recalculate": "Recalculate",
           "title": "Pay period",
           "unreviewed_shift_line": "%{client} - %{when}",
           "view_clients": "Client review",
           "view_ihss": "IHSS assignments",
-          "workflow_help": "Review and approve each employee timesheet, then close the period to lock it."
+          "workflow_help": "Approve timesheets while collecting. Calculate to freeze hours for review, then close to lock the period."
         }
       },
       "reports": {

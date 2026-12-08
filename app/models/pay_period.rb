@@ -22,14 +22,35 @@
 class PayPeriod < ApplicationRecord
   include PgSearchable
 
+  CALCULATED_SNAPSHOT_KEYS = %w[
+    calculated_at
+    calculated_by_id
+    calculated_summary
+    calculated_employee_hours
+  ].freeze
+
   pg_search_config(against: [:starts_at, :ends_at, :status, :approved_at, :period_type, :config_snapshot])
 
   resourcify
+
+  enum :status, {
+    open: 0,
+    calculated: 1,
+    finalized: 2,
+  }, default: :open, validate: true
+
+  enum :period_type, {
+    weekly: 0,
+    bi_weekly: 1,
+    semi_monthly: 2,
+    monthly: 3,
+  }, validate: { allow_nil: true }
 
   has_many :timesheets, dependent: :destroy
   has_many :adjustments, class_name: "Payroll::Adjustment", dependent: :destroy, inverse_of: :pay_period
 
   before_validation :assign_slug_from_starts_at, on: :create
+  before_validation :assign_create_defaults, on: :create
   after_create :sync_shifts!
 
   before_destroy :prevent_destroy_when_locked, prepend: true
@@ -45,20 +66,81 @@ class PayPeriod < ApplicationRecord
     finalized_at.present?
   end
 
+  def run_status
+    return "finalized" if finalized?
+    return "calculated" if calculated?
+
+    "open"
+  end
+
+  def calculated_summary
+    snapshot_hash["calculated_summary"]
+  end
+
+  def finalized_summary
+    snapshot_hash["finalized_summary"]
+  end
+
+  def calculated_employee_hours
+    snapshot_hash["calculated_employee_hours"] || {}
+  end
+
+  def calculate!(user)
+    if finalized?
+      errors.add(:base, "already finalized")
+      raise ActiveRecord::RecordInvalid, self
+    end
+
+    sync_shifts!
+    ids = employee_ids
+    summary = Payroll::PeriodSummary.call(self, employee_ids: ids)
+    hours = Payroll::EmployeePeriodHours.call(self, ids)
+
+    PaperTrail.request(whodunnit: user.id) do
+      update!(
+        status: :calculated,
+        config_snapshot: snapshot_hash.merge(
+          "calculated_at" => Time.current.iso8601,
+          "calculated_by_id" => user.id.to_s,
+          "calculated_summary" => summary.except(:exception_counts).as_json,
+          "calculated_employee_hours" => hours.as_json,
+          "period_type" => period_type.presence || Setting.payroll_period_type,
+        ),
+      )
+    end
+  end
+
+  def invalidate_calculation!
+    return if finalized?
+    return unless calculated?
+
+    update!(
+      status: :open,
+      config_snapshot: snapshot_hash.except(*CALCULATED_SNAPSHOT_KEYS),
+    )
+  end
+
   def finalize!(user)
     if finalized?
       errors.add(:base, "already finalized")
       raise ActiveRecord::RecordInvalid, self
     end
 
-    summary = Payroll::PeriodSummary.call(self)
+    unless calculated?
+      errors.add(:base, "must be calculated")
+      raise ActiveRecord::RecordInvalid, self
+    end
+
+    summary = calculated_summary.presence || Payroll::PeriodSummary.call(self).except(:exception_counts).as_json
+
     PaperTrail.request(whodunnit: user.id) do
       update!(
+        status: :finalized,
         finalized_at: Time.current,
-        config_snapshot: {
-          finalized_summary: summary.except(:exception_counts),
-          payroll_period_type: Setting.payroll_period_type,
-        },
+        config_snapshot: snapshot_hash.merge(
+          "finalized_summary" => summary,
+          "payroll_period_type" => period_type.presence || Setting.payroll_period_type,
+        ),
       )
     end
   end
@@ -138,6 +220,7 @@ class PayPeriod < ApplicationRecord
     timesheet = pay_period.timesheets.find_or_create_by!(employee_id: shift.employee_id)
     timesheet.update!(approved_at: nil) if timesheet.approved_at.present?
     shift.clear_facilitator_approval! if shift.facilitator_approved?
+    pay_period.invalidate_calculation!
     return pay_period if shift.timesheet_id == timesheet.id
 
     shift.update_column(:timesheet_id, timesheet.id) # rubocop:disable Rails/SkipsModelValidations
@@ -149,6 +232,7 @@ class PayPeriod < ApplicationRecord
     return if shifts_in_range.empty?
 
     recurring_event_ids = Calendar::Event.joins(:recurring_patterns).select(:id)
+    attached = false
 
     shifts_in_range.distinct.pluck(:employee_id).compact.each do |employee_id|
       timesheet = timesheets.find_or_create_by!(employee_id: employee_id)
@@ -163,7 +247,10 @@ class PayPeriod < ApplicationRecord
       # We are bulk attaching existing shifts to their employee's timesheet by setting timesheet_id only.
       # Skipping validations and callbacks keeps this operation efficient and avoids re-running business logic on historical shifts.
       misplaced.update_all(timesheet_id: timesheet.id) # rubocop:disable Rails/SkipsModelValidations
+      attached = true
     end
+
+    invalidate_calculation! if attached
   end
 
   def reattach_out_of_range_shifts!
@@ -180,10 +267,20 @@ class PayPeriod < ApplicationRecord
 
   private
 
+  def snapshot_hash
+    (config_snapshot.presence || {}).deep_stringify_keys
+  end
+
   def assign_slug_from_starts_at
     return if starts_at.blank?
 
     self.slug = starts_at.to_date.iso8601
+  end
+
+  def assign_create_defaults
+    self.status = :open if status.blank?
+    self.period_type ||= Setting.payroll_period_type
+    self.config_snapshot = {} if config_snapshot.blank?
   end
 
   def prevent_destroy_when_locked

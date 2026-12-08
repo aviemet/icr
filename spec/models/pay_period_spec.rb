@@ -444,6 +444,7 @@ RSpec.describe PayPeriod, type: :model do
       pay_period = create(:pay_period, finalized_at: nil, approved_at: nil)
       create(:employee)
 
+      pay_period.calculate!(user)
       pay_period.finalize!(user)
 
       expect(pay_period).to be_finalized

@@ -92,6 +92,9 @@ en:
     ihss_worked_hours_exceeded: "IHSS assignment (%{assigned}h) exceeds hours worked (%{worked}h) for %{employee} with %{client}."
     ihss_period_mode_required: Period IHSS assignment is only available when assignment mode is Assign by period.
     ihss_client_missing: That client has no attendant shifts in this pay period.
+    calculated: Pay period calculated. Review the frozen package, then close when ready.
+    finalize_requires_calculated: Calculate the pay period before closing it.
+    finalize_blocked: This pay period cannot be closed yet.
     finalize_before_period_end: Close is available after the pay period ends.
     finalized: Pay period closed.
     finalized_locked: This pay period is finalized. Record an adjustment to change values.

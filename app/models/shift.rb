@@ -128,6 +128,7 @@ class Shift < ApplicationRecord
   def invalidate_approvals!
     clear_facilitator_approval!
     clear_occurrence_overrides!
+    timesheet&.pay_period&.invalidate_calculation!
     return if timesheet.blank?
     return if timesheet.approved_at.blank?
 

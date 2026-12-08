@@ -11,6 +11,7 @@ interface PayPeriodsIndexProps extends PayrollHomeBoardProps {
 export default function PayPeriodsIndex({
 	current_summary,
 	can_finalize,
+	can_calculate,
 	can_export,
 	periods,
 }: PayPeriodsIndexProps) {
@@ -26,6 +27,7 @@ export default function PayPeriodsIndex({
 			<PayrollHomeBoard
 				current_summary={ current_summary }
 				can_finalize={ can_finalize }
+				can_calculate={ can_calculate }
 				can_export={ can_export }
 				periods={ periods }
 			/>
