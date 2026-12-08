@@ -93,3 +93,6 @@ node_modules
 # Overmind
 .overmind.sock
 .qodo
+
+# Local PHI exports from business Google Sheets (never commit)
+.cursor/assets/Google Sheets/
