@@ -1,0 +1,91 @@
+# Hiring Tracker (sanitized)
+
+Agency workbook for moving candidates from lead to hired, matching them to open work, and recording who must not be rehired.
+
+## Tabs (jobs)
+
+| Tab | Job |
+|---|---|
+| New and Pending Hires | Active pipeline rows: stage, interview date, owner of current step, progress notes, city, vehicle/DL, vax status, pronouns, availability, hours desired, proposed clients/shifts, other notes |
+| Instructions | Operational SOP for updating stages and handoffs between hiring staff |
+| Open Shifts | Recruiting board of posted gaps: status, priority, client, city (lookup), shift description, position type, match flags, notes, post date, days posted |
+| Candidates for Later Follow-Up | Parking lot for leads and paused candidates (same stage vocabulary) |
+| Client Database | Hiring-oriented client attributes used to fill open-shift lookups and match candidates |
+| NCNS / Do Not Hire | Ineligible-for-hire names and reasons |
+| Staff ISO Hrs | Employed staff availability / commute / vehicle notes for filling gaps |
+
+## Pipeline stage vocabulary (concept only)
+
+Observed stage labels (agency-specific naming; do not freeze as product enum):
+
+- Lead
+- Interview
+- Reference check
+- Conditional offer
+- Background / fingerprint appointment
+- Meet and greet with client(s)
+- Onboarding packet / e-sign
+- Orientation
+- New hire
+- Terminal: not hired / terminated / no longer employed
+
+App today uses coarse employment statuses (`applicant`, `offered`, `declined`, `withdrawn`, plus employed/terminated paths) with separate interview and offer records. Sheet depth is workflow notes and handoffs more than a second domain model.
+
+## Open Shifts board vs app coverage gaps
+
+Sheet open shifts are a **recruiting** surface: prioritized posts, match requirements, age of posting, free-text notes, lookups into client match attributes.
+
+App open shifts are **derived coverage gaps** (not persisted) for schedule claim, dashboard counts, and the open-shifts report.
+
+Related jobs; different product shapes. Prefer composing applicants + coverage UI + reports before inventing a sheet clone.
+
+## Client match attribute concepts
+
+Hiring Client Database columns (concepts, not required field list):
+
+- Location / city
+- Facilitator
+- Staff gender preference
+- Staff vaccination requirement
+- Lifting requirement
+- Pets in home
+- Overnight staff accommodations
+- DL / insurance expectation
+- Vehicle expectation
+- Mobility aids
+- Transit proximity notes
+- Diagnoses summary (clinical; belongs in clinical domain)
+- General service needs
+- Ideal attendant traits
+
+Lookups on the open-shift board pull city and requirement-like flags from this table (`XLOOKUP` / table references in the export).
+
+## Formula / automation patterns
+
+- Client city and requirement flags looked up from the Client Database tab when an open-shift row names a client
+- Days posted = today minus post date
+- Data validation dropdowns on stages and flags
+- Named range over client list for lookups
+- Instructions tab is process documentation, not code
+
+Apps Script (if any in the live sheet) was not present in the export.
+
+## Product fit
+
+**Fold into existing**
+
+- Pipeline depth → Phase 3 applicants, interviews, offers, offboarding; richer status/progress UX without copying stage names
+- Ineligible for hire → existing `eligible_for_hire` / ineligibility reason; improve discovery UX if needed
+- Match gates (vehicle, DL, vax, lifting, etc.) → client-scoped requirements and/or credential/training fulfillment already used by schedule gates
+- Soft match notes (ideal traits, overnight cot, pets) → LifeDetail, documents, or Phase 10 health passport / ADL tags
+- Open work visibility → coverage gaps, open-shifts report, dashboard staffing metrics
+
+**Avoid**
+
+- A frozen stage enum identical to this workbook
+- A separate "hiring Client Database" model that duplicates Client
+- Treating the recruiting board as a mandatory Phase 5 feature by default
+
+**Consider new goal only if**
+
+- A lasting prioritized hiring queue for posted gaps cannot be served by applicants + coverage + reports without a false design story

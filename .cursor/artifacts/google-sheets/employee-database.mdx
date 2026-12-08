@@ -1,0 +1,97 @@
+# ICR Employee Database (sanitized)
+
+Agency workbook acting as a wide HR compliance grid for employees, satellite lists per document type, facilitator caseload helpers, and a parallel client compliance cadence tracker.
+
+## Tabs (jobs)
+
+| Tab | Job |
+|---|---|
+| All Employee Docs | Master row per employee: status, role, contact, hire date, hours/week, pay rate, eval due/done, quiz/media release, COVID vax/boosters, TB, CPR/First Aid, DL/ID, car insurance, background check, sexual harassment training, CPI, IHSS-related flags, document-update chase columns |
+| Client Docs | Per-client annual forms and benefit/housing/IHSS/Medi-Cal/ISP/IPP cadence with facilitator ownership |
+| Weekly Testing | Pandemic-era testing log (likely obsolete) |
+| Work Auths | Employment authorization card expirations |
+| COVID-19 Vax | Vaccination / booster subset view |
+| TB Tests | TB read and expiration |
+| Follow-Ups | Chase list for missing paperwork |
+| CPR / First Aid | Expiration list |
+| DLs | License expiration |
+| Fingerprints | Background result notes |
+| CPI | CPI expiration |
+| Sexual Harassment Prevention | Training due / type / completed / expire |
+| Caseload Tracker | Facilitator selection and caseload layout helpers |
+| Facilitator Docs | Same compliance cadence pivoted by facilitator |
+| Facilitators | Active facilitator name list (sheet `QUERY` over employee roles) |
+| Helpers | Active employee name/phone filters for picklists |
+
+## Role / status concepts
+
+- Employee status: Active / Inactive (sheet vocabulary)
+- Roles observed as labels: Attendant, Facilitator, Admin, Director, Manager, Behaviorist
+
+App uses employment state machine + job titles + Rolify; do not copy sheet role strings as app enums.
+
+## Master grid column groups (concepts)
+
+- Identity and employment: name, status, role, city, email, phone, hire date, regular hours/week, full rate
+- Performance: first eval due (often hire date + 90 days via formula), last eval done, eval status
+- One-off acknowledgements: abandonment-prevention quiz, media release
+- Health / infection-control: vaccination and boosters with CDC-style eligibility formulas in the sheet era
+- Clearances: TB read/exp
+- Credentials: CPR/First Aid exp
+- Identity / driving: DL exp, car insurance
+- Background: fingerprint / clearance result
+- Training: sexual harassment prevention due/type/completed/exp; CPI
+- Ops chase: "all document updating" style reminder columns
+- IHSS / CPI flags as sparse columns
+
+Many "satellite" tabs are filtered views of the same facts for printing or chasing.
+
+## Client / facilitator compliance cadence (concepts)
+
+Recurring items tracked against clients and/or facilitators (cadence labels from the sheet, not required product names):
+
+- Case notes (frequent)
+- Staff meetings
+- Hazard assessment
+- Regional center quarterly report
+- CalFresh / SAR 7
+- Agency ISP
+- Regional center IPP
+- Medi-Cal redetermination
+- IHSS reassessment
+- Section 8 recertification
+- Mandated reporter certification (facilitator docs)
+
+This is evidence for **due/overdue compliance work** and **ISP / person-centered planning**, not a mandate to ship every named form as its own feature.
+
+## Formula / automation patterns
+
+- Eval due from hire date (`hire + 90` style)
+- Booster eligibility / due dates from vax type and dates (`IFS` / `EDATE` patterns)
+- Sheet `QUERY` / `FILTER` to build facilitator and active-employee helper lists (export degraded to Excel stubs)
+- Heavy use of filters / tables for ops chase
+
+Apps Script was not in the export.
+
+## Product fit
+
+**Fold into existing**
+
+- CPR, DL, licenses, TB, physical, generic docs → `Employee::Credential`, `Employee::Clearance`, `Identification`, Document library, expiration stock reports (largely built)
+- Sexual harassment, CPI, agency quizzes → trainings catalog + completions + requirements
+- Fingerprints / work auth / insurance / COVID → catalog types, `other` credential/clearance, trainings, or documents unless a durable first-class type is justified later
+- Employment gates → requirements system (built)
+- Caseload helpers → Caseloads board (built)
+- Client compliance cadence → Phase 10 ISP / plans + Phase 12 compliance due/overdue queue + hazard assessment already seeded
+- Follow-up chase lists → alerts, requirement unmet counts, report hub; not a mandatory new FollowUps model
+
+**Avoid**
+
+- One wide "All Employee Docs" table as the product UI metaphor
+- New models per satellite tab
+- Goals named after Section 8, CalFresh, COVID weekly testing, etc.
+- Performance-eval / raise chase as a goal unless HR extras explicitly call for it
+
+**App already strong here**
+
+Requirements, trainings, credentials/clearances/IDs, caseloads, and credential/clearance/training expiration reports cover most of the durable job. Gaps are depth and catalog coverage, not a missing mega-spreadsheet.

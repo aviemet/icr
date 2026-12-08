@@ -1,0 +1,52 @@
+# Client / household training manual (sanitized)
+
+Word export of a household-specific attendant SOP. Represents the job "teach staff how to support this client at home," not a spreadsheet feature.
+
+No person-identifying or clinical detail belongs in this artifact. Section names below are structural only.
+
+## Document job
+
+A printable / shareable guide for attendants covering:
+
+- Personal care and transfer procedures
+- Meal and nutrition routines
+- Daily and weekly schedule of activities and appointments
+- Equipment and device operation (mobility, exercise, vehicle tie-downs, etc.)
+- Household logistics (laundry, supplies locations, access)
+- Things to know about the client (communication, sensory, identity, risk)
+- PRN / as-needed medication notes (clinical; app belongs in meds / MAR / prescriptions domains)
+- Emergency instructions and contact packs (family, neighbors, clinicians, device vendors)
+- Maintenance and vendor contacts
+
+Often includes step lists, "clock plate" style meal layouts, and weekday schedule blocks.
+
+## Relation to ICR today
+
+| Need | App today |
+|---|---|
+| Free-text ADL / routines / risk | `Client::LifeDetail` |
+| File attach for PDF/DOC guides | Client documents (Phase 2) |
+| Structured clinical contacts | Doctors and related clinical tabs |
+| Emergency / face sheet | Face sheet PDF; Phase 10 EAP still open |
+| Med administration depth | Phase 4/11 MAR open |
+| First-class training guide product | Phase 10 "client training guides" still open |
+
+## Product fit
+
+**Fold into existing**
+
+- Ship guides as client/household documents now
+- Capture short structured notes in LifeDetail where free text is enough
+- Emergency contacts and clinical contacts in existing client contact / doctor models
+- Deeper structured ADL / tags → Phase 10 health passport / ADL
+- Authored attendant SOP manuals as a product surface → Phase 10 service planning / client training guides (household attendant SOPs)
+
+**Avoid**
+
+- Rebuilding the Word outline as mandatory app screens
+- Storing real manual content from exports in seeds, fixtures, or lore
+- Treating one household's section list as the universal template without a template engine
+
+**Anti-overfit**
+
+When Phase 10 training guides ship, prefer templates and sections agencies can configure over hardcoding this document's headings. The export proves the **job** (household SOP for attendants), not the information architecture.

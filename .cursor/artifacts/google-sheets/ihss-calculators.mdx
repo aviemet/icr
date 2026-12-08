@@ -1,0 +1,99 @@
+# IHSS calculators (sanitized)
+
+Three workbooks encode how the agency turns authorized IHSS hours into per-provider claim amounts. Treat the math as an example of automated assignment rules, not a frozen overnight-only product.
+
+## Workbooks
+
+| Workbook | Job |
+|---|---|
+| IHSS Assignment Calculator | Monthly: authorized IHSS vs SLS context, weeks-in-month factor, per-provider weekly hours, claim share, manual/auto adjust, remaining to assign |
+| JS Calculating IHSS Hours (pay period sample) | Pay period: enter full-rate and overnight hours worked; allocate authorized IHSS proportionally; OT week note columns; approval handoff notes |
+| OD IHSS Calculations (pay period sample) | Variant: split total hours into overnight vs day, assign remaining day IHSS by day-hour share, optional "by total only" column |
+
+## Monthly assignment calculator (structure)
+
+Inputs / concepts:
+
+- Client
+- Total monthly SLS hours (context)
+- Total monthly IHSS hours (authorized pool)
+- Number of weeks in current month (sheet default example: `4.33`)
+- Per provider: weekly hours, derived monthly hours worked, IHSS hours to claim, manual adjustments, auto adjustment, total to claim, rounded total
+- Remaining IHSS to assign (authorized minus sum of assigned)
+- Hours ↔ hh:mm helper
+
+Surviving formula patterns (conceptual):
+
+- Monthly hours from weekly hours × weeks-in-month
+- Provider share of worked hours × authorized IHSS (and related ratio cells)
+- Auto adjustment from remaining pool × provider share
+- Total claim = manual + computed + auto pieces
+- Round to one decimal in places
+
+This is a **remaining-authorized ledger** with manual override, not only a timesheet.
+
+## Pay-period proportional split (structure)
+
+Instructions pattern:
+
+1. Set pay period dates on the sheet title
+2. Enter each provider's full-rate hours and overnight hours for the period
+3. Other tabs compute ratios and assigned IHSS
+4. Branch on whether overnight-first or full-rate+overnight allocations apply (sheet uses a sign check on a remainder cell)
+5. Copy allocations into the year's IHSS tracking sheet
+6. Someone else fills OT week columns and seeks final approval
+
+Overnight tab pattern:
+
+- Provider hours (overnight) / sum overnight hours → ratio
+- Ratio × overnight IHSS pool → assigned overnight IHSS
+
+Full-rate tab pattern:
+
+- Provider full-rate hours / sum full-rate hours → ratio
+- Ratio × full-rate IHSS pool → assigned full-rate IHSS
+
+Combined totals sum category assignments per provider.
+
+OD variant pattern:
+
+- Day hours = total − overnight
+- Day share % = provider day hours / sum day hours
+- Day assigned = remaining day pool × share
+- Total assigned ≈ day assigned + overnight (with rounding columns and a "by total only" alternative)
+
+## How this relates to the app
+
+Built or partial today:
+
+- Client IHSS authorized hours
+- Settings for IHSS assignment mode (shift vs period)
+- Shift-level and period-level assignment surfaces / ledger
+- Hours engine, co-employer setting, utilization reports
+
+Open in project goals:
+
+- Manual assignment completeness (by shift or period)
+- Apply by week
+- Automated assignment rules
+- Clarify co-employment overtime rules
+
+## Product fit
+
+**Fold into existing**
+
+- Manual claim edits → period / shift IHSS assignment boards and ledger
+- Weeks factor and "apply this pattern across weeks" → Phase 7 apply-by-week
+- Proportional split by hour category (overnight vs full-rate/day) → Phase 7 **automated assignment rules**, with this math as the worked example
+- OT week notes / approval handoff → timesheet / payroll review workflow already in Phase 6; clarify co-employer OT under Phase 7
+- Remaining authorized tracking → authorization ledger + utilization reports
+
+**Avoid**
+
+- A standalone "IHSS Assignment Calculator" page that mirrors the spreadsheet UI
+- A goal titled only "overnight IHSS" that ignores the general rule engine
+- Encoding one client's sample numbers or provider lists anywhere in the repo
+
+**Artifact takeaway for implementers**
+
+When building automated IHSS rules, support configurable allocation by hour category and remaining authorized pool, with manual adjustments. The sheets prove that overnight vs day/full-rate proportional split is one real rule set, not that overnight must be a unique subsystem.

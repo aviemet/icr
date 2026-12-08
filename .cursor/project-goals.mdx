@@ -58,6 +58,8 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 - [ ] Applicants, interviews, offers, and offboarding flows
   - [ ] Different show page for applicants than a normal employee
   - [ ] Track interviews
+  - [ ] Pipeline depth and handoffs beyond coarse applicant/offered statuses (progress ownership, screening steps) without freezing one agency's stage labels
+  - [ ] Ineligible-for-rehire / do-not-hire discovery UX on top of existing eligibility fields
 - [x] Employee trainings catalog and completion tracking
 - [x] Attendant color unique per client/household
 
@@ -117,7 +119,7 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 - [x] IHSS hours tracking system
   - [ ] Manual hour assignment (by shift or by period, per Settings)
   - [ ] Apply by week option
-  - [ ] Automated assignment rules
+  - [ ] Automated assignment rules (including proportional split by hour category against remaining authorized hours, with manual adjustments)
 - [x] Hours calculation engine
   - [x] Standard hours tracking
   - [x] IHSS hours tracking
@@ -139,9 +141,9 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 
 ### Phase 10: Care Planning and Client Clinical Depth
 - [ ] Emergency Assistance Plan (EAP) structured fields and printable face/EAP sheets
-- [ ] Health passport / ADL and matching tags (expand beyond free-text `Client::LifeDetail`)
+- [ ] Health passport / ADL and matching tags (expand beyond free-text `Client::LifeDetail`; include home and attendant constraints used when matching staff)
 - [ ] ISP / person-centered plans (templates, objectives, quarterly review cadence)
-- [ ] Service planning: Client Connect logs, QA, assessments, client training guides
+- [ ] Service planning: Client Connect logs, QA, assessments, client training guides (household attendant SOP manuals: routines, transfers, devices, emergency packs)
 - [ ] Appointments worksheet (staff + clinician sections; link to doctors and incidents)
 - [ ] Deepen incident reporting: FIR (incl. med-error) and SIR (RC-style categories, witnesses, treatment, finalize) on top of existing `IncidentReport`
   - [ ] Export SIR as a formatted version for the unique regional center SIR format

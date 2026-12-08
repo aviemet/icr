@@ -1,0 +1,54 @@
+# Google Sheets business exports (agent reference)
+
+Sanitized capability notes from agency spreadsheet exports used before / beside ICR. Use these to understand jobs-to-be-done. Do not treat sheet tab layouts or column names as product specs.
+
+## PHI and git
+
+- Raw exports live only under `.cursor/assets/Google Sheets/` (gitignored). Never commit them.
+- These artifacts must stay free of names, phones, emails, addresses, DOBs, medical IDs, and person-linked clinical detail.
+- If you re-open the exports for analysis, keep findings conceptual. Delete local exports when finished.
+
+## Export limits
+
+- Available dumps were `.xlsx` / `.docx` only.
+- Bound Google Apps Script did not export.
+- Google `QUERY` / `FILTER` and similar sheet formulas often appear in Excel as `__xludf.DUMMYFUNCTION` stubs. Infer intent from surviving labels and simple formulas; do not assume full script behavior.
+
+## Workbooks covered
+
+| Artifact | Source job |
+|---|---|
+| [hiring-tracker.mdx](./hiring-tracker.mdx) | Applicant pipeline, recruiting open-shift board, client match concepts, do-not-hire |
+| [employee-database.mdx](./employee-database.mdx) | Employee credential/training grid, client compliance cadence, caseload helpers |
+| [ihss-calculators.mdx](./ihss-calculators.mdx) | Monthly and pay-period IHSS allocation math |
+| [client-training-manual.mdx](./client-training-manual.mdx) | Household attendant SOP document structure |
+
+## Design rule (anti-overfit)
+
+Prefer existing ICR categories when the fit is real:
+
+- Applicants / interviews / offers / employment status
+- Requirements, trainings, credentials, clearances, identifications, documents
+- Caseloads, coverage open shifts, schedule gates
+- IHSS settings + ledger + hours engine
+- `Client::LifeDetail`, client documents, Phase 10 care planning / training guides
+- Compliance form engine and due/overdue queue
+
+Add product surface only when a lasting job cannot live in those categories without lying about design. Prefer configurable catalogs and form templates over freezing one agency's column set.
+
+## Sheet job to app category (index)
+
+| Sheet job | Prefer fold into | Notes |
+|---|---|---|
+| Hiring stages and notes | Phase 3 applicants / interviews / offers | Deepen existing flows; avoid copying stage labels as a frozen enum |
+| Do-not-hire / ineligible | `eligible_for_hire` + reason; applicants offboarding | Dedicated DNH board is optional UX, not a separate domain |
+| Open-shift recruiting board | Coverage gaps + applicants + open-shifts report | Schedule gaps and hiring queues are related jobs; do not clone sheet tabs by default |
+| Client match attributes | Client-scoped requirements, LifeDetail, Phase 10 health passport / ADL tags | Not a parallel hiring-only client database |
+| Credential / training mega-grid | Credentials, clearances, IDs, trainings, requirements, stock expiration reports | Satellite sheet tabs are type catalogs, not new models per tab |
+| Client compliance cadence | Phase 10 ISP + Phase 12 compliance due queue | Do not name every benefit/housing form as a goal |
+| IHSS proportional allocation | Phase 7 automated assignment rules | Overnight vs full-rate split is an example rule, not a one-off feature |
+| Household training manual | Documents + LifeDetail now; Phase 10 client training guides | SOP content, not a new spreadsheet feature |
+
+## Related project goals
+
+See `.cursor/project-goals.mdx` Phases 3, 7, 10, and 12. Keep goal edits restrained; detail belongs here.
