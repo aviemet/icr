@@ -175,6 +175,20 @@ export const actionTile = css`
 	}
 `
 
+export const actionCard = css`
+	display: flex;
+	flex-direction: column;
+	gap: ${ vars.spacing.sm };
+	padding: ${ vars.spacing.md };
+	border-radius: ${ vars.radius.sm };
+	border: 1px solid light-dark(${ vars.colors.gray[3] }, ${ vars.colors.dark[4] });
+	background-color: light-dark(
+		color-mix(in srgb, ${ vars.colors.primaryColors[0] } 40%, ${ vars.colors.white }),
+		color-mix(in srgb, ${ vars.colors.primaryColors.filled } 8%, ${ vars.colors.dark[7] })
+	);
+	min-width: 0;
+`
+
 export const actionTitle = css`
 	display: inline-flex;
 	align-items: center;

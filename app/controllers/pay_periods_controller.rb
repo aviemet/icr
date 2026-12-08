@@ -188,6 +188,9 @@ class PayPeriodsController < ApplicationController
       month_usage: -> { board[:month_usage] },
       period_hours_by_client: -> { board[:period_hours_by_client] },
       months: -> { board[:months] },
+      weeks_factor: -> { board[:weeks_factor] },
+      period_weeks: -> { board[:period_weeks] },
+      bucket_mode: -> { board[:bucket_mode] },
     }
   end
 
@@ -222,6 +225,14 @@ class PayPeriodsController < ApplicationController
       remaining: e.remaining_hours,
       client: e.client_name,
       month: e.month,
+    )
+  rescue Payroll::ReplaceIhssPeriodAssignments::WorkedHoursExceeded => e
+    redirect_to ihss_client_period_path(pay_period, client), alert: t(
+      "pay_periods.ihss_worked_hours_exceeded",
+      assigned: e.assigned_hours,
+      worked: e.worked_hours,
+      employee: e.employee_name,
+      client: e.client_name,
     )
   end
 

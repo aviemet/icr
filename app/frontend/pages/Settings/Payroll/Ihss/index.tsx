@@ -4,12 +4,13 @@ import { withLayout } from "@/lib"
 
 export interface PayrollIhssSettingsProps {
 	settings: Schema.Setting
+	service_types?: Schema.ServiceType[]
 }
 
-const PayrollIhssSettings = ({ settings }: PayrollIhssSettingsProps) => {
+const PayrollIhssSettings = ({ settings, service_types = [] }: PayrollIhssSettingsProps) => {
 	return (
 		<Box>
-			<IhssForm settings={ settings } />
+			<IhssForm settings={ settings } serviceTypes={ service_types } />
 		</Box>
 	)
 }

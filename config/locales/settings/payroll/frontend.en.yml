@@ -65,13 +65,15 @@ en:
           description: Co-employment and how IHSS hours are assigned for overtime and tracking.
           band_title: Co-employment and assignment
           band_description: These settings change how payroll classifies IHSS hours and calculates overtime.
-          co_employer_label: Treat IHSS as a co-employer
-          co_employer_description: When on, all hours count toward overtime. When off, only non-IHSS hours count toward overtime.
+          co_employer_label: Treat IHSS hours like company hours for overtime
+          co_employer_description: When on, IHSS hours and company hours both count toward daily and weekly overtime thresholds. When off, IHSS hours are still tracked for the client budget, but only company hours count toward agency overtime.
           assignment_mode_label: How to assign IHSS hours
           assignment_mode_shift: Assign by shift
           assignment_mode_shift_description: During payroll review, mark each shift that should count as IHSS. Those hours are counted against the client's authorized IHSS budget.
           assignment_mode_period: Assign by period
           assignment_mode_period_description: For each pay period, enter one IHSS hour total per employee and client. Payroll uses that total instead of marking individual shifts.
+          overnight_types_label: Overnight service types
+          overnight_types_description: Shifts with these service types count as overnight when suggesting IHSS shares. Leave empty to split by total hours only.
           authorized_hours_note: Monthly authorized hours stay on each client profile. Payroll spends them down across pay periods in the same calendar month.
 
         overtime_exemptions:

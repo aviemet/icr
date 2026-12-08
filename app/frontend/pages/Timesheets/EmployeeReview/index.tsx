@@ -35,6 +35,7 @@ interface TimesheetsEmployeeReviewProps {
 	ihss_month_usage?: IhssMonthUsage
 	ihss_applied_hours_by_occurrence?: Record<string, number>
 	ihss_assignment_mode?: string
+	ihss_co_employer?: boolean
 	can_edit_ihss?: boolean
 }
 
@@ -54,6 +55,7 @@ export default function TimesheetsEmployeeReview({
 	ihss_month_usage = {},
 	ihss_applied_hours_by_occurrence = {},
 	ihss_assignment_mode = "shift",
+	ihss_co_employer = true,
 	can_edit_ihss = false,
 }: TimesheetsEmployeeReviewProps) {
 	const { t } = useTranslation()
@@ -83,6 +85,7 @@ export default function TimesheetsEmployeeReview({
 				ihssMonthUsage={ ihss_month_usage }
 				ihssAppliedHoursByOccurrence={ ihss_applied_hours_by_occurrence }
 				ihssAssignmentMode={ ihss_assignment_mode }
+				ihssCoEmployer={ ihss_co_employer }
 				canEditIhss={ can_edit_ihss }
 			/>
 		</Page>

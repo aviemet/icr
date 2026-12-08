@@ -44,7 +44,9 @@ en:
         miles: Miles
         no_shifts: No shifts in this period
         ot: OT
-        ot_hours: OT Hours
+        ot_hours: Agency OT
+        ot_hours_co_employer_on: Agency OT (IHSS hours count)
+        ot_hours_co_employer_off: Agency OT (company hours only)
         overtime: Overtime
         ihss: IHSS
         ihss_hours: IHSS Hours

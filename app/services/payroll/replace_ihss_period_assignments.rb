@@ -16,6 +16,23 @@ module Payroll
       end
     end
 
+    class WorkedHoursExceeded < StandardError
+      attr_reader :employee_id, :employee_name, :client_id, :client_name, :assigned_hours, :worked_hours
+
+      def initialize(employee:, client:, assigned_hours:, worked_hours:)
+        @employee_id = employee.id
+        @employee_name = employee.full_name.presence || employee.name || employee.id.to_s
+        @client_id = client.id
+        @client_name = client.full_name.presence || client.name || client.id.to_s
+        @assigned_hours = assigned_hours
+        @worked_hours = worked_hours
+        super(
+          "IHSS assignment exceeds worked hours for employee #{@employee_id} " \
+          "with client #{@client_id}",
+        )
+      end
+    end
+
     def self.call(period:, rows:, client_id: nil)
       new(period: period, rows: rows, client_id: client_id).call
     end
@@ -37,6 +54,7 @@ module Payroll
 
         destroy_scope.find_each(&:destroy!)
         assert_authorized!(assigned_by_client)
+        assert_worked_hours!(proposed)
 
         proposed.each do |row|
           Payroll::IhssPeriodAssignment.create!(
@@ -67,6 +85,27 @@ module Payroll
         next if @client_id.present? && client_id != @client_id
 
         { employee_id: employee_id, client_id: client_id, hours: hours }
+      end
+    end
+
+    def assert_worked_hours!(proposed)
+      return if proposed.empty?
+
+      worked = IhssPeriodAssignmentBoard.worked_hours_by_pair(@period)
+      employees = Employee.where(id: proposed.map { |row| row[:employee_id] }).index_by { |employee| employee.id.to_s }
+      clients = Client.where(id: proposed.map { |row| row[:client_id] }).index_by { |client| client.id.to_s }
+
+      proposed.each do |row|
+        key = "#{row[:employee_id]}:#{row[:client_id]}"
+        worked_hours = worked.fetch(key, 0.0)
+        next if row[:hours] <= worked_hours
+
+        raise WorkedHoursExceeded.new(
+          employee: employees.fetch(row[:employee_id].to_s),
+          client: clients.fetch(row[:client_id].to_s),
+          assigned_hours: row[:hours],
+          worked_hours: worked_hours,
+        )
       end
     end
 

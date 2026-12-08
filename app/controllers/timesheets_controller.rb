@@ -46,6 +46,7 @@ class TimesheetsController < ApplicationController
       ihss_month_usage: -> { employee_review_ihss[:month_usage] },
       ihss_applied_hours_by_occurrence: -> { employee_review_ihss[:applied] },
       ihss_assignment_mode: -> { Setting.ihss_assignment_mode },
+      ihss_co_employer: -> { Setting.ihss_co_employer },
       can_edit_ihss: -> {
         !pay_period.finalized? && @review_timesheet.present? && policy(@review_timesheet).update?
       },

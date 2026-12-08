@@ -1,9 +1,13 @@
 import { useTranslation } from "react-i18next"
 
 import { Grid, Text } from "@/components"
-import { RadioGroup, Switch } from "@/components/Inputs"
+import { MultiSelect, RadioGroup, Switch } from "@/components/Inputs"
 
-export function Ihss() {
+interface IhssProps {
+	serviceTypes?: Schema.ServiceType[]
+}
+
+export function Ihss({ serviceTypes = [] }: IhssProps) {
 	const { t } = useTranslation()
 
 	const assignmentModeOptions = [
@@ -19,6 +23,13 @@ export function Ihss() {
 		},
 	]
 
+	const overnightOptions = serviceTypes
+		.filter(serviceType => serviceType.active && serviceType.payable)
+		.map(serviceType => ({
+			value: serviceType.slug,
+			label: serviceType.name,
+		}))
+
 	return (
 		<>
 			<Grid.Col span={ { xs: 12, sm: 8, md: 6 } }>
@@ -33,6 +44,16 @@ export function Ihss() {
 					name="settings.ihss_assignment_mode"
 					label={ t("views.settings.payroll.ihss.assignment_mode_label") }
 					options={ assignmentModeOptions }
+				/>
+			</Grid.Col>
+			<Grid.Col span={ { xs: 12, sm: 8, md: 6 } }>
+				<MultiSelect
+					name="settings.ihss_overnight_service_type_slugs"
+					label={ t("views.settings.payroll.ihss.overnight_types_label") }
+					description={ t("views.settings.payroll.ihss.overnight_types_description") }
+					options={ overnightOptions }
+					searchable
+					clearable
 				/>
 			</Grid.Col>
 			<Grid.Col span={ { xs: 12, sm: 8, md: 6 } }>

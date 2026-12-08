@@ -18,6 +18,11 @@ unless Setting.unscoped.exists?(var: "ihss_co_employer")
   Setting.ihss_co_employer = true
 end
 
+unless Setting.unscoped.exists?(var: "ihss_overnight_service_type_slugs")
+  overnight = ServiceType.find_by(name: "Overnight")
+  Setting.ihss_overnight_service_type_slugs = overnight ? [overnight.slug] : []
+end
+
 unless Setting.unscoped.exists?(var: "overtime_workweek_start")
   weekday = if Setting.unscoped.exists?(var: "payroll_period_day")
               Setting.payroll_period_day

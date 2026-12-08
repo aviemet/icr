@@ -56,6 +56,7 @@ RSpec.describe "PayPeriods IHSS assignments", type: :request do
   describe "GET /payroll/periods/:slug/ihss/clients/:client_slug" do
     it "renders attendant rows for one client" do
       Setting.ihss_assignment_mode = "period"
+      Setting.ihss_overnight_service_type_slugs = []
       pay_period, employee, client = period_with_pair
 
       get ihss_client_period_path(pay_period, client)
@@ -66,7 +67,11 @@ RSpec.describe "PayPeriods IHSS assignments", type: :request do
       expect(row[:employee_id]).to eq(employee.id.to_s)
       expect(row[:client_id]).to eq(client.id.to_s)
       expect(row[:worked_hours]).to eq(8.0)
+      expect(row[:suggested_hours]).to eq(8.0)
       expect(inertia.props[:period_client][:slug]).to eq(client.slug)
+      expect(inertia.props[:weeks_factor]).to eq((31 / 7.0).round(2))
+      expect(inertia.props[:period_weeks]).to eq((((Date.new(2024, 3, 24) - Date.new(2024, 3, 11)).to_i + 1) / 7.0).round(2))
+      expect(inertia.props[:bucket_mode]).to eq("total")
     end
   end
 
@@ -94,7 +99,7 @@ RSpec.describe "PayPeriods IHSS assignments", type: :request do
 
       patch ihss_client_period_path(pay_period, client), params: {
         assignments: [
-          { employee_id: employee.id, client_id: client.id, hours: 12.5 },
+          { employee_id: employee.id, client_id: client.id, hours: 6.5 },
         ],
       }
 
@@ -104,7 +109,7 @@ RSpec.describe "PayPeriods IHSS assignments", type: :request do
         employee: employee,
         client: client,
       )
-      expect(assignment.hours).to eq(12.5)
+      expect(assignment.hours).to eq(6.5)
       expect(
         Payroll::IhssPeriodAssignment.find_by!(
           pay_period: pay_period,
@@ -126,6 +131,21 @@ RSpec.describe "PayPeriods IHSS assignments", type: :request do
       }
 
       expect(response).to redirect_to(ihss_client_period_path(pay_period, client))
+      expect(Payroll::IhssPeriodAssignment.where(pay_period: pay_period)).to be_empty
+    end
+
+    it "rejects assignments above worked hours" do
+      Setting.ihss_assignment_mode = "period"
+      pay_period, employee, client = period_with_pair
+
+      patch ihss_client_period_path(pay_period, client), params: {
+        assignments: [
+          { employee_id: employee.id, client_id: client.id, hours: 12 },
+        ],
+      }
+
+      expect(response).to redirect_to(ihss_client_period_path(pay_period, client))
+      expect(flash[:alert][:message]).to include("exceeds hours worked")
       expect(Payroll::IhssPeriodAssignment.where(pay_period: pay_period)).to be_empty
     end
   end

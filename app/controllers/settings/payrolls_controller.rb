@@ -1,7 +1,13 @@
 class Settings::PayrollsController < ApplicationController
   include SettingsAccess
   include SettingsPersistence
-  strong_params :settings, permit: Setting.editable_keys
+
+  strong_params :settings do
+    permit(
+      *(Setting.editable_keys.map(&:to_sym) - [:ihss_overnight_service_type_slugs]),
+      ihss_overnight_service_type_slugs: [],
+    )
+  end
 
   # @route GET /settings/payroll/schedule (settings_payroll_schedule)
   def schedule
@@ -53,6 +59,7 @@ class Settings::PayrollsController < ApplicationController
 
     render inertia: "Settings/Payroll/Ihss", props: {
       settings: -> { Setting.render },
+      service_types: -> { ServiceType.ordered.render },
     }
   end
 

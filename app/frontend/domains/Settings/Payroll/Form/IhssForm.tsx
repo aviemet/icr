@@ -11,9 +11,10 @@ import { Ihss } from "./Ihss"
 
 interface IhssFormProps {
 	settings: Schema.Setting
+	serviceTypes?: Schema.ServiceType[]
 }
 
-export function IhssForm({ settings }: IhssFormProps) {
+export function IhssForm({ settings, serviceTypes = [] }: IhssFormProps) {
 	const { t } = useTranslation()
 
 	return (
@@ -34,7 +35,7 @@ export function IhssForm({ settings }: IhssFormProps) {
 					description={ t("views.settings.payroll.ihss.band_description") }
 				>
 					<Grid>
-						<Ihss />
+						<Ihss serviceTypes={ serviceTypes } />
 					</Grid>
 				</FormBand>
 			</FormBandStack>

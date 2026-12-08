@@ -41,6 +41,7 @@ export {
 	// MdOutlineDelete as TrashIcon,
 	MdOutlineContactMail as EmployeeIcon,
 	MdOutlineFileDownload as DownloadIcon,
+	MdInfoOutline as InfoIcon,
 } from "react-icons/md"
 
 

@@ -70,6 +70,7 @@ export interface EmployeeReviewBoardProps {
 	ihssMonthUsage?: IhssMonthUsage
 	ihssAppliedHoursByOccurrence?: Record<string, number>
 	ihssAssignmentMode?: string
+	ihssCoEmployer?: boolean
 	canEditIhss?: boolean
 }
 
@@ -89,6 +90,7 @@ export function EmployeeReviewBoard({
 	ihssMonthUsage = {},
 	ihssAppliedHoursByOccurrence = {},
 	ihssAssignmentMode = "shift",
+	ihssCoEmployer = true,
 	canEditIhss = false,
 }: EmployeeReviewBoardProps) {
 	const { t } = useTranslation()
@@ -258,7 +260,9 @@ export function EmployeeReviewBoard({
 					</MetricTile>
 
 					<MetricTile
-						title={ t("views.timesheets.employee_review.ot_hours") }
+						title={ ihssCoEmployer
+							? t("views.timesheets.employee_review.ot_hours_co_employer_on")
+							: t("views.timesheets.employee_review.ot_hours_co_employer_off") }
 						tone={ otHours > 0 ? "alert" : "default" }
 						icon={ <ClockIcon size={ 16 } /> }
 					>

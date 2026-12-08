@@ -92,6 +92,7 @@ class Setting < RailsSettings::Base
     notifications_schedule_alerts: true,
     ihss_co_employer: true,
     ihss_assignment_mode: "shift",
+    ihss_overnight_service_type_slugs: [],
     two_factor_required: false,
     two_factor_grace_days: 7,
     on_call_enabled: false,
@@ -249,6 +250,7 @@ class Setting < RailsSettings::Base
     presence: true,
     inclusion: { in: IHSS_ASSIGNMENT_MODES.values },
   }
+  field :ihss_overnight_service_type_slugs, type: :array, default: DEFAULT_SETTINGS[:ihss_overnight_service_type_slugs]
 
   field :two_factor_required, type: :boolean, default: DEFAULT_SETTINGS[:two_factor_required]
   field :two_factor_grace_days, type: :integer, default: DEFAULT_SETTINGS[:two_factor_grace_days], validates: {

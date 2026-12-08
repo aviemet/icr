@@ -13,6 +13,7 @@ declare global {
       first_day_of_week: integer
       ihss_assignment_mode: string
       ihss_co_employer: boolean
+      ihss_overnight_service_type_slugs: string[]
       non_shift_event_bar_left_color: string
       non_shift_event_bar_right_color: string
       non_shift_event_border_left_color: string

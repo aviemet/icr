@@ -6,9 +6,19 @@ module Payroll
       new(period: period).call
     end
 
+    def self.worked_hours_by_pair(period)
+      new(period: period).worked_hours_by_pair
+    end
+
+    def self.weeks_factor_for(period)
+      month = period.starts_at.to_date.beginning_of_month
+      (month.end_of_month.day / 7.0).round(2)
+    end
+
     def initialize(period:)
       @period = period
       @window = Hours::PeriodWindow.for(period)
+      @overnight_slugs = Array(Setting.ihss_overnight_service_type_slugs).map(&:to_s).compact_blank.uniq
     end
 
     def call
@@ -18,10 +28,18 @@ module Payroll
         .where(pay_period_id: @period.id)
         .index_by { |row| "#{row.employee_id}:#{row.client_id}" }
       worked = worked_hours_by_pair
+      buckets = worked_hours_by_bucket_pair
       ihss = ClientPeriodIhssHours.with_month_usage(pay_period: @period, client_ids: client_ids)
+      weeks_factor = self.class.weeks_factor_for(@period)
+      period_weeks = period_weeks_factor
+      suggestions = suggestions_by_client(client_ids, buckets, ihss)
+
       assignment_rows = rows.map do |row|
         key = "#{row[:employee_id]}:#{row[:client_id]}"
         assignment = assignments[key]
+        bucket = buckets.fetch(key, empty_bucket)
+        worked_total = worked.fetch(key, 0.0)
+        weekly_hours = period_weeks.positive? ? (worked_total / period_weeks).round(2) : 0.0
         {
           employee_id: row[:employee_id].to_s,
           employee_name: row[:employee_name],
@@ -30,7 +48,11 @@ module Payroll
           client_name: row[:client_name],
           hours: assignment&.hours.to_f,
           authorized_hours: row[:authorized_hours],
-          worked_hours: worked.fetch(key, 0.0),
+          worked_hours: worked_total,
+          worked_overnight_hours: bucket[:overnight],
+          worked_day_hours: bucket[:day],
+          suggested_hours: suggestions.dig(row[:client_id].to_s, row[:employee_id].to_s).to_f,
+          weekly_hours: weekly_hours,
         }
       end
 
@@ -40,10 +62,32 @@ module Payroll
         month_usage: ihss.month_usage,
         period_hours_by_client: ihss.hours_by_client,
         months: ClientPeriodIhssHours.months_for(@period),
+        weeks_factor: weeks_factor,
+        period_weeks: period_weeks,
+        bucket_mode: bucket_mode,
+        overnight_slugs: @overnight_slugs,
       }
     end
 
+    def worked_hours_by_pair
+      buckets = worked_hours_by_bucket_pair
+      buckets.transform_values { |row| (row[:overnight] + row[:day]).round(2) }
+    end
+
     private
+
+    def empty_bucket
+      { overnight: 0.0, day: 0.0 }
+    end
+
+    def bucket_mode
+      @overnight_slugs.empty? ? "total" : "overnight_day"
+    end
+
+    def period_weeks_factor
+      days = ((@period.ends_at.to_date - @period.starts_at.to_date).to_i + 1)
+      (days / 7.0).round(2)
+    end
 
     def employee_client_pairs
       shifts = PayPeriod.shifts_overlapping_period(@period)
@@ -70,7 +114,7 @@ module Payroll
       pairs.values.sort_by { |row| [row[:employee_name].to_s.downcase, row[:client_name].to_s.downcase] }
     end
 
-    def worked_hours_by_pair
+    def worked_hours_by_bucket_pair
       employee_ids = PayPeriod.shifts_overlapping_period(@period).assigned.distinct.pluck(:employee_id)
       return {} if employee_ids.empty?
 
@@ -80,15 +124,60 @@ module Payroll
       )
       within = Hours::PeriodWindow.for(@period).clip(intervals).within
 
-      within.each_with_object(Hash.new(0.0)) do |interval, hash|
+      within.each_with_object(Hash.new { |hash, key| hash[key] = empty_bucket.dup }) do |interval, hash|
+        next if interval.leave?
+
         clients = interval.client_ids
         next if clients.empty?
 
         share = interval.duration_hours / clients.size
+        bucket_key = overnight_interval?(interval) ? :overnight : :day
         clients.each do |client_id|
-          hash["#{interval.employee_id}:#{client_id}"] += share
+          hash["#{interval.employee_id}:#{client_id}"][bucket_key] += share
         end
-      end.transform_values { |hours| hours.round(2) }
+      end.transform_values do |hours|
+        {
+          overnight: hours[:overnight].round(2),
+          day: hours[:day].round(2),
+        }
+      end
+    end
+
+    def overnight_interval?(interval)
+      return false if @overnight_slugs.empty?
+
+      slug = interval.category.respond_to?(:slug) ? interval.category.slug : nil
+      @overnight_slugs.include?(slug.to_s)
+    end
+
+    def suggestions_by_client(client_ids, buckets, ihss)
+      months = ClientPeriodIhssHours.months_for(@period)
+      month_key = months.first
+      client_ids.index_with do |client_id|
+        attendants = buckets.each_with_object({}) do |(pair_key, hours), hash|
+          employee_id, pair_client_id = pair_key.split(":", 2)
+          next unless pair_client_id == client_id
+
+          hash[employee_id] = hours
+        end
+        next {} if attendants.empty?
+
+        budget = ihss.month_usage.dig(client_id, month_key)
+        period_consumed = ihss.hours_by_client[client_id].to_f
+        used_outside = [budget&.dig(:used).to_f - period_consumed, 0.0].max
+        authorized = budget&.dig(:authorized)
+        remaining = if authorized.present? && authorized.to_f.positive?
+                      [authorized.to_f - used_outside, 0.0].max
+                    else
+                      0.0
+                    end
+
+        IhssProportionalAllocator.call(
+          remaining_authorized: remaining,
+          worked_by_employee: attendants,
+          bucket_mode: bucket_mode,
+        )
+      end
     end
 
     def client_summaries(assignment_rows, ihss)

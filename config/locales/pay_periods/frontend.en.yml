@@ -63,15 +63,25 @@ en:
       ihss:
         title: IHSS assignments
         help: Choose a client to assign IHSS hours for this pay period. Authorized hours are a monthly budget shared across pay periods.
-        client_help: Enter IHSS hours for each attendant who worked with this client in the period.
-        save: Save IHSS Assignments
+        client_heading: Allocate IHSS hours
+        client_help: Enter or fill IHSS hours for each attendant, then save. Totals stay within the remaining monthly budget.
+        save: Save Assignments
+        clear: Clear
+        suggest: Suggest Allocation
+        apply_weekly: Apply Weekly
+        weeks_factor: Weeks in period
+        weekly_hours: Weekly hours
+        weekly_hours_help: Starting value for Apply Weekly. Defaults to hours worked divided by weeks in the period. Change it if needed, then click Apply Weekly to set IHSS hours to weekly times weeks in period (capped by hours worked and remaining budget).
         hours: IHSS hours
         worked: Hours worked
+        worked_overnight: Overnight worked
+        worked_day: Day worked
         above_worked: (above hours worked)
         authorized: Monthly authorized
         remaining: Remaining
         assigned: Assigned this period
         over_authorized: Assigned IHSS hours exceed the monthly authorized budget for this client.
+        over_worked: Assigned IHSS hours exceed hours worked for an attendant.
         employee: Attendant
         client: Client
         attendants: Attendants
@@ -87,11 +97,14 @@ en:
           hours_assigned: Hours assigned
           needing_hours: Needing hours
           over_budget: Over budget
+        tools:
+          apply_weekly_help: Multiplies each attendant's weekly hours by weeks in this period, caps at hours worked, then scales the group to fit the remaining budget.
+          suggest_help: Shares the remaining monthly IHSS budget among attendants based on how many hours each person worked for this client.
         budget:
-          title: IHSS budget
-          authorized: Monthly authorized
+          title: Hours budget
+          authorized: Authorized
           month_used: Used this month
-          period_used: Used this period
+          period_used: This period
           remaining: Remaining
 
       client_show:

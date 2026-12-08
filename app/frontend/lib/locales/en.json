@@ -530,7 +530,8 @@
       "ihss_assignments_updated": "IHSS period assignments saved.",
       "ihss_authorization_exceeded": "IHSS assignments (%{assigned}h) exceed monthly authorized hours (%{authorized}h remaining %{remaining}h) for %{client} in %{month}.",
       "ihss_client_missing": "That client has no attendant shifts in this pay period.",
-      "ihss_period_mode_required": "Period IHSS assignment is only available when assignment mode is Assign by period."
+      "ihss_period_mode_required": "Period IHSS assignment is only available when assignment mode is Assign by period.",
+      "ihss_worked_hours_exceeded": "IHSS assignment (%{assigned}h) exceeds hours worked (%{worked}h) for %{employee} with %{client}."
     },
     "payroll": {
       "shift_exceptions": {
@@ -2491,20 +2492,23 @@
         "ihss": {
           "above_worked": "(above hours worked)",
           "applied_of_requested": "Applied %{applied} of %{requested}",
+          "apply_weekly": "Apply Weekly",
           "assigned": "Assigned this period",
           "attendants": "Attendants",
           "authorized": "Monthly authorized",
           "back": "Back to Period",
           "back_to_overview": "Back to IHSS assignments",
           "budget": {
-            "authorized": "Monthly authorized",
+            "authorized": "Authorized",
             "month_used": "Used this month",
-            "period_used": "Used this period",
+            "period_used": "This period",
             "remaining": "Remaining",
-            "title": "IHSS budget"
+            "title": "Hours budget"
           },
+          "clear": "Clear",
           "client": "Client",
-          "client_help": "Enter IHSS hours for each attendant who worked with this client in the period.",
+          "client_heading": "Allocate IHSS hours",
+          "client_help": "Enter or fill IHSS hours for each attendant, then save. Totals stay within the remaining monthly budget.",
           "employee": "Attendant",
           "empty": "No clients with attendant shifts in this period.",
           "empty_client": "No attendants worked with this client in this period.",
@@ -2513,8 +2517,10 @@
           "no_authorization": "No monthly authorization",
           "open_client": "Assign hours",
           "over_authorized": "Assigned IHSS hours exceed the monthly authorized budget for this client.",
+          "over_worked": "Assigned IHSS hours exceed hours worked for an attendant.",
           "remaining": "Remaining",
-          "save": "Save IHSS Assignments",
+          "save": "Save Assignments",
+          "suggest": "Suggest Allocation",
           "tiles": {
             "clients": "Clients",
             "hours_assigned": "Hours assigned",
@@ -2522,7 +2528,16 @@
             "over_budget": "Over budget"
           },
           "title": "IHSS assignments",
-          "worked": "Hours worked"
+          "tools": {
+            "apply_weekly_help": "Multiplies each attendant's weekly hours by weeks in this period, caps at hours worked, then scales the group to fit the remaining budget.",
+            "suggest_help": "Shares the remaining monthly IHSS budget among attendants based on how many hours each person worked for this client."
+          },
+          "weekly_hours": "Weekly hours",
+          "weekly_hours_help": "Starting value for Apply Weekly. Defaults to hours worked divided by weeks in the period. Change it if needed, then click Apply Weekly to set IHSS hours to weekly times weeks in period (capped by hours worked and remaining budget).",
+          "weeks_factor": "Weeks in period",
+          "worked": "Hours worked",
+          "worked_day": "Day worked",
+          "worked_overnight": "Overnight worked"
         },
         "index": {
           "columns": {
@@ -3029,9 +3044,11 @@
             "authorized_hours_note": "Monthly authorized hours stay on each client profile. Payroll spends them down across pay periods in the same calendar month.",
             "band_description": "These settings change how payroll classifies IHSS hours and calculates overtime.",
             "band_title": "Co-employment and assignment",
-            "co_employer_description": "When on, all hours count toward overtime. When off, only non-IHSS hours count toward overtime.",
-            "co_employer_label": "Treat IHSS as a co-employer",
+            "co_employer_description": "When on, IHSS hours and company hours both count toward daily and weekly overtime thresholds. When off, IHSS hours are still tracked for the client budget, but only company hours count toward agency overtime.",
+            "co_employer_label": "Treat IHSS hours like company hours for overtime",
             "description": "Co-employment and how IHSS hours are assigned for overtime and tracking.",
+            "overnight_types_description": "Shifts with these service types count as overnight when suggesting IHSS shares. Leave empty to split by total hours only.",
+            "overnight_types_label": "Overnight service types",
             "title": "IHSS"
           },
           "overtime": {
@@ -3316,7 +3333,9 @@
           "open_client_calendar": "Open client calendar",
           "open_employee_calendar": "Open employee calendar",
           "ot": "OT",
-          "ot_hours": "OT Hours",
+          "ot_hours": "Agency OT",
+          "ot_hours_co_employer_off": "Agency OT (company hours only)",
+          "ot_hours_co_employer_on": "Agency OT (IHSS hours count)",
           "overtime": "Overtime",
           "period_label": "Period",
           "pto_hours": "PTO Hours",

@@ -24,6 +24,8 @@ interface PayPeriodsIhssClientProps {
 	month_usage?: IhssMonthUsage
 	period_hours_by_client?: Record<string, number>
 	months?: string[]
+	period_weeks?: number
+	bucket_mode?: string
 }
 
 export default function PayPeriodsIhssClient({
@@ -35,6 +37,8 @@ export default function PayPeriodsIhssClient({
 	month_usage = {},
 	period_hours_by_client = {},
 	months = [],
+	period_weeks,
+	bucket_mode = "total",
 }: PayPeriodsIhssClientProps) {
 	const { t } = useTranslation()
 	const [periodStart, periodEnd] = period_dates
@@ -62,6 +66,8 @@ export default function PayPeriodsIhssClient({
 				monthUsage={ month_usage }
 				periodHoursByClient={ period_hours_by_client }
 				months={ months }
+				periodWeeks={ period_weeks }
+				bucketMode={ bucket_mode }
 			/>
 		</Page>
 	)

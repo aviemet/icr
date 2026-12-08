@@ -89,6 +89,7 @@ RSpec.describe "Settings::Payrolls", type: :request do
           settings: {
             ihss_co_employer: false,
             ihss_assignment_mode: "period",
+            ihss_overnight_service_type_slugs: ["overnight"],
           },
         },
         as: :json
@@ -96,12 +97,14 @@ RSpec.describe "Settings::Payrolls", type: :request do
       expect(response).to redirect_to(settings_payroll_ihss_path)
       expect(Setting.ihss_co_employer).to be(false)
       expect(Setting.ihss_assignment_mode).to eq("period")
+      expect(Setting.ihss_overnight_service_type_slugs).to eq(["overnight"])
 
       patch settings_payroll_ihss_url,
         params: {
           settings: {
             ihss_co_employer: true,
             ihss_assignment_mode: "shift",
+            ihss_overnight_service_type_slugs: [],
           },
         },
         as: :json
@@ -109,6 +112,7 @@ RSpec.describe "Settings::Payrolls", type: :request do
       expect(response).to redirect_to(settings_payroll_ihss_path)
       expect(Setting.ihss_co_employer).to be(true)
       expect(Setting.ihss_assignment_mode).to eq("shift")
+      expect(Setting.ihss_overnight_service_type_slugs).to eq([])
     end
   end
 end

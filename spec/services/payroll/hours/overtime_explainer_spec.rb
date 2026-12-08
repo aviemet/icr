@@ -135,4 +135,22 @@ RSpec.describe Payroll::Hours::OvertimeExplainer do
     expect(explanation[:policy]).to eq("personal_attendant")
     expect(explanation[:triggers].map { |row| [row[:rule], row[:threshold]] }).to eq([["daily", 9.0]])
   end
+
+  it "counts only company hours toward OT when IHSS co-employer is off" do
+    Setting.ihss_co_employer = false
+    Setting.ihss_assignment_mode = "shift"
+    client = create(:client, ihss_authorized_hours: 40)
+    existing = [
+      work_interval(employee, monday, 9, 17, id: "ihss", ihss: true, client_ids: [client.id]),
+    ]
+    draft = work_interval(employee, monday, 17, 20, id: "company")
+
+    explanation = explain(existing, draft)
+
+    expect(explanation[:period_hours_before]).to eq(8.0)
+    expect(explanation[:period_hours_after]).to eq(11.0)
+    expect(explanation[:counted_hours_before]).to eq(0.0)
+    expect(explanation[:counted_hours_after]).to eq(3.0)
+    expect(explanation[:triggers]).to eq([])
+  end
 end
