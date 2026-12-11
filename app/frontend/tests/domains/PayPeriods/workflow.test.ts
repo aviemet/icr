@@ -1,19 +1,40 @@
 import { describe, expect, it } from "vitest"
 
-import { periodWorkflowLabel } from "@/domains/PayPeriods/workflow"
+import {
+	periodLifecycleLabel,
+	periodNextActionKey,
+} from "@/domains/PayPeriods/workflow"
 
-describe("periodWorkflowLabel", () => {
+describe("periodLifecycleLabel", () => {
 	const translate = (key: string) => key
 
-	it("maps each workflow status to its locale key", () => {
-		expect(periodWorkflowLabel("open", translate)).toBe("views.pay_periods.index.workflow.open")
-		expect(periodWorkflowLabel("current", translate)).toBe("views.pay_periods.index.workflow.current")
-		expect(periodWorkflowLabel("pending", translate)).toBe("views.pay_periods.index.workflow.pending")
-		expect(periodWorkflowLabel("approved", translate)).toBe("views.pay_periods.index.workflow.approved")
-		expect(periodWorkflowLabel("closed", translate)).toBe("views.pay_periods.index.workflow.closed")
+	it("maps each lifecycle status to its locale key", () => {
+		expect(periodLifecycleLabel("open", translate)).toBe("views.pay_periods.index.lifecycle.collecting")
+		expect(periodLifecycleLabel("calculated", translate)).toBe("views.pay_periods.index.lifecycle.calculated")
+		expect(periodLifecycleLabel("finalized", translate)).toBe("views.pay_periods.index.lifecycle.closed")
 	})
 
-	it("falls back to open for unknown statuses", () => {
-		expect(periodWorkflowLabel("unknown", translate)).toBe("views.pay_periods.index.workflow.open")
+	it("falls back to collecting for unknown statuses", () => {
+		expect(periodLifecycleLabel("unknown", translate)).toBe("views.pay_periods.index.lifecycle.collecting")
+	})
+})
+
+describe("periodNextActionKey", () => {
+	it("returns director collecting and invalidated keys", () => {
+		expect(periodNextActionKey("open", "director")).toBe(
+			"views.pay_periods.show.next_action.director_collecting",
+		)
+		expect(periodNextActionKey("open", "director", true)).toBe(
+			"views.pay_periods.show.next_action.director_invalidated",
+		)
+	})
+
+	it("returns facilitator and closed keys", () => {
+		expect(periodNextActionKey("calculated", "facilitator")).toBe(
+			"views.pay_periods.show.next_action.facilitator_calculated",
+		)
+		expect(periodNextActionKey("finalized", "director")).toBe(
+			"views.pay_periods.show.next_action.director_closed",
+		)
 	})
 })

@@ -44,8 +44,16 @@ class PayPeriodPolicy < ApplicationPolicy
     update?
   end
 
+  def freeze?
+    calculate?
+  end
+
   def finalize?
     update?
+  end
+
+  def close?
+    finalize?
   end
 
   def export?

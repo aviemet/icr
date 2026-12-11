@@ -53,7 +53,12 @@ export default function PayPeriodsClient({
 			title={ clientName }
 			breadcrumbs={ [
 				{ title: t("views.pay_periods.index.title"), href: Routes.payrollPeriods() },
-				{ title: periodRange || t("views.pay_periods.show.title"), href: can_view_employees ? Routes.period(pay_period.slug) : undefined },
+				{
+					title: periodRange || t("views.pay_periods.show.title"),
+					href: can_view_employees
+						? Routes.period(pay_period.slug)
+						: Routes.clientsPeriod(pay_period.slug),
+				},
 				{ title: t("views.pay_periods.clients.title"), href: Routes.clientsPeriod(pay_period.slug) },
 				{ title: clientName },
 			] }
@@ -64,7 +69,6 @@ export default function PayPeriodsClient({
 				periodDates={ period_dates }
 				finalized={ finalized }
 				canFacilitatorApprove={ can_facilitator_approve }
-				canViewEmployees={ can_view_employees }
 				periodClient={ period_client }
 				periodEmployees={ period_employees }
 				shifts={ shifts }

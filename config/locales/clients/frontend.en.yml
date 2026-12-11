@@ -183,27 +183,44 @@ en:
         overview:
           schedule: Schedule
           identity: Identity
+          contact: Contact
           care_team: Care Team
           health_alerts: Health Alerts
           funding: Funding and Plans
+          california: Regional Center
           ihss: In-Home Supportive Services
           ihss_authorized_hours: Monthly Authorized Hours
+          ihss_share_of_cost: Share of Cost
+          ihss_notes: Notes
+          coverage_health: Coverage and Health
+          coverage_24: 24-hour coverage
+          preferred_hospital: Preferred Hospital
           quick_links: Quick Links
           client_number: "Client #"
           uci: Regional Center Client ID
+          medi_cal: Medi-Cal Number
           regional_center: Referral
+          ipp_start: Individual Program Plan Start
+          ipp_end: Individual Program Plan End
           ipp_review: Individual Program Plan Review
           active_meds: Active medications
           allergies: Active allergies
           incidents: Incidents
           emergency_contacts: Emergency contacts
           open_shifts: Open shifts to fill
+          open_shifts_count: "%{count} open shifts to fill"
+          open_shifts_count_one: "%{count} open shift to fill"
+          open_shifts_count_other: "%{count} open shifts to fill"
           household: Household
           manager: Facilitator
           attendants: Attendant
           none: None assigned
           face_sheet: Face Sheet
           face_sheet_hint: Download PDF
+          emergency_plan: Emergency Plan
+          emergency_plan_hint: Download PDF
+          emergency_plan_card: Emergency Card
+          emergency_plan_card_hint: Download PDF
           schedule_hint: Open calendar
           custom_links: Custom links
           custom_links_empty: No custom links yet.
@@ -328,6 +345,7 @@ en:
           sections:
             details: Details
             attendants: Attendants
+            emergency: Emergency Plan
           facilitator: Facilitator
           attendants: Attendants
           enrollments: Day Programs / Services
@@ -397,6 +415,70 @@ en:
           view: View
           due: Due
           no_date: No date
+        emergency:
+          empty: No emergency assistance plan has been saved yet.
+          empty_responses: No emergency response plans saved.
+          derived: Current Client Facts
+          review: Review
+          abilities: Specific Emergency Information
+          contacts: Contacts
+          locations: Locations
+          responses: Specific Emergency Responses
+          "yes": "Yes"
+          "no": "No"
+          no_allergies: No known allergies
+          address: Physical Address
+          coverage_24: Requires 24 Hour Staffing
+          takes_medications: Takes Medications
+          annual_review_month: Annual Month
+          quarterly_review_months: Quarterly Review Months
+          reviewed_on: Reviewed On
+          ambulatory: Ambulatory
+          verbal: Verbal
+          can_provide_basic_first_aid: Can Provide Basic First Aid
+          can_hear_fire_alarm: Can Hear The Fire Alarm
+          can_use_appliances_safely: Can Safely Use Household Appliances
+          can_access_911: Can Access 911
+          can_access_emergency_number: Can Access The Emergency Number
+          adaptive_equipment_portable: Adaptive Equipment Is Portable
+          end_of_life_paperwork_on_file: End Of Life Paperwork On File
+          adaptive_equipment_needs: Adaptive Equipment Needs
+          adaptive_equipment_portable_explain: Adaptive Equipment Portable Explain
+          appliances_explain: Appliances Explain
+          household_safety_explain: Household Safety Explain
+          personal_care_needs: Personal Care Needs
+          physical_mental_health_info: Physical And Mental Health Information
+          emergency_contact_1: Emergency Contact 1
+          emergency_contact_2: Emergency Contact 2
+          evacuation_contact_1: Evacuation Contact 1
+          evacuation_contact_2: Evacuation Contact 2
+          physician: Physician
+          agency_contact: Agency Emergency Contact
+          regional_center_contact_name: Regional Center Contact
+          regional_center_contact_phone: Regional Center Contact Phone
+          include_office_emergency_number: Include Office Emergency Number
+          fire_extinguisher_location: Fire Extinguisher Location
+          fire_extinguisher_tested_by: Fire Extinguisher Tested By
+          home_log_location: Home Log Location
+          first_aid_supplies_location: First Aid Supplies Location
+          directions_to_home: Directions To Client Home
+          designated_meeting_place: Designated Meeting Place
+          other_pertinent_info: Other Pertinent Information
+          other_evacuation_info: Other Evacuation Information
+          response_label: Plan Type
+          response_description: Description
+          add_response: Add Plan
+          remove_response: Remove Plan
+          save: Save Emergency Plan
+          download_plan: Emergency Plan
+          download_plan_hint: Download PDF
+          download_card: Emergency Card
+          download_card_hint: Download PDF
+          kinds:
+            fire: Fire
+            flood: Flood
+            earthquake: Earthquake
+            other: Other
         incidents:
           title: Incidents
           empty: No incident reports for this client.

@@ -2,11 +2,16 @@
 #
 # Table name: companies
 #
-#  id                 :uuid             not null, primary key
-#  name               :string           not null
-#  created_at         :datetime         not null
-#  updated_at         :datetime         not null
-#  regional_center_id :uuid
+#  id                             :uuid             not null, primary key
+#  name                           :string           not null
+#  sir_template_override_code     :string
+#  sir_template_override_revision :string
+#  vendor_licensed                :boolean          default(FALSE), not null
+#  vendor_number                  :string
+#  vendor_type                    :string
+#  created_at                     :datetime         not null
+#  updated_at                     :datetime         not null
+#  regional_center_id             :uuid
 #
 # Indexes
 #

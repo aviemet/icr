@@ -30,6 +30,7 @@ class SensitiveAccessEvent < ApplicationRecord
     document_download
     on_call_log_entry_show
     report_download
+    incident_report_sir_export
   ].freeze
 
   belongs_to :user

@@ -271,6 +271,7 @@ if Rails.env.development?
           )
         end
       period.timesheets.where(approved_at: nil).update_all(approved_at: stamped_at) # rubocop:disable Rails/SkipsModelValidations
+      period.calculate!(admin_user)
       period.finalize!(admin_user)
     end
 

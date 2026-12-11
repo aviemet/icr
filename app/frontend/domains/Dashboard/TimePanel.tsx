@@ -7,7 +7,6 @@ import {
 	CountChip,
 	MetricLine,
 	MetricTile,
-	MetricValue,
 } from "@/features"
 import { formatter, Routes } from "@/lib"
 import { usePageProps, usePermissions } from "@/lib/hooks"
@@ -43,12 +42,11 @@ export function TimePanel({ dashboard }: TimePanelProps) {
 			tone={ timeTone }
 			icon={ <ClockIcon size={ 16 } /> }
 		>
-			<MetricValue
+			<MetricLine
 				label={ t(hoursLabelKey) }
+				value={ hoursLabel }
 				href={ hoursHref ?? undefined }
-			>
-				{ hoursLabel }
-			</MetricValue>
+			/>
 			{ canViewPayrollIndex && (
 				<MetricLine
 					label={ t("views.dashboard.time.pending_timesheets") }

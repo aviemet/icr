@@ -9,6 +9,7 @@ import { OFFER_PERIOD_VALUES } from "@/domains/Employees/Hiring/offerOptions"
 import {
 	CollectionAddModal,
 	CollectionPanel,
+	MetricLine,
 	MetricTile,
 	RecordRow,
 } from "@/features"
@@ -49,45 +50,53 @@ export function EmployeePay({ employee }: EmployeePayProps) {
 		label: t(`views.employees.periods.${value}`),
 	}))
 
+	const showPayLinks = Boolean(employee.current_pay_period_slug) || canManageTimeOff || canUpdate
+
 	return (
 		<Stack gap="lg">
-			{ employee.current_pay_period_slug && (
+			{ showPayLinks && (
 				<MetricTile title={ t("views.employees.show.pay.payroll") }>
-					<Link href={ Routes.periodEmployeeReview(employee.current_pay_period_slug, employee.slug) }>
-						{ t("views.employees.show.pay.view_period_review") }
-					</Link>
-				</MetricTile>
-			) }
-
-			{ canUpdate && (
-				<MetricTile title={ t("views.employees.show.pay.overtime_policy") }>
-					<Form
-						action={ Routes.employee(employee.slug) }
-						method="put"
-						initialData={ {
-							employee: {
-								overtime_policy: employee.overtime_policy ?? "standard",
-							},
-						} }
-					>
-						<Stack gap="sm">
-							<Select
-								name="employee.overtime_policy"
-								label={ t("views.employees.show.pay.overtime_policy") }
-								description={ t("views.employees.show.pay.overtime_policy_help") }
-								options={ overtimePolicyOptions }
-							/>
-							<Submit>{ t("views.employees.show.pay.save_overtime_policy") }</Submit>
-						</Stack>
-					</Form>
-				</MetricTile>
-			) }
-
-			{ canManageTimeOff && (
-				<MetricTile title={ t("views.employees.show.pay.time_off") }>
-					<Link href={ Routes.timeOffRequests() }>
-						{ t("views.employees.show.pay.manage_time_off") }
-					</Link>
+					{ employee.current_pay_period_slug && (
+						<MetricLine
+							label={ t("views.employees.show.pay.payroll") }
+							value={ (
+								<Link href={ Routes.periodEmployeeReview(employee.current_pay_period_slug, employee.slug) }>
+									{ t("views.employees.show.pay.view_period_review") }
+								</Link>
+							) }
+						/>
+					) }
+					{ canManageTimeOff && (
+						<MetricLine
+							label={ t("views.employees.show.pay.time_off") }
+							value={ (
+								<Link href={ Routes.timeOffRequests() }>
+									{ t("views.employees.show.pay.manage_time_off") }
+								</Link>
+							) }
+						/>
+					) }
+					{ canUpdate && (
+						<Form
+							action={ Routes.employee(employee.slug) }
+							method="put"
+							initialData={ {
+								employee: {
+									overtime_policy: employee.overtime_policy ?? "standard",
+								},
+							} }
+						>
+							<Stack gap="sm">
+								<Select
+									name="employee.overtime_policy"
+									label={ t("views.employees.show.pay.overtime_policy") }
+									description={ t("views.employees.show.pay.overtime_policy_help") }
+									options={ overtimePolicyOptions }
+								/>
+								<Submit>{ t("views.employees.show.pay.save_overtime_policy") }</Submit>
+							</Stack>
+						</Form>
+					) }
 				</MetricTile>
 			) }
 

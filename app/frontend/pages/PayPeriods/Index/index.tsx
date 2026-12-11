@@ -13,6 +13,8 @@ export default function PayPeriodsIndex({
 	can_finalize,
 	can_calculate,
 	can_export,
+	finalize_blocked_reason,
+	calculation_invalidated,
 	periods,
 }: PayPeriodsIndexProps) {
 	const { t } = useTranslation()
@@ -29,6 +31,8 @@ export default function PayPeriodsIndex({
 				can_finalize={ can_finalize }
 				can_calculate={ can_calculate }
 				can_export={ can_export }
+				finalize_blocked_reason={ finalize_blocked_reason }
+				calculation_invalidated={ calculation_invalidated }
 				periods={ periods }
 			/>
 		</Page>

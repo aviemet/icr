@@ -16,14 +16,18 @@ import {
 	Text,
 	Title,
 } from "@/components"
-import { ClockIcon, PlusIcon, PreviousIcon } from "@/components/Icons"
+import { PlusIcon, PreviousIcon } from "@/components/Icons"
 import { finalApproveWithWarning } from "@/domains/PayPeriods/finalApproveWithWarning"
 import {
+	authorizationRowsFromUsage,
 	budgetForClient,
-	IhssBudgetSummary,
+	IhssAuthorizationPanel,
 	type IhssMonthUsage,
 	MetricTile,
-	MetricValue,
+	SummaryReadout,
+	SummaryReadoutHero,
+	SummaryReadoutRow,
+	SummarySplit,
 } from "@/features"
 import * as classes from "@/features/RecordShow/BoardPrimitives.css"
 import { formatter, initials, Routes } from "@/lib"
@@ -68,6 +72,7 @@ export interface EmployeeReviewBoardProps {
 	employeeHours: EmployeeHoursMap
 	unreviewedShifts?: UnreviewedShiftRow[]
 	ihssMonthUsage?: IhssMonthUsage
+	ihssClientNames?: Record<string, string>
 	ihssAppliedHoursByOccurrence?: Record<string, number>
 	ihssAssignmentMode?: string
 	ihssCoEmployer?: boolean
@@ -88,6 +93,7 @@ export function EmployeeReviewBoard({
 	employeeHours,
 	unreviewedShifts = [],
 	ihssMonthUsage = {},
+	ihssClientNames = {},
 	ihssAppliedHoursByOccurrence = {},
 	ihssAssignmentMode = "shift",
 	ihssCoEmployer = true,
@@ -101,11 +107,13 @@ export function EmployeeReviewBoard({
 	const [reviewShiftOtHours, setReviewShiftOtHours] = useState(shiftOtHours)
 	const [reviewEmployeeHours, setReviewEmployeeHours] = useState(employeeHours)
 	const [reviewMonthUsage, setReviewMonthUsage] = useState(ihssMonthUsage)
+	const [reviewClientNames, setReviewClientNames] = useState(ihssClientNames)
 	const [reviewAppliedHours, setReviewAppliedHours] = useState(ihssAppliedHoursByOccurrence)
 	const [prevShifts, setPrevShifts] = useState(shifts)
 	const [prevShiftOtHours, setPrevShiftOtHours] = useState(shiftOtHours)
 	const [prevEmployeeHours, setPrevEmployeeHours] = useState(employeeHours)
 	const [prevMonthUsage, setPrevMonthUsage] = useState(ihssMonthUsage)
+	const [prevClientNames, setPrevClientNames] = useState(ihssClientNames)
 	const [prevAppliedHours, setPrevAppliedHours] = useState(ihssAppliedHoursByOccurrence)
 
 	if(
@@ -113,17 +121,20 @@ export function EmployeeReviewBoard({
 		shiftOtHours !== prevShiftOtHours ||
 		employeeHours !== prevEmployeeHours ||
 		ihssMonthUsage !== prevMonthUsage ||
+		ihssClientNames !== prevClientNames ||
 		ihssAppliedHoursByOccurrence !== prevAppliedHours
 	) {
 		setPrevShifts(shifts)
 		setPrevShiftOtHours(shiftOtHours)
 		setPrevEmployeeHours(employeeHours)
 		setPrevMonthUsage(ihssMonthUsage)
+		setPrevClientNames(ihssClientNames)
 		setPrevAppliedHours(ihssAppliedHoursByOccurrence)
 		setReviewShifts(shifts)
 		setReviewShiftOtHours(shiftOtHours)
 		setReviewEmployeeHours(employeeHours)
 		setReviewMonthUsage(ihssMonthUsage)
+		setReviewClientNames(ihssClientNames)
 		setReviewAppliedHours(ihssAppliedHoursByOccurrence)
 	}
 
@@ -144,6 +155,57 @@ export function EmployeeReviewBoard({
 	const ihssClientIds = Object.keys(reviewMonthUsage)
 	const ihssRemainingByClient = Object.fromEntries(
 		ihssClientIds.map(clientId => [clientId, budgetForClient(reviewMonthUsage, clientId)?.remaining ?? 0]),
+	)
+	const ihssAuthorizationRows = authorizationRowsFromUsage(
+		reviewMonthUsage,
+		reviewClientNames,
+	)
+	const hoursLabel = (value: number) => `${formatter.number.decimal(value, 2)} hrs`
+	const hoursSummaryPanel = (
+		<MetricTile title={ t("views.timesheets.employee_review.hours_summary") }>
+			<SummaryReadout>
+				<SummaryReadoutHero
+					label={ t("views.timesheets.employee_review.total") }
+					value={ hoursLabel(totalHours) }
+				/>
+				<SummaryReadoutRow
+					label={ t("views.timesheets.employee_review.regular_hours") }
+					value={ hoursLabel(regularHours) }
+				/>
+				<SummaryReadoutRow
+					label={ ihssCoEmployer
+						? t("views.timesheets.employee_review.ot_hours_co_employer_on")
+						: t("views.timesheets.employee_review.ot_hours_co_employer_off") }
+					value={ hoursLabel(otHours) }
+					alert={ otHours > 0 }
+				/>
+				<SummaryReadoutRow
+					label={ t("views.timesheets.employee_review.footer_double_time") }
+					value={ hoursLabel(doubleTimeHours) }
+					alert={ doubleTimeHours > 0 }
+				/>
+				<SummaryReadoutRow
+					label={ t("views.timesheets.employee_review.ihss_hours") }
+					value={ hoursLabel(ihssHours) }
+				/>
+				<SummaryReadoutRow
+					label={ t("views.timesheets.employee_review.company_hours") }
+					value={ hoursLabel(companyHours) }
+				/>
+				<SummaryReadoutRow
+					label={ t("views.timesheets.employee_review.pto_hours") }
+					value={ hoursLabel(ptoHours) }
+				/>
+				<SummaryReadoutRow
+					label={ t("views.timesheets.employee_review.sick_hours") }
+					value={ hoursLabel(sickHours) }
+				/>
+				<SummaryReadoutRow
+					label={ t("views.timesheets.employee_review.holiday_hours") }
+					value={ hoursLabel(holidayHours) }
+				/>
+			</SummaryReadout>
+		</MetricTile>
 	)
 
 	const handleIhssToggle = (delta: IhssToggleDelta) => {
@@ -249,102 +311,14 @@ export function EmployeeReviewBoard({
 					</Group>
 				</Section>
 
-				<Box className={ classes.metricStrip }>
-					<MetricTile
-						title={ t("views.timesheets.employee_review.regular_hours") }
-						icon={ <ClockIcon size={ 16 } /> }
-					>
-						<MetricValue>
-							{ formatter.number.decimal(regularHours, 2) } hrs
-						</MetricValue>
-					</MetricTile>
-
-					<MetricTile
-						title={ ihssCoEmployer
-							? t("views.timesheets.employee_review.ot_hours_co_employer_on")
-							: t("views.timesheets.employee_review.ot_hours_co_employer_off") }
-						tone={ otHours > 0 ? "alert" : "default" }
-						icon={ <ClockIcon size={ 16 } /> }
-					>
-						<MetricValue>
-							{ formatter.number.decimal(otHours, 2) } hrs
-						</MetricValue>
-					</MetricTile>
-
-					<MetricTile
-						title={ t("views.timesheets.employee_review.footer_double_time") }
-						tone={ doubleTimeHours > 0 ? "alert" : "default" }
-						icon={ <ClockIcon size={ 16 } /> }
-					>
-						<MetricValue>
-							{ formatter.number.decimal(doubleTimeHours, 2) } hrs
-						</MetricValue>
-					</MetricTile>
-
-					<MetricTile
-						title={ t("views.timesheets.employee_review.ihss_hours") }
-						icon={ <ClockIcon size={ 16 } /> }
-					>
-						<MetricValue>
-							{ formatter.number.decimal(ihssHours, 2) } hrs
-						</MetricValue>
-					</MetricTile>
-
-					<MetricTile
-						title={ t("views.timesheets.employee_review.company_hours") }
-						icon={ <ClockIcon size={ 16 } /> }
-					>
-						<MetricValue>
-							{ formatter.number.decimal(companyHours, 2) } hrs
-						</MetricValue>
-					</MetricTile>
-
-					<MetricTile
-						title={ t("views.timesheets.employee_review.pto_hours") }
-						icon={ <ClockIcon size={ 16 } /> }
-					>
-						<MetricValue>
-							{ formatter.number.decimal(ptoHours, 2) } hrs
-						</MetricValue>
-					</MetricTile>
-
-					<MetricTile
-						title={ t("views.timesheets.employee_review.sick_hours") }
-						icon={ <ClockIcon size={ 16 } /> }
-					>
-						<MetricValue>
-							{ formatter.number.decimal(sickHours, 2) } hrs
-						</MetricValue>
-					</MetricTile>
-
-					<MetricTile
-						title={ t("views.timesheets.employee_review.holiday_hours") }
-						icon={ <ClockIcon size={ 16 } /> }
-					>
-						<MetricValue>
-							{ formatter.number.decimal(holidayHours, 2) } hrs
-						</MetricValue>
-					</MetricTile>
-
-					<MetricTile
-						title={ t("views.timesheets.employee_review.total") }
-						icon={ <ClockIcon size={ 16 } /> }
-					>
-						<MetricValue>
-							{ formatter.number.decimal(totalHours, 2) } hrs
-						</MetricValue>
-					</MetricTile>
-				</Box>
-
-				{ ihssClientIds.length > 0 && (
-					<Box className={ classes.tileRow }>
-						{ ihssClientIds.map(clientId => (
-							<MetricTile key={ clientId } title={ t("views.pay_periods.ihss.budget.title") }>
-								<IhssBudgetSummary budget={ budgetForClient(reviewMonthUsage, clientId) } />
-							</MetricTile>
-						)) }
-					</Box>
-				) }
+				{ ihssAuthorizationRows.length > 0
+					? (
+						<SummarySplit equal>
+							{ hoursSummaryPanel }
+							<IhssAuthorizationPanel rows={ ihssAuthorizationRows } />
+						</SummarySplit>
+					)
+					: hoursSummaryPanel }
 
 				<Section variant="panel" className={ classes.panel }>
 					<ReviewTable

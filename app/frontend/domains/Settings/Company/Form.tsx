@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { Grid, Stack } from "@/components"
 import { Form } from "@/components/Form"
-import { RegionalCenterSelect, TextInput } from "@/components/Inputs"
+import { RegionalCenterSelect, Switch, TextInput } from "@/components/Inputs"
 import { SettingsPageHeader } from "@/domains/Settings/SettingsPageHeader"
 import { SettingsSaveButton } from "@/domains/Settings/SettingsSaveButton"
 import { FormBand, FormBandStack } from "@/features"
@@ -16,6 +16,7 @@ import {
 	PhoneFields,
 } from "./ContactAttributesList"
 import { CompanyLogos } from "./Logos"
+import { SirTemplateSettings } from "./SirTemplateSettings"
 
 interface CompanyFormProps {
 	company: Schema.CompaniesShow
@@ -59,6 +60,9 @@ export function CompanyForm({
 				company: {
 					name: company.name,
 					regional_center_id: company.regional_center_id ?? "",
+					vendor_number: company.vendor_number ?? "",
+					vendor_type: company.vendor_type ?? "",
+					vendor_licensed: company.vendor_licensed ?? false,
 					contact_attributes: {
 						id: contact?.id,
 						addresses_attributes: addresses,
@@ -101,6 +105,26 @@ export function CompanyForm({
 								/>
 							</Grid.Col>
 						</Grid>
+						<Grid>
+							<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
+								<TextInput
+									name="company.vendor_number"
+									label={ t("views.settings.company.vendor_number") }
+								/>
+							</Grid.Col>
+							<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
+								<TextInput
+									name="company.vendor_type"
+									label={ t("views.settings.company.vendor_type") }
+								/>
+							</Grid.Col>
+							<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
+								<Switch
+									name="company.vendor_licensed"
+									label={ t("views.settings.company.vendor_licensed") }
+								/>
+							</Grid.Col>
+						</Grid>
 					</Stack>
 				</FormBand>
 
@@ -129,6 +153,7 @@ export function CompanyForm({
 				</ContactAttributesList>
 
 				<CompanyLogos company={ company } />
+				<SirTemplateSettings company={ company } />
 			</FormBandStack>
 		</Form>
 	)

@@ -7,7 +7,6 @@ import {
 	CountChip,
 	MetricLine,
 	MetricTile,
-	MetricValue,
 } from "@/features"
 import { Routes } from "@/lib"
 import { usePageProps, usePermissions } from "@/lib/hooks"
@@ -35,12 +34,11 @@ export function ClientsPanel({ dashboard }: ClientsPanelProps) {
 			title={ t("views.dashboard.clients.title") }
 			icon={ <HomeIcon size={ 16 } /> }
 		>
-			<MetricValue
+			<MetricLine
 				label={ t("views.dashboard.clients.active_count") }
+				value={ dashboard.active_client_count }
 				href={ clientsHref }
-			>
-				{ dashboard.active_client_count }
-			</MetricValue>
+			/>
 			<MetricLine
 				label={ t("views.dashboard.clients.inactive_count") }
 				value={ <CountChip value={ dashboard.inactive_client_count } /> }

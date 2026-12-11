@@ -95,9 +95,7 @@ module Payroll
         .count
       total_count = employee_ids.size
       hours = EmployeePeriodHours.call(@pay_period, employee_ids)
-      overtime_hours = hours.values.sum { |row|
-        row[:ot_hours].to_f + row[:double_time_hours].to_f
-      }
+      hour_totals = sum_hour_totals(hours)
       period_end = @pay_period.ends_at.to_date
       due_date = Period.payroll_due_date(period_end)
 
@@ -116,7 +114,7 @@ module Payroll
         pending_count: total_count - approved_count,
         flagged_count: exceptions.count { |_id, data| data[:exception_count].to_i.positive? },
         facilitator_pending_shift_count: facilitator_pending_shift_count,
-        overtime_hours: overtime_hours,
+        **hour_totals,
         exception_counts: exceptions,
       }
     end
@@ -182,6 +180,32 @@ module Payroll
         .to_a
 
       @pay_period.shift_occurrences(shifts).count { |occurrence| occurrence.facilitator_approved_at.blank? }
+    end
+
+    def sum_hour_totals(hours)
+      regular_hours = 0.0
+      ot_hours = 0.0
+      double_time_hours = 0.0
+      company_hours = 0.0
+      ihss_hours = 0.0
+
+      hours.each_value do |row|
+        regular_hours += row[:regular_hours].to_f
+        ot_hours += row[:ot_hours].to_f
+        double_time_hours += row[:double_time_hours].to_f
+        company_hours += row[:company_hours].to_f
+        ihss_hours += row[:ihss_hours].to_f
+      end
+
+      {
+        regular_hours: regular_hours.round(2),
+        ot_hours: ot_hours.round(2),
+        double_time_hours: double_time_hours.round(2),
+        overtime_hours: (ot_hours + double_time_hours).round(2),
+        company_hours: company_hours.round(2),
+        ihss_hours: ihss_hours.round(2),
+        total_hours: (company_hours + ihss_hours).round(2),
+      }
     end
 
     def exception_counts

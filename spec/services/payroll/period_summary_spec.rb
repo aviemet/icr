@@ -106,6 +106,40 @@ RSpec.describe Payroll::PeriodSummary do
       end
     end
 
+    it "sums pay and funding hours across employees" do
+      travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
+        pay_period = create(
+          :pay_period,
+          starts_at: Date.new(2024, 3, 11).beginning_of_day,
+          ends_at: Date.new(2024, 3, 17).end_of_day,
+          finalized_at: nil,
+          approved_at: nil,
+        )
+        employee = create(:employee)
+        timesheet = create(:timesheet, pay_period: pay_period, employee: employee, approved_at: Date.new(2024, 3, 18))
+        create(
+          :shift,
+          employee: employee,
+          timesheet: timesheet,
+          calendar_event: create(
+            :calendar_event,
+            starts_at: Time.zone.local(2024, 3, 12, 9, 0, 0),
+            ends_at: Time.zone.local(2024, 3, 12, 17, 0, 0),
+          ),
+        )
+
+        summary = described_class.call(pay_period, employee_ids: [employee.id])
+
+        expect(summary[:total_hours]).to eq(8.0)
+        expect(summary[:regular_hours]).to eq(8.0)
+        expect(summary[:ot_hours]).to eq(0.0)
+        expect(summary[:double_time_hours]).to eq(0.0)
+        expect(summary[:overtime_hours]).to eq(0.0)
+        expect(summary[:company_hours]).to eq(8.0)
+        expect(summary[:ihss_hours]).to eq(0.0)
+      end
+    end
+
     it "stays closed after export is recorded in versions" do
       travel_to Time.zone.local(2024, 3, 20, 12, 0, 0) do
         user = create(:user)

@@ -44,6 +44,7 @@ class TimesheetsController < ApplicationController
         @review_timesheet.present? ? Payroll::UnreviewedShifts.call(@review_timesheet) : []
       },
       ihss_month_usage: -> { employee_review_ihss[:month_usage] },
+      ihss_client_names: -> { employee_review_ihss[:client_names] },
       ihss_applied_hours_by_occurrence: -> { employee_review_ihss[:applied] },
       ihss_assignment_mode: -> { Setting.ihss_assignment_mode },
       ihss_co_employer: -> { Setting.ihss_co_employer },
@@ -207,7 +208,8 @@ class TimesheetsController < ApplicationController
 
   def employee_review_ihss
     @employee_review_ihss ||= begin
-      client_ids = employee_review_shifts.flat_map { |row| row.calendar_event&.clients&.map(&:id) }.compact.uniq
+      clients = employee_review_shifts.flat_map { |row| row.calendar_event&.clients.to_a }.compact.uniq(&:id)
+      client_ids = clients.map(&:id)
       window = Payroll::Hours::PeriodWindow.for(pay_period)
       result = Payroll::ClientPeriodIhssHours.with_month_usage(pay_period: pay_period, client_ids: client_ids)
       ledger = Payroll::IhssLedger.call(
@@ -219,7 +221,10 @@ class TimesheetsController < ApplicationController
         hours = allocations.sum { |allocation| allocation.hours_within(window.starts_at, window.ends_at) }
         hash[interval_id] = hours.round(2) if hours.positive?
       end
-      { month_usage: result.month_usage, applied: applied }
+      client_names = clients.to_h do |client|
+        [client.id.to_s, client.full_name.presence || client.name]
+      end
+      { month_usage: result.month_usage, applied: applied, client_names: client_names }
     end
   end
 end

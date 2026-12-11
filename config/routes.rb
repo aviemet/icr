@@ -79,6 +79,7 @@ Rails.application.routes.draw do
     resource :company, only: [:show, :update] do
       resource :square_logo, only: [:create, :destroy], module: :company
       resource :banner_logo, only: [:create, :destroy], module: :company
+      resource :sir_template, only: [:create, :destroy], module: :company
     end
     resources :job_titles, param: :slug
     resources :departments, param: :slug do
@@ -186,6 +187,11 @@ Rails.application.routes.draw do
     resources :trainings, controller: "clients/trainings", only: [:create, :update, :destroy]
     resources :compliance_form_submissions, controller: "clients/compliance_form_submissions", only: [:create]
     resource :life_detail, controller: "clients/life_details", only: [:update]
+    resource :emergency_plan, controller: "clients/emergency_plans", only: [:update]
+    member do
+      get :emergency_plan, to: "clients/emergency_plans#show_pdf", as: :emergency_plan_pdf
+      get :emergency_plan_card, to: "clients/emergency_plans#card_pdf"
+    end
     resources :shift_templates, controller: "clients/shift_templates", only: [:new, :create, :edit, :update, :destroy] do
       post :apply, on: :member
     end
@@ -256,6 +262,8 @@ Rails.application.routes.draw do
 
     resources :periods, controller: "pay_periods", only: [:show], param: :slug do
       member do
+        get :freeze
+        get :close
         post :calculate
         post :finalize
         get :export
@@ -297,7 +305,11 @@ Rails.application.routes.draw do
 
   resources :vendors, param: :slug
 
-  resources :incident_reports
+  resources :incident_reports do
+    member do
+      get :sir_export, to: "incident_reports/sir_exports#show"
+    end
+  end
 
   namespace :compliance do
     resources :form_submissions, only: [:index, :show, :edit, :update] do

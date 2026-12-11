@@ -1,44 +1,40 @@
-import { Section, Table } from "@/components"
-import { formatter } from "@/lib"
+import { useTranslation } from "react-i18next"
 
-import * as classes from "./ReviewHoursTotals.css"
+import {
+	MetricTile,
+	SummaryReadout,
+	SummaryReadoutRow,
+} from "@/features"
+import { formatter } from "@/lib"
 
 export interface ReviewHoursTotalRow {
 	key: string
 	label: string
 	hours: number
+	alert?: boolean
 }
 
 interface ReviewHoursTotalsProps {
 	rows: ReviewHoursTotalRow[]
-	className?: string
+	title?: string
 }
 
-export function ReviewHoursTotals({ rows, className }: ReviewHoursTotalsProps) {
+export function ReviewHoursTotals({ rows, title }: ReviewHoursTotalsProps) {
+	const { t } = useTranslation()
+	if(rows.length === 0) return null
+
 	return (
-		<Section variant="panel" className={ className }>
-			<Table
-				data={ rows }
-				className={ classes.table }
-				withTableBorder
-				withColumnBorders
-				withRowBorders
-				striped={ false }
-				highlightOnHover={ false }
-			>
-				<Table.Body>
-					<Table.RowIterator>
-						{ (row: ReviewHoursTotalRow) => (
-							<Table.Row key={ row.key }>
-								<Table.Cell>{ row.label }</Table.Cell>
-								<Table.Cell className={ classes.hoursCell } nowrap>
-									{ formatter.number.decimal(row.hours, 2) } hrs
-								</Table.Cell>
-							</Table.Row>
-						) }
-					</Table.RowIterator>
-				</Table.Body>
-			</Table>
-		</Section>
+		<MetricTile title={ title ?? t("views.timesheets.employee_review.hours_summary") }>
+			<SummaryReadout>
+				{ rows.map(row => (
+					<SummaryReadoutRow
+						key={ row.key }
+						label={ row.label }
+						value={ `${formatter.number.decimal(row.hours, 2)} hrs` }
+						alert={ row.alert }
+					/>
+				)) }
+			</SummaryReadout>
+		</MetricTile>
 	)
 }

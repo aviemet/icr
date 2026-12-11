@@ -7,8 +7,8 @@ import { specialEventAdornments } from "@/features/CalendarSchedule"
 import { SERVICE_TYPE_MODAL_WIDTH } from "./ServiceTypeForm"
 import * as classes from "./ServiceTypes.css"
 import { ServiceTypeSwatch } from "./ServiceTypeSwatch"
+import { SPECIAL_EVENTS, type SpecialEventDefinition } from "./specialEventDefinitions"
 import { SpecialEventFormModalBody } from "./SpecialEventFormModalBody"
-import { SPECIAL_EVENTS, type SpecialEventDefinition } from "./specialEvents"
 
 interface SpecialEventsTableProps {
 	settings: Schema.Setting

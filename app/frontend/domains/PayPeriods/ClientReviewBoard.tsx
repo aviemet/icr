@@ -16,10 +16,13 @@ import {
 	mergeAppliedHours,
 	mergeShiftOtHours,
 } from "@/domains/TimeSheets/ihssToggle"
+import { ReviewHoursTotals } from "@/domains/TimeSheets/ReviewHoursTotals"
 import {
 	budgetForClient,
-	IhssBudgetSummary,
+	IhssAuthorizationPanel,
 	type IhssMonthUsage,
+	rowFromBudget,
+	SummarySplit,
 } from "@/features"
 import * as classes from "@/features/RecordShow/BoardPrimitives.css"
 import { formatter, Routes } from "@/lib"
@@ -29,7 +32,9 @@ import {
 	type ClientPeriodEmployee,
 	defaultEmployeeId,
 	employeeOptionsFromEmployees,
+	hoursForShifts,
 	resolveSelectedEmployeeId,
+	shiftsForEmployee,
 } from "./clientShiftEmployees"
 import { ClientShiftsTable } from "./ClientShiftsTable"
 
@@ -39,7 +44,6 @@ export interface ClientReviewBoardProps {
 	periodDates: [string, string]
 	finalized: boolean
 	canFacilitatorApprove: boolean
-	canViewEmployees: boolean
 	periodClient: Schema.ClientsPersisted
 	periodEmployees: ClientPeriodEmployee[]
 	shifts: Schema.ShiftsReview[]
@@ -59,7 +63,6 @@ export function ClientReviewBoard({
 	periodDates,
 	finalized,
 	canFacilitatorApprove,
-	canViewEmployees,
 	periodClient,
 	periodEmployees,
 	shifts,
@@ -131,6 +134,48 @@ export function ClientReviewBoard({
 	}
 
 	const budget = budgetForClient(reviewMonthUsage, periodClient.id)
+	const ihssAuthorizationRows = budget
+		? [rowFromBudget(
+			periodClient.id,
+			clientName,
+			budget,
+			reviewIhssHoursUsed,
+		)]
+		: []
+	const selectedShifts = useMemo(
+		() => shiftsForEmployee(reviewShifts, selectedEmployeeId),
+		[reviewShifts, selectedEmployeeId],
+	)
+	const { regularHours, otHours, doubleTimeHours, ihssHours } = useMemo(
+		() => hoursForShifts(selectedShifts, reviewShiftOtHours, shiftDoubleTimeHours),
+		[selectedShifts, reviewShiftOtHours, shiftDoubleTimeHours],
+	)
+	const hourTotalRows = [
+		{
+			key: "regular",
+			label: t("views.timesheets.employee_review.footer_regular"),
+			hours: regularHours,
+		},
+		{
+			key: "ot",
+			label: t("views.timesheets.employee_review.footer_overtime"),
+			hours: otHours,
+			alert: otHours > 0,
+		},
+		{
+			key: "double_time",
+			label: t("views.timesheets.employee_review.footer_double_time"),
+			hours: doubleTimeHours,
+			alert: doubleTimeHours > 0,
+		},
+		...(showIhss
+			? [{
+				key: "ihss",
+				label: t("views.timesheets.employee_review.ihss_hours"),
+				hours: ihssHours,
+			}]
+			: []),
+	]
 	const handleIhssToggle = (delta: IhssToggleDelta) => {
 		setReviewShifts(current => applyIhssToggleToShifts(current, delta))
 		setReviewShiftOtHours(current => mergeShiftOtHours(current, delta.shift_ot_hours))
@@ -159,14 +204,14 @@ export function ClientReviewBoard({
 								{ t("views.pay_periods.client_show.finalized_locked") }
 							</span>
 						) }
-						{ showIhss && (
-							<IhssBudgetSummary budget={ budget } periodUsed={ reviewIhssHoursUsed } />
-						) }
+						<span className={ classes.subtitle }>
+							{ t("views.pay_periods.client_show.help") }
+						</span>
 						{ employeeOptions.length > 0
 							? (
 								<Select
 									name="employee_id"
-									label={ t("views.pay_periods.client_show.help") }
+									label={ t("views.pay_periods.client_show.employee_label") }
 									placeholder={ t("views.pay_periods.client_show.employee_placeholder") }
 									options={ employeeOptions }
 									value={ selectedEmployeeId }
@@ -183,6 +228,27 @@ export function ClientReviewBoard({
 					</Box>
 				</Section>
 
+				{ selectedEmployeeId && showIhss
+					? (
+						<SummarySplit equal>
+							<ReviewHoursTotals rows={ hourTotalRows } />
+							<IhssAuthorizationPanel
+								rows={ ihssAuthorizationRows }
+								showPeriodUsed
+							/>
+						</SummarySplit>
+					)
+					: selectedEmployeeId
+						? <ReviewHoursTotals rows={ hourTotalRows } />
+						: showIhss
+							? (
+								<IhssAuthorizationPanel
+									rows={ ihssAuthorizationRows }
+									showPeriodUsed
+								/>
+							)
+							: null }
+
 				<ClientShiftsTable
 					payPeriodId={ payPeriodId }
 					payPeriodSlug={ payPeriodSlug }
@@ -193,7 +259,6 @@ export function ClientReviewBoard({
 					shifts={ reviewShifts }
 					shiftExceptionReasons={ shiftExceptionReasons }
 					shiftOtHours={ reviewShiftOtHours }
-					shiftDoubleTimeHours={ shiftDoubleTimeHours }
 					canFacilitatorApprove={ canFacilitatorApprove }
 					canEditTimes={ !finalized }
 					showIhss={ showIhss }
@@ -213,15 +278,6 @@ export function ClientReviewBoard({
 					>
 						{ t("views.pay_periods.client_show.back_to_clients") }
 					</Link>
-					{ canViewEmployees && (
-						<Link
-							as="button"
-							href={ Routes.period(payPeriodSlug) }
-							variant="default"
-						>
-							{ t("views.pay_periods.clients.view_employees") }
-						</Link>
-					) }
 				</Group>
 			</Box>
 		</Box>

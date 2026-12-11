@@ -6,9 +6,10 @@ import { Routes } from "@/lib"
 
 interface EditIncidentReportProps {
 	incident_report: Schema.IncidentReportsEdit
+	regional_center_options?: Schema.RegionalCentersOptions[]
 }
 
-const EditIncidentReport = ({ incident_report }: EditIncidentReportProps) => {
+const EditIncidentReport = ({ incident_report, regional_center_options = [] }: EditIncidentReportProps) => {
 	const { t } = useTranslation()
 	const title = t("views.incident_reports.edit.title")
 	const showPath = Routes.incidentReport(incident_report.id)
@@ -27,6 +28,7 @@ const EditIncidentReport = ({ incident_report }: EditIncidentReportProps) => {
 				to={ showPath }
 				incident_report={ incident_report }
 				cancelRoute={ showPath }
+				regionalCenterOptions={ regional_center_options }
 			/>
 		</RecordFormPage>
 	)

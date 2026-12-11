@@ -3,6 +3,9 @@ class Settings::CompaniesController < ApplicationController
   strong_params :company, permit: [
     :name,
     :regional_center_id,
+    :vendor_number,
+    :vendor_type,
+    :vendor_licensed,
     contact_attributes: [
       :id,
       addresses_attributes: [

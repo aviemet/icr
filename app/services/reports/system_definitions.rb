@@ -130,6 +130,20 @@ module Reports
         mode: "custom",
         format: "pdf",
       },
+      "client-emergency-assistance-plan" => {
+        name: "Client Emergency Assistance Plan",
+        description: "Printable emergency assistance plan for one client.",
+        resource_key: "client_emergency_assistance_plan",
+        mode: "custom",
+        format: "pdf",
+      },
+      "client-emergency-assistance-card" => {
+        name: "Client Emergency Assistance Card",
+        description: "Printable emergency action card for one client.",
+        resource_key: "client_emergency_assistance_card",
+        mode: "custom",
+        format: "pdf",
+      },
       "incident-log" => {
         name: "Incident Log",
         description: "Incidents in a date range with category, reporting times, and Title 17 notification timeliness.",

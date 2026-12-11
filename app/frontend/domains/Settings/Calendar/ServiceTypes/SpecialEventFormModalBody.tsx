@@ -1,7 +1,7 @@
 import { useModalContext } from "@/components/Modal"
 
+import { type SpecialEventDefinition } from "./specialEventDefinitions"
 import { SpecialEventForm } from "./SpecialEventForm"
-import { type SpecialEventDefinition } from "./specialEvents"
 
 interface SpecialEventFormModalBodyProps {
 	definition: SpecialEventDefinition

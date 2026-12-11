@@ -9,7 +9,7 @@ import { VendorsDropdown } from "@/components/Inputs/Dropdowns"
 import {
 	CollectionAddModal,
 	CollectionPanel,
-	MetricTile,
+	MetricLine,
 	RecordRow,
 } from "@/features"
 import { Routes } from "@/lib"
@@ -139,9 +139,14 @@ export function ClientCareServices({
 			) }
 
 			{ client.household && (
-				<MetricTile title={ t("views.clients.show.care.household") }>
-					<Link href={ Routes.household(client.household.slug) }>{ client.household.name }</Link>
-				</MetricTile>
+				<MetricLine
+					label={ t("views.clients.show.care.household") }
+					value={ (
+						<Link href={ Routes.household(client.household.slug) }>
+							{ client.household.name }
+						</Link>
+					) }
+				/>
 			) }
 		</Stack>
 	)

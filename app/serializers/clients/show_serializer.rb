@@ -2,6 +2,7 @@ class Clients::ShowSerializer < Clients::PersistedSerializer
   has_one :person, serializer: People::ShowSerializer
   has_one :household, serializer: Households::PersistedSerializer
   has_one :life_detail, serializer: Client::LifeDetails::PersistedSerializer
+  has_one :emergency_plan, serializer: Client::EmergencyPlans::PersistedSerializer, optional: true
   has_one :current_manager, serializer: Employees::PersistedSerializer
 
   has_many :current_attendants, serializer: Employees::PersistedSerializer

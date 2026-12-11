@@ -1,4 +1,3 @@
----
 en:
   views:
     pay_periods:
@@ -13,47 +12,36 @@ en:
           flagged: Flagged
           overtime: Overtime
           due: Due
-        workflow:
-          open: Open
-          current: Current
-          pending: Pending
-          approved: Approved
+        lifecycle:
+          collecting: Collecting
+          calculated: Calculated
           closed: Closed
         run_status:
           open: Collecting
           calculated: Calculated
-          finalized: Finalized
+          finalized: Closed
         summary:
-          pending: Pending
-          flagged: Flagged
-          overtime: Overtime
-          approved_label: Approved
-          approved: "%{approved} / %{total}"
+          title: Period Summary
+          pending: Pending timesheets
+          flagged: Flagged timesheets
+          overtime: Overtime hours
+          approved_label: Approved timesheets
+          approved: '%{approved} / %{total}'
           due_in_days: Due in %{count} days
           overdue_by_days: Overdue by %{count} days
           finalized_on: Finalized %{date}
       clients:
-        title: Client review
-        help: Review shifts by client. Facilitators sign off hours for their caseload clients.
-        pending_shifts: "%{count} shifts awaiting facilitator review"
-        reviewed_of_total: "%{reviewed} / %{total}"
+        title: Clients
+        help: >-
+          Review shifts by client. Facilitators sign off hours for their
+          caseload clients.
+        pending_shifts: '%{count} shifts awaiting facilitator review'
+        clients_needing_review: '%{count} clients still need review'
+        reviewed_of_total: '%{reviewed} / %{total}'
         status_reviewed: Reviewed
         status_pending: Needs review
         review: Review
-        view_employees: Employee payroll
-        tiles:
-          needs_review: Needs review
-          clients: Clients
-          totals: Totals
-          pending_shifts: Pending shifts
-          clients_needing_review: Clients needing review
-          reviewed_shifts: Reviewed shifts
-          total_shifts: Total shifts
-          in_caseload: In caseload
-          fully_reviewed: Fully reviewed
-          still_pending: Still pending
-          ihss_remaining: Remaining
-          over_authorized: Over authorization
+        tab: Clients
         columns:
           client: Client
           pending: Pending
@@ -66,16 +54,24 @@ en:
         over_authorized: Over
       ihss:
         title: IHSS assignments
-        help: Choose a client to assign IHSS hours for this pay period. Authorized hours are a monthly budget shared across pay periods.
+        help: >-
+          Choose a client to assign IHSS hours for this pay period. Authorized
+          hours are a monthly budget shared across pay periods.
         client_heading: Allocate IHSS hours
-        client_help: Enter or fill IHSS hours for each attendant, then save. Totals stay within the remaining monthly budget.
+        client_help: >-
+          Enter or fill IHSS hours for each attendant, then save. Totals stay
+          within the remaining monthly budget.
         save: Save Assignments
         clear: Clear
         suggest: Suggest Allocation
         apply_weekly: Apply Weekly
         weeks_factor: Weeks in period
         weekly_hours: Weekly hours
-        weekly_hours_help: Starting value for Apply Weekly. Defaults to hours worked divided by weeks in the period. Change it if needed, then click Apply Weekly to set IHSS hours to weekly times weeks in period (capped by hours worked and remaining budget).
+        weekly_hours_help: >-
+          Starting value for Apply Weekly. Defaults to hours worked divided by
+          weeks in the period. Change it if needed, then click Apply Weekly to
+          set IHSS hours to weekly times weeks in period (capped by hours worked
+          and remaining budget).
         hours: IHSS hours
         worked: Hours worked
         worked_overnight: Overnight worked
@@ -84,7 +80,9 @@ en:
         authorized: Monthly authorized
         remaining: Remaining
         assigned: Assigned this period
-        over_authorized: Assigned IHSS hours exceed the monthly authorized budget for this client.
+        over_authorized: >-
+          Assigned IHSS hours exceed the monthly authorized budget for this
+          client.
         over_worked: Assigned IHSS hours exceed hours worked for an attendant.
         employee: Attendant
         client: Client
@@ -95,62 +93,125 @@ en:
         back_to_overview: Back to IHSS assignments
         open_client: Assign hours
         no_authorization: No monthly authorization
-        applied_of_requested: "Applied %{applied} of %{requested}"
+        applied_of_requested: Applied %{applied} of %{requested}
         tiles:
+          title: IHSS Summary
           clients: Clients
           hours_assigned: Hours assigned
           needing_hours: Needing hours
           over_budget: Over budget
         tools:
-          apply_weekly_help: Multiplies each attendant's weekly hours by weeks in this period, caps at hours worked, then scales the group to fit the remaining budget.
-          suggest_help: Shares the remaining monthly IHSS budget among attendants based on how many hours each person worked for this client.
+          apply_weekly_help: >-
+            Multiplies each attendant's weekly hours by weeks in this period,
+            caps at hours worked, then scales the group to fit the remaining
+            budget.
+          suggest_help: >-
+            Shares the remaining monthly IHSS budget among attendants based on
+            how many hours each person worked for this client.
         budget:
-          title: Hours budget
+          title: IHSS Authorization
           authorized: Authorized
           month_used: Used this month
           period_used: This period
           remaining: Remaining
-
       client_show:
         help: Choose an employee to review their shifts for this client.
         employee_label: Employee
         employee_placeholder: Choose an employee
         no_employees: No employees worked for this client in this period.
-        pending_count: "%{count} shifts need review"
+        pending_count: '%{count} shifts need review'
         finalized_locked: This period is closed. Shift review is locked.
         approve: Approve
         unapprove: Unapprove
         approve_all_pending: Approve All
+        approve_all_title: Approve all pending shifts?
+        approve_all_body: This marks every pending shift for this attendant as reviewed.
+        approve_all_confirm: Approve All
+        approve_all_cancel: Cancel
         back_to_clients: Back to clients
         columns:
           status: Status
       show:
         title: Pay period
+        employees_tab: Employees
+        clients_tab: Clients
+        ihss_tab: IHSS
         back_to_payroll: Back to Payroll
-        view_clients: Client review
-        view_ihss: IHSS assignments
-        workflow_help: Approve timesheets while collecting. Calculate to freeze hours for review, then close to lock the period.
-        calculated_help: This period has a frozen calculation. Recalculate if hours changed, or close when approvals are done.
-        invalidated_hint: Schedule or IHSS changes cleared the calculation. Calculate again before closing.
-        facilitator_progress: "%{reviewed} / %{total} shifts reviewed"
+        next_action:
+          director_collecting: Approve timesheets. When the period ends, run Close Period.
+          director_invalidated: >-
+            Schedule or IHSS changed. Finish approvals, then close the period
+            when ready.
+          director_calculated: Finish timesheet approvals, then close the period.
+          director_closed: Period is locked. Export or record an adjustment.
+          facilitator_collecting: Review shifts for your caseload clients.
+          facilitator_calculated: Review remaining shifts. Closing waits on director approvals.
+          facilitator_closed: Shift review is locked.
+        facilitator_progress: '%{reviewed} / %{total} shifts reviewed'
         approve_with_gaps_title: Approve with unreviewed shifts?
-        approve_with_gaps_body: Some shifts still need facilitator review. You can still approve this timesheet for payroll.
+        approve_with_gaps_body: >-
+          Some shifts still need facilitator review. You can still approve this
+          timesheet for payroll.
         approve_with_gaps_confirm: Approve anyway
         approve_with_gaps_cancel: Cancel
-        unreviewed_shift_line: "%{client} - %{when}"
-        calculate: Calculate
-        recalculate: Recalculate
-        finalize: Close period
+        unreviewed_shift_line: '%{client} - %{when}'
+        review_and_close: Review & Close Period
+        export: Export
         finalize_blocked_before_period_end: Close is available after the period ends.
         finalize_blocked_pending: Approve all timesheets before closing.
-        finalize_blocked_no_timesheets: No employee timesheets to close.
-        finalize_blocked_not_calculated: Calculate the period before closing.
-        export: Export
         finalized_stamp: Closed %{date}
+        approved_progress: '%{approved} of %{total} timesheets approved'
+        bulk_approve_title: Approve selected timesheets?
+        bulk_approve_body: This marks the selected employee timesheets as approved for payroll.
+        bulk_approve_all_title: Approve all pending timesheets?
+        bulk_approve_all_body: >-
+          This marks every pending timesheet in this period as approved for
+          payroll.
+        bulk_approve_confirm: Approve
+        bulk_approve_cancel: Cancel
         adjustments_title: Adjustments
         adjustment_reason: Reason
         adjustment_submit: Record adjustment
         adjustment_timesheet_id: Timesheet ID
         adjustment_approved_at: Approved at (ISO date or blank to clear)
         no_adjustments: No adjustments recorded
-        hours: "%{count} hrs"
+        hours: '%{count} hrs'
+      close:
+        title: Close Period
+        for_period: Pay period %{range}
+        what_body: >-
+          Check the numbers, finish approvals if anything is still open, then
+          lock this period for payroll.
+        explain_title: What closing does
+        explain_p1: >-
+          The totals on the right get saved as this period's permanent hours
+          record - regular, overtime, double time, company, and IHSS. That is
+          the file you export to payroll.
+        explain_p2: >-
+          After that, you cannot approve or unapprove timesheets here, and you
+          cannot change shifts or IHSS in a way that would rewrite those hours.
+          You can still open the period to look at what was locked.
+        snapshot_title: Period totals
+        group_timesheets: Timesheets
+        group_pay: Pay hours
+        group_funding: Funding
+        employees: Employees with hours
+        approved: Approved
+        pending: Pending
+        flagged: Flagged
+        facilitator_pending: Facilitator pending shifts
+        total_hours: Total hours
+        regular: Regular
+        overtime: Overtime
+        double_time: Double time
+        company: Company
+        ihss: IHSS
+        checklist_title: Before you can close
+        gate_period_ended: Pay period has ended
+        gate_all_approved: Every timesheet is approved
+        gate_passed: Met
+        gate_failed: Needed
+        status_ready: Requirements are met. Closing locks the totals on the right.
+        status_blocked: Finish the items above. Close stays unavailable until they are met.
+        commit: Close Period
+        cancel: Back to Period

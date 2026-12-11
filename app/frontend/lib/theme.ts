@@ -39,6 +39,7 @@ export const defaultColor = "blue"
 export const themeObject: Partial<CustomMantineTheme> = {
 	breakpoints,
 	defaultRadius: "sm",
+	cursorType: "pointer",
 	spacing: {
 		xxl: "calc(2.5rem * var(--mantine-scale))",
 		xs: "calc(0.5rem * var(--mantine-scale))",

@@ -52,6 +52,8 @@ RSpec.describe PayPeriod, type: :model do
 
       expect(pay_period.reload).to be_open
       expect(pay_period.config_snapshot).not_to include("calculated_summary")
+      expect(pay_period).to be_calculation_invalidated
+      expect(pay_period.config_snapshot).to include("calculation_invalidated_at")
     end
   end
 

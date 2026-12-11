@@ -50,7 +50,7 @@
 ### Payroll and timesheets
 
 - Approve / Unapprove / bulk approve stay available until the period is finalized (`can_approve = !finalized?`). Payroll due date and `approval_window_open` are urgency signals only; they must never hard-block approval.
-- Two view families per period: clients-first (`/payroll/periods/:slug/clients`) for facilitator caseload review; employee-combined (`/payroll/periods/:slug` plus employee review) for Director final approve, finalize, and export. Public period param is start-date `slug` (`YYYY-MM-DD`). Facilitators without Timesheet `index` are redirected from the employee-combined period show to the clients board.
+- Period UX is one shared shell with Employees / Clients tabs (IHSS tab when period assignment mode). Directors default to Employees (`/payroll/periods/:slug`); facilitators land on Clients (`/payroll/periods/:slug/clients`) and do not see the Employees tab. User-facing end-of-period action is Close Period only (`/close`); snapshotting hours (`calculate!`) runs inside finalize, not as a separate chrome step. Public period param is start-date `slug` (`YYYY-MM-DD`). Facilitators without Timesheet `index` are redirected from the employee route to the clients tab of the same shell.
 - Facilitator review, shift-mode IHSS, and service type are per occurrence (`shift_occurrence_approvals` / `shift_occurrence_overrides` keyed by `shift_id` + `occurrence_starts_at`). Shifts cannot recur (`Calendar::Event#shifts_cannot_recur`), so each shift has one occurrence row set; an event time or participant change clears those rows through `Shift#invalidate_approvals!`. The `Calendar::Recurring` services act on events only and never touch shift occurrence tables. Director final approval is timesheet-level (`timesheets.approved_at`). Finalize and export never wait on facilitator stamps.
 - `PayPeriod.for_period_dates` finds by start calendar day and returns that row unchanged, or creates with the requested start/end and start-date `slug`. Settings decide dates only at create (`period_type` + `status: open` stamped then); existing `starts_at`/`ends_at`/`slug` never rewrite, and neighbors are never reshaped. `Payroll::EnsurePeriods` (daily Good Job) materializes previous + current + 2 future windows; GET show does not create; index loads the current row and only calls EnsurePeriods if missing.
 - Run lifecycle on the same `PayPeriod` row: `open` -> `calculated` (persists `config_snapshot` calculated_summary / calculated_employee_hours) -> `finalized` (`finalized_at` remains the lock). Finalize requires calculated. Payroll-affecting mutations (`attach_shift!`, `Shift#invalidate_approvals!`, IHSS period replace, shift IHSS/service-type overrides) call `invalidate_calculation!` back to `open`. `/payroll` index reads snapshots or lightweight timesheet counts; it does not run `Hours::Engine` per archive row.
@@ -63,6 +63,11 @@
 - Attaching a shift or changing event times/participants clears timesheet `approved_at` and occurrence approval rows for that shift.
 - Semi-monthly with "last day of month": first period 1st-14th, second 15th-last day. Monthly with last day: last day of prior month through second-to-last day of current month.
 - OT exemption criteria field is still named `category` and matches `service_type.slug`.
+
+### Regional Center SIR
+
+- RCEB vendor SIR files open with password `sir`. Export fills the official blank and re-encrypts with that password.
+- RCEB form-field names repeat (`Check43`, `Check53`, `Text104`), so mapping uses document order.
 
 ### Documents and PHI
 
@@ -99,6 +104,7 @@
 - Mantine date/time inputs expect strings; shared inputs accept Date or string and normalize to ISO string before passing in.
 - Linaria class order: when a view-specific class must override a base class, use a combined selector like `&.${event} { ... }` so it wins regardless of CSS emission order.
 - Page chrome: `theme.other.page.maxWidth` is the shared content width. Default panel fill is `pageChrome.panelFill` / `panelSurface`; outer shells that nest panels use `wrapper` / `panelWrapperSurface`. `panelSurface` sets `--icr-field-bg` / `--icr-field-border`. Do not invent per-page panel backgrounds.
+- Payroll numeric summaries use Close Period's vertical readout (`SummaryReadout` / `SummarySplit`), not horizontal `DefinitionList` KPI grids or one-value-per-card strips. Where IHSS month-usage UI already exists, title it IHSS Authorization, name each client, and ship `ihss_client_names` with the usage map.
 - Form submit-with callback: when set, default submit is skipped, receives the serialized payload, and the normal destination is optional.
 - Serializer smoke: Identification uses the `id_type` column; serializers must use `:id_type`, not `:type`.
 - TipTap Menu components (BubbleMenu, FloatingMenu) must be imported from the `/menus` subpath, not the main package.

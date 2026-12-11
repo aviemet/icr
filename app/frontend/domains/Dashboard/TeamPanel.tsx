@@ -7,7 +7,6 @@ import {
 	CountChip,
 	MetricLine,
 	MetricTile,
-	MetricValue,
 } from "@/features"
 import { Routes } from "@/lib"
 import { usePageProps, usePermissions } from "@/lib/hooks"
@@ -36,12 +35,11 @@ export function TeamPanel({ dashboard }: TeamPanelProps) {
 			title={ t("views.dashboard.team.title") }
 			icon={ <PeopleIcon size={ 16 } /> }
 		>
-			<MetricValue
+			<MetricLine
 				label={ t("views.dashboard.team.member_count") }
+				value={ dashboard.active_team_count }
 				href={ employeesHref }
-			>
-				{ dashboard.active_team_count }
-			</MetricValue>
+			/>
 			{ canViewEmployees && (
 				<MetricLine
 					label={ t("views.dashboard.team.hiring_pipeline") }

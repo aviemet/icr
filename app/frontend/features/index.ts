@@ -4,14 +4,18 @@ export { AuthPaperLayout } from "./AuthPaperLayout"
 export { confirmBusyAction } from "./ConfirmBusyAction"
 export * as Dashboard from "./Dashboard"
 export {
+	IhssAuthorizationPanel,
 	IhssBudgetSummary,
 	IhssShiftCell,
+	authorizationRowsFromUsage,
 	budgetForClient,
+	clientNamesFromShifts,
 	countOverAuthorized,
 	currentMonthKey,
+	rowFromBudget,
 	sumRemaining,
 } from "./Ihss"
-export type { IhssMonthBudget, IhssMonthUsage } from "./Ihss"
+export type { IhssAuthorizationRow, IhssMonthBudget, IhssMonthUsage } from "./Ihss"
 export {
 	RecordShowShell,
 	RecordShowSubNav,
@@ -38,6 +42,12 @@ export {
 	TeamMemberRow,
 	DefinitionList,
 	DefinitionItem,
+	SummarySplit,
+	SummaryLeftColumn,
+	SummaryReadout,
+	SummaryReadoutBlock,
+	SummaryReadoutRow,
+	SummaryReadoutHero,
 } from "./RecordShow"
 export { ComplianceHistoryPanel } from "./Compliance/ComplianceHistoryPanel"
 export { DocumentLibrary } from "./Documents/DocumentLibrary"

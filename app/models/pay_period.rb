@@ -99,15 +99,21 @@ class PayPeriod < ApplicationRecord
     PaperTrail.request(whodunnit: user.id) do
       update!(
         status: :calculated,
-        config_snapshot: snapshot_hash.merge(
-          "calculated_at" => Time.current.iso8601,
-          "calculated_by_id" => user.id.to_s,
-          "calculated_summary" => summary.except(:exception_counts).as_json,
-          "calculated_employee_hours" => hours.as_json,
-          "period_type" => period_type.presence || Setting.payroll_period_type,
-        ),
+        config_snapshot: snapshot_hash
+          .except("calculation_invalidated_at")
+          .merge(
+            "calculated_at" => Time.current.iso8601,
+            "calculated_by_id" => user.id.to_s,
+            "calculated_summary" => summary.except(:exception_counts).as_json,
+            "calculated_employee_hours" => hours.as_json,
+            "period_type" => period_type.presence || Setting.payroll_period_type,
+          ),
       )
     end
+  end
+
+  def calculation_invalidated?
+    open? && snapshot_hash["calculation_invalidated_at"].present?
   end
 
   def invalidate_calculation!
@@ -116,7 +122,9 @@ class PayPeriod < ApplicationRecord
 
     update!(
       status: :open,
-      config_snapshot: snapshot_hash.except(*CALCULATED_SNAPSHOT_KEYS),
+      config_snapshot: snapshot_hash.except(*CALCULATED_SNAPSHOT_KEYS).merge(
+        "calculation_invalidated_at" => Time.current.iso8601,
+      ),
     )
   end
 

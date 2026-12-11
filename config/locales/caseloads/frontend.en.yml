@@ -5,6 +5,7 @@ en:
       title: Caseloads
       subtitle: Assign clients to facilitators
       metrics:
+        title: Caseload Summary
         facilitators: Facilitators
         on_caseload: On caseload
         unassigned: Unassigned

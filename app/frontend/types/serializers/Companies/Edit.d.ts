@@ -15,7 +15,12 @@ declare global {
       phones: PhonesPersisted[]
       regional_center?: RegionalCentersOptions
       regional_center_id?: string
+      sir_template_override_code?: string
+      sir_template_override_revision?: string
       updated_at: Date
+      vendor_licensed: boolean
+      vendor_number?: string
+      vendor_type?: string
     }
   }
 }

@@ -150,6 +150,10 @@ class Client < ApplicationRecord
     class_name: "Client::LifeDetail",
     dependent: :destroy,
     inverse_of: :client
+  has_one :emergency_plan,
+    class_name: "Client::EmergencyPlan",
+    dependent: :destroy,
+    inverse_of: :client
   has_many :enrollments,
     class_name: "Client::Enrollment",
     dependent: :destroy,
@@ -206,6 +210,15 @@ class Client < ApplicationRecord
       compliance_form_submissions: [:form_template, :conducted_by, :corrective_actions],
       documents: [:category, { document_versions: { file_attachment: :blob } }],
       shift_templates: { shift_template_entries: [:employee, :service_type] },
+      emergency_plan: [
+        :responses,
+        :physician,
+        :agency_contact_employee,
+        { emergency_contact_1: { person: { contact: [:phones, :addresses] } } },
+        { emergency_contact_2: { person: { contact: [:phones, :addresses] } } },
+        { evacuation_contact_1: { person: { contact: [:phones, :addresses] } } },
+        { evacuation_contact_2: { person: { contact: [:phones, :addresses] } } },
+      ],
     )
   }
 

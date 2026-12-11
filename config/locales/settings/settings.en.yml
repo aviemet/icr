@@ -6,3 +6,5 @@ en:
       double_time_below_daily_overtime: The daily double-time threshold must be at least the daily overtime threshold.
     notices:
       updated: Settings have been updated successfully.
+    company:
+      sir_template_rejected: The uploaded SIR template does not match the current Regional Center form fields.

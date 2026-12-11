@@ -7,7 +7,6 @@ import {
 	BoardActionTile,
 	MetricLine,
 	MetricTile,
-	MetricValue,
 } from "@/features"
 import { Routes } from "@/lib"
 
@@ -29,12 +28,11 @@ export function LogCurrentPanel({ current, label }: LogCurrentPanelProps) {
 				{ current
 					? (
 						<Stack gap="xs" maw={ 320 }>
-							<MetricValue
+							<MetricLine
 								label={ t("views.on_call.dashboard.on_duty") }
+								value={ current.employee_name }
 								href={ Routes.employee(current.employee_slug) }
-							>
-								{ current.employee_name }
-							</MetricValue>
+							/>
 							<MetricLine
 								label={ t("views.on_call.dashboard.phone") }
 								value={ dialablePhone

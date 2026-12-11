@@ -102,11 +102,11 @@ describe("DashboardBoard", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByRole("link", { name: /4 Active clients/i })).toHaveAttribute("href", "/clients")
-		expect(screen.getByRole("link", { name: /2 Team members/i })).toHaveAttribute("href", "/employees")
+		expect(screen.getByRole("link", { name: /Active clients\s*4/i })).toHaveAttribute("href", "/clients")
+		expect(screen.getByRole("link", { name: /Team members\s*2/i })).toHaveAttribute("href", "/employees")
 		expect(screen.getByRole("link", { name: /In hiring pipeline/i })).toHaveAttribute("href", "/employees/applicants")
 		expect(screen.getByRole("link", { name: /Timesheets pending approval/i })).toHaveAttribute("href", "/payroll")
-		expect(screen.getByRole("link", { name: /40\.5 Total hours tracked this week/i })).toHaveAttribute("href", "/payroll")
+		expect(screen.getByRole("link", { name: /Total hours tracked this week\s*40\.5/i })).toHaveAttribute("href", "/payroll")
 		expect(screen.getByText("New employee: Lawrence Schultz")).toBeInTheDocument()
 	})
 

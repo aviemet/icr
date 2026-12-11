@@ -11,6 +11,7 @@ vi.mock("react-i18next", () => ({
 			const labels: Record<string, string> = {
 				"views.clients.show.title": "Client",
 				"views.pay_periods.client_show.help": "Choose an employee",
+				"views.pay_periods.client_show.employee_label": "Employee",
 				"views.pay_periods.client_show.employee_placeholder": "Choose an employee",
 				"views.pay_periods.client_show.no_employees": "No employees",
 				"views.pay_periods.client_show.back_to_clients": "Back to clients",
@@ -53,6 +54,8 @@ vi.mock("@inertiajs/react", () => ({
 vi.mock("@mantine/modals", () => ({
 	useModals: () => ({
 		openConfirmModal: vi.fn(),
+		updateModal: vi.fn(),
+		closeModal: vi.fn(),
 	}),
 }))
 
@@ -129,7 +132,6 @@ function renderBoard(mode: "shift" | "period") {
 				periodDates={ ["2024-03-16T00:00:00-07:00", "2024-03-31T23:59:59-07:00"] }
 				finalized={ false }
 				canFacilitatorApprove={ false }
-				canViewEmployees
 				periodClient={ periodClient(40) }
 				periodEmployees={ [
 					{ id: "employee-1", name: "Carlton Ortiz", slug: "carlton-ortiz" },

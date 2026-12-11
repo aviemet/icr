@@ -1,9 +1,15 @@
 import { MantineProvider } from "@mantine/core"
 import { cleanup, render, screen } from "@testing-library/react"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { ReviewHoursTotals } from "@/domains/TimeSheets/ReviewHoursTotals"
 import { theme } from "@/lib/theme"
+
+vi.mock("react-i18next", () => ({
+	useTranslation: () => ({
+		t: (key: string) => key,
+	}),
+}))
 
 describe("ReviewHoursTotals", () => {
 	beforeEach(() => {
@@ -38,8 +44,9 @@ describe("ReviewHoursTotals", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByRole("table")).toBeInTheDocument()
+		expect(screen.getByText("Regular")).toBeInTheDocument()
 		expect(screen.getByText("24.00 hrs")).toBeInTheDocument()
+		expect(screen.getByText("Overtime")).toBeInTheDocument()
 		expect(screen.getByText("2.50 hrs")).toBeInTheDocument()
 	})
 })

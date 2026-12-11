@@ -7,19 +7,80 @@ declare global {
     interface IncidentReportsEdit {
       id: string
       agency_notified_at?: Date
+      aps_contact_name?: string
+      aps_contacted: boolean
+      aps_contacted_on?: Date
+      case_manager_name?: string
       category_id: string
+      ccl_contact_name?: string
+      ccl_contacted: boolean
+      ccl_contacted_on?: Date
       client: ClientsPersisted
+      client_address?: string
+      client_dob?: string
       client_id: string
+      client_name?: string
+      client_sex?: string
+      client_uci?: string
+      cps_contact_name?: string
+      cps_contacted: boolean
+      cps_contacted_on?: Date
       created_at: Date
+      crime_type_other?: string
       description?: string
+      dhs_contact_name?: string
+      dhs_contacted: boolean
+      dhs_contacted_on?: Date
       doctor: DoctorsPersisted
       doctor_id?: string
+      hospital_name?: string
+      hospital_type_other?: string
+      immediate_action?: string
+      incident_date_certainty?: string
+      incident_time_certainty?: string
+      incident_type_other?: string
+      incident_types: string[]
+      individual_priority?: string
+      last_fall_on?: Date
       location?: string
+      location_kind?: string
+      ltco_contact_name?: string
+      ltco_contacted: boolean
+      ltco_contacted_on?: Date
+      medical_treatment?: string
       occurred_at?: Date
+      optional_comments?: string
+      other_agency_contact_name?: string
+      other_agency_contacted: boolean
+      other_agency_contacted_on?: Date
+      other_agency_label?: string
+      other_custodian_address?: string
+      other_custodian_city_zip?: string
+      other_custodian_name?: string
+      other_custodian_phone?: string
+      other_type_specify?: string
+      parent_guardian_contact_name?: string
+      parent_guardian_contacted: boolean
+      parent_guardian_contacted_on?: Date
+      perpetrator_relationship?: string
+      police_badge?: string
+      police_contact_name?: string
+      police_contacted: boolean
+      police_contacted_on?: Date
+      prevention_plan?: string
+      regional_center_id?: string
+      regional_center_notified_person?: string
+      report_date?: Date
       reported_at?: Date
       reported_by_id: string
       reported_to_id: string
+      reporting_person_name?: string
+      reporting_person_phone?: string
+      signature_text?: string
+      signed_on?: Date
+      treating_physician?: string
       updated_at: Date
+      witnesses?: string
     }
   }
 }

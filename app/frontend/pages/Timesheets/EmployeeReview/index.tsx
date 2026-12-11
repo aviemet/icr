@@ -33,6 +33,7 @@ interface TimesheetsEmployeeReviewProps {
 	employee_hours: EmployeeHoursMap
 	unreviewed_shifts?: UnreviewedShiftRow[]
 	ihss_month_usage?: IhssMonthUsage
+	ihss_client_names?: Record<string, string>
 	ihss_applied_hours_by_occurrence?: Record<string, number>
 	ihss_assignment_mode?: string
 	ihss_co_employer?: boolean
@@ -53,6 +54,7 @@ export default function TimesheetsEmployeeReview({
 	employee_hours,
 	unreviewed_shifts = [],
 	ihss_month_usage = {},
+	ihss_client_names = {},
 	ihss_applied_hours_by_occurrence = {},
 	ihss_assignment_mode = "shift",
 	ihss_co_employer = true,
@@ -83,6 +85,7 @@ export default function TimesheetsEmployeeReview({
 				employeeHours={ employee_hours }
 				unreviewedShifts={ unreviewed_shifts }
 				ihssMonthUsage={ ihss_month_usage }
+				ihssClientNames={ ihss_client_names }
 				ihssAppliedHoursByOccurrence={ ihss_applied_hours_by_occurrence }
 				ihssAssignmentMode={ ihss_assignment_mode }
 				ihssCoEmployer={ ihss_co_employer }

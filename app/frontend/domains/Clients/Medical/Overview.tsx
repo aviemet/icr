@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 
-import { Link, Presence, Stack, Text } from "@/components"
+import { Link, Presence, Stack } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { Form, Submit } from "@/components/Form"
 import {
@@ -13,7 +13,7 @@ import { DoctorsDropdown } from "@/components/Inputs/Dropdowns"
 import {
 	CollectionAddModal,
 	CollectionPanel,
-	MetricTile,
+	MetricLine,
 	RecordRow,
 } from "@/features"
 import { Routes } from "@/lib"
@@ -45,9 +45,10 @@ export function MedicalOverview({ client }: MedicalOverviewProps) {
 
 	return (
 		<Stack gap="lg">
-			<MetricTile title={ t("views.clients.show.medical.preferred_hospital") }>
-				<Text size="sm"><Presence>{ client.preferred_hospital }</Presence></Text>
-			</MetricTile>
+			<MetricLine
+				label={ t("views.clients.show.medical.preferred_hospital") }
+				value={ <Presence>{ client.preferred_hospital }</Presence> }
+			/>
 
 			<CollectionPanel
 				title={ t("views.clients.show.medical.doctors") }

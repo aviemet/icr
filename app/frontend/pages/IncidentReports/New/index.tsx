@@ -6,9 +6,10 @@ import { Routes } from "@/lib"
 
 interface INewIncidentReportProps {
 	incident_report: Schema.IncidentReportsFormData
+	regional_center_options?: Schema.RegionalCentersOptions[]
 }
 
-const NewIncidentReport = ({ ...data }: INewIncidentReportProps) => {
+const NewIncidentReport = ({ regional_center_options = [], ...data }: INewIncidentReportProps) => {
 	const { t } = useTranslation()
 	const title = t("views.incident_reports.new.title")
 
@@ -20,6 +21,7 @@ const NewIncidentReport = ({ ...data }: INewIncidentReportProps) => {
 
 				<IncidentReportForm
 					to={ Routes.incidentReports() }
+					regionalCenterOptions={ regional_center_options }
 					{ ...data }
 				/>
 			</Section>

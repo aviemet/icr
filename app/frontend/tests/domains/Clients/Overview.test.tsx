@@ -10,6 +10,11 @@ vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
 		t: (key: string, options?: Record<string, string | number>) => {
 			if(key === "views.clients.show.overview.last_day") return `Last day ${options?.date ?? ""}`
+			if(key === "views.clients.show.overview.open_shifts_count") {
+				const count = Number(options?.count ?? 0)
+				return count === 1 ? "1 open shift to fill" : `${count} open shifts to fill`
+			}
+			if(key === "views.clients.show.overview.schedule_hint") return "Open calendar"
 			return key
 		},
 	}),
@@ -40,7 +45,18 @@ function buildClient(overrides: Partial<Schema.ClientsShow> = {}): Schema.Client
 		first_name: "Maria",
 		last_name: "Santos",
 		person_id: "person-1",
-		person: { id: "person-1", name: "Maria Santos" } as Schema.PeopleShow,
+		person: {
+			id: "person-1",
+			name: "Maria Santos",
+			first_name: "Maria",
+			last_name: "Santos",
+			contact: {
+				id: "contact-1",
+				addresses: [],
+				emails: [],
+				phones: [],
+			},
+		} as unknown as Schema.PeopleShow,
 		active_allergies_count: 2,
 		active_prescriptions_count: 1,
 		incident_reports_count: 0,
@@ -110,20 +126,110 @@ describe("ClientOverview", () => {
 		})
 	})
 
-	it("renders care data and built-in action links", () => {
+	it("renders identity, funding, care team, and action links", () => {
 		render(
 			<MantineProvider theme={ theme }>
-				<ClientOverview client={ buildClient() } />
+				<ClientOverview
+					client={ buildClient({
+						person: {
+							id: "person-1",
+							name: "Maria Santos",
+							first_name: "Maria",
+							middle_name: "A",
+							last_name: "Santos",
+							nick_name: "Mari",
+							dob: "1990-04-12",
+							contact: {
+								id: "contact-1",
+								addresses: [
+									{
+										id: "addr-1",
+										address: "12 Oak St",
+										city: "Walnut Creek",
+										region: "CA",
+										postal: "94597",
+										country: "US",
+										category_id: "cat-1",
+										category: { id: "cat-1", name: "Home" } as Schema.Category,
+										name: "Home",
+									} as Schema.AddressesPersisted,
+								],
+								emails: [
+									{
+										id: "email-1",
+										email: "maria@example.com",
+										category_id: "cat-2",
+										category: { id: "cat-2", name: "Personal" } as Schema.Category,
+									} as Schema.EmailsPersisted,
+								],
+								phones: [
+									{
+										id: "phone-1",
+										number: "9255550100",
+										category: { id: "cat-3", name: "Home" } as Schema.Category,
+									} as Schema.PhonesPersisted,
+								],
+								primary_address_id: "addr-1",
+							},
+						} as Schema.PeopleShow,
+						medi_cal_number: "MED-123",
+						preferred_hospital: "John Muir",
+						communication_notes: "Uses AAC device",
+						support_contacts: [
+							{
+								id: "sc-1",
+								client_id: "client-1",
+								name: "Pat Guardian",
+								relationship: "guardian",
+								is_emergency: true,
+								priority: 1,
+								created_at: new Date("2024-01-01"),
+								updated_at: new Date("2024-01-01"),
+								person: { id: "p-sc", name: "Pat Guardian" },
+							} as Schema.ClientSupportContactsPersisted,
+						],
+					}) }
+				/>
 			</MantineProvider>,
 		)
 
+		expect(screen.getByText("Maria")).toBeInTheDocument()
+		expect(screen.getByText("Mari")).toBeInTheDocument()
 		expect(screen.getByText("UCI-9")).toBeInTheDocument()
-		expect(screen.getByText("Lead Manager")).toBeInTheDocument()
+		expect(screen.getByText("MED-123")).toBeInTheDocument()
+		expect(screen.getByText("John Muir")).toBeInTheDocument()
+		expect(screen.getByText("Uses AAC device")).toBeInTheDocument()
+		expect(screen.queryByRole("link", { name: "Maria" })).not.toBeInTheDocument()
+		expect(screen.queryByRole("link", { name: "UCI-9" })).not.toBeInTheDocument()
+		expect(screen.getByRole("link", { name: /12 Oak St/ })).toHaveAttribute(
+			"href",
+			expect.stringContaining("google.com/maps"),
+		)
+		expect(screen.getByRole("link", { name: "Lead Manager" })).toHaveAttribute("href", "/employees/lead-mgr")
+		expect(screen.getByRole("link", { name: /Aide One/ })).toHaveAttribute("href", "/employees/aide-one")
 		expect(screen.getByRole("link", { name: "Santos Home" })).toHaveAttribute("href", "/households/santos-home")
+		expect(screen.getByRole("link", { name: "Pat Guardian" })).toHaveAttribute(
+			"href",
+			"/clients/maria-santos?tab=contacts",
+		)
+		expect(
+			document.querySelector("a[href='/clients/maria-santos?tab=medical&section=medications']"),
+		).toBeTruthy()
+		expect(
+			document.querySelector("a[href='/clients/maria-santos?tab=medical']"),
+		).toBeTruthy()
+		expect(
+			document.querySelector("a[href='/clients/maria-santos?tab=contacts']"),
+		).toBeTruthy()
+		expect(
+			document.querySelector("a[href='/clients/maria-santos?tab=profile']"),
+		).toBeNull()
 		expect(screen.getByRole("link", { name: /views.clients.show.overview.face_sheet/ })).toHaveAttribute(
 			"href",
 			"/clients/maria-santos/face_sheet",
 		)
+		expect(document.querySelector("a[href='/clients/maria-santos/emergency_plan']")).toBeTruthy()
+		expect(document.querySelector("a[href='/clients/maria-santos/emergency_plan_card']")).toBeTruthy()
 		expect(screen.getByRole("link", { name: /views.clients.show.overview.schedule/ })).toHaveAttribute(
 			"href",
 			"/clients/maria-santos/schedule",
@@ -200,7 +306,7 @@ describe("ClientOverview", () => {
 		expect(screen.getByText(/Last day/)).toBeInTheDocument()
 	})
 
-	it("shows open shifts when the viewer can see them", () => {
+	it("shows open shifts on the schedule link when the viewer can see them", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<ClientOverview
@@ -211,10 +317,11 @@ describe("ClientOverview", () => {
 			</MantineProvider>,
 		)
 
+		expect(screen.getByText("7 open shifts to fill")).toBeInTheDocument()
 		expect(screen.getByText("7")).toBeInTheDocument()
 	})
 
-	it("hides open shifts when the viewer cannot see them", () => {
+	it("keeps the schedule hint when the viewer cannot see open shifts", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<ClientOverview
@@ -225,6 +332,7 @@ describe("ClientOverview", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.queryByText("7")).not.toBeInTheDocument()
+		expect(screen.queryByText("7 open shifts to fill")).not.toBeInTheDocument()
+		expect(screen.getByText("Open calendar")).toBeInTheDocument()
 	})
 })

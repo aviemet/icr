@@ -18,6 +18,7 @@ import { InfoIcon, PreviousIcon } from "@/components/Icons"
 import { NumberInput } from "@/components/Inputs"
 import {
 	budgetForClient,
+	IhssAuthorizationPanel,
 	type IhssMonthUsage,
 } from "@/features"
 import * as board from "@/features/RecordShow/BoardPrimitives.css"
@@ -212,30 +213,21 @@ export function IhssAssignmentBoard({
 								{ t("views.pay_periods.ihss.over_worked") }
 							</Text>
 						) }
-						<Box className={ classes.budgetRow }>
-							<span className={ classes.budgetItem }>
-								<span className={ classes.budgetLabel }>{ t("views.pay_periods.ihss.budget.authorized") }</span>
-								<span className={ classes.budgetValue }>{ formatter.number.decimal(authorized, 2) }</span>
-							</span>
-							<span className={ classes.budgetItem }>
-								<span className={ classes.budgetLabel }>{ t("views.pay_periods.ihss.budget.month_used") }</span>
-								<span className={ overAuthorized ? `${classes.budgetValue} ${classes.budgetAlert}` : classes.budgetValue }>
-									{ formatter.number.decimal(monthUsed, 2) }
-								</span>
-							</span>
-							<span className={ classes.budgetItem }>
-								<span className={ classes.budgetLabel }>{ t("views.pay_periods.ihss.budget.period_used") }</span>
-								<span className={ classes.budgetValue }>{ formatter.number.decimal(assignedHours, 2) }</span>
-							</span>
-							<span className={ classes.budgetItem }>
-								<span className={ classes.budgetLabel }>{ t("views.pay_periods.ihss.budget.remaining") }</span>
-								<span className={ liveRemaining <= 0 || overAuthorized ? `${classes.budgetValue} ${classes.budgetAlert}` : classes.budgetValue }>
-									{ formatter.number.decimal(liveRemaining, 2) }
-								</span>
-							</span>
-						</Box>
 					</Box>
 				</Section>
+
+				<IhssAuthorizationPanel
+					showPeriodUsed
+					rows={ [{
+						clientId,
+						clientName,
+						authorized,
+						used: monthUsed,
+						remaining: liveRemaining,
+						periodUsed: assignedHours,
+						unmet: overAuthorized ? 1 : 0,
+					}] }
+				/>
 
 				{ !finalized && rows.length > 0 && (
 					<Section variant="panel" className={ board.panel }>

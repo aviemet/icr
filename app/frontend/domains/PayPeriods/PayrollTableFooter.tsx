@@ -1,8 +1,10 @@
 import { router } from "@inertiajs/react"
+import { useModals } from "@mantine/modals"
 import { useTranslation } from "react-i18next"
 
 import { Button, Group, Text } from "@/components"
 import { useTableContext } from "@/components/Table/Provider"
+import { confirmBusyAction } from "@/features"
 import { Routes } from "@/lib"
 
 interface PayrollTableFooterProps {
@@ -23,6 +25,7 @@ export function PayrollTableFooter({
 	timesheetIdsByEmployee,
 }: PayrollTableFooterProps) {
 	const { t } = useTranslation()
+	const modals = useModals()
 
 	const tableContext = useTableContext(false)
 	const selectedRecordIds = tableContext?.selectedRecordIds ?? []
@@ -33,6 +36,17 @@ export function PayrollTableFooter({
 	const canApproveSelected = selectedCount > 0 && selectedTimesheetIds.length > 0
 
 	if(employeeCount === 0 && selectedCount === 0) return null
+
+	const postBulkApprove = (payload: {
+		timesheet_ids?: string[]
+		approve_all?: boolean
+		pay_period_id: string
+	}) => new Promise<void>((resolve, reject) => {
+		router.post(Routes.bulkApproveTimesheets(), payload, {
+			onSuccess: () => resolve(),
+			onError: () => reject(new Error("bulk approve failed")),
+		})
+	})
 
 	return (
 		<Group justify="space-between" wrap="wrap" gap="md">
@@ -54,19 +68,43 @@ export function PayrollTableFooter({
 					<Button
 						variant="filled"
 						disabled={ !canApproveSelected }
-						onClick={ () => router.post(Routes.bulkApproveTimesheets(), {
-							timesheet_ids: selectedTimesheetIds,
-							pay_period_id: payPeriodId,
-						}) }
+						onClick={ () => {
+							confirmBusyAction({
+								modals,
+								title: t("views.pay_periods.show.bulk_approve_title"),
+								children: (
+									<Text size="sm">{ t("views.pay_periods.show.bulk_approve_body") }</Text>
+								),
+								confirmLabel: t("views.pay_periods.show.bulk_approve_confirm"),
+								cancelLabel: t("views.pay_periods.show.bulk_approve_cancel"),
+								confirmColor: "blue",
+								run: () => postBulkApprove({
+									timesheet_ids: selectedTimesheetIds,
+									pay_period_id: payPeriodId,
+								}),
+							})
+						} }
 					>
 						{ t("views.timesheets.index.approve_selected") }
 					</Button>
 					<Button
 						variant="default"
-						onClick={ () => router.post(Routes.bulkApproveTimesheets(), {
-							approve_all: true,
-							pay_period_id: payPeriodId,
-						}) }
+						onClick={ () => {
+							confirmBusyAction({
+								modals,
+								title: t("views.pay_periods.show.bulk_approve_all_title"),
+								children: (
+									<Text size="sm">{ t("views.pay_periods.show.bulk_approve_all_body") }</Text>
+								),
+								confirmLabel: t("views.pay_periods.show.bulk_approve_confirm"),
+								cancelLabel: t("views.pay_periods.show.bulk_approve_cancel"),
+								confirmColor: "blue",
+								run: () => postBulkApprove({
+									approve_all: true,
+									pay_period_id: payPeriodId,
+								}),
+							})
+						} }
 					>
 						{ t("views.timesheets.index.approve_all_clean") }
 					</Button>

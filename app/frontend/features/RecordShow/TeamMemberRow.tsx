@@ -1,4 +1,4 @@
-import { Avatar, Box } from "@/components"
+import { Avatar, Box, Link } from "@/components"
 import { initials } from "@/lib"
 
 import { GroupLabel } from "./GroupLabel"
@@ -9,11 +9,12 @@ export interface TeamMemberRowProps {
 	role: string
 	avatarColor: string
 	badges?: string[]
+	href?: string
 }
 
-export function TeamMemberRow({ name, role, avatarColor, badges }: TeamMemberRowProps) {
-	return (
-		<Box className={ classes.teamRow }>
+export function TeamMemberRow({ name, role, avatarColor, badges, href }: TeamMemberRowProps) {
+	const identity = (
+		<>
 			<Avatar radius="xl" size={ 32 } color={ avatarColor }>
 				{ initials(name) ?? "?" }
 			</Avatar>
@@ -21,6 +22,20 @@ export function TeamMemberRow({ name, role, avatarColor, badges }: TeamMemberRow
 				<GroupLabel name={ name } badges={ badges } />
 				<span className={ classes.teamRole }>{ role }</span>
 			</Box>
+		</>
+	)
+
+	if(href) {
+		return (
+			<Link href={ href } className={ classes.teamRowLink }>
+				{ identity }
+			</Link>
+		)
+	}
+
+	return (
+		<Box className={ classes.teamRow }>
+			{ identity }
 		</Box>
 	)
 }

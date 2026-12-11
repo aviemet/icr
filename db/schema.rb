@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -191,6 +191,66 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_170000) do
     t.index ["doctor_id"], name: "index_client_diagnoses_on_doctor_id"
   end
 
+  create_table "client_emergency_plan_responses", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "emergency_plan_id", null: false
+    t.integer "kind", default: 0, null: false
+    t.string "label"
+    t.text "description"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["emergency_plan_id", "kind"], name: "index_eap_responses_named_kind", unique: true, where: "(kind <> 3)"
+    t.index ["emergency_plan_id"], name: "index_client_emergency_plan_responses_on_emergency_plan_id"
+  end
+
+  create_table "client_emergency_plans", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "client_id", null: false
+    t.integer "annual_review_month"
+    t.integer "quarterly_review_months", default: [], null: false, array: true
+    t.date "reviewed_on"
+    t.boolean "ambulatory"
+    t.boolean "verbal"
+    t.boolean "can_provide_basic_first_aid"
+    t.boolean "can_hear_fire_alarm"
+    t.boolean "can_use_appliances_safely"
+    t.boolean "can_access_911"
+    t.boolean "can_access_emergency_number"
+    t.boolean "adaptive_equipment_portable"
+    t.boolean "end_of_life_paperwork_on_file"
+    t.boolean "include_office_emergency_number", default: true, null: false
+    t.text "adaptive_equipment_needs"
+    t.text "adaptive_equipment_portable_explain"
+    t.text "appliances_explain"
+    t.text "personal_care_needs"
+    t.text "physical_mental_health_info"
+    t.text "directions_to_home"
+    t.text "designated_meeting_place"
+    t.text "fire_extinguisher_location"
+    t.text "fire_extinguisher_tested_by"
+    t.text "home_log_location"
+    t.text "first_aid_supplies_location"
+    t.text "other_pertinent_info"
+    t.text "other_evacuation_info"
+    t.text "regional_center_contact_name"
+    t.text "regional_center_contact_phone"
+    t.text "household_safety_explain"
+    t.uuid "emergency_contact_1_id"
+    t.uuid "emergency_contact_2_id"
+    t.uuid "evacuation_contact_1_id"
+    t.uuid "evacuation_contact_2_id"
+    t.uuid "physician_id"
+    t.uuid "agency_contact_employee_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agency_contact_employee_id"], name: "index_client_emergency_plans_on_agency_contact_employee_id"
+    t.index ["client_id"], name: "index_client_emergency_plans_on_client_id", unique: true
+    t.index ["emergency_contact_1_id"], name: "index_client_emergency_plans_on_emergency_contact_1_id"
+    t.index ["emergency_contact_2_id"], name: "index_client_emergency_plans_on_emergency_contact_2_id"
+    t.index ["evacuation_contact_1_id"], name: "index_client_emergency_plans_on_evacuation_contact_1_id"
+    t.index ["evacuation_contact_2_id"], name: "index_client_emergency_plans_on_evacuation_contact_2_id"
+    t.index ["physician_id"], name: "index_client_emergency_plans_on_physician_id"
+  end
+
   create_table "client_enrollments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "client_id", null: false
     t.uuid "vendor_id", null: false
@@ -323,6 +383,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_170000) do
     t.uuid "regional_center_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "vendor_number"
+    t.string "vendor_type"
+    t.boolean "vendor_licensed", default: false, null: false
+    t.string "sir_template_override_code"
+    t.string "sir_template_override_revision"
     t.index ["regional_center_id"], name: "index_companies_on_regional_center_id"
   end
 
@@ -874,9 +939,71 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_170000) do
     t.uuid "category_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "regional_center_id"
+    t.string "client_sex"
+    t.text "client_name"
+    t.text "client_dob"
+    t.text "client_uci"
+    t.text "client_address"
+    t.text "case_manager_name"
+    t.date "report_date"
+    t.string "incident_date_certainty"
+    t.string "incident_time_certainty"
+    t.text "regional_center_notified_person"
+    t.string "incident_types", default: [], null: false, array: true
+    t.text "incident_type_other"
+    t.text "crime_type_other"
+    t.text "hospital_type_other"
+    t.text "other_type_specify"
+    t.date "last_fall_on"
+    t.text "medical_treatment"
+    t.text "treating_physician"
+    t.text "hospital_name"
+    t.string "perpetrator_relationship"
+    t.string "location_kind"
+    t.text "other_custodian_name"
+    t.text "other_custodian_address"
+    t.text "other_custodian_city_zip"
+    t.text "other_custodian_phone"
+    t.boolean "ccl_contacted", default: false, null: false
+    t.date "ccl_contacted_on"
+    t.text "ccl_contact_name"
+    t.boolean "cps_contacted", default: false, null: false
+    t.date "cps_contacted_on"
+    t.text "cps_contact_name"
+    t.boolean "parent_guardian_contacted", default: false, null: false
+    t.date "parent_guardian_contacted_on"
+    t.text "parent_guardian_contact_name"
+    t.boolean "police_contacted", default: false, null: false
+    t.date "police_contacted_on"
+    t.text "police_contact_name"
+    t.text "police_badge"
+    t.boolean "dhs_contacted", default: false, null: false
+    t.date "dhs_contacted_on"
+    t.text "dhs_contact_name"
+    t.boolean "aps_contacted", default: false, null: false
+    t.date "aps_contacted_on"
+    t.text "aps_contact_name"
+    t.boolean "ltco_contacted", default: false, null: false
+    t.date "ltco_contacted_on"
+    t.text "ltco_contact_name"
+    t.boolean "other_agency_contacted", default: false, null: false
+    t.text "other_agency_label"
+    t.date "other_agency_contacted_on"
+    t.text "other_agency_contact_name"
+    t.text "individual_priority"
+    t.text "immediate_action"
+    t.text "prevention_plan"
+    t.text "witnesses"
+    t.text "optional_comments"
+    t.text "reporting_person_name"
+    t.text "reporting_person_phone"
+    t.text "signature_text"
+    t.date "signed_on"
     t.index ["category_id"], name: "index_incident_reports_on_category_id"
     t.index ["client_id"], name: "index_incident_reports_on_client_id"
     t.index ["doctor_id"], name: "index_incident_reports_on_doctor_id"
+    t.index ["regional_center_id"], name: "index_incident_reports_on_regional_center_id"
     t.index ["reported_by_id"], name: "index_incident_reports_on_reported_by_id"
     t.index ["reported_to_id"], name: "index_incident_reports_on_reported_to_id"
   end
@@ -1521,6 +1648,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_170000) do
   add_foreign_key "client_allergies", "clients"
   add_foreign_key "client_diagnoses", "clients"
   add_foreign_key "client_diagnoses", "doctors"
+  add_foreign_key "client_emergency_plan_responses", "client_emergency_plans", column: "emergency_plan_id"
+  add_foreign_key "client_emergency_plans", "client_support_contacts", column: "emergency_contact_1_id", on_delete: :nullify
+  add_foreign_key "client_emergency_plans", "client_support_contacts", column: "emergency_contact_2_id", on_delete: :nullify
+  add_foreign_key "client_emergency_plans", "client_support_contacts", column: "evacuation_contact_1_id", on_delete: :nullify
+  add_foreign_key "client_emergency_plans", "client_support_contacts", column: "evacuation_contact_2_id", on_delete: :nullify
+  add_foreign_key "client_emergency_plans", "clients"
+  add_foreign_key "client_emergency_plans", "doctors", column: "physician_id", on_delete: :nullify
+  add_foreign_key "client_emergency_plans", "employees", column: "agency_contact_employee_id", on_delete: :nullify
   add_foreign_key "client_enrollments", "clients"
   add_foreign_key "client_enrollments", "vendors"
   add_foreign_key "client_hospital_visits", "clients"
@@ -1590,6 +1725,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_170000) do
   add_foreign_key "incident_reports", "doctors"
   add_foreign_key "incident_reports", "people", column: "reported_by_id"
   add_foreign_key "incident_reports", "people", column: "reported_to_id"
+  add_foreign_key "incident_reports", "regional_centers"
   add_foreign_key "interview_notes", "employees"
   add_foreign_key "interview_notes", "interviews"
   add_foreign_key "interview_participants", "interviews"

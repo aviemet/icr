@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Payroll::FinalizeEligibility do
   describe ".call" do
-    it "blocks finalize when the period has not been calculated" do
+    it "allows finalize for an open period when ended and every timesheet is approved" do
       pay_period = build(
         :pay_period,
         status: :open,
@@ -13,9 +13,13 @@ RSpec.describe Payroll::FinalizeEligibility do
 
       result = described_class.call(pay_period, summary: summary)
 
-      expect(result[:can_finalize]).to be(false)
-      expect(result[:finalize_blocked_reason]).to eq("not_calculated")
+      expect(result[:can_finalize]).to be(true)
+      expect(result[:finalize_blocked_reason]).to be_nil
       expect(result[:can_calculate]).to be(true)
+      expect(result[:readiness_checklist]).to eq([
+        { key: "period_ended", passed: true },
+        { key: "all_approved", passed: true },
+      ])
     end
 
     it "blocks finalize before the period ends" do
@@ -50,7 +54,7 @@ RSpec.describe Payroll::FinalizeEligibility do
       expect(result[:finalize_blocked_reason]).to eq("pending_approvals")
     end
 
-    it "allows finalize when calculated, ended, and every timesheet is approved" do
+    it "allows finalize when ended and every timesheet is approved" do
       pay_period = build(
         :pay_period,
         status: :calculated,
@@ -63,6 +67,10 @@ RSpec.describe Payroll::FinalizeEligibility do
 
       expect(result[:can_finalize]).to be(true)
       expect(result[:finalize_blocked_reason]).to be_nil
+      expect(result[:readiness_checklist]).to eq([
+        { key: "period_ended", passed: true },
+        { key: "all_approved", passed: true },
+      ])
     end
 
     it "blocks finalize when the period is already finalized" do
@@ -83,10 +91,10 @@ RSpec.describe Payroll::FinalizeEligibility do
       expect(result[:can_calculate]).to be(false)
     end
 
-    it "blocks finalize when there are no timesheets" do
+    it "allows finalize for an empty period after the period ends" do
       pay_period = build(
         :pay_period,
-        status: :calculated,
+        status: :open,
         ends_at: 2.days.ago.end_of_day,
         finalized_at: nil,
       )
@@ -94,8 +102,8 @@ RSpec.describe Payroll::FinalizeEligibility do
 
       result = described_class.call(pay_period, summary: summary)
 
-      expect(result[:can_finalize]).to be(false)
-      expect(result[:finalize_blocked_reason]).to eq("no_timesheets")
+      expect(result[:can_finalize]).to be(true)
+      expect(result[:finalize_blocked_reason]).to be_nil
     end
 
     it "keeps can_approve true after the payroll due date when the period is open" do

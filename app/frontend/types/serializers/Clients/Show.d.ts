@@ -9,6 +9,7 @@ import type ClientDiagnosesPersisted from '../Client/Diagnoses/Persisted'
 import type DoctorsPersisted from '../Doctors/Persisted'
 import type DoctorsClientsPersisted from '../DoctorsClients/Persisted'
 import type Document from '../Document'
+import type ClientEmergencyPlansPersisted from '../Client/EmergencyPlans/Persisted'
 import type ClientEnrollmentsPersisted from '../Client/Enrollments/Persisted'
 import type ClientHospitalVisitsPersisted from '../Client/HospitalVisits/Persisted'
 import type HouseholdsPersisted from '../Households/Persisted'
@@ -46,6 +47,7 @@ declare global {
       doctors_clients: DoctorsClientsPersisted[]
       documents: Document[]
       emergency_contacts_count: number
+      emergency_plan?: ClientEmergencyPlansPersisted
       enrollments: ClientEnrollmentsPersisted[]
       first_name: string
       full_name: string

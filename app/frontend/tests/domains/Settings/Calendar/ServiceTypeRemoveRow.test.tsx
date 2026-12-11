@@ -1,6 +1,5 @@
 import { router } from "@inertiajs/react"
 import { MantineProvider } from "@mantine/core"
-import { ModalsProvider } from "@mantine/modals"
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
@@ -8,6 +7,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { ServiceTypeRemoveRow } from "@/domains/Settings/Calendar/ServiceTypes/ServiceTypeRemoveRow"
 import { Routes } from "@/lib"
 import { theme } from "@/lib/theme"
+
+const openConfirmModal = vi.hoisted(() => vi.fn())
 
 vi.mock("@inertiajs/react", () => ({
 	router: {
@@ -17,6 +18,10 @@ vi.mock("@inertiajs/react", () => ({
 		patch: vi.fn(),
 		get: vi.fn(),
 	},
+}))
+
+vi.mock("@mantine/modals", () => ({
+	useModals: () => ({ openConfirmModal }),
 }))
 
 vi.mock("react-i18next", () => ({
@@ -35,9 +40,7 @@ const serviceType = {
 function renderRow(record: Schema.ServiceTypesIndex, onDone = vi.fn()) {
 	render(
 		<MantineProvider theme={ theme }>
-			<ModalsProvider>
-				<ServiceTypeRemoveRow serviceType={ record } onDone={ onDone } />
-			</ModalsProvider>
+			<ServiceTypeRemoveRow serviceType={ record } onDone={ onDone } />
 		</MantineProvider>,
 	)
 	return onDone
@@ -68,9 +71,9 @@ describe("ServiceTypeRemoveRow", () => {
 
 		await user.click(screen.getByRole("button", { name: "views.settings.calendar.service_types_remove_button" }))
 		expect(router.delete).not.toHaveBeenCalled()
+		expect(openConfirmModal).toHaveBeenCalled()
 
-		const confirm = await screen.findAllByRole("button", { name: "views.settings.calendar.service_types_remove_button" })
-		await user.click(confirm[confirm.length - 1])
+		openConfirmModal.mock.calls[0][0].onConfirm()
 
 		expect(router.delete).toHaveBeenCalledWith(Routes.settingsServiceType("respite-care"), { preserveScroll: true })
 		expect(onDone).toHaveBeenCalled()
@@ -86,7 +89,9 @@ describe("ServiceTypeRemoveRow", () => {
 
 		await user.click(screen.getByRole("button", { name: "views.settings.calendar.service_types_remove_button" }))
 
-		expect(await screen.findByText(`views.settings.calendar.${ key }`)).toBeInTheDocument()
+		const children = openConfirmModal.mock.calls.at(-1)?.[0]?.children
+		render(<MantineProvider theme={ theme }>{ children }</MantineProvider>)
+		expect(screen.getByText(`views.settings.calendar.${ key }`)).toBeInTheDocument()
 	})
 
 	it("restores an inactive service type", async () => {

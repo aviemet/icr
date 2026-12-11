@@ -8,7 +8,23 @@ class IncidentReportsController < ApplicationController
 
   strong_params :incident_report, permit: [
     :occurred_at, :reported_by_id, :client_id, :reported_at, :agency_notified_at, :reported_to_id,
-    :location, :description, :category_id, :doctor_id,
+    :location, :description, :category_id, :doctor_id, :regional_center_id,
+    :client_sex, :client_name, :client_dob, :client_uci, :client_address, :case_manager_name,
+    :report_date, :incident_date_certainty, :incident_time_certainty, :regional_center_notified_person,
+    :incident_type_other, :crime_type_other, :hospital_type_other, :other_type_specify, :last_fall_on,
+    :medical_treatment, :treating_physician, :hospital_name, :perpetrator_relationship, :location_kind,
+    :other_custodian_name, :other_custodian_address, :other_custodian_city_zip, :other_custodian_phone,
+    :ccl_contacted, :ccl_contacted_on, :ccl_contact_name,
+    :cps_contacted, :cps_contacted_on, :cps_contact_name,
+    :parent_guardian_contacted, :parent_guardian_contacted_on, :parent_guardian_contact_name,
+    :police_contacted, :police_contacted_on, :police_contact_name, :police_badge,
+    :dhs_contacted, :dhs_contacted_on, :dhs_contact_name,
+    :aps_contacted, :aps_contacted_on, :aps_contact_name,
+    :ltco_contacted, :ltco_contacted_on, :ltco_contact_name,
+    :other_agency_contacted, :other_agency_label, :other_agency_contacted_on, :other_agency_contact_name,
+    :individual_priority, :immediate_action, :prevention_plan, :witnesses, :optional_comments,
+    :reporting_person_name, :reporting_person_phone, :signature_text, :signed_on,
+    { incident_types: [] },
   ]
 
   # @route GET /incident_reports (incident_reports)
@@ -38,7 +54,8 @@ class IncidentReportsController < ApplicationController
   def new
     authorize IncidentReport.new
     render inertia: "IncidentReports/New", props: {
-      incident_report: IncidentReport.new.render(:form_data)
+      incident_report: IncidentReport.new.render(:form_data),
+      regional_center_options: -> { RegionalCenter.active.ordered.includes(contact: :addresses).render(:options) },
     }
   end
 
@@ -46,7 +63,8 @@ class IncidentReportsController < ApplicationController
   def edit
     authorize incident_report
     render inertia: "IncidentReports/Edit", props: {
-      incident_report: incident_report.render(:edit)
+      incident_report: incident_report.render(:edit),
+      regional_center_options: -> { RegionalCenter.active.ordered.includes(contact: :addresses).render(:options) },
     }
   end
 

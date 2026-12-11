@@ -17,6 +17,7 @@ import Care from "./Care"
 import Compliance from "./Compliance"
 import Contacts from "./Contacts"
 import Documents from "./Documents"
+import Emergency from "./Emergency"
 import Incidents from "./Incidents"
 import Overview from "./Overview"
 import Profile from "./Profile"
@@ -123,6 +124,11 @@ const ShowClient = ({
 							id: "attendants",
 							label: t("views.clients.show.care.sections.attendants"),
 							panel: <Attendants client={ client } />,
+						},
+						{
+							id: "emergency",
+							label: t("views.clients.show.care.sections.emergency"),
+							panel: <Emergency client={ client } />,
 						},
 					],
 				},

@@ -9,6 +9,20 @@ export const teamRow = css`
 	min-width: 0;
 `
 
+export const teamRowLink = css`
+	display: flex;
+	align-items: center;
+	gap: ${ vars.spacing.sm };
+	min-width: 0;
+	text-decoration: none;
+	color: inherit;
+	border-radius: ${ vars.radius.sm };
+
+	&:hover {
+		opacity: 0.82;
+	}
+`
+
 export const teamMeta = css`
 	display: flex;
 	flex-direction: column;

@@ -1,28 +1,45 @@
-export function periodWorkflowLabel(status: string, translate: (key: string) => string) {
+export type PeriodLifecycle = "open" | "calculated" | "finalized"
+
+export type PeriodViewerRole = "director" | "facilitator"
+
+export function periodLifecycleLabel(status: string, translate: (key: string) => string) {
 	switch(status) {
+		case "calculated":
+			return translate("views.pay_periods.index.lifecycle.calculated")
+		case "finalized":
+			return translate("views.pay_periods.index.lifecycle.closed")
 		case "open":
-			return translate("views.pay_periods.index.workflow.open")
-		case "current":
-			return translate("views.pay_periods.index.workflow.current")
-		case "pending":
-			return translate("views.pay_periods.index.workflow.pending")
-		case "approved":
-			return translate("views.pay_periods.index.workflow.approved")
-		case "closed":
-			return translate("views.pay_periods.index.workflow.closed")
 		default:
-			return translate("views.pay_periods.index.workflow.open")
+			return translate("views.pay_periods.index.lifecycle.collecting")
 	}
 }
 
-export function periodRunStatusLabel(status: string, translate: (key: string) => string) {
-	switch(status) {
-		case "calculated":
-			return translate("views.pay_periods.index.run_status.calculated")
-		case "finalized":
-			return translate("views.pay_periods.index.run_status.finalized")
-		case "open":
-		default:
-			return translate("views.pay_periods.index.run_status.open")
+export function periodNextActionKey(
+	status: string,
+	role: PeriodViewerRole,
+	calculationInvalidated = false,
+): string {
+	if(status === "finalized") {
+		return role === "director"
+			? "views.pay_periods.show.next_action.director_closed"
+			: "views.pay_periods.show.next_action.facilitator_closed"
 	}
+
+	if(status === "calculated") {
+		return role === "director"
+			? "views.pay_periods.show.next_action.director_calculated"
+			: "views.pay_periods.show.next_action.facilitator_calculated"
+	}
+
+	if(role === "director" && calculationInvalidated) {
+		return "views.pay_periods.show.next_action.director_invalidated"
+	}
+
+	return role === "director"
+		? "views.pay_periods.show.next_action.director_collecting"
+		: "views.pay_periods.show.next_action.facilitator_collecting"
+}
+
+export function periodRunStatusLabel(status: string, translate: (key: string) => string) {
+	return periodLifecycleLabel(status, translate)
 }

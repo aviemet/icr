@@ -5,6 +5,8 @@ module Reports
     class Registry
       GENERATORS = {
         "client_face_sheet" => Reports::Custom::ClientFaceSheet,
+        "client_emergency_assistance_plan" => Reports::Custom::ClientEmergencyAssistancePlan,
+        "client_emergency_assistance_card" => Reports::Custom::ClientEmergencyAssistanceCard,
       }.freeze
 
       def self.generator_keys

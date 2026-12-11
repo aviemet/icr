@@ -64,6 +64,7 @@ en:
         shift: Shift
         sick_hours: Sick
         holiday_hours: Holiday
+        hours_summary: Period Hours
         status_approved: Approved
         status_pending: Pending
         status_submitted: Submitted

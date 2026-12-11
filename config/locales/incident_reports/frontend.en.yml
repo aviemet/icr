@@ -27,6 +27,7 @@ en:
         hospital_visits: Hospital Visits
         hospital_visits_empty: No linked hospital visits.
         ongoing: Ongoing
+        export_sir: Export SIR
       form:
         category: Category
         reported_by: Reported By
@@ -38,3 +39,75 @@ en:
         description: Description
         create: Create Incident Report
         update: Update Incident Report
+        sir_identity: SIR Identity
+        regional_center: Regional Center
+        client_name: Client Name
+        client_dob: Date of Birth
+        client_sex: Sex
+        sex_male: Male
+        sex_female: Female
+        sex_other: Other
+        client_uci: UCI Number
+        client_address: Client Address
+        case_manager_name: Case Manager
+        report_date: Date of Report
+        regional_center_notified_person: Regional Center Contact
+        incident_date_certainty: Incident Date
+        incident_time_certainty: Incident Time
+        definitive: Definitive
+        approximate: Approximate
+        incident_types: Incident Types
+        incident_type_other: Other Injury
+        crime_type_other: Other Crime
+        hospital_type_other: Other Hospitalization
+        other_type_specify: Other Incident
+        last_fall_on: Date of Last Fall
+        medical: Medical and Location
+        medical_treatment: Medical Care or Treatment
+        treating_physician: Treating Physician
+        hospital_name: Hospital or Clinic
+        perpetrator_relationship: Alleged Perpetrator Relationship
+        perpetrator_unknown: Unknown
+        perpetrator_self: Self
+        perpetrator_vendor: Vendor or Employee of Vendor
+        perpetrator_non_vendor: Non-Vendor or Employee of Non-Vendor
+        perpetrator_consumer: Another Consumer
+        perpetrator_relative: Relative, Family Member, or Friend
+        perpetrator_known: Individual Known to Consumer
+        perpetrator_na: Not Applicable
+        location_kind: Incident Location
+        location_psych: Psychiatric Treatment Center
+        location_snf: SNF or Hospital
+        location_residence: Consumer Residence
+        location_job: Job Site
+        location_community: Community Setting
+        location_day: Day Program
+        location_transit: In Transit
+        location_other: Other
+        other_custodian_name: Other Custodian Name
+        other_custodian_address: Other Custodian Address
+        other_custodian_city_zip: Other Custodian City and Zip
+        other_custodian_phone: Other Custodian Telephone
+        agencies: Agencies Notified
+        contacted_on: Contact Date
+        contact_name: Contact Name
+        ccl_contacted: Community Care Licensing
+        cps_contacted: Child Protective Services
+        parent_guardian_contacted: Parent, Guardian, or Conservator
+        police_contacted: Police or Law Enforcement
+        police_badge: Badge Number
+        dhs_contacted: DHS Licensing and Certification
+        aps_contacted: Adult Protective Services
+        ltco_contacted: Long-Term Care Ombudsman
+        other_agency_contacted: Other Agency
+        other_agency_label: Other Agency Name
+        narratives: SIR Narrative
+        individual_priority: What Was Important to the Individual
+        immediate_action: Immediate Action Taken
+        prevention_plan: Preventative Action
+        witnesses: Witnesses
+        optional_comments: Optional Comments
+        reporting_person_name: Reporting Person
+        reporting_person_phone: Reporting Person Phone
+        signature_text: Signature
+        signed_on: Signature Date
