@@ -214,42 +214,72 @@ if Rails.env.development?
     Rails.logger.info "[seeds] shifts: 24-hour rotation per client from #{schedule_start} to #{schedule_end}"
   end
 
-  if ShiftTemplate.none? && Client.any? && regular_service_type.present?
+  if Client.any? && regular_service_type.present? && overnight_service_type.present?
     ActiveRecord::Base.transaction do
+      household = Household.joins(:households_clients).distinct.first
+      household_members = household ? household.clients.order(:created_at).to_a : []
+      household_member_ids = household_members.map(&:id)
+
+      household_members.each do |member|
+        member.shift_templates.where(name: "Weekly Schedule").find_each(&:destroy!)
+      end
+
       Client.find_each do |client|
-        attendant = client.current_attendants.first || client.attendants.first
-        next if attendant.blank?
+        next if household_member_ids.include?(client.id)
 
-        template = ShiftTemplate.create!(
-          client: client,
-          name: "Weekly Schedule",
-        )
+        attendants = client.current_attendants.order(:created_at, :id).to_a
+        pattern = Shifts::WeeklyCoveragePattern.attributes(attendants)
+        next if pattern.empty?
 
-        (0..4).each do |day_of_week|
+        template = client.shift_templates.find_or_create_by!(name: "Weekly Schedule")
+        template.shift_template_entries.destroy_all
+        pattern.each do |entry|
+          overnight = entry[:starts_at] == "22:00:00"
           ShiftTemplateEntry.create!(
             shift_template: template,
-            day_of_week: day_of_week,
-            starts_at: "09:00:00",
-            ends_at: "15:00:00",
-            employee: attendant,
-            service_type: regular_service_type,
+            day_of_week: entry[:day_of_week],
+            starts_at: entry[:starts_at],
+            ends_at: entry[:ends_at],
+            employee: entry[:employee],
+            service_type: overnight ? overnight_service_type : regular_service_type,
+            client_ids: [client.id],
           )
         end
+      end
 
-        [0, 2].each do |day_of_week|
-          ShiftTemplateEntry.create!(
-            shift_template: template,
-            day_of_week: day_of_week,
-            starts_at: "18:00:00",
-            ends_at: "22:00:00",
-            employee: attendant,
-            service_type: regular_service_type,
-          )
+      if household && household_members.size > 1
+        shared_attendants = Employee
+          .joins(:clients_attendants)
+          .where(clients_attendants: { client_id: household_member_ids })
+          .group("employees.id")
+          .having("COUNT(DISTINCT clients_attendants.client_id) = ?", household_member_ids.size)
+          .order(:created_at, :id)
+          .to_a
+        while shared_attendants.size < Shifts::WeeklyCoveragePattern::MINIMUM_ATTENDANTS
+          shared_attendants << create_shift_attendant.call(clients: household_members)
+        end
+
+        pattern = Shifts::WeeklyCoveragePattern.attributes(shared_attendants)
+        unless pattern.empty?
+          template = household.shift_templates.find_or_create_by!(name: "Weekly Schedule")
+          template.shift_template_entries.destroy_all
+          pattern.each do |entry|
+            overnight = entry[:starts_at] == "22:00:00"
+            ShiftTemplateEntry.create!(
+              shift_template: template,
+              day_of_week: entry[:day_of_week],
+              starts_at: entry[:starts_at],
+              ends_at: entry[:ends_at],
+              employee: entry[:employee],
+              service_type: overnight ? overnight_service_type : regular_service_type,
+              client_ids: household_member_ids,
+            )
+          end
         end
       end
     end
 
-    Rails.logger.info "[seeds] shift templates: one weekly pattern per client"
+    Rails.logger.info "[seeds] shift templates: 24-hour weekly coverage with overnight wrap"
   end
 
   admin_user = User.find_by(email: "aviemet@gmail.com") || User.with_role(:admin).first

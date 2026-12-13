@@ -2,6 +2,8 @@ import clsx from "clsx"
 import { type CSSProperties, useMemo, useState } from "react"
 
 import { useCalendarContext, EventResources } from "@/components/Calendar"
+import { calculateDailyHours, calculateDailyHoursByGroup } from "@/components/Calendar/lib/calculateDailyHours"
+import { calculateOpenDays, calculateOpenDaysByGroup } from "@/components/Calendar/lib/calculateOpenDays"
 import {
 	useDisplayStrategy,
 	GridDisplayProperties,
@@ -12,6 +14,7 @@ import {
 	NAVIGATION,
 	VIEWS,
 } from "@/components/Calendar/views"
+import { DailyTotals, type DailyTotalLine } from "@/components/Calendar/views/Month/components/DailyTotals"
 import { DaysHeading } from "@/components/Calendar/views/Month/components/DaysHeading"
 import { buildDayEventCells } from "@/components/Calendar/views/Month/components/Event"
 import * as monthClasses from "@/components/Calendar/views/Month/MonthView.css"
@@ -25,9 +28,12 @@ function WeekStripViewComponent<TEventResources extends EventResources>({
 	className,
 	style,
 	displayStrategy,
+	showDailyTotals = true,
+	flagIncompleteDailyTotals = false,
+	dailyTotalGroups,
 	stickyWeekdays = true,
 }: WeekStripViewProps<TEventResources>) {
-	const { date, localizer, maxEvents, onClick, getEventTitle } = useCalendarContext()
+	const { date, localizer, events, maxEvents, onClick, getEventTitle } = useCalendarContext()
 
 	const eventsByDay = useDisplayStrategy<TEventResources, "weekStrip", GridDisplayProperties>(
 		VIEWS.weekStrip,
@@ -39,6 +45,26 @@ function WeekStripViewComponent<TEventResources extends EventResources>({
 
 	const weekdays = useMemo(() => localizer.weekdays(), [localizer])
 	const week = useMemo(() => localizer.visibleDays(date, VIEWS.weekStrip), [date, localizer])
+
+	const dailyTotals = useMemo(() => {
+		return calculateDailyHours(events, localizer)
+	}, [events, localizer])
+
+	const openDays = useMemo(() => {
+		return calculateOpenDays(events, localizer)
+	}, [events, localizer])
+
+	const dailyTotalsByGroup = useMemo(() => {
+		if(!dailyTotalGroups || dailyTotalGroups.length === 0) return undefined
+		return calculateDailyHoursByGroup(events, localizer, dailyTotalGroups)
+	}, [dailyTotalGroups, events, localizer])
+
+	const openDaysByGroup = useMemo(() => {
+		if(!dailyTotalGroups || dailyTotalGroups.length === 0) return undefined
+		return calculateOpenDaysByGroup(events, localizer, dailyTotalGroups)
+	}, [dailyTotalGroups, events, localizer])
+
+	const footerLines = dailyTotalGroups && dailyTotalGroups.length > 0 ? dailyTotalGroups.length : 1
 
 	const handleClickBackground = (e: React.MouseEvent<HTMLDivElement>) => {
 		if(!(e.target instanceof HTMLElement)) return
@@ -53,7 +79,7 @@ function WeekStripViewComponent<TEventResources extends EventResources>({
 
 	const minRows = { value: maxEvents === Infinity ? 0 : maxEvents }
 
-	const { backgroundCells, contentCells } = week.reduce((acc, day, weekDayIndex) => {
+	const { backgroundCells, contentCells, totalCells } = week.reduce((acc, day, weekDayIndex) => {
 		const dayMapKey = day.toISOString()
 
 		acc.backgroundCells.push(
@@ -82,10 +108,33 @@ function WeekStripViewComponent<TEventResources extends EventResources>({
 			acc.contentCells.push(cells)
 		}
 
+		if(showDailyTotals) {
+			const totalLines: DailyTotalLine[] = dailyTotalGroups && dailyTotalsByGroup && openDaysByGroup
+				? dailyTotalGroups.map(group => ({
+					id: group.id,
+					label: group.label,
+					color: group.color,
+					minutes: dailyTotalsByGroup.get(group.id)?.get(dayMapKey) ?? 0,
+					isIncomplete: group.flagIncomplete === true && openDaysByGroup.get(group.id)?.has(dayMapKey) === true,
+				}))
+				: [{
+					id: "total",
+					label: "Total Hours",
+					minutes: dailyTotals.get(dayMapKey) || 0,
+					isIncomplete: flagIncompleteDailyTotals && openDays.has(dayMapKey),
+				}]
+			acc.totalCells.push(
+				<div key={ `total_${dayMapKey}` } className={ clsx(monthClasses.dateCellFooter) }>
+					<DailyTotals lines={ totalLines } />
+				</div>
+			)
+		}
+
 		return acc
 	}, {
 		backgroundCells: [] as React.ReactNode[],
 		contentCells: [] as React.ReactNode[],
+		totalCells: [] as React.ReactNode[],
 	})
 
 	return (
@@ -97,6 +146,7 @@ function WeekStripViewComponent<TEventResources extends EventResources>({
 			<div className={ clsx(monthClasses.daysContainer) }>
 				<div className={ clsx(monthClasses.row) } style={ {
 					"--min-rows": minRows.value,
+					"--footer-lines": footerLines,
 				} as CSSProperties }>
 					<div
 						className={ clsx(monthClasses.rowLayerContainer, monthClasses.backgroundLayer) }
@@ -107,6 +157,11 @@ function WeekStripViewComponent<TEventResources extends EventResources>({
 					<div className={ clsx(monthClasses.rowLayerContainer, monthClasses.contentLayer) }>
 						{ contentCells }
 					</div>
+					{ showDailyTotals && (
+						<div className={ clsx(monthClasses.rowLayerContainer, monthClasses.footerLayer) }>
+							{ totalCells }
+						</div>
+					) }
 				</div>
 			</div>
 		</div>

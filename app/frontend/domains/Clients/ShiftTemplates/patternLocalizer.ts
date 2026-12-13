@@ -2,6 +2,7 @@ import dayjs from "dayjs"
 
 import { dayJsLocalizer } from "@/components/Calendar/lib/localizers"
 import { defaultMessages, type CalendarMessages } from "@/components/Calendar/lib/messages"
+import { type FirstDayOfWeek } from "@/lib/firstDayOfWeek"
 
 const patternMessages: CalendarMessages = {
 	...defaultMessages,
@@ -18,8 +19,8 @@ const patternMessages: CalendarMessages = {
 	},
 }
 
-export function createPatternLocalizer() {
-	const localizer = dayJsLocalizer(dayjs, { firstDayOfWeek: 1 })
+export function createPatternLocalizer(firstDayOfWeek: FirstDayOfWeek = 0) {
+	const localizer = dayJsLocalizer(dayjs, { firstDayOfWeek })
 	localizer.messages = patternMessages
 	return localizer
 }

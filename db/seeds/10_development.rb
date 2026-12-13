@@ -38,8 +38,9 @@ if Rails.env.development?
   end
 
   if Client.none?
+    demo_regional_center = company.regional_center || RegionalCenter.find_by!(code: "rceb")
     4.times do
-      client = FactoryBot.create(:client, :with_profile)
+      client = FactoryBot.create(:client, :with_profile, regional_center: demo_regional_center)
       FactoryBot.create(:address, contact: client.contact, category: Category.type("Contact::Address").find_by(name: "Personal"))
       FactoryBot.create(:email, contact: client.contact, category: Category.type("Contact::Email").find_by(name: "Personal"))
       FactoryBot.create(:phone, contact: client.contact, category: Category.type("Contact::Phone").find_by(name: "Home"))

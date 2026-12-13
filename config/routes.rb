@@ -81,6 +81,8 @@ Rails.application.routes.draw do
       resource :banner_logo, only: [:create, :destroy], module: :company
       resource :sir_template, only: [:create, :destroy], module: :company
     end
+    get "company/incident_reports", to: "company/incident_reports#show", as: :company_incident_reports
+    match "company/incident_reports", to: "company/incident_reports#update", via: [:patch, :put]
     resources :job_titles, param: :slug
     resources :departments, param: :slug do
       delete "", action: :destroy, on: :collection
@@ -194,6 +196,7 @@ Rails.application.routes.draw do
     end
     resources :shift_templates, controller: "clients/shift_templates", only: [:new, :create, :edit, :update, :destroy] do
       post :apply, on: :member
+      post :preview, on: :member
     end
   end
 
@@ -242,6 +245,10 @@ Rails.application.routes.draw do
   resources :households, param: :slug, concerns: :schedulable do
     resources :memberships, controller: "households/memberships", only: [:create, :update]
     resources :compliance_form_submissions, controller: "households/compliance_form_submissions", only: [:create]
+    resources :shift_templates, controller: "households/shift_templates", only: [:new, :create, :edit, :update, :destroy] do
+      post :apply, on: :member
+      post :preview, on: :member
+    end
   end
 
   resources :caseloads, only: [:index, :create, :update]

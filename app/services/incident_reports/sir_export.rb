@@ -19,13 +19,13 @@ module IncidentReports
       if template
         {
           content: template.fill(payload, template_bytes: template_bytes_for(center, template)),
-          filename: "sir-#{center.code}-#{incident_report.id}.docx",
+          filename: export_filename(center, "docx"),
           content_type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         }
       else
         {
           content: CanonicalSirPdf.call(incident_report, payload, user),
-          filename: "sir-#{center&.code || 'internal'}-#{incident_report.id}.pdf",
+          filename: export_filename(center, "pdf"),
           content_type: "application/pdf",
         }
       end
@@ -34,6 +34,10 @@ module IncidentReports
     private
 
     attr_reader :incident_report, :user, :regional_center
+
+    def export_filename(center, extension)
+      "#{SirTitle.call(incident_report: incident_report, regional_center: center)}.#{extension}"
+    end
 
     def template_bytes_for(center, template)
       company = Company.instance

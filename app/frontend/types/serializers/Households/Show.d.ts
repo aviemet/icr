@@ -3,6 +3,7 @@ import type ClientsPersisted from '../Clients/Persisted'
 import type ComplianceFormSubmissionsPersisted from '../Compliance/FormSubmissions/Persisted'
 import type ContactsPersisted from '../Contacts/Persisted'
 import type HouseholdsClientsPersisted from '../HouseholdsClients/Persisted'
+import type ShiftTemplatesIndex from '../ShiftTemplates/Index'
 
 declare global {
   namespace Schema {
@@ -15,6 +16,7 @@ declare global {
       current_memberships: HouseholdsClientsPersisted[]
       name: string
       past_memberships: HouseholdsClientsPersisted[]
+      shift_templates: ShiftTemplatesIndex[]
       slug: string
       updated_at: Date
     }

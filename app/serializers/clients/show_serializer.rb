@@ -22,7 +22,7 @@ class Clients::ShowSerializer < Clients::PersistedSerializer
   has_many :compliance_form_submissions, serializer: Compliance::FormSubmissions::PersistedSerializer
   has_many :documents, serializer: DocumentSerializer
   has_many :images, serializer: Attachments::FileSerializer
-  has_many :shift_templates, serializer: ShiftTemplates::IndexSerializer
+  has_many :visible_shift_templates, as: :shift_templates, serializer: ShiftTemplates::IndexSerializer
 
   type :string, optional: true
   def portrait_url

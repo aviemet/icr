@@ -1,71 +1,161 @@
-import { router } from "@inertiajs/react"
+import { Link, router } from "@inertiajs/react"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import dayjs from "dayjs"
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Box, Button, Group, Stack, Text } from "@/components"
-import { Textarea } from "@/components/Inputs"
+import { Button, Group, Stack, Text } from "@/components"
+import { Select } from "@/components/Inputs"
 import { Modal, TriggerComponent, useModalContext } from "@/components/Modal"
 import { Routes } from "@/lib"
+import { resolveFirstDayOfWeek } from "@/lib/firstDayOfWeek"
 import { datetime } from "@/lib/formatters"
+import { usePageProps } from "@/lib/hooks"
+import { useGetClientSchedules } from "@/queries/clients"
+import { useGetHouseholdSchedules } from "@/queries/households"
+
+import { ApplyTemplateAlerts } from "./ApplyTemplateAlerts"
+import { ApplyWeekRow } from "./ApplyWeekRow"
+import {
+	occupiedDayKeys,
+	occupancyRange,
+	templateMonthWeeks,
+	weekBlocked,
+	weekStartKey,
+	type OccupancyEvent,
+	type OccupancyTemplateEntry,
+} from "./applyWeeks"
+import { previewShiftTemplateApply } from "./previewApply"
+
+export type ApplyTemplateClient = {
+	slug: string
+	name: string
+	templates: Schema.ShiftTemplatesIndex[]
+	householdSlug?: string
+}
 
 type ApplyTemplateModalProps = {
-	clientSlug: string
-	templateId: string
+	clients: ApplyTemplateClient[]
+	initialClientSlug?: string
+	canApply: boolean
 	trigger: TriggerComponent
 }
 
-function weekStartKey(date: Date): string {
-	const monday = dayjs(date).day() === 0
-		? dayjs(date).subtract(6, "day")
-		: dayjs(date).day(1)
-	return datetime.dateUrl(monday.startOf("day").toDate())
-}
-
-function monthWeeks(anchor: Date): Date[][] {
-	const start = dayjs(anchor).startOf("month")
-	const end = dayjs(anchor).endOf("month")
-	const cursorStart = start.day() === 0 ? start.subtract(6, "day") : start.day(1)
-	const weeks: Date[][] = []
-	let cursor = cursorStart.startOf("day")
-
-	while(weeks.length < 6) {
-		const week: Date[] = []
-		for(let index = 0; index < 7; index += 1) {
-			week.push(cursor.add(index, "day").toDate())
-		}
-		weeks.push(week)
-		cursor = cursor.add(7, "day")
-		if(cursor.isAfter(end) && week.every(day => dayjs(day).month() !== start.month())) {
-			break
-		}
-	}
-
-	return weeks
+function weekdayLabels(firstDayOfWeek: number): string[] {
+	const weekStart = dayjs().day(firstDayOfWeek)
+	return Array.from({ length: 7 }, (_value, index) => weekStart.add(index, "day").format("dd"))
 }
 
 function ApplyTemplateModalBody({
-	clientSlug,
-	templateId,
+	clients,
+	initialClientSlug,
+	canApply,
 }: {
-	clientSlug: string
-	templateId: string
+	clients: ApplyTemplateClient[]
+	initialClientSlug?: string
+	canApply: boolean
 }) {
 	const { t } = useTranslation()
-	const { close } = useModalContext()
+	const { close, opened } = useModalContext()
+	const { settings } = usePageProps()
+	const queryClient = useQueryClient()
+	const firstDayOfWeek = resolveFirstDayOfWeek(settings?.first_day_of_week)
+	const timezone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, [])
+	const defaultClientSlug = initialClientSlug && clients.some(client => client.slug === initialClientSlug)
+		? initialClientSlug
+		: clients[0]?.slug
+	const [clientSlug, setClientSlug] = useState(defaultClientSlug ?? "")
+	const selectedClient = clients.find(client => client.slug === clientSlug) ?? clients[0]
+	const templates = selectedClient?.templates ?? []
+	const [templateId, setTemplateId] = useState(templates[0]?.id ?? "")
+	const resolvedTemplateId = templates.some(template => template.id === templateId)
+		? templateId
+		: (templates[0]?.id ?? "")
 	const [month, setMonth] = useState(() => dayjs().startOf("month").toDate())
 	const [selectedWeeks, setSelectedWeeks] = useState<Set<string>>(() => new Set())
 	const [schedulingExplanation, setSchedulingExplanation] = useState("")
 
-	const weeks = useMemo(() => monthWeeks(month), [month])
-	const weekdayLabels = useMemo(() => {
-		const monday = dayjs().day(1)
-		return Array.from({ length: 7 }, (_, index) => monday.add(index, "day").format("dd"))
-	}, [])
+	const weeks = useMemo(() => templateMonthWeeks(month, firstDayOfWeek), [firstDayOfWeek, month])
+	const range = useMemo(() => occupancyRange(weeks), [weeks])
+	const labels = useMemo(() => weekdayLabels(firstDayOfWeek), [firstDayOfWeek])
+
+	const householdSlug = selectedClient?.householdSlug
+	const clientSchedule = useGetClientSchedules({
+		slug: selectedClient?.slug ?? "",
+		view: "agenda",
+		start: range ? datetime.dateUrl(range.start) : undefined,
+		end: range ? datetime.dateUrl(range.end) : undefined,
+		timezone,
+	}, {
+		enabled: opened && !householdSlug && Boolean(selectedClient?.slug) && range !== null,
+		refetchOnWindowFocus: false,
+	})
+	const householdSchedule = useGetHouseholdSchedules({
+		slug: householdSlug ?? "",
+		view: "agenda",
+		start: range ? datetime.dateUrl(range.start) : undefined,
+		end: range ? datetime.dateUrl(range.end) : undefined,
+		timezone,
+	}, {
+		enabled: opened && Boolean(householdSlug) && range !== null,
+		refetchOnWindowFocus: false,
+	})
+	const data: OccupancyEvent[] | undefined = householdSlug ? householdSchedule.data : clientSchedule.data
+	const isLoading = householdSlug ? householdSchedule.isLoading : clientSchedule.isLoading
+	const isError = householdSlug ? householdSchedule.isError : clientSchedule.isError
+	const selectedTemplate = templates.find(template => template.id === resolvedTemplateId)
+	const occupancyEntries = useMemo((): OccupancyTemplateEntry[] => (
+		(selectedTemplate?.shift_template_entries ?? []).map(entry => ({
+			day_of_week: entry.day_of_week,
+			starts_at: entry.starts_at,
+			ends_at: entry.ends_at,
+			employee_id: entry.employee_id,
+			service_type_id: entry.service_type_id,
+			client_ids: entry.client_ids,
+		}))
+	), [selectedTemplate])
+
+	const occupiedDays = useMemo(
+		() => occupiedDayKeys(data ?? [], weeks.flat()),
+		[data, weeks],
+	)
+	const weekIsBlocked = useMemo(() => {
+		return (week: Date[]) => weekBlocked(week, data ?? [], occupancyEntries, firstDayOfWeek)
+	}, [data, firstDayOfWeek, occupancyEntries])
+	const selectedAvailableWeeks = useMemo(() => {
+		return new Set(
+			Array.from(selectedWeeks).filter((key) => {
+				const week = weeks.find(candidate => weekStartKey(candidate[0], firstDayOfWeek) === key)
+				return week !== undefined && !isLoading && !isError && !weekIsBlocked(week)
+			}),
+		)
+	}, [firstDayOfWeek, isError, isLoading, selectedWeeks, weekIsBlocked, weeks])
+	const selectedWeekStarts = useMemo(
+		() => Array.from(selectedAvailableWeeks).sort(),
+		[selectedAvailableWeeks],
+	)
+	const {
+		data: applyPreview,
+		isLoading: previewLoading,
+		isError: previewError,
+	} = useQuery({
+		queryKey: ["shift-template-apply-preview", selectedClient?.slug, resolvedTemplateId, selectedWeekStarts],
+		queryFn: () => previewShiftTemplateApply(
+			selectedClient?.slug ?? "",
+			resolvedTemplateId,
+			selectedWeekStarts,
+			householdSlug,
+		),
+		enabled: opened && Boolean(selectedClient?.slug) && Boolean(resolvedTemplateId) && selectedWeekStarts.length > 0,
+		refetchOnWindowFocus: false,
+	})
+	const previewAlerts = applyPreview?.alerts ?? []
+	const requiresExplanation = Boolean(applyPreview?.requires_explanation)
 
 	const toggleWeek = (week: Date[]) => {
-		const key = weekStartKey(week[0])
-		setSelectedWeeks(previous => {
+		if(weekIsBlocked(week) || isLoading || isError) return
+		const key = weekStartKey(week[0], firstDayOfWeek)
+		setSelectedWeeks((previous) => {
 			const next = new Set(previous)
 			if(next.has(key)) next.delete(key)
 			else next.add(key)
@@ -74,14 +164,24 @@ function ApplyTemplateModalBody({
 	}
 
 	const handleApply = () => {
-		const weekStarts = Array.from(selectedWeeks)
-		if(weekStarts.length === 0) return
+		if(!canApply || !selectedClient || !resolvedTemplateId) return
+		if(selectedWeekStarts.length === 0 || previewLoading || previewError) return
+		if(requiresExplanation && schedulingExplanation.trim().length === 0) return
 
-		router.post(Routes.applyClientShiftTemplate(clientSlug, templateId), {
-			week_starts: weekStarts,
+		const applyUrl = householdSlug
+			? Routes.applyHouseholdShiftTemplate(householdSlug, resolvedTemplateId)
+			: Routes.applyClientShiftTemplate(selectedClient.slug, resolvedTemplateId)
+		router.post(applyUrl, {
+			week_starts: selectedWeekStarts,
 			scheduling_explanation: schedulingExplanation.trim() || undefined,
 		}, {
 			onSuccess: () => {
+				if(householdSlug) {
+					void queryClient.invalidateQueries({ queryKey: [`households/${householdSlug}/schedule`] })
+				}
+				if(selectedClient.slug) {
+					void queryClient.invalidateQueries({ queryKey: [`clients/${selectedClient.slug}/schedule`] })
+				}
 				close()
 				setSelectedWeeks(new Set())
 				setSchedulingExplanation("")
@@ -89,88 +189,120 @@ function ApplyTemplateModalBody({
 		})
 	}
 
+	if(clients.length === 0) {
+		return (
+			<Text>{ t("views.shift_templates.apply.no_templates") }</Text>
+		)
+	}
+
 	return (
 		<Stack gap="md">
-			<Group justify="space-between">
-				<Button
-					variant="subtle"
-					onClick={ () => setMonth(dayjs(month).subtract(1, "month").toDate()) }
-				>
-					{ dayjs(month).subtract(1, "month").format("MMM") }
-				</Button>
-				<Text fw={ 600 }>{ dayjs(month).format("MMMM YYYY") }</Text>
-				<Button
-					variant="subtle"
-					onClick={ () => setMonth(dayjs(month).add(1, "month").toDate()) }
-				>
-					{ dayjs(month).add(1, "month").format("MMM") }
-				</Button>
-			</Group>
+			<Text size="sm" c="dimmed">
+				{ t("views.shift_templates.apply.week_help") }
+			</Text>
 
-			<Box
-				style={ {
-					display: "grid",
-					gridTemplateColumns: "repeat(7, 1fr)",
-					gap: 4,
-				} }
-			>
-				{ weekdayLabels.map(label => (
-					<Text key={ label } size="xs" ta="center" c="dimmed">{ label }</Text>
-				)) }
-			</Box>
+			{ clients.length > 1 && (
+				<Select
+					label={ t("views.shift_templates.apply.select_client") }
+					options={ clients.map(client => ({ value: client.slug, label: client.name })) }
+					value={ selectedClient?.slug ?? null }
+					onChange={ value => {
+						if(!value) return
+						setClientSlug(value)
+						setSelectedWeeks(new Set())
+					} }
+				/>
+			) }
 
-			<Stack gap="xs">
-				{ weeks.map(week => {
-					const key = weekStartKey(week[0])
-					const selected = selectedWeeks.has(key)
-					return (
-						<Box
-							key={ key }
-							role="button"
-							tabIndex={ 0 }
-							onClick={ () => toggleWeek(week) }
-							onKeyDown={ (event) => {
-								if(event.key === "Enter" || event.key === " ") {
-									event.preventDefault()
-									toggleWeek(week)
-								}
+			{ templates.length === 0
+				? (
+					<Stack gap="sm">
+						<Text>{ t("views.shift_templates.apply.no_templates") }</Text>
+						{ selectedClient && (
+							<Button
+								component={ Link }
+								href={ Routes.client(selectedClient.slug, { tab: "templates" }) }
+								variant="light"
+							>
+								{ t("views.shift_templates.apply.manage") }
+							</Button>
+						) }
+					</Stack>
+				)
+				: (
+					<>
+						<Select
+							label={ t("views.shift_templates.apply.select_template") }
+							options={ templates.map(template => ({
+								value: template.id,
+								label: template.name ?? template.id,
+							})) }
+							value={ resolvedTemplateId || null }
+							onChange={ value => {
+								if(value) setTemplateId(value)
 							} }
-							style={ {
-								display: "grid",
-								gridTemplateColumns: "repeat(7, 1fr)",
-								gap: 4,
-								padding: 4,
-								borderRadius: 6,
-								cursor: "pointer",
-								outline: selected ? "2px solid var(--mantine-color-blue-6)" : "1px solid transparent",
-								background: selected ? "var(--mantine-color-blue-light)" : undefined,
-							} }
-						>
-							{ week.map(day => {
-								const inMonth = dayjs(day).month() === dayjs(month).month()
+						/>
+
+						<Group justify="space-between">
+							<Button
+								variant="subtle"
+								onClick={ () => setMonth(dayjs(month).subtract(1, "month").toDate()) }
+							>
+								{ dayjs(month).subtract(1, "month").format("MMM") }
+							</Button>
+							<Text fw={ 600 }>{ dayjs(month).format("MMMM YYYY") }</Text>
+							<Button
+								variant="subtle"
+								onClick={ () => setMonth(dayjs(month).add(1, "month").toDate()) }
+							>
+								{ dayjs(month).add(1, "month").format("MMM") }
+							</Button>
+						</Group>
+
+						<Group grow gap={ 4 }>
+							{ labels.map(label => (
+								<Text key={ label } size="xs" ta="center" c="dimmed">{ label }</Text>
+							)) }
+						</Group>
+
+						{ isLoading && (
+							<Text size="sm" c="dimmed">{ t("views.shift_templates.apply.loading_weeks") }</Text>
+						) }
+						{ isError && (
+							<Text size="sm" c="red">{ t("views.shift_templates.apply.weeks_unavailable") }</Text>
+						) }
+
+						<Stack gap="xs">
+							{ weeks.map((week) => {
+								const key = weekStartKey(week[0], firstDayOfWeek)
+								const occupied = weekIsBlocked(week)
 								return (
-									<Text
-										key={ day.toISOString() }
-										size="sm"
-										ta="center"
-										c={ inMonth ? undefined : "dimmed" }
-									>
-										{ dayjs(day).date() }
-									</Text>
+									<ApplyWeekRow
+										key={ key }
+										week={ week }
+										month={ month }
+										occupiedDays={ occupiedDays }
+										selected={ selectedAvailableWeeks.has(key) }
+										occupied={ occupied }
+										disabled={ occupied || isLoading || isError }
+										onToggle={ () => toggleWeek(week) }
+									/>
 								)
 							}) }
-						</Box>
-					)
-				}) }
-			</Stack>
+						</Stack>
 
-			<Textarea
-				label={ t("views.schedule_alerts.template_explanation_label") }
-				description={ t("views.schedule_alerts.template_explanation_description") }
-				value={ schedulingExplanation }
-				onChange={ event => setSchedulingExplanation(event.currentTarget.value) }
-				minRows={ 2 }
-			/>
+						{ selectedWeekStarts.length > 0 && (
+							<ApplyTemplateAlerts
+								alerts={ previewAlerts }
+								requiresExplanation={ requiresExplanation }
+								explanation={ schedulingExplanation }
+								onExplanationChange={ setSchedulingExplanation }
+								loading={ previewLoading }
+								unavailable={ previewError }
+							/>
+						) }
+					</>
+				) }
 
 			<Group justify="flex-end">
 				<Button variant="default" onClick={ close }>
@@ -178,7 +310,16 @@ function ApplyTemplateModalBody({
 				</Button>
 				<Button
 					onClick={ handleApply }
-					disabled={ selectedWeeks.size === 0 }
+					disabled={
+						!canApply
+						|| templates.length === 0
+						|| selectedAvailableWeeks.size === 0
+						|| isLoading
+						|| isError
+						|| previewLoading
+						|| previewError
+						|| (requiresExplanation && schedulingExplanation.trim().length === 0)
+					}
 				>
 					{ t("views.shift_templates.apply.confirm") }
 				</Button>
@@ -187,12 +328,21 @@ function ApplyTemplateModalBody({
 	)
 }
 
-export function ApplyTemplateModal({ clientSlug, templateId, trigger }: ApplyTemplateModalProps) {
+export function ApplyTemplateModal({
+	clients,
+	initialClientSlug,
+	canApply,
+	trigger,
+}: ApplyTemplateModalProps) {
 	const { t } = useTranslation()
 
 	return (
-		<Modal trigger={ trigger } title={ t("views.shift_templates.apply.title") }>
-			<ApplyTemplateModalBody clientSlug={ clientSlug } templateId={ templateId } />
+		<Modal trigger={ trigger } title={ t("views.shift_templates.apply.title") } size="lg">
+			<ApplyTemplateModalBody
+				clients={ clients }
+				initialClientSlug={ initialClientSlug }
+				canApply={ canApply }
+			/>
 		</Modal>
 	)
 }

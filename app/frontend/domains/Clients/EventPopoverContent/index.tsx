@@ -25,6 +25,7 @@ export interface EventPopoverContentProps {
 	primaryResource?: "client" | "employee"
 	directors?: Schema.EmployeesPersisted[]
 	canClaimOpenShift?: boolean
+	onShiftSaved?: (shiftId: string) => void
 }
 
 function isEmployeeResource(value: unknown): value is Schema.ShiftsClient["employee"] {
@@ -80,6 +81,7 @@ export function EventPopoverContent({
 	primaryResource = "employee",
 	directors = [],
 	canClaimOpenShift = false,
+	onShiftSaved,
 }: EventPopoverContentProps) {
 	const { t } = useTranslation()
 	const [editing, setEditing] = useState(false)
@@ -184,6 +186,7 @@ export function EventPopoverContent({
 				client={ client }
 				directors={ directors }
 				canClaim={ canClaimOpenShift }
+				onShiftSaved={ onShiftSaved }
 			/>
 		)
 	}
@@ -194,6 +197,7 @@ export function EventPopoverContent({
 				client={ client }
 				directors={ directors }
 				event={ event }
+				onShiftSaved={ onShiftSaved }
 				onSuccess={ () => {
 					closePopover()
 				} }

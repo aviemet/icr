@@ -5,9 +5,10 @@ declare global {
   namespace Schema {
     interface ShiftTemplatesIndex {
       id: string
-      client_id: string
+      client_id?: string
       created_at: Date
       entries_count: number
+      household_id?: string
       name?: string
       shift_template_entries: ShiftTemplateEntry[]
       updated_at: Date

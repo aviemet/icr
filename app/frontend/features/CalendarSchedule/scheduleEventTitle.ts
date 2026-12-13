@@ -3,9 +3,12 @@ import { type useEventTitleFormatter } from "@/lib/hooks/useEventTitleFormatter"
 type ScheduleTitleFormatter = ReturnType<typeof useEventTitleFormatter>
 type ScheduleTitleSubject = NonNullable<Parameters<ScheduleTitleFormatter>[1]>
 
+export type ScheduleTitleEmployee = Pick<Schema.EmployeesPersisted, "id"> &
+	Partial<Pick<Schema.EmployeesPersisted, "first_name" | "last_name" | "full_name" | "name" | "color">>
+
 export interface ScheduleTitleAssignment {
 	support_contact?: Schema.ClientSupportContactsPersisted
-	employee?: Schema.EmployeesPersisted | Record<string, never>
+	employee?: ScheduleTitleEmployee | Record<string, never>
 }
 
 export function scheduleEventTitle(

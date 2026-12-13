@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1432,12 +1432,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_190000) do
     t.index ["shift_template_id"], name: "index_shift_template_entries_on_shift_template_id"
   end
 
-  create_table "shift_templates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "name"
+  create_table "shift_template_entry_clients", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "shift_template_entry_id", null: false
     t.uuid "client_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["client_id"], name: "index_shift_template_entry_clients_on_client_id"
+    t.index ["shift_template_entry_id", "client_id"], name: "index_shift_template_entry_clients_on_entry_and_client", unique: true
+    t.index ["shift_template_entry_id"], name: "index_shift_template_entry_clients_on_shift_template_entry_id"
+  end
+
+  create_table "shift_templates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name"
+    t.uuid "client_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "household_id"
     t.index ["client_id"], name: "index_shift_templates_on_client_id"
+    t.index ["household_id"], name: "index_shift_templates_on_household_id"
+    t.check_constraint "client_id IS NOT NULL AND household_id IS NULL OR client_id IS NULL AND household_id IS NOT NULL", name: "shift_templates_owner_present"
   end
 
   create_table "shifts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1768,7 +1781,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_190000) do
   add_foreign_key "shift_template_entries", "employees"
   add_foreign_key "shift_template_entries", "service_types"
   add_foreign_key "shift_template_entries", "shift_templates"
+  add_foreign_key "shift_template_entry_clients", "clients"
+  add_foreign_key "shift_template_entry_clients", "shift_template_entries"
   add_foreign_key "shift_templates", "clients"
+  add_foreign_key "shift_templates", "households"
   add_foreign_key "shifts", "calendar_events"
   add_foreign_key "shifts", "categories"
   add_foreign_key "shifts", "client_support_contacts", column: "support_contact_id"

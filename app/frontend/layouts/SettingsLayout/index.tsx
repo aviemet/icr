@@ -48,6 +48,7 @@ function buildSettingsLinks(complianceFormsEnabled: boolean): SettingsNavLinkIte
 	]
 	const companyChildren: SettingsNavChild[] = [
 		{ label: "Details", href: Routes.settingsCompany() },
+		{ label: "Incident Reports", href: Routes.settingsCompanyIncidentReports() },
 		{ label: "Job Titles", href: Routes.settingsJobTitles() },
 		{ label: "Departments", href: Routes.settingsDepartments() },
 		{ label: "Requirements", href: Routes.settingsRequirements() },

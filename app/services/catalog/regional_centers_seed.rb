@@ -17,12 +17,30 @@ module Catalog
 
         sync_contact!(regional_center, entry)
       end
+
+      prune_unknown_centers!
     end
 
     private
 
     def entries
       JSON.parse(File.read(SNAPSHOT_PATH))
+    end
+
+    def snapshot_codes
+      entries.map { |entry| entry.fetch("code") }
+    end
+
+    def prune_unknown_centers!
+      extra_centers = RegionalCenter.where.not(code: snapshot_codes)
+      extra_ids = extra_centers.pluck(:id)
+      return if extra_ids.empty?
+
+      fallback_center = RegionalCenter.find_by!(code: "rceb")
+      Client.where(regional_center_id: extra_ids).find_each { |client| client.update!(regional_center: fallback_center) }
+      IncidentReport.where(regional_center_id: extra_ids).find_each { |report| report.update!(regional_center: fallback_center) }
+      Company.where(regional_center_id: extra_ids).find_each { |company| company.update!(regional_center: fallback_center) }
+      extra_centers.find_each(&:destroy!)
     end
 
     def sync_contact!(regional_center, entry)

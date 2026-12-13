@@ -10,14 +10,21 @@ RSpec.describe "Incident report SIR export" do
     login_user(:admin)
 
     it "downloads the export and records a sensitive access event" do
-      report = create(:incident_report, regional_center: rceb_center)
+      report = create(
+        :incident_report,
+        regional_center: rceb_center,
+        client_name: "Jordan Hale",
+        occurred_at: Time.zone.local(2026, 12, 9, 15, 15),
+      )
 
       expect {
         get sir_export_incident_report_url(report)
       }.to change { SensitiveAccessEvent.where(action: "incident_report_sir_export", record_id: report.id).count }.by(1)
 
       expect(response).to be_successful
-      expect(response.headers["Content-Disposition"]).to include("attachment")
+      disposition = CGI.unescape(response.headers["Content-Disposition"])
+      expect(disposition).to include("attachment")
+      expect(disposition).to include("SIR - Jordan Hale - December 9, 2026")
       expect(response.body.b.start_with?(IncidentReports::CompoundFile::SIGNATURE)).to be(true)
     end
 

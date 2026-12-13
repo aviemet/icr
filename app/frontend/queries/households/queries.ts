@@ -10,6 +10,8 @@ export const useGetHouseholdSchedules: ReactQueryFunction<Schema.CalendarEventsH
 	slug: string
 	view?: VIEW_NAMES
 	date?: string | Date
+	start?: string | Date
+	end?: string | Date
 	timezone?: string
 }> = ({ slug, ...params }, options) => {
 	return useQuery({

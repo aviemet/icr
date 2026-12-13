@@ -1,7 +1,7 @@
 en:
   shifts:
     scheduling_notices:
-      explanation_required: A short explanation is required when this schedule triggers a gap or overtime alert.
+      explanation_required: A short explanation is required when this schedule increases overtime or double time.
       acknowledged: Overtime scheduling notice acknowledged.
     errors:
       one_assignee: Choose either an employee or a natural support person.

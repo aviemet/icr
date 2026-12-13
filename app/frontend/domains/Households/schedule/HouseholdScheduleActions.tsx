@@ -9,6 +9,7 @@ import { OpenShiftsSwitch } from "@/features/CalendarSchedule"
 import { HouseholdShiftTemplatesMenu } from "./HouseholdShiftTemplatesMenu"
 
 interface HouseholdScheduleActionsProps {
+	householdSlug: string
 	memberships: Schema.HouseholdsClientsPersisted[]
 	scheduleClients: EventFormClient[]
 	defaultClientIds?: string[]
@@ -17,9 +18,11 @@ interface HouseholdScheduleActionsProps {
 	onShowOpenShiftsChange: (showOpenShifts: boolean) => void
 	onOpenShiftsLabelHoverChange: (hovered: boolean) => void
 	canCreateShift: boolean
+	onShiftSaved?: (shiftId: string) => void
 }
 
 export function HouseholdScheduleActions({
+	householdSlug,
 	memberships,
 	scheduleClients,
 	defaultClientIds,
@@ -28,6 +31,7 @@ export function HouseholdScheduleActions({
 	onShowOpenShiftsChange,
 	onOpenShiftsLabelHoverChange,
 	canCreateShift,
+	onShiftSaved,
 }: HouseholdScheduleActionsProps) {
 	const { t } = useTranslation()
 	const defaultClient = scheduleClients.find(scheduleClient => defaultClientIds?.includes(scheduleClient.id)) ?? scheduleClients[0]
@@ -39,7 +43,12 @@ export function HouseholdScheduleActions({
 				onChange={ onShowOpenShiftsChange }
 				onLabelHoverChange={ onOpenShiftsLabelHoverChange }
 			/>
-			<HouseholdShiftTemplatesMenu memberships={ memberships } />
+			<HouseholdShiftTemplatesMenu
+				householdSlug={ householdSlug }
+				memberships={ memberships }
+				scheduleClients={ scheduleClients }
+				canApply={ canCreateShift }
+			/>
 			{ canCreateShift && defaultClient && (
 				<Box>
 					<Modal
@@ -55,6 +64,7 @@ export function HouseholdScheduleActions({
 							memberClients={ scheduleClients }
 							initialClientIds={ defaultClientIds }
 							directors={ directors }
+							onShiftSaved={ onShiftSaved }
 						/>
 					</Modal>
 				</Box>

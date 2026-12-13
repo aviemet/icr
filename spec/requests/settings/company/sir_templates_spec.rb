@@ -52,7 +52,7 @@ RSpec.describe "Settings company SIR templates" do
 
     post settings_company_sir_template_url, params: { sir_template: uploaded_file(marked, "matching") }
 
-    expect(response).to redirect_to(settings_company_path)
+    expect(response).to redirect_to(settings_company_incident_reports_path)
     company = Company.instance
     expect(company.sir_template_override).to be_attached
     expect(company.sir_template_override_code).to eq("rceb")
@@ -77,7 +77,7 @@ RSpec.describe "Settings company SIR templates" do
 
     post settings_company_sir_template_url, params: { sir_template: uploaded_file(mismatched, "mismatch") }
 
-    expect(response).to redirect_to(settings_company_path)
+    expect(response).to redirect_to(settings_company_incident_reports_path)
     expect(Company.instance.sir_template_override).not_to be_attached
   end
 end

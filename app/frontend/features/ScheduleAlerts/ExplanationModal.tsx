@@ -24,8 +24,15 @@ export function ExplanationModal({
 }: ExplanationModalProps) {
 	const { t } = useTranslation()
 	const [explanation, setExplanation] = useState("")
+	const requiresExplanation = alerts.some(alert => alert.kind === "overtime")
 
 	const handleConfirm = () => {
+		if(!requiresExplanation) {
+			onConfirm("")
+			setExplanation("")
+			return
+		}
+
 		const trimmed = explanation.trim()
 		if(!trimmed) return
 		onConfirm(trimmed)
@@ -49,7 +56,11 @@ export function ExplanationModal({
 			{ ...calendarPopoverKeepOpenProps }
 		>
 			<Stack gap="md">
-				<Text size="sm">{ t("views.schedule_alerts.modal_description") }</Text>
+				<Text size="sm">
+					{ requiresExplanation
+						? t("views.schedule_alerts.modal_description")
+						: t("views.schedule_alerts.modal_description_gap") }
+				</Text>
 				<Stack gap="xs">
 					{ alerts.map((alert, index) => (
 						<Stack key={ `${alert.kind}-${index}` } gap={ 4 }>
@@ -70,20 +81,27 @@ export function ExplanationModal({
 						</Stack>
 					)) }
 				</Stack>
-				<Textarea
-					id="schedule-alert-explanation"
-					label={ t("views.schedule_alerts.explanation_label") }
-					value={ explanation }
-					onChange={ event => setExplanation(event.currentTarget.value) }
-					minRows={ 3 }
-					required
-				/>
+				{ requiresExplanation && (
+					<Textarea
+						id="schedule-alert-explanation"
+						label={ t("views.schedule_alerts.explanation_label") }
+						value={ explanation }
+						onChange={ event => setExplanation(event.currentTarget.value) }
+						minRows={ 3 }
+						required
+					/>
+				) }
 				<Group justify="flex-end">
 					<Button variant="default" onClick={ handleCancel }>
 						{ t("views.schedule_alerts.cancel") }
 					</Button>
-					<Button onClick={ handleConfirm } disabled={ explanation.trim().length === 0 }>
-						{ t("views.schedule_alerts.confirm") }
+					<Button
+						onClick={ handleConfirm }
+						disabled={ requiresExplanation && explanation.trim().length === 0 }
+					>
+						{ requiresExplanation
+							? t("views.schedule_alerts.confirm")
+							: t("views.schedule_alerts.confirm_without_explanation") }
 					</Button>
 				</Group>
 			</Stack>

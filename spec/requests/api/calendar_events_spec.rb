@@ -53,9 +53,10 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
     end
 
-    it "rejects a gap alert without a scheduling explanation" do
+    it "saves a gap alert shift without a scheduling explanation" do
       Setting.schedule_gap_alerts_enabled = true
       Setting.schedule_gap_alert_minutes = 120
+      Setting.schedule_overtime_alerts_enabled = false
       client = create(:client)
       employee = create(:employee, :employed)
       neighbor_client = create(:client)
@@ -88,12 +89,53 @@ RSpec.describe "Api::CalendarEvents", type: :request do
             ],
           },
         }
+      }.to change(Shift, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+      expect(ShiftSchedulingNotice.count).to eq(0)
+    ensure
+      Setting.schedule_gap_alerts_enabled = false
+    end
+
+    it "rejects an overtime alert without a scheduling explanation" do
+      Setting.schedule_overtime_alerts_enabled = true
+      Setting.overtime_daily_hours = 8
+      client = create(:client)
+      employee = create(:employee, :employed)
+      create(:clients_attendant, client: client, attendant: employee, starts_at: 1.year.ago)
+      shift_category = Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category|
+        category.system = true
+      }
+      day = Time.zone.parse("2026-11-16 09:00")
+      Calendar::Event.create!(
+        starts_at: day,
+        ends_at: day + 8.hours,
+        category_id: shift_category.id,
+        event_participants_attributes: [{ participant: client }],
+        shift_attributes: {
+          employee: employee,
+          service_type: ServiceType.find_by(slug: "regular") || create(:service_type, :system),
+        },
+      )
+
+      expect {
+        post api_calendar_events_url, params: {
+          calendar_event: {
+            starts_at: day + 9.hours,
+            ends_at: day + 13.hours,
+            category_id: shift_category.id,
+            shift_attributes: { employee_id: employee.id },
+            event_participants_attributes: [
+              { participant_id: client.id, participant_type: "Client" },
+            ],
+          },
+        }
       }.not_to change(Shift, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.parsed_body.dig("errors", "scheduling_explanation")).to be_present
     ensure
-      Setting.schedule_gap_alerts_enabled = false
+      Setting.schedule_overtime_alerts_enabled = false
     end
 
     it "saves a gap alert shift when a scheduling explanation is provided" do

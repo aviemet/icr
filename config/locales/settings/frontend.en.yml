@@ -34,6 +34,19 @@ en:
         vendor_number: Vendor Number
         vendor_type: Vendor Type
         vendor_licensed: Licensed Vendor
+        incident_reports_title: Incident Reports
+        incident_reports_description: Special Incident Report title format and Regional Center template.
+        sir_title_band_title: SIR title
+        sir_title_band_description: Template for the download name of a Special Incident Report export.
+        sir_title_format_label: SIR Title Format
+        sir_title_example_result: Example Result
+        sir_title_help_prefix: Use curly brackets
+        sir_title_help_suffix: to add dynamic content.
+        sir_title_fields: "SIR Information:"
+        sir_title_date_formats: "Date Formats:"
+        sir_title_incident_date: Incident Date
+        sir_title_incident_time: Incident Time
+        sir_title_report_date: Report Date
         sir_template_title: SIR Template
         sir_template_description: Official Regional Center form used when exporting a Special Incident Report.
         sir_template_revision: Active revision

@@ -98,14 +98,14 @@ export function AddShiftForm({
 
 			const preview = await previewScheduleAlerts(payload)
 			let schedulingExplanation: string | undefined
-			if(preview.requires_explanation) {
+			if(preview.alerts.length > 0) {
 				const explanation = await scheduleAlertExplanation.promptForExplanation(preview.alerts)
 				if(explanation === null) {
 					const abortError = new Error("Aborted")
 					abortError.name = "AbortError"
 					throw abortError
 				}
-				schedulingExplanation = explanation
+				if(explanation) schedulingExplanation = explanation
 			}
 
 			return createEvent.mutateAsync({

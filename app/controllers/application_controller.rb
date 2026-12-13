@@ -16,6 +16,7 @@ class ApplicationController < ActionController::Base
   include InertiaShare::Settings
   include InertiaShare::Permissions
   include InertiaShare::Features
+  include InertiaShare::CombineOffer
   include InertiaShare::Menu
 
   include FeatureFlagged

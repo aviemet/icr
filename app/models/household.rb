@@ -46,6 +46,7 @@ class Household < ApplicationRecord
     class_name: "Compliance::FormSubmission",
     dependent: :nullify,
     inverse_of: :household
+  has_many :shift_templates, dependent: :destroy
 
   validates :name, presence: true
 
@@ -63,6 +64,7 @@ class Household < ApplicationRecord
       households_clients: { client: :person },
       current_memberships: { client: :person },
       past_memberships: { client: :person },
+      shift_templates: { shift_template_entries: [:employee, :service_type, :clients] },
     )
   }
 

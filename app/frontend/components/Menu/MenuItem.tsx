@@ -9,6 +9,7 @@ interface IMenuItemProps extends MenuItemProps {
 	ref?: React.Ref<HTMLButtonElement | HTMLAnchorElement>
 	disabled?: boolean
 	href?: string
+	external?: boolean
 	icon?: React.ReactElement
 }
 
@@ -16,6 +17,7 @@ function MenuItemInner({
 	children,
 	disabled = false,
 	href,
+	external = false,
 	icon,
 	className,
 	ref,
@@ -27,6 +29,21 @@ function MenuItemInner({
 			{ children }
 		</Flex>
 	)
+
+	if(href !== undefined && external) {
+		return (
+			<Menu.Item
+				ref={ ref as React.Ref<HTMLAnchorElement> }
+				disabled={ disabled }
+				className={ clsx(classes.menuItem, className, { disabled }) }
+				component="a"
+				href={ href }
+				{ ...props }
+			>
+				{ content }
+			</Menu.Item>
+		)
+	}
 
 	if(href !== undefined) {
 		return (

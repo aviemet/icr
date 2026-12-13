@@ -40,6 +40,10 @@ export interface SharedInertiaProps extends PageProps {
 	}
 	can_update?: boolean
 	can_updates?: Record<string, boolean>
+	combine_offer?: {
+		client_slug?: string
+		household_slug?: string
+	} | null
 }
 
 export function usePageProps() {

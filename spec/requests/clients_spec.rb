@@ -192,6 +192,35 @@ RSpec.describe "/clients" do
       expect_inertia.to render_component "Clients/Show"
     end
 
+    it "lists the same household templates on a current member and the household" do
+      household = create(:household)
+      member = create(:client)
+      create(:households_client, household: household, client: member)
+      household_template = create(:shift_template, :household, household: household, name: "Shared Week")
+      create(:shift_template, client: member, name: "Solo Week")
+
+      get client_url(member)
+      member_ids = inertia.props[:client][:shift_templates].pluck(:id)
+
+      get household_url(household)
+      household_ids = inertia.props[:household][:shift_templates].pluck(:id)
+
+      expect(member_ids).to eq([household_template.id])
+      expect(household_ids).to eq(member_ids)
+    end
+
+    it "lists a former member's own templates after membership ends" do
+      household = create(:household)
+      member = create(:client)
+      create(:households_client, :ended, household: household, client: member)
+      create(:shift_template, :household, household: household, name: "Shared Week")
+      client_template = create(:shift_template, client: member, name: "Solo Week")
+
+      get client_url(member)
+
+      expect(inertia.props[:client][:shift_templates].pluck(:id)).to eq([client_template.id])
+    end
+
     it "includes the upcoming coverage gap count for admins" do
       client = create(:client)
       today = Time.zone.today.in_time_zone

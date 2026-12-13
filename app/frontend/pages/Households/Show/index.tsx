@@ -10,6 +10,7 @@ import Compliance from "./Compliance"
 import Contacts from "./Contacts"
 import Overview from "./Overview"
 import Profile from "./Profile"
+import Templates from "./Templates"
 
 export interface ShowHouseholdProps {
 	household: Schema.HouseholdsShow
@@ -80,6 +81,11 @@ const ShowHousehold = ({
 						panel: <Compliance household={ household } />,
 					}]
 					: []),
+				{
+					id: "templates",
+					label: t("views.households.show.tabs.templates"),
+					panel: <Templates household={ household } />,
+				},
 			] }
 		/>
 	)

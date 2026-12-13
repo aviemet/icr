@@ -11,7 +11,7 @@ en:
         overtime_band_description: Alert when a draft shift increases overtime or double time for the pay period.
         gap_enabled:
           label: Enable gap alerts
-          description: Require an explanation when consecutive shifts for different clients are under the gap threshold.
+          description: Alert when consecutive shifts for different clients are under the gap threshold.
         gap_minutes:
           label: Gap threshold (minutes)
           description: Warn when the free time between consecutive shifts for different clients is shorter than this many minutes.

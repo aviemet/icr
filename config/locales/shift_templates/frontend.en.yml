@@ -19,16 +19,36 @@ en:
       form:
         name: Name
         employee_required: Choose an employee for this shift.
+        clients_required: Choose at least one client for this shift.
         create: Create Shift Template
         update: Save Template
       defaults:
         name: "%{name} Weekly Template"
       apply:
-        title: Apply Template
+        title: Apply Weekly Template
         confirm: Apply To Selected Weeks
         weeks_required: Select at least one week
         success: Template applied to the selected weeks
         failed: Could not apply the template
+        occupied_week: A selected week already has shifts
+        manage: Manage Shift Templates
+        select_template: Template
+        select_client: Client
+        week_help: Templates fill the company week. Select empty weeks. Days that already have shifts are marked, and those weeks stay locked.
+        has_shifts: Has shifts
+        empty_day: No shifts
+        no_templates: Create a shift template before applying one.
+        week_of: "%{start} - %{end}"
+        loading_weeks: Loading this month's shifts
+        weeks_unavailable: Could not load this month's shifts
+        explanation_required: A short explanation is required when applying this template increases overtime
       pattern:
         week: Week
         month: Month
+      combine:
+        title: Combine Shifts
+        help: These shifts sit back to back with the same attendant, clients, and shift type.
+        confirm: Combine
+        keep: Keep Separate
+        failed: Could not combine those shifts
+        window: "%{name}: %{start} - %{end}"

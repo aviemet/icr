@@ -47,29 +47,58 @@ describe("ExplanationModal", () => {
 		})
 	})
 
-	it("requires an explanation before confirming", async () => {
+	it("confirms a gap alert without an explanation", async () => {
 		const onConfirm = vi.fn()
-		const onCancel = vi.fn()
+
+		render(
+			<MantineProvider theme={ theme }>
+				<ExplanationModal
+					opened={ true }
+					alerts={ [gapAlert] }
+					onConfirm={ onConfirm }
+					onCancel={ vi.fn() }
+				/>
+			</MantineProvider>,
+		)
+
+		expect(screen.getByText("gap 15")).toBeInTheDocument()
+		expect(screen.queryByLabelText(/views\.schedule_alerts\.explanation_label/)).not.toBeInTheDocument()
+		await userEvent.click(screen.getByRole("button", { name: "views.schedule_alerts.confirm_without_explanation" }))
+
+		expect(onConfirm).toHaveBeenCalledWith("")
+	})
+
+	it("requires an explanation before confirming overtime", async () => {
+		const onConfirm = vi.fn()
 
 		render(
 			<MantineProvider theme={ theme }>
 				<ExplanationModal
 					opened={ true }
 					alerts={ [{
-						kind: "gap",
-						gap_minutes: 15,
-						neighbor_starts_at: "2026-11-16T09:00:00Z",
-						neighbor_ends_at: "2026-11-16T17:00:00Z",
-						neighbor_client_names: ["Casey"],
-						position: "previous",
+						kind: "overtime",
+						overtime_hours: 2,
+						double_time_hours: 0,
+						baseline_overtime_hours: 0,
+						baseline_double_time_hours: 0,
+						explanation: {
+							policy: "standard",
+							pay_period_starts_on: "2026-11-16",
+							pay_period_ends_on: "2026-11-30",
+							period_hours_before: 8,
+							period_hours_after: 12,
+							counted_hours_before: 8,
+							counted_hours_after: 12,
+							triggers: [],
+						},
 					}] }
 					onConfirm={ onConfirm }
-					onCancel={ onCancel }
+					onCancel={ vi.fn() }
 				/>
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("gap 15")).toBeInTheDocument()
+		expect(screen.getByText("ot 2")).toBeInTheDocument()
 		expect(screen.getByRole("button", { name: "views.schedule_alerts.confirm" })).toBeDisabled()
 
 		await userEvent.type(

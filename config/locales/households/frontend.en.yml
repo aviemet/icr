@@ -37,6 +37,7 @@ en:
           contacts: Contacts
           clients: Clients
           compliance: Compliance
+          templates: Shift Templates
         overview:
           members: Members
           member_count: Current members

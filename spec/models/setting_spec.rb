@@ -157,6 +157,44 @@ RSpec.describe Setting, type: :model do
         end
       end
     end
+
+    describe "sir_title_format" do
+      it "has default value" do
+        expect(described_class.sir_title_format).to eq(Setting::DEFAULT_SETTINGS[:sir_title_format])
+      end
+
+      context "with valid formats" do
+        [
+          "SIR - {client_name} - {incident_date:MMMM D, YYYY} - {regional_center}",
+          "{last_name} SIR {incident_date:YYYY-MM-DD}",
+          "{first_initial}{last_initial} {incident_time:h:mm A}",
+          "Regular text without variables",
+          "{client_uci} {report_date}"
+        ].each do |valid_format|
+          it "accepts '#{valid_format}'" do
+            expect { described_class.sir_title_format = valid_format }.not_to raise_error
+          end
+        end
+      end
+
+      context "with invalid formats" do
+        [
+          "{invalid_var}",
+          "{client_name} - {invalid_date}",
+          "Unclosed brace {client_name",
+          "Extra closing brace client_name}",
+          "{{nested_braces}}",
+          "{unknown_variable}",
+          "{full_name}",
+          "{incident_date:MMMM D, YYYY"
+        ].each do |invalid_format|
+          it "rejects '#{invalid_format}'" do
+            expect { described_class.sir_title_format = invalid_format }
+              .to raise_error(ActiveRecord::RecordInvalid)
+          end
+        end
+      end
+    end
   end
 
 end

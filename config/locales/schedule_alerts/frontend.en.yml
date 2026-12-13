@@ -3,10 +3,12 @@ en:
   views:
     schedule_alerts:
       modal_title: Scheduling Alert
-      modal_description: This shift triggers a scheduling alert. Add a short explanation before saving.
+      modal_description: This shift increases overtime. Add a short explanation before saving.
+      modal_description_gap: This shift leaves a short gap between clients.
       explanation_label: Explanation
       cancel: Cancel
       confirm: Save With Explanation
+      confirm_without_explanation: Save Shift
       unknown_clients: another client
       gap_summary: "%{position} shift leaves %{minutes} minutes of gap (%{clients})"
       overtime_summary: "Adds %{overtime} overtime hours and %{doubleTime} double-time hours"
@@ -14,7 +16,13 @@ en:
         previous: Previous
         next: Next
       template_explanation_label: Scheduling explanation
-      template_explanation_description: Required when any applied shift triggers a gap or overtime alert.
+      template_explanation_description: Required because applying this template increases overtime.
+      template_overtime_heading: Applying this template increases overtime
+      template_gap_heading: Applying this template leaves a short gap between clients
+      template_employee_overtime: "%{name}: adds %{overtime} overtime hours and %{doubleTime} double-time hours"
+      template_employee_gap: "%{name}: %{position} shift leaves %{minutes} minutes of gap (%{clients})"
+      template_preview_loading: Checking overtime for the selected weeks
+      template_preview_unavailable: Could not check overtime for the selected weeks
       overtime:
         policy:
           standard: Overtime policy - Standard

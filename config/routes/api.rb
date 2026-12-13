@@ -10,6 +10,8 @@ namespace :api do
 
   resources :calendar_events, only: [:create, :update, :destroy]
   resource :schedule_alerts, only: [:create]
+  resources :shift_combine_offers, only: [:index]
+  resources :shift_combines, only: [:create]
 
   scope :options do
     [:employees, :clients, :job_titles, :departments, :doctors, :service_types, :vendors, :incident_reports].each do |model|

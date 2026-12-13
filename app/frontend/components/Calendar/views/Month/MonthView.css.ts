@@ -29,7 +29,7 @@ export const animationContainer = css`
 
 export const stickyDaysHeading = css`
 	position: sticky;
-	top: calc(0px - ${ vars.spacing.xs });
+	top: calc(0px - ${ vars.spacing.sm });
 	z-index: 10;
 `
 

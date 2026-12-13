@@ -29,6 +29,7 @@ function buildHousehold(overrides: Partial<Schema.HouseholdsShow> = {}): Schema.
 		compliance_form_submissions: [],
 		current_memberships: [],
 		past_memberships: [],
+		shift_templates: [],
 		contact: {
 			id: "contact-1",
 			contactable_id: "hh-1",

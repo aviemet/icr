@@ -86,7 +86,11 @@ RSpec.describe IncidentReports::SirExport do
     export = described_class.call(incident_report: report, user: create(:user, :admin), regional_center: rceb_center)
 
     expect(export[:content_type]).to include("wordprocessingml")
-    expect(export[:filename]).to include("rceb")
+    expect(export[:filename]).to eq("SIR - Jordan Hale - December 9, 2026 - Regional Center of the East Bay.docx")
+
+    Setting.sir_title_format = "{last_name} SIR {incident_date:YYYY-MM-DD}"
+    custom_export = described_class.call(incident_report: report, user: create(:user, :admin), regional_center: rceb_center)
+    expect(custom_export[:filename]).to eq("Hale SIR 2026-12-09.docx")
     expect(IncidentReports::OfficeCrypto.encrypted?(export[:content])).to be(true)
     expect { IncidentReports::OfficeCrypto.decrypt(export[:content], "wrong") }.to raise_error(IncidentReports::OfficeCrypto::Error)
 
@@ -119,12 +123,29 @@ RSpec.describe IncidentReports::SirExport do
     rceb_export = described_class.call(incident_report: rceb_report, user: admin)
     pdf_export = described_class.call(incident_report: other_report, user: admin)
 
-    expect(rceb_export[:filename]).to end_with(".docx")
-    expect(pdf_export[:filename]).to end_with(".pdf")
+    expect(rceb_export[:filename]).to eq(
+      "SIR - Jordan Hale - #{rceb_report.occurred_at.in_time_zone.to_date.strftime('%B %-d, %Y')} - Regional Center of the East Bay.docx",
+    )
+    expect(pdf_export[:filename]).to eq(
+      "SIR - Jordan Hale - #{other_report.occurred_at.in_time_zone.to_date.strftime('%B %-d, %Y')} - North Regional Center.pdf",
+    )
     expect(pdf_export[:content_type]).to eq("application/pdf")
     expect(pdf_export[:content].start_with?("%PDF")).to be(true)
     pdf_text = pdf_export[:content].scan(/<([0-9a-fA-F]+)>/).flatten.map { |chunk| [chunk].pack("H*") }.join
     expect(pdf_text).to include("Internal Special Incident Report")
     expect(pdf_text).to include("North Regional Center")
+  end
+
+  it "strips filename characters that would break a download name" do
+    report = create(
+      :incident_report,
+      regional_center: rceb_center,
+      client_name: "Jordan / Hale?",
+      occurred_at: Time.zone.local(2026, 12, 9, 15, 15),
+    )
+
+    export = described_class.call(incident_report: report, user: create(:user, :admin), regional_center: rceb_center)
+
+    expect(export[:filename]).to eq("SIR - Jordan Hale - December 9, 2026 - Regional Center of the East Bay.docx")
   end
 end

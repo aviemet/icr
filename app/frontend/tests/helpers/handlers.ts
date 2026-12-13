@@ -17,6 +17,9 @@ export const handlers = [
 	http.post(Routes.apiScheduleAlerts(), () => {
 		return HttpResponse.json({ alerts: [], requires_explanation: false })
 	}),
+	http.post(/\/clients\/.+\/shift_templates\/.+\/preview/, () => {
+		return HttpResponse.json({ alerts: [], requires_explanation: false })
+	}),
 	http.get(Routes.apiEmployeesOptions(), () => {
 		return HttpResponse.json([])
 	}),

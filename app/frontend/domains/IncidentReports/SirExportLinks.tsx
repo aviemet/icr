@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 
-import { Anchor, Group } from "@/components"
+import { Button, Menu } from "@/components"
+import { DownloadIcon, DownArrowIcon } from "@/components/Icons"
 
 interface SirExportTarget {
 	label: string
@@ -13,16 +14,47 @@ interface SirExportLinksProps {
 
 export function SirExportLinks({ exports }: SirExportLinksProps) {
 	const { t } = useTranslation()
+	const label = t("views.incident_reports.show.export_sir")
 
 	if(exports.length === 0) return null
 
+	if(exports.length === 1) {
+		return (
+			<Button
+				component="a"
+				href={ exports[0].href }
+				variant="light"
+				size="sm"
+				leftSection={ <DownloadIcon size={ 14 } /> }
+			>
+				{ label }
+			</Button>
+		)
+	}
+
 	return (
-		<Group gap="sm">
-			{ exports.map(target => (
-				<Anchor key={ target.href } href={ target.href }>
-					{ t("views.incident_reports.show.export_sir") } { target.label }
-				</Anchor>
-			)) }
-		</Group>
+		<Menu position="bottom-end">
+			<Menu.Target>
+				<Button
+					variant="light"
+					size="sm"
+					leftSection={ <DownloadIcon size={ 14 } /> }
+					rightSection={ <DownArrowIcon size={ 14 } /> }
+				>
+					{ label }
+				</Button>
+			</Menu.Target>
+			<Menu.Dropdown>
+				{ exports.map(target => (
+					<Menu.Item
+						key={ target.href }
+						href={ target.href }
+						external
+					>
+						{ target.label }
+					</Menu.Item>
+				)) }
+			</Menu.Dropdown>
+		</Menu>
 	)
 }

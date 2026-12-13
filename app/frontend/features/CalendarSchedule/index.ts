@@ -31,7 +31,7 @@ export {
 	type ScheduleEventResourceFields,
 	type ScheduleEventSource,
 } from "./scheduleEvent"
-export { scheduleEventTitle, type ScheduleTitleAssignment } from "./scheduleEventTitle"
+export { scheduleEventTitle, type ScheduleTitleAssignment, type ScheduleTitleEmployee } from "./scheduleEventTitle"
 export { serviceTypeAdornments } from "./serviceTypeAdornments"
 export {
 	specialEventAdornments,

@@ -23,9 +23,10 @@ interface EventCalendarPopoverProps {
 	initialClientIds?: string[]
 	directors?: Schema.EmployeesPersisted[]
 	selectedDate: Date
+	onShiftSaved?: (shiftId: string) => void
 }
 
-export function EventCalendarPopover({ client, memberClients, initialClientIds, directors = [], selectedDate }: EventCalendarPopoverProps) {
+export function EventCalendarPopover({ client, memberClients, initialClientIds, directors = [], selectedDate, onShiftSaved }: EventCalendarPopoverProps) {
 	const { t } = useTranslation()
 	const { upsertDraftEvent, patchDraftEvent, removeDraftEvent, closePopover } = useCalendarContext()
 	const draftIdRef = useRef<string>(crypto.randomUUID())
@@ -109,6 +110,7 @@ export function EventCalendarPopover({ client, memberClients, initialClientIds, 
 			directors={ directors }
 			selectedDate={ selectedDate }
 			onChange={ handleFormChange }
+			onShiftSaved={ onShiftSaved }
 			onSuccess={ () => {
 				removeDraftEvent(draftIdRef.current)
 				closePopover()

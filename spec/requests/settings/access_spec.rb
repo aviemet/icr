@@ -21,6 +21,7 @@ RSpec.describe "Settings access tiers", type: :request do
         settings_general_path,
         settings_calendar_path,
         settings_company_path,
+        settings_company_incident_reports_path,
         settings_job_titles_path,
         settings_departments_path,
         settings_people_path,
@@ -40,6 +41,7 @@ RSpec.describe "Settings access tiers", type: :request do
       [
         settings_general_path,
         settings_company_path,
+        settings_company_incident_reports_path,
         settings_job_titles_path,
         settings_departments_path,
         settings_people_path,
@@ -93,6 +95,7 @@ RSpec.describe "Settings access tiers", type: :request do
         settings_service_types_path,
         settings_requirements_path,
         settings_company_path,
+        settings_company_incident_reports_path,
         settings_payroll_schedule_path,
       ].each do |path|
         get path

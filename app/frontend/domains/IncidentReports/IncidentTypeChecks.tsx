@@ -1,7 +1,11 @@
-import { Stack, Text } from "@/components"
+import clsx from "clsx"
+
+import { Box } from "@/components"
 import { useFormField } from "@/components/Form"
 import { Checkbox } from "@/components/Inputs"
+import { pageChrome } from "@/components/PageChrome"
 
+import * as classes from "./IncidentTypeChecks.css"
 import { SIR_TYPE_GROUPS } from "./sirTypeGroups"
 
 function selectedTypes(value: unknown): string[] {
@@ -22,20 +26,25 @@ export function IncidentTypeChecks() {
 	}
 
 	return (
-		<Stack gap="md">
+		<Box className={ classes.masonry }>
 			{ SIR_TYPE_GROUPS.map(group => (
-				<Stack key={ group.key } gap="xs">
-					<Text fw={ 600 }>{ group.label }</Text>
-					{ group.options.map(option => (
-						<Checkbox
-							key={ `${group.key}-${option.value}` }
-							label={ option.label }
-							checked={ selected.includes(option.value) }
-							onChange={ event => toggle(option.value, event.currentTarget.checked) }
-						/>
-					)) }
-				</Stack>
+				<Box
+					key={ group.key }
+					className={ clsx(pageChrome.tintedSurface, classes.block) }
+				>
+					<Box className={ classes.title }>{ group.label }</Box>
+					<Box className={ classes.options }>
+						{ group.options.map(option => (
+							<Checkbox
+								key={ `${group.key}-${option.value}` }
+								label={ option.label }
+								checked={ selected.includes(option.value) }
+								onChange={ event => toggle(option.value, event.currentTarget.checked) }
+							/>
+						)) }
+					</Box>
+				</Box>
 			)) }
-		</Stack>
+		</Box>
 	)
 }

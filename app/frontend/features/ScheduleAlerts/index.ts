@@ -1,4 +1,5 @@
 export { ExplanationModal } from "./ExplanationModal"
+export { OvertimeBreakdown } from "./OvertimeBreakdown"
 export {
 	previewScheduleAlerts,
 	type ScheduleAlert,

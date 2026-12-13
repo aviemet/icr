@@ -29,26 +29,69 @@ class Shifts::OvertimeImpact
     ).call
   end
 
-  def initialize(employee_id:, starts_at:, ends_at:, service_type_id:, client_ids:, exclude_shift_id:)
+  def self.warnings_for_drafts(drafts)
+    return [] if !Setting.schedule_overtime_alerts_enabled
+
+    Array(drafts).group_by { |draft| draft[:employee_id].to_s }.flat_map do |employee_id, employee_drafts|
+      next [] if employee_id.blank?
+
+      covering_pay_periods(employee_drafts).filter_map do |pay_period|
+        warning = new(
+          employee_id: employee_id,
+          starts_at: employee_drafts.first[:starts_at],
+          ends_at: employee_drafts.first[:ends_at],
+          drafts: employee_drafts,
+          pay_period: pay_period,
+        ).call
+        next if warning.blank?
+
+        warning
+      end
+    end
+  end
+
+  def self.covering_pay_periods(drafts)
+    Array(drafts).filter_map do |draft|
+      starts_at = draft[:starts_at]
+      next if starts_at.blank?
+
+      period_start, period_end = Payroll::Period.period_dates(starts_at.to_date)
+      PayPeriod.for_period_dates(period_start, period_end)
+    end.uniq
+  end
+  private_class_method :covering_pay_periods
+
+  def initialize(
+    employee_id:,
+    starts_at:,
+    ends_at:,
+    service_type_id: nil,
+    client_ids: [],
+    exclude_shift_id: nil,
+    drafts: nil,
+    pay_period: nil
+  )
     @employee_id = employee_id
     @starts_at = starts_at
     @ends_at = ends_at
     @service_type_id = service_type_id
     @client_ids = Array(client_ids)
     @exclude_shift_id = exclude_shift_id
+    @drafts = Array(drafts).presence
+    @pay_period = pay_period
   end
 
   def call
     return if !Setting.schedule_overtime_alerts_enabled
     return if employee_id.blank? || starts_at.blank? || ends_at.blank?
 
-    pay_period = covering_pay_period
+    pay_period = @pay_period || covering_pay_period
     return if pay_period.blank?
 
     baseline_analysis = analysis_for(pay_period, collector: FilterExcluded.new(exclude_shift_id: exclude_shift_id))
     projected_analysis = analysis_for(
       pay_period,
-      collector: WithDraft.new(draft: draft_interval, exclude_shift_id: exclude_shift_id),
+      collector: WithDraft.new(drafts: draft_intervals, exclude_shift_id: exclude_shift_id),
     )
     baseline = totals_for(baseline_analysis)
     projected = totals_for(projected_analysis)
@@ -73,7 +116,7 @@ class Shifts::OvertimeImpact
 
   private
 
-  attr_reader :employee_id, :starts_at, :ends_at, :service_type_id, :client_ids, :exclude_shift_id
+  attr_reader :employee_id, :starts_at, :ends_at, :service_type_id, :client_ids, :exclude_shift_id, :drafts
 
   class FilterExcluded < Payroll::WorkIntervalCollectors::ScheduledShifts
     def initialize(exclude_shift_id:)
@@ -95,13 +138,13 @@ class Shifts::OvertimeImpact
   end
 
   class WithDraft < FilterExcluded
-    def initialize(draft:, exclude_shift_id: nil)
+    def initialize(drafts:, exclude_shift_id: nil)
       super(exclude_shift_id: exclude_shift_id)
-      @draft = draft
+      @drafts = Array(drafts)
     end
 
     def intervals_for(**kwargs)
-      super + [@draft]
+      super + @drafts
     end
   end
 
@@ -110,18 +153,28 @@ class Shifts::OvertimeImpact
     PayPeriod.for_period_dates(period_start, period_end)
   end
 
-  def draft_interval
-    service_type = ServiceType.find_by(id: service_type_id)
-    Payroll::WorkInterval.new(
-      id: "draft-#{employee_id}-#{starts_at.to_i}",
-      employee_id: employee_id,
+  def draft_intervals
+    source = drafts.presence || [{
       starts_at: starts_at,
       ends_at: ends_at,
-      category: service_type,
-      ihss: false,
+      service_type_id: service_type_id,
       client_ids: client_ids,
-      leave_kind: TimeOff::LeaveKind.from_slug(service_type&.slug),
-    )
+    }]
+
+    source.map.with_index do |draft, index|
+      service_type = ServiceType.find_by(id: draft[:service_type_id])
+      draft_start = draft[:starts_at]
+      Payroll::WorkInterval.new(
+        id: "draft-#{employee_id}-#{draft_start.to_i}-#{index}",
+        employee_id: employee_id,
+        starts_at: draft_start,
+        ends_at: draft[:ends_at],
+        category: service_type,
+        ihss: false,
+        client_ids: Array(draft[:client_ids]),
+        leave_kind: TimeOff::LeaveKind.from_slug(service_type&.slug),
+      )
+    end
   end
 
   def analysis_for(pay_period, collector:)

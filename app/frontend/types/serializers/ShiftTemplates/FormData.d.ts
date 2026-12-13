@@ -5,7 +5,8 @@ declare global {
   namespace Schema {
     interface ShiftTemplatesFormData {
       id?: string
-      client_id: string
+      client_id?: string
+      household_id?: string
       name?: string
       shift_template_entries: ShiftTemplateEntry[]
     }

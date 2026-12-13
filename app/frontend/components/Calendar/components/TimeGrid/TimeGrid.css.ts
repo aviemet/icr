@@ -24,7 +24,7 @@ export const headerArea = css`
   grid-template-columns: ${ timeGridWidth } 1fr;
   grid-template-rows: 1fr;
   position: sticky;
-  top: calc(0px - ${ vars.spacing.xs });
+  top: calc(0px - ${ vars.spacing.sm });
   z-index: 10;
   background-color: light-dark(${ vars.colors.gray[0] }, ${ vars.colors.dark[8] });
   border-bottom: 1px solid ${ gridColor };

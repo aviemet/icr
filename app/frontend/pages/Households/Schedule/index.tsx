@@ -14,6 +14,7 @@ import { type PopoverContentMap } from "@/components/Calendar/components/Calenda
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { DateRange } from "@/components/Calendar/views"
 import { EventPopoverContent } from "@/domains/Clients/EventPopoverContent"
+import { CombineOfferPrompt } from "@/domains/Clients/schedule/CombineOfferPrompt"
 import { type EventFormClient } from "@/domains/Clients/schedule/EventForm"
 import { EventCalendarPopover } from "@/domains/Clients/schedule/NewEventCalendarPopover"
 import { HouseholdScheduleActions } from "@/domains/Households/schedule/HouseholdScheduleActions"
@@ -82,6 +83,7 @@ const Schedule = ({
 		handleViewChange,
 	} = useCalendarUrlState()
 	const [showOpenShifts, setShowOpenShifts] = useState(true)
+	const [combineShiftId, setCombineShiftId] = useState<string | null>(null)
 
 	const { scope, selectScope } = useHouseholdScheduleScope(household.current_memberships)
 
@@ -222,6 +224,7 @@ const Schedule = ({
 						/>
 					</Stack>
 					<HouseholdScheduleActions
+						householdSlug={ household.slug }
 						memberships={ household.current_memberships }
 						scheduleClients={ scheduleClients }
 						defaultClientIds={ scopedClient ? [scopedClient.id] : undefined }
@@ -230,6 +233,7 @@ const Schedule = ({
 						onShowOpenShiftsChange={ setShowOpenShifts }
 						onOpenShiftsLabelHoverChange={ setLabelHovered }
 						canCreateShift={ canCreateShift }
+						onShiftSaved={ setCombineShiftId }
 					/>
 				</Group>
 
@@ -255,6 +259,7 @@ const Schedule = ({
 								primaryResource="client"
 								directors={ directors }
 								canClaimOpenShift={ canCreateShift }
+								onShiftSaved={ setCombineShiftId }
 							/>
 						),
 						...(canCreateShift && scheduleClients.length > 0
@@ -266,11 +271,17 @@ const Schedule = ({
 										initialClientIds={ scopedClient ? [scopedClient.id] : undefined }
 										directors={ directors }
 										selectedDate={ context.time ?? context.date }
+										onShiftSaved={ setCombineShiftId }
 									/>
 								),
 							}
 							: {}),
 					} satisfies Partial<PopoverContentMap> }
+				/>
+				<CombineOfferPrompt
+					householdSlug={ household.slug }
+					shiftId={ combineShiftId }
+					onShiftOfferConsumed={ () => setCombineShiftId(null) }
 				/>
 			</SchedulePage>
 		</Page>

@@ -43,7 +43,7 @@ RSpec.describe "Api::ScheduleAlerts", type: :request do
 
     expect(response).to have_http_status(:ok)
     body = response.parsed_body
-    expect(body["requires_explanation"]).to be(true)
+    expect(body["requires_explanation"]).to be(false)
     expect(body["alerts"].first["kind"]).to eq("gap")
   end
 
@@ -66,6 +66,7 @@ RSpec.describe "Api::ScheduleAlerts", type: :request do
       },
     }
 
+    expect(response.parsed_body["requires_explanation"]).to be(true)
     alert = response.parsed_body["alerts"].find { |entry| entry["kind"] == "overtime" }
     expect(alert["explanation"]).to include("policy" => "standard", "period_hours_before" => 8.0, "period_hours_after" => 12.0)
     expect(alert["explanation"]["triggers"].pluck("rule")).to eq(["daily"])

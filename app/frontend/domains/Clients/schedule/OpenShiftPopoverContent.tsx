@@ -15,9 +15,10 @@ interface OpenShiftPopoverContentProps {
 	client?: EventFormClient
 	directors: Schema.EmployeesPersisted[]
 	canClaim: boolean
+	onShiftSaved?: (shiftId: string) => void
 }
 
-export function OpenShiftPopoverContent({ event, localizer, client, directors, canClaim }: OpenShiftPopoverContentProps) {
+export function OpenShiftPopoverContent({ event, localizer, client, directors, canClaim, onShiftSaved }: OpenShiftPopoverContentProps) {
 	const { t } = useTranslation()
 	const { closePopover } = useCalendarContext()
 	const [claiming, setClaiming] = useState(false)
@@ -29,6 +30,7 @@ export function OpenShiftPopoverContent({ event, localizer, client, directors, c
 				directors={ directors }
 				selectedDate={ event.start }
 				selectedEndDate={ event.end }
+				onShiftSaved={ onShiftSaved }
 				onSuccess={ closePopover }
 				onCancel={ () => setClaiming(false) }
 			/>

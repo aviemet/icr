@@ -107,6 +107,68 @@ RSpec.describe Shifts::OvertimeImpact do
     expect(warning).to be_nil
   end
 
+  it "reports overtime for a batch of drafts that together cross the daily threshold" do
+    employee = create(:employee, :employed)
+    client = create(:client)
+    day = Time.zone.parse("2026-11-16 09:00")
+    service_type_id = ServiceType.find_by(slug: "regular")&.id
+
+    warnings = described_class.warnings_for_drafts([
+      {
+        employee_id: employee.id,
+        starts_at: day,
+        ends_at: day + 5.hours,
+        service_type_id: service_type_id,
+        client_ids: [client.id],
+      },
+      {
+        employee_id: employee.id,
+        starts_at: day + 6.hours,
+        ends_at: day + 10.hours,
+        service_type_id: service_type_id,
+        client_ids: [client.id],
+      },
+    ])
+
+    expect(warnings.size).to eq(1)
+    expect(warnings.first.overtime_hours).to be > 0
+  end
+
+  it "reports daily overtime from the hours engine for a 38-hour weekly draft batch" do
+    employee = create(:employee, :employed)
+    client = create(:client)
+    monday = Time.zone.parse("2026-11-16 09:00")
+    service_type_id = ServiceType.find_by(slug: "regular")&.id
+    drafts = [0, 1, 2, 3, 4].map do |offset|
+      day = monday + offset.days
+      {
+        employee_id: employee.id,
+        starts_at: day,
+        ends_at: day + 6.hours,
+        service_type_id: service_type_id,
+        client_ids: [client.id],
+      }
+    end
+    [0, 2].each do |offset|
+      day = monday.beginning_of_day + offset.days + 18.hours
+      drafts << {
+        employee_id: employee.id,
+        starts_at: day,
+        ends_at: day + 4.hours,
+        service_type_id: service_type_id,
+        client_ids: [client.id],
+      }
+    end
+
+    warnings = described_class.warnings_for_drafts(drafts)
+    warning = warnings.first
+
+    expect(warnings.size).to eq(1)
+    expect(warning.overtime_hours).to eq(4.0)
+    expect(warning.explanation[:period_hours_after]).to eq(38.0)
+    expect(warning.explanation[:triggers].sum { |row| row[:overtime_hours] }).to eq(4.0)
+  end
+
   it "returns nil when the draft does not increase overtime" do
     employee = create(:employee, :employed)
     client = create(:client)

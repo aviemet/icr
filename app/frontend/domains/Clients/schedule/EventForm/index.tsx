@@ -125,7 +125,7 @@ function isAbortError(error: unknown) {
 }
 
 export type EventFormClient = Schema.ClientsPersisted
-	& Partial<Pick<Schema.ClientsShow, "clients_attendants" | "current_manager" | "support_contacts" | "household">>
+	& Partial<Pick<Schema.ClientsShow, "clients_attendants" | "current_manager" | "support_contacts" | "household" | "shift_templates">>
 
 function getClientsFromResources(resources: BaseCalendarEvent["resources"]): EventFormClient[] | undefined {
 	if(typeof resources !== "object" || resources === null || !("clients" in resources)) return undefined
@@ -142,7 +142,8 @@ interface ClientEventFormProps {
 	event?: BaseCalendarEvent
 	selectedDate?: Date
 	selectedEndDate?: Date
-	onSuccess?: () => void
+	onSuccess?: (event?: Schema.CalendarEventsShow) => void
+	onShiftSaved?: (shiftId: string) => void
 	onError?: () => void
 	onChange?: (data: EventData) => void
 	onCancel?: () => void
@@ -157,6 +158,7 @@ export function EventForm({
 	selectedDate = nearestHalfHour(),
 	selectedEndDate,
 	onSuccess,
+	onShiftSaved,
 	onError,
 	onChange,
 	onCancel,
@@ -393,22 +395,24 @@ export function EventForm({
 					? getShiftIdFromResources(existingEvent.resources) || undefined
 					: undefined,
 			})
-			if(preview.requires_explanation) {
+			if(preview.alerts.length > 0) {
 				const explanation = await scheduleAlertExplanation.promptForExplanation(preview.alerts)
 				if(explanation === null) {
 					const abortError = new Error("Aborted")
 					abortError.name = "AbortError"
 					throw abortError
 				}
-				payload.scheduling_explanation = explanation
+				if(explanation) payload.scheduling_explanation = explanation
 			}
 		}
 
 		const mutation = isEdit ? updateEvent.mutateAsync(payload) : createEvent.mutateAsync(payload)
 
 		return mutation
-			.then(() => {
-				onSuccess?.()
+			.then((savedEvent) => {
+				const shiftId = savedEvent.shift?.id
+				if(isShiftEvent && shiftId) onShiftSaved?.(shiftId)
+				onSuccess?.(savedEvent)
 				return undefined
 			})
 			.catch((error: unknown) => {

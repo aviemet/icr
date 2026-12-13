@@ -10,6 +10,8 @@ export type ScheduleGapAlert = {
 	neighbor_ends_at: string
 	neighbor_client_names: string[]
 	position: "previous" | "next"
+	employee_id?: string
+	employee_name?: string
 }
 
 export type OvertimeRule =
@@ -47,6 +49,8 @@ export type ScheduleOvertimeAlert = {
 	baseline_overtime_hours: number
 	baseline_double_time_hours: number
 	explanation: OvertimeExplanation
+	employee_id?: string
+	employee_name?: string
 }
 
 export type ScheduleAlert = ScheduleGapAlert | ScheduleOvertimeAlert

@@ -631,7 +631,7 @@
       "occurrence_required": "Choose a specific shift occurrence.",
       "scheduling_notices": {
         "acknowledged": "Overtime scheduling notice acknowledged.",
-        "explanation_required": "A short explanation is required when this schedule triggers a gap or overtime alert."
+        "explanation_required": "A short explanation is required when this schedule increases overtime or double time."
       },
       "service_type_updated": "Service type updated."
     },
@@ -2262,7 +2262,8 @@
             "compliance": "Compliance",
             "contacts": "Contacts",
             "overview": "Overview",
-            "profile": "Profile"
+            "profile": "Profile",
+            "templates": "Shift Templates"
           },
           "title": "Household"
         }
@@ -2947,9 +2948,11 @@
       "schedule_alerts": {
         "cancel": "Cancel",
         "confirm": "Save With Explanation",
+        "confirm_without_explanation": "Save Shift",
         "explanation_label": "Explanation",
         "gap_summary": "%{position} shift leaves %{minutes} minutes of gap (%{clients})",
-        "modal_description": "This shift triggers a scheduling alert. Add a short explanation before saving.",
+        "modal_description": "This shift increases overtime. Add a short explanation before saving.",
+        "modal_description_gap": "This shift leaves a short gap between clients.",
         "modal_title": "Scheduling Alert",
         "overtime": {
           "counted_summary": "Hours that count toward overtime: %{before} without this shift, %{after} with it.",
@@ -2971,8 +2974,14 @@
           "next": "Next",
           "previous": "Previous"
         },
-        "template_explanation_description": "Required when any applied shift triggers a gap or overtime alert.",
+        "template_employee_gap": "%{name}: %{position} shift leaves %{minutes} minutes of gap (%{clients})",
+        "template_employee_overtime": "%{name}: adds %{overtime} overtime hours and %{doubleTime} double-time hours",
+        "template_explanation_description": "Required because applying this template increases overtime.",
         "template_explanation_label": "Scheduling explanation",
+        "template_gap_heading": "Applying this template leaves a short gap between clients",
+        "template_overtime_heading": "Applying this template increases overtime",
+        "template_preview_loading": "Checking overtime for the selected weeks",
+        "template_preview_unavailable": "Could not check overtime for the selected weeks",
         "unknown_clients": "another client"
       },
       "settings": {
@@ -3116,7 +3125,7 @@
           "gap_band_description": "Alert when the same attendant is scheduled with different clients closer together than the threshold.",
           "gap_band_title": "Drive gap",
           "gap_enabled": {
-            "description": "Require an explanation when consecutive shifts for different clients are under the gap threshold.",
+            "description": "Alert when consecutive shifts for different clients are under the gap threshold.",
             "label": "Enable gap alerts"
           },
           "gap_minutes": {
@@ -3148,6 +3157,8 @@
             "postal": "Postal code",
             "region": "State / Region"
           },
+          "incident_reports_description": "Special Incident Report title format and Regional Center template.",
+          "incident_reports_title": "Incident Reports",
           "logos": {
             "band_description": "Brand marks used in the app and on documents.",
             "band_title": "Logos",
@@ -3178,6 +3189,17 @@
           "sir_template_revision": "Active revision",
           "sir_template_title": "SIR Template",
           "sir_template_upload": "Upload Replacement Template",
+          "sir_title_band_description": "Template for the download name of a Special Incident Report export.",
+          "sir_title_band_title": "SIR title",
+          "sir_title_date_formats": "Date Formats:",
+          "sir_title_example_result": "Example Result",
+          "sir_title_fields": "SIR Information:",
+          "sir_title_format_label": "SIR Title Format",
+          "sir_title_help_prefix": "Use curly brackets",
+          "sir_title_help_suffix": "to add dynamic content.",
+          "sir_title_incident_date": "Incident Date",
+          "sir_title_incident_time": "Incident Time",
+          "sir_title_report_date": "Report Date",
           "title": "Company Details",
           "vendor_licensed": "Licensed Vendor",
           "vendor_number": "Vendor Number",
@@ -3429,10 +3451,30 @@
       "shift_templates": {
         "apply": {
           "confirm": "Apply To Selected Weeks",
+          "empty_day": "No shifts",
+          "explanation_required": "A short explanation is required when applying this template increases overtime",
           "failed": "Could not apply the template",
+          "has_shifts": "Has shifts",
+          "loading_weeks": "Loading this month's shifts",
+          "manage": "Manage Shift Templates",
+          "no_templates": "Create a shift template before applying one.",
+          "occupied_week": "A selected week already has shifts",
+          "select_client": "Client",
+          "select_template": "Template",
           "success": "Template applied to the selected weeks",
-          "title": "Apply Template",
-          "weeks_required": "Select at least one week"
+          "title": "Apply Weekly Template",
+          "week_help": "Templates fill the company week. Select empty weeks. Days that already have shifts are marked, and those weeks stay locked.",
+          "week_of": "%{start} - %{end}",
+          "weeks_required": "Select at least one week",
+          "weeks_unavailable": "Could not load this month's shifts"
+        },
+        "combine": {
+          "confirm": "Combine",
+          "failed": "Could not combine those shifts",
+          "help": "These shifts sit back to back with the same attendant, clients, and shift type.",
+          "keep": "Keep Separate",
+          "title": "Combine Shifts",
+          "window": "%{name}: %{start} - %{end}"
         },
         "defaults": {
           "name": "%{name} Weekly Template"
@@ -3441,6 +3483,7 @@
           "title": "Edit Shift Template"
         },
         "form": {
+          "clients_required": "Choose at least one client for this shift.",
           "create": "Create Shift Template",
           "employee_required": "Choose an employee for this shift.",
           "name": "Name",

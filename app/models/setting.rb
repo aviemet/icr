@@ -67,6 +67,7 @@ class Setting < RailsSettings::Base
     non_shift_event_bar_left_color: "",
     non_shift_event_bar_right_color: "",
     shift_title_format: "{start:h:mma} - {end:h:mma}: {full_name}",
+    sir_title_format: "SIR - {client_name} - {incident_date:MMMM D, YYYY} - {regional_center}",
     overtime_weekly_hours: 40,
     overtime_daily_hours: 8,
     overtime_daily_double_time_hours: 12,
@@ -155,6 +156,16 @@ class Setting < RailsSettings::Base
     presence: true,
     format: {
       with: %r(\A[^{}]*(\{(?:#{ALLOWED_TEMPLATE_VARS.join('|')}|(?:start|end):[YMDHhmsAa\-/ :]+)\}[^{}]*)*\z),
+      message: "must contain valid variables and date formats"
+    }
+  }
+
+  ALLOWED_SIR_TEMPLATE_VARS = %i(client_name first_name last_name first_initial last_initial client_uci regional_center).freeze
+  SIR_DATE_TEMPLATE_TOKEN = "(?:incident_date|incident_time|report_date)(?::[YMDHhmsAa\\-/ :,]+)?".freeze
+  field :sir_title_format, type: :string, default: DEFAULT_SETTINGS[:sir_title_format], validates: {
+    presence: true,
+    format: {
+      with: /\A[^{}]*(\{(?:#{ALLOWED_SIR_TEMPLATE_VARS.join('|')}|#{SIR_DATE_TEMPLATE_TOKEN})\}[^{}]*)*\z/,
       message: "must contain valid variables and date formats"
     }
   }
@@ -283,4 +294,8 @@ class Setting < RailsSettings::Base
   field :on_call_auto_add_members, type: :boolean, default: DEFAULT_SETTINGS[:on_call_auto_add_members]
   field :on_call_requirement_ids, type: :array, default: []
   field :on_call_removed_employee_ids, type: :array, default: []
+
+  def self.calendar_week_start_day
+    first_day_of_week.to_i == 1 ? :monday : :sunday
+  end
 end

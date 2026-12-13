@@ -2,18 +2,30 @@ import { Link, router } from "@inertiajs/react"
 import { useTranslation } from "react-i18next"
 
 import { Box, Button, Group, Stack } from "@/components"
+import { type EventFormClient } from "@/domains/Clients/schedule/EventForm"
 import { CollectionPanel, RecordRow } from "@/features"
-import { Routes } from "@/lib"
 
+import { type PatternMemberClient } from "./entryEventMapping"
 import { TemplatePatternPreview } from "./TemplatePatternPreview"
 
 type TemplatesPanelProps = {
-	client: Schema.ClientsShow
+	client?: PatternMemberClient
+	memberClients?: EventFormClient[]
+	templates: Schema.ShiftTemplatesIndex[]
+	newHref: string
+	editHref: (templateId: string) => string
+	destroyHref: (templateId: string) => string
 }
 
-export function TemplatesPanel({ client }: TemplatesPanelProps) {
+export function TemplatesPanel({
+	client,
+	memberClients,
+	templates,
+	newHref,
+	editHref,
+	destroyHref,
+}: TemplatesPanelProps) {
 	const { t } = useTranslation()
-	const templates = client.shift_templates ?? []
 
 	return (
 		<CollectionPanel
@@ -21,7 +33,7 @@ export function TemplatesPanel({ client }: TemplatesPanelProps) {
 			count={ templates.length }
 			emptyLabel={ t("views.shift_templates.index.empty") }
 			actions={
-				<Button component={ Link } href={ Routes.newClientShiftTemplate(client.slug) }>
+				<Button component={ Link } href={ newHref }>
 					{ t("views.shift_templates.index.new") }
 				</Button>
 			}
@@ -35,7 +47,7 @@ export function TemplatesPanel({ client }: TemplatesPanelProps) {
 							<Group gap="xs" wrap="nowrap">
 								<Button
 									component={ Link }
-									href={ Routes.editClientShiftTemplate(client.slug, template.id) }
+									href={ editHref(template.id) }
 									variant="light"
 									size="compact-sm"
 								>
@@ -46,7 +58,7 @@ export function TemplatesPanel({ client }: TemplatesPanelProps) {
 									color="red"
 									size="compact-sm"
 									onClick={ () => {
-										router.delete(Routes.clientShiftTemplate(client.slug, template.id))
+										router.delete(destroyHref(template.id))
 									} }
 								>
 									{ t("views.shift_templates.index.delete") }
@@ -54,9 +66,15 @@ export function TemplatesPanel({ client }: TemplatesPanelProps) {
 							</Group>
 						}
 					/>
-					<Box>
-						<TemplatePatternPreview entries={ template.shift_template_entries } />
-					</Box>
+					{ client && (
+						<Box>
+							<TemplatePatternPreview
+								client={ client }
+								memberClients={ memberClients }
+								entries={ template.shift_template_entries }
+							/>
+						</Box>
+					) }
 				</Stack>
 			)) }
 		</CollectionPanel>

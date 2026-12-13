@@ -209,7 +209,11 @@ class Client < ApplicationRecord
       clients_trainings: :training,
       compliance_form_submissions: [:form_template, :conducted_by, :corrective_actions],
       documents: [:category, { document_versions: { file_attachment: :blob } }],
-      shift_templates: { shift_template_entries: [:employee, :service_type] },
+      shift_templates: { shift_template_entries: [:employee, :service_type, :clients] },
+      household: {
+        clients: [:person, :calendar_customization],
+        shift_templates: { shift_template_entries: [:employee, :service_type, :clients] },
+      },
       emergency_plan: [
         :responses,
         :physician,
@@ -221,6 +225,10 @@ class Client < ApplicationRecord
       ],
     )
   }
+
+  def visible_shift_templates
+    household&.shift_templates || shift_templates
+  end
 
   def schedule_events_between(start_time, end_time)
     ids = calendar_events.for_schedule_range(start_time, end_time).reselect("calendar_events.id")

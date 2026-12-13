@@ -19,8 +19,10 @@ import { DateRange } from "@/components/Calendar/views"
 import { PlusIcon } from "@/components/Icons"
 import { Modal } from "@/components/Modal"
 import { EventPopoverContent } from "@/domains/Clients/EventPopoverContent"
+import { CombineOfferPrompt } from "@/domains/Clients/schedule/CombineOfferPrompt"
 import { EventForm } from "@/domains/Clients/schedule/EventForm"
 import { EventCalendarPopover } from "@/domains/Clients/schedule/NewEventCalendarPopover"
+import { ClientShiftTemplatesButton } from "@/domains/Clients/ShiftTemplates/ClientShiftTemplatesButton"
 import {
 	coverageWindowFor,
 	deriveCoverageGaps,
@@ -78,6 +80,7 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 		handleViewChange,
 	} = useCalendarUrlState()
 	const [showOpenShifts, setShowOpenShifts] = useState(true)
+	const [combineShiftId, setCombineShiftId] = useState<string | null>(null)
 	const scheduleQueryInitialData = useCalendarScheduleQueryInitialData(
 		`clients/${client.slug}/schedule`,
 		location.params,
@@ -171,13 +174,21 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 							onChange={ setShowOpenShifts }
 							onLabelHoverChange={ setLabelHovered }
 						/>
-						<Button
-							component="a"
-							href={ Routes.client(client.slug, { tab: "templates" }) }
-							variant="default"
-						>
-							{ t("views.shift_templates.index.title") }
-						</Button>
+						<ClientShiftTemplatesButton
+							clients={ [{
+								slug: client.slug,
+								name: client.full_name,
+								templates: client.shift_templates ?? [],
+								householdSlug: client.household?.slug,
+							}] }
+							manageLinks={ [{
+								href: client.household?.slug
+									? Routes.household(client.household.slug, { tab: "templates" })
+									: Routes.client(client.slug, { tab: "templates" }),
+								label: t("views.shift_templates.apply.manage"),
+							}] }
+							canApply={ canCreateShift }
+						/>
 						{ canCreateShift && (
 							<Box>
 								<Modal
@@ -188,7 +199,11 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 									}
 									title={ t("views.clients.schedule.new_shift") }
 								>
-									<EventForm client={ client } directors={ directors } />
+									<EventForm
+										client={ client }
+										directors={ directors }
+										onShiftSaved={ setCombineShiftId }
+									/>
 								</Modal>
 							</Box>
 						) }
@@ -215,6 +230,7 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 								localizer={ localizer }
 								directors={ directors }
 								canClaimOpenShift={ canCreateShift }
+								onShiftSaved={ setCombineShiftId }
 							/>
 						),
 						...(canCreateShift
@@ -224,11 +240,18 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 										client={ client }
 										directors={ directors }
 										selectedDate={ context.time ?? context.date }
+										onShiftSaved={ setCombineShiftId }
 									/>
 								),
 							}
 							: {}),
 					} satisfies Partial<PopoverContentMap> }
+				/>
+				<CombineOfferPrompt
+					clientSlug={ client.slug }
+					householdSlug={ client.household?.slug }
+					shiftId={ combineShiftId }
+					onShiftOfferConsumed={ () => setCombineShiftId(null) }
 				/>
 			</SchedulePage>
 		</Page>

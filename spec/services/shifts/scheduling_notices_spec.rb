@@ -21,7 +21,7 @@ RSpec.describe Shifts::SchedulingNotices do
     Setting.notifications_schedule_alerts = true
   end
 
-  it "requires an explanation when an enabled alert fires" do
+  it "allows a gap alert without an explanation" do
     employee = create(:employee, :employed)
     ends_at = Time.zone.parse("2026-11-16 17:00")
     create_shift_event(
@@ -31,14 +31,36 @@ RSpec.describe Shifts::SchedulingNotices do
       ends_at: ends_at,
     )
 
+    result = described_class.gate!(
+      employee_id: employee.id,
+      starts_at: ends_at + 15.minutes,
+      ends_at: ends_at + 4.hours,
+      client_ids: [create(:client).id],
+    )
+
+    expect(result.alerts.pluck(:kind)).to eq(["gap"])
+    expect(result.requires_explanation).to be(false)
+  end
+
+  it "requires an explanation when overtime increases" do
+    Setting.schedule_overtime_alerts_enabled = true
+    Setting.overtime_daily_hours = 8
+    employee = create(:employee, :employed)
+    client = create(:client)
+    day = Time.zone.parse("2026-11-16 09:00")
+    create_shift_event(employee: employee, client: client, starts_at: day, ends_at: day + 8.hours)
+
     expect {
       described_class.gate!(
         employee_id: employee.id,
-        starts_at: ends_at + 15.minutes,
-        ends_at: ends_at + 4.hours,
-        client_ids: [create(:client).id],
+        starts_at: day + 9.hours,
+        ends_at: day + 13.hours,
+        client_ids: [client.id],
+        service_type_id: ServiceType.find_by(slug: "regular")&.id,
       )
     }.to raise_error(Shifts::SchedulingNotices::GateError)
+  ensure
+    Setting.schedule_overtime_alerts_enabled = false
   end
 
   it "passes the gate without alerts when the neighboring shift is the same client" do

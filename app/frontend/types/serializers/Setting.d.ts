@@ -52,6 +52,7 @@ declare global {
       schedule_gap_alerts_enabled: boolean
       schedule_overtime_alerts_enabled: boolean
       shift_title_format: string
+      sir_title_format: string
       square_logo_url?: string
       two_factor_grace_days: integer
       two_factor_required: boolean

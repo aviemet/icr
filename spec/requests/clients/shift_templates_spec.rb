@@ -7,12 +7,15 @@ RSpec.describe "/clients/:slug/shift_templates", type: :request do
   around do |example|
     gap_alerts_enabled = Setting.schedule_gap_alerts_enabled
     overtime_alerts_enabled = Setting.schedule_overtime_alerts_enabled
+    first_day_of_week = Setting.first_day_of_week
     Setting.schedule_gap_alerts_enabled = false
     Setting.schedule_overtime_alerts_enabled = false
+    Setting.first_day_of_week = 0
     example.run
   ensure
     Setting.schedule_gap_alerts_enabled = gap_alerts_enabled
     Setting.schedule_overtime_alerts_enabled = overtime_alerts_enabled
+    Setting.first_day_of_week = first_day_of_week
   end
 
   def client_record
@@ -44,19 +47,22 @@ RSpec.describe "/clients/:slug/shift_templates", type: :request do
       expect(props.dig("shift_template", "id")).to eq(template.id)
       entry_ids = props.dig("shift_template", "shift_template_entries").pluck("id")
       expect(entry_ids).to eq([entry.id])
+      serialized_employee = props.dig("shift_template", "shift_template_entries", 0, "employee")
+      expect(serialized_employee["id"]).to eq(entry.employee_id)
+      expect(serialized_employee["first_name"]).to eq(entry.employee.first_name)
+      expect(serialized_employee["last_name"]).to eq(entry.employee.last_name)
     end
   end
 
   describe "POST /create" do
-    it "creates a template for the client and redirects to edit" do
+    it "creates a template for the client and redirects to the templates tab" do
       expect {
         post client_shift_templates_url(client_record), params: {
           shift_template: { name: "Morning Week" },
         }
       }.to change(client_record.shift_templates, :count).by(1)
 
-      template = client_record.shift_templates.order(:created_at).last
-      expect(response).to redirect_to(edit_client_shift_template_url(client_record, template))
+      expect(response).to redirect_to(client_url(client_record, tab: "templates"))
     end
   end
 
@@ -81,7 +87,7 @@ RSpec.describe "/clients/:slug/shift_templates", type: :request do
         },
       }
 
-      expect(response).to redirect_to(edit_client_shift_template_url(client_record, template))
+      expect(response).to redirect_to(client_url(client_record, tab: "templates"))
       template.reload
       expect(template.name).to eq("Updated Week")
       expect(template.shift_template_entries.count).to eq(1)
@@ -107,7 +113,145 @@ RSpec.describe "/clients/:slug/shift_templates", type: :request do
 
       expect(response).to redirect_to(schedule_client_url(client_record))
       starts = Shift.joins(:calendar_event).order("calendar_events.starts_at").map { |shift| shift.calendar_event.starts_at.to_date }
-      expect(starts).to eq([Date.new(2030, 1, 8), Date.new(2030, 1, 15)])
+      expect(starts).to eq([Date.new(2030, 1, 7), Date.new(2030, 1, 14)])
+    end
+
+    it "returns to the schedule URL the apply started from" do
+      Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category| category.system = true }
+      employee = create(:employee, :employed)
+      create(:clients_attendant, client: client_record, attendant: employee)
+      template = create_template
+      create(:shift_template_entry, shift_template: template, employee: employee, day_of_week: 1)
+
+      monday = Date.new(2030, 1, 7)
+      schedule_url = schedule_client_url(client_record, date: monday, view: "week")
+
+      post apply_client_shift_template_url(client_record, template),
+        params: { week_starts: [monday] },
+        headers: { "HTTP_REFERER" => schedule_url }
+
+      expect(response).to redirect_to(schedule_url)
+    end
+
+    it "creates nothing when a selected week already has a client shift" do
+      Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category| category.system = true }
+      employee = create(:employee, :employed)
+      create(:clients_attendant, client: client_record, attendant: employee)
+      template = create_template
+      create(:shift_template_entry, shift_template: template, employee: employee, day_of_week: 1)
+
+      monday = Date.new(2030, 1, 7)
+      existing_event = create(
+        :calendar_event,
+        starts_at: (monday + 3.days).in_time_zone.change(hour: 9),
+        ends_at: (monday + 3.days).in_time_zone.change(hour: 11),
+      )
+      create(:shift, employee: employee, calendar_event: existing_event)
+      create(:event_participant, calendar_event: existing_event, participant: client_record)
+
+      expect {
+        post apply_client_shift_template_url(client_record, template), params: {
+          week_starts: [monday],
+        }
+      }.not_to change(Shift, :count)
+
+      expect(response).to redirect_to(schedule_client_url(client_record))
+    end
+
+    it "rejects an overtime apply without an explanation" do
+      Setting.schedule_overtime_alerts_enabled = true
+      Setting.overtime_daily_hours = 8
+      Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category| category.system = true }
+      employee = create(:employee, :employed)
+      create(:clients_attendant, client: client_record, attendant: employee)
+      template = create_template
+      create(:shift_template_entry, shift_template: template, employee: employee, day_of_week: 0, starts_at: "08:00:00", ends_at: "18:00:00")
+
+      monday = Date.new(2030, 1, 7)
+
+      expect {
+        post apply_client_shift_template_url(client_record, template), params: {
+          week_starts: [monday],
+        }
+      }.not_to change(Shift, :count)
+
+      expect(response).to redirect_to(schedule_client_url(client_record))
+    ensure
+      Setting.schedule_overtime_alerts_enabled = false
+    end
+  end
+
+  describe "POST /preview" do
+    def enable_overtime_alerts
+      Setting.schedule_overtime_alerts_enabled = true
+      Setting.overtime_daily_hours = 8
+      Setting.overtime_weekly_hours = 40
+      Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category| category.system = true }
+    end
+
+    it "reports overtime for the selected weeks and requires an explanation" do
+      enable_overtime_alerts
+      employee = create(:employee, :employed)
+      create(:clients_attendant, client: client_record, attendant: employee)
+      template = create_template
+      create(:shift_template_entry, shift_template: template, employee: employee, day_of_week: 0, starts_at: "08:00:00", ends_at: "18:00:00")
+
+      post preview_client_shift_template_url(client_record, template), params: {
+        week_starts: [Date.new(2030, 1, 7)],
+      }
+
+      expect(response).to have_http_status(:ok)
+      body = response.parsed_body
+      expect(body["requires_explanation"]).to be(true)
+      overtime = body["alerts"].find { |alert| alert["kind"] == "overtime" }
+      expect(overtime["employee_name"]).to eq(employee.name)
+      expect(overtime["overtime_hours"]).to eq(2.0)
+      expect(overtime.dig("explanation", "period_hours_after")).to eq(10.0)
+    ensure
+      Setting.schedule_overtime_alerts_enabled = false
+    end
+
+    it "reports engine overtime for a 38-hour weekly pattern" do
+      enable_overtime_alerts
+      employee = create(:employee, :employed)
+      create(:clients_attendant, client: client_record, attendant: employee)
+      template = create_template
+      [1, 2, 3, 4, 5].each do |day_of_week|
+        create(
+          :shift_template_entry,
+          shift_template: template,
+          employee: employee,
+          day_of_week: day_of_week,
+          starts_at: "09:00:00",
+          ends_at: "15:00:00",
+        )
+      end
+      [1, 3].each do |day_of_week|
+        create(
+          :shift_template_entry,
+          shift_template: template,
+          employee: employee,
+          day_of_week: day_of_week,
+          starts_at: "18:00:00",
+          ends_at: "22:00:00",
+        )
+      end
+
+      monday = Date.new(2030, 1, 7)
+      post preview_client_shift_template_url(client_record, template), params: {
+        week_starts: [monday],
+      }
+
+      expect(response).to have_http_status(:ok)
+      body = response.parsed_body
+      overtime = body["alerts"].find { |alert| alert["kind"] == "overtime" }
+      expect(body["requires_explanation"]).to be(true)
+      expect(overtime["employee_name"]).to eq(employee.name)
+      expect(overtime["overtime_hours"]).to eq(4.0)
+      expect(overtime.dig("explanation", "period_hours_after")).to eq(38.0)
+      expect(overtime.dig("explanation", "triggers").sum { |row| row["overtime_hours"] }).to eq(4.0)
+    ensure
+      Setting.schedule_overtime_alerts_enabled = false
     end
   end
 

@@ -5,7 +5,8 @@ declare global {
   namespace Schema {
     interface ShiftTemplate {
       id?: string
-      client_id: string
+      client_id?: string
+      household_id?: string
       name?: string
     }
   }

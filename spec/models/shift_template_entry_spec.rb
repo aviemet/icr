@@ -46,10 +46,27 @@ RSpec.describe ShiftTemplateEntry, type: :model do
       expect(entry).not_to be_valid
     end
 
-    it "ensures ends_at is after starts_at" do
+    it "allows an overnight window that ends the next morning" do
       entry = build(:shift_template_entry,
         employee: employee,
-        starts_at: "17:00",
+        starts_at: "16:00",
+        ends_at: "00:00",)
+      expect(entry).to be_valid
+      expect(entry).to be_overnight
+    end
+
+    it "covers the template client by default" do
+      client = create(:client)
+      template = create(:shift_template, client: client)
+      entry = create(:shift_template_entry, shift_template: template, employee: employee)
+
+      expect(entry.clients).to eq([client])
+    end
+
+    it "rejects a zero-length window" do
+      entry = build(:shift_template_entry,
+        employee: employee,
+        starts_at: "09:00",
         ends_at: "09:00",)
       expect(entry).not_to be_valid
     end

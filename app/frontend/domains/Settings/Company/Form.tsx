@@ -16,7 +16,6 @@ import {
 	PhoneFields,
 } from "./ContactAttributesList"
 import { CompanyLogos } from "./Logos"
-import { SirTemplateSettings } from "./SirTemplateSettings"
 
 interface CompanyFormProps {
 	company: Schema.CompaniesShow
@@ -153,7 +152,6 @@ export function CompanyForm({
 				</ContactAttributesList>
 
 				<CompanyLogos company={ company } />
-				<SirTemplateSettings company={ company } />
 			</FormBandStack>
 		</Form>
 	)

@@ -38,4 +38,10 @@ class ShiftTemplateEntrySerializer < ApplicationSerializer
 
   belongs_to :employee, serializer: Employees::PersistedSerializer, optional: true
   belongs_to :service_type, serializer: ServiceTypeSerializer
+  has_many :clients, serializer: Clients::PersistedSerializer
+
+  type "string[]"
+  def client_ids
+    @object.clients.map(&:id)
+  end
 end

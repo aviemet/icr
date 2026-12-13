@@ -46,12 +46,12 @@ module Shifts
 
     def preview
       alerts = collect_alerts
-      Result.new(alerts: alerts, requires_explanation: alerts.any?)
+      Result.new(alerts: alerts, requires_explanation: overtime_alerts?(alerts))
     end
 
     def gate!
       result = preview
-      return result if result.alerts.empty?
+      return result unless result.requires_explanation
       return result if scheduling_explanation.present?
 
       raise GateError, I18n.t("shifts.scheduling_notices.explanation_required")
@@ -91,6 +91,10 @@ module Shifts
 
     attr_reader :employee_id, :starts_at, :ends_at, :service_type_id, :client_ids,
       :exclude_event_id, :exclude_shift_id, :scheduling_explanation
+
+    def overtime_alerts?(alerts)
+      alerts.any? { |alert| (alert[:kind] || alert.try(:kind)) == "overtime" }
+    end
 
     def collect_alerts
       alerts = Shifts::ConsecutiveGap.call(
