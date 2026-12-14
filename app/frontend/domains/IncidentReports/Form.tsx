@@ -35,6 +35,7 @@ export function IncidentReportForm({
 	regionalCenterOptions = [],
 }: IncidentReportFormProps) {
 	const { t } = useTranslation()
+	const sirForm = incident_report.sir_form
 
 	return (
 		<Form<TIncidentReportFormData>
@@ -117,11 +118,7 @@ export function IncidentReportForm({
 							<Select
 								name="incident_report.client_sex"
 								label={ t("views.incident_reports.form.client_sex") }
-								options={ [
-									{ value: "male", label: t("views.incident_reports.form.sex_male") },
-									{ value: "female", label: t("views.incident_reports.form.sex_female") },
-									{ value: "other", label: t("views.incident_reports.form.sex_other") },
-								] }
+								options={ sirForm.option_lists.client_sex }
 							/>
 						</Grid.Col>
 						<Grid.Col span={ shortSpan }>
@@ -143,27 +140,21 @@ export function IncidentReportForm({
 							<RadioGroup
 								name="incident_report.incident_date_certainty"
 								label={ t("views.incident_reports.form.incident_date_certainty") }
-								options={ [
-									{ value: "definitive", label: t("views.incident_reports.form.definitive") },
-									{ value: "approximate", label: t("views.incident_reports.form.approximate") },
-								] }
+								options={ sirForm.option_lists.certainty }
 							/>
 						</Grid.Col>
 						<Grid.Col span={ { xs: 12, sm: 6 } }>
 							<RadioGroup
 								name="incident_report.incident_time_certainty"
 								label={ t("views.incident_reports.form.incident_time_certainty") }
-								options={ [
-									{ value: "definitive", label: t("views.incident_reports.form.definitive") },
-									{ value: "approximate", label: t("views.incident_reports.form.approximate") },
-								] }
+								options={ sirForm.option_lists.certainty }
 							/>
 						</Grid.Col>
 					</Grid>
 				</FormBand>
 
 				<FormBand title={ t("views.incident_reports.form.incident_types") }>
-					<IncidentTypeChecks />
+					<IncidentTypeChecks groups={ sirForm.type_groups } />
 					<Grid>
 						<Grid.Col span={ { xs: 12, sm: 6 } }>
 							<TextInput name="incident_report.incident_type_other" label={ t("views.incident_reports.form.incident_type_other") } />
@@ -198,32 +189,14 @@ export function IncidentReportForm({
 							<Select
 								name="incident_report.perpetrator_relationship"
 								label={ t("views.incident_reports.form.perpetrator_relationship") }
-								options={ [
-									{ value: "unknown", label: t("views.incident_reports.form.perpetrator_unknown") },
-									{ value: "self", label: t("views.incident_reports.form.perpetrator_self") },
-									{ value: "vendor_employee", label: t("views.incident_reports.form.perpetrator_vendor") },
-									{ value: "non_vendor", label: t("views.incident_reports.form.perpetrator_non_vendor") },
-									{ value: "another_consumer", label: t("views.incident_reports.form.perpetrator_consumer") },
-									{ value: "relative", label: t("views.incident_reports.form.perpetrator_relative") },
-									{ value: "known_individual", label: t("views.incident_reports.form.perpetrator_known") },
-									{ value: "not_applicable", label: t("views.incident_reports.form.perpetrator_na") },
-								] }
+								options={ sirForm.option_lists.perpetrator_relationship }
 							/>
 						</Grid.Col>
 						<Grid.Col span={ shortSpan }>
 							<Select
 								name="incident_report.location_kind"
 								label={ t("views.incident_reports.form.location_kind") }
-								options={ [
-									{ value: "psychiatric_treatment_center", label: t("views.incident_reports.form.location_psych") },
-									{ value: "snf_hospital", label: t("views.incident_reports.form.location_snf") },
-									{ value: "consumer_residence", label: t("views.incident_reports.form.location_residence") },
-									{ value: "job_site", label: t("views.incident_reports.form.location_job") },
-									{ value: "community_setting", label: t("views.incident_reports.form.location_community") },
-									{ value: "day_program", label: t("views.incident_reports.form.location_day") },
-									{ value: "in_transit", label: t("views.incident_reports.form.location_transit") },
-									{ value: "other", label: t("views.incident_reports.form.location_other") },
-								] }
+								options={ sirForm.option_lists.location_kind }
 							/>
 						</Grid.Col>
 						<Grid.Col span={ shortSpan }>
@@ -243,84 +216,38 @@ export function IncidentReportForm({
 
 				<FormBand title={ t("views.incident_reports.form.agencies") }>
 					<Grid>
-						<Grid.Col span={ shortSpan }>
-							<Checkbox name="incident_report.ccl_contacted" label={ t("views.incident_reports.form.ccl_contacted") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<DateInput name="incident_report.ccl_contacted_on" label={ t("views.incident_reports.form.contacted_on") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<TextInput name="incident_report.ccl_contact_name" label={ t("views.incident_reports.form.contact_name") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<Checkbox name="incident_report.cps_contacted" label={ t("views.incident_reports.form.cps_contacted") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<DateInput name="incident_report.cps_contacted_on" label={ t("views.incident_reports.form.contacted_on") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<TextInput name="incident_report.cps_contact_name" label={ t("views.incident_reports.form.contact_name") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<Checkbox name="incident_report.parent_guardian_contacted" label={ t("views.incident_reports.form.parent_guardian_contacted") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<DateInput name="incident_report.parent_guardian_contacted_on" label={ t("views.incident_reports.form.contacted_on") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<TextInput name="incident_report.parent_guardian_contact_name" label={ t("views.incident_reports.form.contact_name") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<Checkbox name="incident_report.police_contacted" label={ t("views.incident_reports.form.police_contacted") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<DateInput name="incident_report.police_contacted_on" label={ t("views.incident_reports.form.contacted_on") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<TextInput name="incident_report.police_contact_name" label={ t("views.incident_reports.form.contact_name") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<TextInput name="incident_report.police_badge" label={ t("views.incident_reports.form.police_badge") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<Checkbox name="incident_report.dhs_contacted" label={ t("views.incident_reports.form.dhs_contacted") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<DateInput name="incident_report.dhs_contacted_on" label={ t("views.incident_reports.form.contacted_on") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<TextInput name="incident_report.dhs_contact_name" label={ t("views.incident_reports.form.contact_name") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<Checkbox name="incident_report.aps_contacted" label={ t("views.incident_reports.form.aps_contacted") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<DateInput name="incident_report.aps_contacted_on" label={ t("views.incident_reports.form.contacted_on") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<TextInput name="incident_report.aps_contact_name" label={ t("views.incident_reports.form.contact_name") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<Checkbox name="incident_report.ltco_contacted" label={ t("views.incident_reports.form.ltco_contacted") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<DateInput name="incident_report.ltco_contacted_on" label={ t("views.incident_reports.form.contacted_on") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<TextInput name="incident_report.ltco_contact_name" label={ t("views.incident_reports.form.contact_name") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<Checkbox name="incident_report.other_agency_contacted" label={ t("views.incident_reports.form.other_agency_contacted") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<TextInput name="incident_report.other_agency_label" label={ t("views.incident_reports.form.other_agency_label") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<DateInput name="incident_report.other_agency_contacted_on" label={ t("views.incident_reports.form.contacted_on") } />
-						</Grid.Col>
-						<Grid.Col span={ shortSpan }>
-							<TextInput name="incident_report.other_agency_contact_name" label={ t("views.incident_reports.form.contact_name") } />
-						</Grid.Col>
+						{ sirForm.agencies.map(agency => (
+							<Grid.Col key={ agency.key } span={ 12 }>
+								<Grid>
+									<Grid.Col span={ shortSpan }>
+										<Checkbox
+											name={ `incident_report.${agency.contacted}` }
+											label={ agency.label }
+										/>
+									</Grid.Col>
+									<Grid.Col span={ shortSpan }>
+										<DateInput
+											name={ `incident_report.${agency.contacted_on}` }
+											label={ t("views.incident_reports.form.contacted_on") }
+										/>
+									</Grid.Col>
+									<Grid.Col span={ shortSpan }>
+										<TextInput
+											name={ `incident_report.${agency.contact_name}` }
+											label={ t("views.incident_reports.form.contact_name") }
+										/>
+									</Grid.Col>
+									{ agency.extra_fields.map(field => (
+										<Grid.Col key={ field.key } span={ shortSpan }>
+											<TextInput
+												name={ `incident_report.${field.key}` }
+												label={ field.label }
+											/>
+										</Grid.Col>
+									)) }
+								</Grid>
+							</Grid.Col>
+						)) }
 					</Grid>
 				</FormBand>
 

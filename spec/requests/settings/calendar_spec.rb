@@ -24,14 +24,16 @@ RSpec.describe "Settings::Calendars", type: :request do
     before do
       Setting.first_day_of_week = 0
       Setting.calendar_layout_style = "split"
+      Setting.show_open_shifts = true
     end
 
     it "persists every submitted setting" do
-      patch settings_calendar_url, params: { settings: { first_day_of_week: 1, calendar_split_events_show_original_times: true } }
+      patch settings_calendar_url, params: { settings: { first_day_of_week: 1, calendar_split_events_show_original_times: true, show_open_shifts: false } }
 
       expect(response).to redirect_to(settings_calendar_path)
       expect(Setting.first_day_of_week).to eq(1)
       expect(Setting.calendar_split_events_show_original_times).to be(true)
+      expect(Setting.show_open_shifts).to be(false)
     end
 
     it "returns to the page that submitted the settings" do

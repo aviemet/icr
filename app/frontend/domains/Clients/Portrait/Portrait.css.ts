@@ -39,34 +39,22 @@ export const trigger = css`
 	cursor: pointer;
 	overflow: hidden;
 	line-height: 0;
+	font: inherit;
 
-	&:focus-within {
+	&:focus-visible {
 		outline: 2px solid ${ vars.colors.primaryColors.filled };
 		outline-offset: 2px;
 	}
 
 	&:hover .${ overlay },
-	&:focus-within .${ overlay } {
+	&:focus-visible .${ overlay } {
 		opacity: 1;
 	}
 `
 
-export const input = css`
-	position: absolute;
-	inset: 0;
-	z-index: 1;
+export const preview = css`
+	display: block;
 	width: 100%;
-	height: 100%;
-	margin: 0;
-	padding: 0;
-	opacity: 0;
-	cursor: pointer;
-	border: 0;
-`
-
-export const remove = css`
-	position: absolute;
-	top: -6px;
-	right: -6px;
-	z-index: 3;
+	max-width: 300px;
+	margin: 0 auto;
 `

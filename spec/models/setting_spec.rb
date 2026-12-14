@@ -111,6 +111,12 @@ RSpec.describe Setting, type: :model do
       end
     end
 
+    describe "show_open_shifts" do
+      it "has default value" do
+        expect(described_class.show_open_shifts).to be(true)
+      end
+    end
+
     it "keeps the legacy accent colors as the default left borders" do
       expect(described_class.open_shift_border_left_color).to match(/\A#\h{6}\z/)
       expect(described_class.non_shift_event_border_left_color).to match(/\A#\h{6}\z/)

@@ -91,6 +91,20 @@ export function CalendarForm({ settings }: CalendarFormProps) {
 				</FormBand>
 
 				<FormBand
+					title={ t("views.settings.calendar.open_shifts_title") }
+					description={ t("views.settings.calendar.open_shifts_description") }
+				>
+					<Grid>
+						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
+							<Switch
+								name="settings.show_open_shifts"
+								label={ t("views.settings.calendar.show_open_shifts") }
+							/>
+						</Grid.Col>
+					</Grid>
+				</FormBand>
+
+				<FormBand
 					title={ t("views.settings.calendar.first_day_title") }
 					description={ t("views.settings.calendar.first_day_description") }
 				>

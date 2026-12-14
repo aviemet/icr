@@ -38,6 +38,7 @@ export {
 	CollectionManageToggle,
 	GroupLabel,
 	ShowEditToggle,
+	ShowEditPanel,
 	TeamMemberList,
 	TeamMemberRow,
 	DefinitionList,

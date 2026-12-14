@@ -4,7 +4,7 @@ import { Box, Button, Group } from "@/components"
 import { PlusIcon } from "@/components/Icons"
 import { Modal } from "@/components/Modal"
 import { EventForm, type EventFormClient } from "@/domains/Clients/schedule/EventForm"
-import { OpenShiftsSwitch } from "@/features/CalendarSchedule"
+import { HighlightOpenShiftsSwitch } from "@/features/CalendarSchedule"
 
 import { HouseholdShiftTemplatesMenu } from "./HouseholdShiftTemplatesMenu"
 
@@ -15,8 +15,8 @@ interface HouseholdScheduleActionsProps {
 	defaultClientIds?: string[]
 	directors: Schema.EmployeesPersisted[]
 	showOpenShifts: boolean
-	onShowOpenShiftsChange: (showOpenShifts: boolean) => void
-	onOpenShiftsLabelHoverChange: (hovered: boolean) => void
+	highlightOpenShifts: boolean
+	onHighlightOpenShiftsChange: (highlightOpenShifts: boolean) => void
 	canCreateShift: boolean
 	onShiftSaved?: (shiftId: string) => void
 }
@@ -28,8 +28,8 @@ export function HouseholdScheduleActions({
 	defaultClientIds,
 	directors,
 	showOpenShifts,
-	onShowOpenShiftsChange,
-	onOpenShiftsLabelHoverChange,
+	highlightOpenShifts,
+	onHighlightOpenShiftsChange,
 	canCreateShift,
 	onShiftSaved,
 }: HouseholdScheduleActionsProps) {
@@ -38,10 +38,10 @@ export function HouseholdScheduleActions({
 
 	return (
 		<Group gap="sm">
-			<OpenShiftsSwitch
-				checked={ showOpenShifts }
-				onChange={ onShowOpenShiftsChange }
-				onLabelHoverChange={ onOpenShiftsLabelHoverChange }
+			<HighlightOpenShiftsSwitch
+				showOpenShifts={ showOpenShifts }
+				checked={ highlightOpenShifts }
+				onChange={ onHighlightOpenShiftsChange }
 			/>
 			<HouseholdShiftTemplatesMenu
 				householdSlug={ householdSlug }

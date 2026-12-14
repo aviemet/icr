@@ -27,7 +27,7 @@ import {
 	coverageWindowFor,
 	deriveCoverageGaps,
 	openShiftEvents,
-	OpenShiftsSwitch,
+	HighlightOpenShiftsSwitch,
 	useOpenShiftHighlight,
 	useSpecialEventAdornments,
 	scheduleEventBase,
@@ -38,7 +38,7 @@ import {
 	shiftEventColor,
 } from "@/features/CalendarSchedule"
 import { Routes } from "@/lib"
-import { useCalendarScheduleQueryInitialData, useCalendarUrlState, usePermissions } from "@/lib/hooks"
+import { useCalendarScheduleQueryInitialData, useCalendarUrlState, usePageProps, usePermissions } from "@/lib/hooks"
 import { useEventTitleFormatter } from "@/lib/hooks/useEventTitleFormatter"
 import { useGetClientScheduleCoverage, useGetClientSchedules } from "@/queries/clients"
 
@@ -66,7 +66,9 @@ function hasAssignedEmployee(employee: Schema.ShiftsClient["employee"] | undefin
 const Schedule = ({ client, coverage: initialCoverage, directors, schedules: initialSchedules }: ScheduleProps) => {
 	const { t } = useTranslation()
 	const { can } = usePermissions()
+	const { settings } = usePageProps()
 	const canCreateShift = can("calendar/events", "create")
+	const showOpenShifts = settings.show_open_shifts
 
 	const formatEventTitle = useEventTitleFormatter()
 	const specialAdornments = useSpecialEventAdornments()
@@ -79,7 +81,7 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 		handleNavigate,
 		handleViewChange,
 	} = useCalendarUrlState()
-	const [showOpenShifts, setShowOpenShifts] = useState(true)
+	const [highlightOpenShifts, setHighlightOpenShifts] = useState(false)
 	const [combineShiftId, setCombineShiftId] = useState<string | null>(null)
 	const scheduleQueryInitialData = useCalendarScheduleQueryInitialData(
 		`clients/${client.slug}/schedule`,
@@ -129,7 +131,10 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 		})
 	}, [specialAdornments.nonShift, client, data])
 
-	const { highlightedEvents, setLabelHovered } = useOpenShiftHighlight(processedSchedules, showOpenShifts)
+	const highlightedEvents = useOpenShiftHighlight(
+		processedSchedules,
+		showOpenShifts && highlightOpenShifts,
+	)
 
 	const openShiftTitle = t("views.clients.schedule.popover.open_shift")
 
@@ -169,10 +174,10 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 						</Title>
 					</Stack>
 					<Group gap="sm">
-						<OpenShiftsSwitch
-							checked={ showOpenShifts }
-							onChange={ setShowOpenShifts }
-							onLabelHoverChange={ setLabelHovered }
+						<HighlightOpenShiftsSwitch
+							showOpenShifts={ showOpenShifts }
+							checked={ highlightOpenShifts }
+							onChange={ setHighlightOpenShifts }
 						/>
 						<ClientShiftTemplatesButton
 							clients={ [{

@@ -37,7 +37,7 @@ import {
 } from "@/features/CalendarSchedule"
 import { Routes } from "@/lib"
 import { ensureDate } from "@/lib/dates"
-import { useCalendarScheduleQueryInitialData, useCalendarUrlState, usePermissions } from "@/lib/hooks"
+import { useCalendarScheduleQueryInitialData, useCalendarUrlState, usePageProps, usePermissions } from "@/lib/hooks"
 import { useEventTitleFormatter } from "@/lib/hooks/useEventTitleFormatter"
 import { useGetHouseholdScheduleCoverage, useGetHouseholdSchedules } from "@/queries/households"
 
@@ -69,7 +69,9 @@ const Schedule = ({
 }: ScheduleProps) => {
 	const { t } = useTranslation()
 	const { can } = usePermissions()
+	const { settings } = usePageProps()
 	const canCreateShift = can("calendar/events", "create")
+	const showOpenShifts = settings.show_open_shifts
 
 	const formatEventTitle = useEventTitleFormatter()
 	const specialAdornments = useSpecialEventAdornments()
@@ -82,7 +84,7 @@ const Schedule = ({
 		handleNavigate,
 		handleViewChange,
 	} = useCalendarUrlState()
-	const [showOpenShifts, setShowOpenShifts] = useState(true)
+	const [highlightOpenShifts, setHighlightOpenShifts] = useState(false)
 	const [combineShiftId, setCombineShiftId] = useState<string | null>(null)
 
 	const { scope, selectScope } = useHouseholdScheduleScope(household.current_memberships)
@@ -161,7 +163,10 @@ const Schedule = ({
 		})
 	}, [specialAdornments.nonShift, scopedData, scopedClient, scheduleClientsById])
 
-	const { highlightedEvents, setLabelHovered } = useOpenShiftHighlight(processedSchedules, showOpenShifts)
+	const highlightedEvents = useOpenShiftHighlight(
+		processedSchedules,
+		showOpenShifts && highlightOpenShifts,
+	)
 
 	const openShiftTitle = t("views.clients.schedule.popover.open_shift")
 
@@ -230,8 +235,8 @@ const Schedule = ({
 						defaultClientIds={ scopedClient ? [scopedClient.id] : undefined }
 						directors={ directors }
 						showOpenShifts={ showOpenShifts }
-						onShowOpenShiftsChange={ setShowOpenShifts }
-						onOpenShiftsLabelHoverChange={ setLabelHovered }
+						highlightOpenShifts={ highlightOpenShifts }
+						onHighlightOpenShiftsChange={ setHighlightOpenShifts }
 						canCreateShift={ canCreateShift }
 						onShiftSaved={ setCombineShiftId }
 					/>

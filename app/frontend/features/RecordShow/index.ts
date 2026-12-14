@@ -41,6 +41,10 @@ export {
 	type ShowEditToggleRenderArgs,
 	type ShowEditMode,
 } from "./ShowEditToggle"
+export {
+	ShowEditPanel,
+	type ShowEditPanelProps,
+} from "./ShowEditPanel"
 export { DefinitionList, DefinitionItem, type DefinitionListProps, type DefinitionItemProps } from "./DefinitionList"
 export {
 	SummarySplit,

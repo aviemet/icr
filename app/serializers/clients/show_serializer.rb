@@ -29,7 +29,7 @@ class Clients::ShowSerializer < Clients::PersistedSerializer
     return unless @object.portrait.attached?
 
     Rails.application.routes.url_helpers.rails_blob_path(
-      @object.portrait.variant(:thumb),
+      @object.portrait,
       only_path: true,
     )
   end
@@ -39,7 +39,7 @@ class Clients::ShowSerializer < Clients::PersistedSerializer
     return unless @object.portrait.attached?
 
     Rails.application.routes.url_helpers.rails_blob_path(
-      @object.portrait.variant(:medium),
+      @object.portrait,
       only_path: true,
     )
   end

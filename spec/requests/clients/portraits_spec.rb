@@ -13,10 +13,12 @@ RSpec.describe "/clients/:client_slug/portrait" do
       )
 
       expect {
-        post client_portrait_url(client), params: { portrait: file }
+        post client_portrait_url(client),
+          params: { portrait: file },
+          headers: { "HTTP_REFERER" => client_url(client, tab: "overview") }
       }.to change { client.reload.portrait.attached? }.from(false).to(true)
 
-      expect(response).to redirect_to(client_url(client, tab: "profile"))
+      expect(response).to redirect_to(client_url(client, tab: "overview"))
     end
   end
 
@@ -30,10 +32,11 @@ RSpec.describe "/clients/:client_slug/portrait" do
       )
 
       expect {
-        delete client_portrait_url(client)
+        delete client_portrait_url(client),
+          headers: { "HTTP_REFERER" => client_url(client, tab: "overview") }
       }.to change { client.reload.portrait.attached? }.from(true).to(false)
 
-      expect(response).to redirect_to(client_url(client, tab: "profile"))
+      expect(response).to redirect_to(client_url(client, tab: "overview"))
     end
   end
 end

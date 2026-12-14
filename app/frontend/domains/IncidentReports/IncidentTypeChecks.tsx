@@ -6,14 +6,18 @@ import { Checkbox } from "@/components/Inputs"
 import { pageChrome } from "@/components/PageChrome"
 
 import * as classes from "./IncidentTypeChecks.css"
-import { SIR_TYPE_GROUPS } from "./sirTypeGroups"
+import { type SirTypeGroup } from "./sirTypeGroups"
 
 function selectedTypes(value: unknown): string[] {
 	if(!Array.isArray(value)) return []
 	return value.map(String)
 }
 
-export function IncidentTypeChecks() {
+interface IncidentTypeChecksProps {
+	groups: SirTypeGroup[]
+}
+
+export function IncidentTypeChecks({ groups }: IncidentTypeChecksProps) {
 	const [fieldValue, setFieldValue] = useFormField("incident_report.incident_types", [])
 	const selected = selectedTypes(fieldValue)
 
@@ -27,7 +31,7 @@ export function IncidentTypeChecks() {
 
 	return (
 		<Box className={ classes.masonry }>
-			{ SIR_TYPE_GROUPS.map(group => (
+			{ groups.map(group => (
 				<Box
 					key={ group.key }
 					className={ clsx(pageChrome.tintedSurface, classes.block) }

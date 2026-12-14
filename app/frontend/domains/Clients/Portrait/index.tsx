@@ -1,13 +1,11 @@
-import { router } from "@inertiajs/react"
-import { useId } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Avatar } from "@/components"
-import { DeleteButton } from "@/components/Button"
-import { initials, Routes } from "@/lib"
+import { Avatar, Modal } from "@/components"
+import { initials } from "@/lib"
 import { useRecordCanUpdate } from "@/lib/hooks"
 
 import * as classes from "./Portrait.css"
+import { PortraitModal } from "./PortraitModal"
 
 interface ClientPortraitProps {
 	client: Schema.ClientsShow
@@ -16,21 +14,12 @@ interface ClientPortraitProps {
 export function ClientPortrait({ client }: ClientPortraitProps) {
 	const { t } = useTranslation()
 	const canUpdate = useRecordCanUpdate()
-	const inputId = useId()
 	const title = client.person?.name || t("views.clients.show.title")
 	const hasPortrait = Boolean(client.portrait_url)
-	const uploadLabel = t("views.clients.show.profile.portrait_upload")
-
-	const uploadPortrait = (fileList: FileList | null) => {
-		const file = fileList?.[0]
-		if(!file) return
-
-		router.post(Routes.clientPortrait(client.slug), {
-			portrait: file,
-		}, {
-			forceFormData: true,
-		})
-	}
+	const canOpen = canUpdate || hasPortrait
+	const triggerLabel = hasPortrait
+		? t("views.clients.show.profile.portrait_view")
+		: t("views.clients.show.profile.portrait_upload")
 
 	const avatar = (
 		<Avatar
@@ -44,36 +33,25 @@ export function ClientPortrait({ client }: ClientPortraitProps) {
 		</Avatar>
 	)
 
-	if(!canUpdate) {
+	if(!canOpen) {
 		return <div className={ classes.root }>{ avatar }</div>
 	}
 
 	return (
 		<div className={ classes.root }>
-			{ hasPortrait && (
-				<div className={ classes.remove }>
-					<DeleteButton
-						href={ Routes.clientPortrait(client.slug) }
-						label={ t("views.clients.show.profile.portrait_remove") }
-					/>
-				</div>
-			) }
-			<label htmlFor={ inputId } className={ classes.trigger } aria-label={ uploadLabel }>
-				{ avatar }
-				<span className={ classes.overlay }>
-					{ t("views.clients.show.profile.portrait_upload") }
-				</span>
-				<input
-					id={ inputId }
-					type="file"
-					accept="image/png,image/jpeg"
-					className={ classes.input }
-					onChange={ event => {
-						uploadPortrait(event.target.files)
-						event.target.value = ""
-					} }
-				/>
-			</label>
+			<Modal
+				trigger={ (
+					<button type="button" className={ classes.trigger } aria-label={ triggerLabel }>
+						{ avatar }
+						<span className={ classes.overlay }>
+							{ triggerLabel }
+						</span>
+					</button>
+				) }
+				title={ t("views.clients.show.profile.portrait") }
+			>
+				<PortraitModal client={ client } />
+			</Modal>
 		</div>
 	)
 }

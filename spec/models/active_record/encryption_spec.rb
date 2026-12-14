@@ -17,6 +17,17 @@ RSpec.describe ActiveRecord::Encryption do
     expect(client.reload.medi_cal_number).to eq("MC-SECRET-42")
   end
 
+  it "keeps SIR answers encrypted at rest" do
+    report = create(:incident_report, client_name: "SIR-SECRET-NAME")
+
+    stored = IncidentReport.connection.select_value(
+      IncidentReport.sanitize_sql_array(["SELECT sir_answers FROM incident_reports WHERE id = ?", report.id]),
+    )
+
+    expect(stored).not_to include("SIR-SECRET-NAME")
+    expect(report.reload.client_name).to eq("SIR-SECRET-NAME")
+  end
+
   it "round-trips a date of birth and an identification number" do
     person = create(:person, dob: Date.new(1990, 1, 2))
     identification = create(:identification, number: "ID-SECRET-1", extra_fields: { "issuer" => "CA" })

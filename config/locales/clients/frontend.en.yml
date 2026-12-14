@@ -70,7 +70,7 @@ en:
         uci_number: Regional Center Client ID
       schedule:
         new_shift: New Shift
-        show_open_shifts: Show Open Shifts
+        highlight_open_shifts: Highlight Open Shifts
         title: "%{name}'s Schedule"
         event_form:
           employee: Employee
@@ -247,7 +247,9 @@ en:
           save: Save Profile
           portrait: Portrait
           portrait_upload: Upload portrait
+          portrait_replace: Replace portrait
           portrait_remove: Remove portrait
+          portrait_view: View portrait
           portrait_current: Current portrait
           portrait_empty: No portrait uploaded yet
           portrait_hint: PNG or JPEG

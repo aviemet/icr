@@ -948,6 +948,7 @@
             "weekday_wed": "Wed",
             "weekdays": "Repeat on"
           },
+          "highlight_open_shifts": "Highlight Open Shifts",
           "new_shift": "New Shift",
           "popover": {
             "all_day": "All day event",
@@ -963,7 +964,6 @@
             "start": "Start",
             "type": "Type"
           },
-          "show_open_shifts": "Show Open Shifts",
           "title": "%{name}'s Schedule"
         },
         "show": {
@@ -1325,7 +1325,9 @@
             "portrait_empty": "No portrait uploaded yet",
             "portrait_hint": "PNG or JPEG",
             "portrait_remove": "Remove portrait",
+            "portrait_replace": "Replace portrait",
             "portrait_upload": "Upload portrait",
+            "portrait_view": "View portrait",
             "save": "Save Profile",
             "scheduling": "Scheduling"
           },
@@ -3016,6 +3018,8 @@
           "first_day_title": "First day of the week",
           "month_layout_description": "How multi-day events are drawn in the Month view. Day and Week views always use a time grid.",
           "month_layout_title": "Month layout",
+          "open_shifts_description": "Client and household calendars draw uncovered windows as open shifts.",
+          "open_shifts_title": "Open shifts",
           "service_types_add": "Add service type",
           "service_types_add_button": "Add",
           "service_types_add_description": "Create a type for scheduling, overtime rules, and calendar colors.",
@@ -3099,6 +3103,7 @@
           "shift_types_protected": "Protected",
           "shift_types_system_badge": "System",
           "shift_types_title": "Shift Types",
+          "show_open_shifts": "Show Open Shifts",
           "special_events_column_description": "Description",
           "special_events_column_name": "Event",
           "special_events_description": "Open shifts and non-shift events take the same left bar, right bar, and left border adornments as service types.",

@@ -88,6 +88,9 @@ en:
       calendar:
         title: Calendar Display
         description: Control how multi-day events appear on the calendar.
+        open_shifts_title: Open shifts
+        open_shifts_description: Client and household calendars draw uncovered windows as open shifts.
+        show_open_shifts: Show Open Shifts
         first_day_title: First day of the week
         first_day_description: Every calendar and date picker starts its weeks on this day.
         first_day_label: Week Starts On

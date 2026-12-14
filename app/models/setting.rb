@@ -86,6 +86,7 @@ class Setting < RailsSettings::Base
     calendar_layout_style: "split",
     calendar_split_events_show_original_times: false,
     first_day_of_week: 0,
+    show_open_shifts: true,
     schedule_gap_alerts_enabled: false,
     schedule_gap_alert_minutes: 120,
     schedule_overtime_alerts_enabled: false,
@@ -245,6 +246,7 @@ class Setting < RailsSettings::Base
     presence: true,
     inclusion: { in: [0, 1] }
   }
+  field :show_open_shifts, type: :boolean, default: DEFAULT_SETTINGS[:show_open_shifts]
 
   field :schedule_gap_alerts_enabled, type: :boolean, default: DEFAULT_SETTINGS[:schedule_gap_alerts_enabled]
   field :schedule_gap_alert_minutes, type: :integer, default: DEFAULT_SETTINGS[:schedule_gap_alert_minutes], validates: {

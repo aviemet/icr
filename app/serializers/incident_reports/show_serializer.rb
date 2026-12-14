@@ -4,6 +4,10 @@ class IncidentReports::ShowSerializer < IncidentReports::PersistedSerializer
   belongs_to :client, serializer: Clients::PersistedSerializer
   belongs_to :regional_center, serializer: RegionalCenters::OptionsSerializer, optional: true
 
+  has_one :sir_form, serializer: IncidentReports::SirFormSerializer do
+    @object.sir_form
+  end
+
   type "Array<{ label: string, href: string }>"
   def sir_exports
     helpers = Rails.application.routes.url_helpers

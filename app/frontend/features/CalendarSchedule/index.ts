@@ -17,7 +17,7 @@ export {
 } from "./coverage"
 export { CalendarEventPreview } from "./CalendarEventPreview"
 export { openShiftEvents } from "./openShiftEvents"
-export { OpenShiftsSwitch } from "./OpenShiftsSwitch"
+export { HighlightOpenShiftsSwitch } from "./HighlightOpenShiftsSwitch"
 export { useOpenShiftHighlight } from "./useOpenShiftHighlight"
 export {
 	recurrenceResources,

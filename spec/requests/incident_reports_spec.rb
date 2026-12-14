@@ -42,12 +42,55 @@ RSpec.describe "/incident_reports" do
       get incident_report_url(incident_report)
       expect(response).to be_successful
     end
+
+    it "keeps show answers, catalog snapshot, and export payload on the same keys" do
+      incident_report = create(
+        :incident_report,
+        client_name: "Jordan Hale",
+        client_sex: "female",
+        incident_types: ["abuse_physical"],
+        police_contacted: true,
+        police_badge: "4412",
+      )
+      get incident_report_url(incident_report)
+
+      shown = inertia.props[:incident_report] || inertia.props["incident_report"]
+      payload = IncidentReports::SirExportPayload.call(incident_report)
+      sir_form = shown[:sir_form] || shown["sir_form"]
+
+      expect(shown[:client_name] || shown["client_name"]).to eq(payload[:client_name])
+      expect(shown[:client_sex] || shown["client_sex"]).to eq(payload[:client_sex])
+      expect(shown[:incident_types] || shown["incident_types"]).to eq(payload[:incident_types])
+      expect(shown[:police_badge] || shown["police_badge"]).to eq(payload[:police_badge])
+      expect(sir_form[:revision] || sir_form["revision"]).to eq(incident_report.sir_form_revision)
+      expect(shown[:sir_form_revision] || shown["sir_form_revision"]).to eq(incident_report.sir_form_revision)
+    end
   end
 
   describe "GET /new" do
     it "renders a successful response" do
       get new_incident_report_url
       expect(response).to be_successful
+    end
+
+    it "ships the current SIR catalog with the form payload" do
+      get new_incident_report_url
+
+      report = inertia.props[:incident_report] || inertia.props["incident_report"]
+      sir_form = report[:sir_form] || report["sir_form"]
+      type_groups = Array(sir_form[:type_groups] || sir_form["type_groups"])
+      type_keys = type_groups.flat_map do |group|
+        Array(group[:options] || group["options"]).map { |option| option[:value] || option["value"] }
+      end
+      option_lists = sir_form[:option_lists] || sir_form["option_lists"]
+      agencies = Array(sir_form[:agencies] || sir_form["agencies"])
+
+      expect(sir_form[:revision] || sir_form["revision"]).to eq(IncidentReports::SirForm.current.revision)
+      expect(type_keys).to eq(IncidentReports::SirForm.current.type_keys)
+      expect(option_lists.keys.map(&:to_s)).to eq(IncidentReports::SirForm.current.option_lists.keys)
+      expect(agencies.map { |agency| agency[:key] || agency["key"] }).to eq(
+        IncidentReports::SirForm.current.agencies.map { |agency| agency.fetch("key") },
+      )
     end
   end
 

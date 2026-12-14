@@ -74,6 +74,8 @@ declare global {
       reporting_person_phone?: string
       signature_text?: string
       signed_on?: Date
+      sir_form_code?: string
+      sir_form_revision?: string
       treating_physician?: string
       witnesses?: string
     }

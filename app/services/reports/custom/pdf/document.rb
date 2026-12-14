@@ -22,6 +22,8 @@ module Reports
           )
           @accent = accent_from_settings
           @pdf.default_leading = 2
+          @pdf.fill_color "000000"
+          @pdf.stroke_color "000000"
         end
 
         def accent_color
@@ -88,7 +90,7 @@ module Reports
 
           @pdf.span(left_width, position: :left) do
             if left_options[:plain]
-              @pdf.text(left_value.to_s.presence || " ", size: size)
+              @pdf.text(left_value.to_s.presence || " ", size: size, color: "000000")
             elsif left_label.present?
               label_value(
                 left_label,
@@ -147,7 +149,7 @@ module Reports
           content = text.to_s
           return if content.blank?
 
-          @pdf.text content, size: 9
+          @pdf.text content, size: 9, color: "000000"
         end
 
         def table(headers, rows)
@@ -162,6 +164,7 @@ module Reports
               size: 8,
               padding: [2, 4, 2, 0],
               borders: [],
+              text_color: "000000",
             },
           ) do
             row(0).font_style = :bold
@@ -177,35 +180,34 @@ module Reports
         private
 
         def draw_portrait_frame(portrait_path, portrait_width, portrait_height)
-          @pdf.fill_color "F5F5F5"
-          @pdf.fill_rectangle([0, portrait_height], portrait_width, portrait_height)
-          @pdf.stroke_color "CCCCCC"
-          @pdf.line_width 0.5
-          @pdf.stroke_bounds
+          @pdf.save_graphics_state do
+            @pdf.fill_color "F5F5F5"
+            @pdf.fill_rectangle([0, portrait_height], portrait_width, portrait_height)
+            @pdf.stroke_color "CCCCCC"
+            @pdf.line_width 0.5
+            @pdf.stroke_bounds
 
-          if portrait_path.present?
-            @pdf.image(
-              portrait_path,
-              fit: [portrait_width - 4, portrait_height - 4],
-              position: :center,
-              vposition: :center,
-            )
-            return
+            if portrait_path.present?
+              @pdf.image(
+                portrait_path,
+                fit: [portrait_width - 4, portrait_height - 4],
+                position: :center,
+                vposition: :center,
+              )
+            else
+              @pdf.fill_color "000000"
+              @pdf.text_box(
+                "No Photo",
+                at: [4, portrait_height - 4],
+                width: portrait_width - 8,
+                height: portrait_height - 8,
+                align: :center,
+                valign: :center,
+                size: 9,
+                style: :italic,
+              )
+            end
           end
-
-          @pdf.fill_color "9E9E9E"
-          @pdf.text_box(
-            "No Photo",
-            at: [4, portrait_height - 4],
-            width: portrait_width - 8,
-            height: portrait_height - 8,
-            align: :center,
-            valign: :center,
-            size: 9,
-            style: :italic,
-          )
-          @pdf.fill_color "000000"
-          @pdf.stroke_color "000000"
         end
 
         def accent_from_settings
@@ -231,6 +233,7 @@ module Reports
             width: @pdf.bounds.width - 50,
             align: :left,
             size: 8,
+            color: "000000",
           )
           @pdf.number_pages(
             "<page>",
@@ -238,6 +241,7 @@ module Reports
             width: 40,
             align: :right,
             size: 8,
+            color: "000000",
           )
         end
       end

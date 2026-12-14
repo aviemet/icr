@@ -42,6 +42,7 @@
 - Participantable `calendar_events` is has_many through `event_participants`; use a distinct scope so the API returns each event once.
 - Gotcha: a Calendar::Event relation that joins and also includes employee job_title can raise Postgres "column reference starts_at is ambiguous". Filter via a subquery of ids, then apply includes on the outer relation (no joins on the outer query).
 - Open shifts are derived coverage gaps and are never persisted. Every shift has an employee or a natural support contact (model validation plus DB check). Coverage = timed rows that are shifts whose service type counts toward coverage, or non-shift events whose category counts toward coverage. Gaps run from the start of today to the client's last scheduled coverage, split at local midnight; runs of 2+ fully open days are dropped. `Clients::CoverageGaps` (server counts, dashboard, Open Shifts report) and `features/CalendarSchedule/coverage.ts` (calendar placeholders) implement the same rule and both run `app/frontend/tests/fixtures/coverageGaps.json`; change the rule in both and extend the fixtures.
+- Client and household calendars draw those open-shift placeholders when `Setting.show_open_shifts` is on. Highlight Open Shifts is a per-visit switch that dims filled events so the gaps stand out.
 - Attendant shift colors are a per-client mode (`calendar_customizations.custom_attendant_colors`, shown as the "Custom Attendant Colors" switch on Care > Attendants). Off: every calendar uses `employee.color`. On: shifts use `client.color_mappings["employees"][employee_id]`, with entries seeded from `employee.color` when the switch turns on and when an attendant is assigned; turning it off keeps the map. `features/CalendarSchedule/attendantColor.ts` is the single resolver for the table swatch and the client and household calendars.
 - A shift covers one client, several clients who are current members of one household on the shift's start day (`Calendar::Event` validation), or no client (team meetings). Pay, billing, and coverage for client-less shifts come from the service type flags (`payable`, `billable`, `counts_toward_coverage`). Household month cells total hours per member via `dailyTotalGroups`, so a shared shift counts in each member's line.
 - Calendar `deriveRangeEvents` receives the view's visible day range; schedule APIs must load exactly that range per view (agenda defaults to the month of `date`) or derived gaps appear over unloaded days.
@@ -74,6 +75,7 @@
 
 - RCEB vendor SIR files open with password `sir`. Export fills the official blank and re-encrypts with that password.
 - RCEB form-field names repeat (`Check43`, `Check53`, `Text104`), so mapping uses document order.
+- SIR questionnaire answers live in encrypted `incident_reports.sir_answers`. Each report stamps `sir_form_code` / `sir_form_revision` and freezes `sir_form_snapshot` from the immutable catalog under `lib/incident_reports/sir_forms`. Show, validation, and export read that snapshot. Identity columns and `incident_types` stay on the row. Word field order stays in the RC export adapter.
 
 ### Documents and PHI
 

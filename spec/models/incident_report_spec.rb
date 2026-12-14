@@ -2,80 +2,25 @@
 #
 # Table name: incident_reports
 #
-#  id                              :uuid             not null, primary key
-#  agency_notified_at              :datetime
-#  aps_contact_name                :text
-#  aps_contacted                   :boolean          default(FALSE), not null
-#  aps_contacted_on                :date
-#  case_manager_name               :text
-#  ccl_contact_name                :text
-#  ccl_contacted                   :boolean          default(FALSE), not null
-#  ccl_contacted_on                :date
-#  client_address                  :text
-#  client_dob                      :text
-#  client_name                     :text
-#  client_sex                      :string
-#  client_uci                      :text
-#  cps_contact_name                :text
-#  cps_contacted                   :boolean          default(FALSE), not null
-#  cps_contacted_on                :date
-#  crime_type_other                :text
-#  description                     :text
-#  dhs_contact_name                :text
-#  dhs_contacted                   :boolean          default(FALSE), not null
-#  dhs_contacted_on                :date
-#  hospital_name                   :text
-#  hospital_type_other             :text
-#  immediate_action                :text
-#  incident_date_certainty         :string
-#  incident_time_certainty         :string
-#  incident_type_other             :text
-#  incident_types                  :string           default([]), not null, is an Array
-#  individual_priority             :text
-#  last_fall_on                    :date
-#  location                        :text
-#  location_kind                   :string
-#  ltco_contact_name               :text
-#  ltco_contacted                  :boolean          default(FALSE), not null
-#  ltco_contacted_on               :date
-#  medical_treatment               :text
-#  occurred_at                     :datetime
-#  optional_comments               :text
-#  other_agency_contact_name       :text
-#  other_agency_contacted          :boolean          default(FALSE), not null
-#  other_agency_contacted_on       :date
-#  other_agency_label              :text
-#  other_custodian_address         :text
-#  other_custodian_city_zip        :text
-#  other_custodian_name            :text
-#  other_custodian_phone           :text
-#  other_type_specify              :text
-#  parent_guardian_contact_name    :text
-#  parent_guardian_contacted       :boolean          default(FALSE), not null
-#  parent_guardian_contacted_on    :date
-#  perpetrator_relationship        :string
-#  police_badge                    :text
-#  police_contact_name             :text
-#  police_contacted                :boolean          default(FALSE), not null
-#  police_contacted_on             :date
-#  prevention_plan                 :text
-#  regional_center_notified_person :text
-#  report_date                     :date
-#  reported_at                     :datetime
-#  reporting_person_name           :text
-#  reporting_person_phone          :text
-#  signature_text                  :text
-#  signed_on                       :date
-#  treating_physician              :text
-#  witnesses                       :text
-#  created_at                      :datetime         not null
-#  updated_at                      :datetime         not null
-#  category_id                     :uuid             not null
-#  client_id                       :uuid             not null
-#  doctor_id                       :uuid
-#  regional_center_id              :uuid
-#  reported_by_id                  :uuid             not null
-#  reported_to_id                  :uuid             not null
+#  id                 :uuid             not null, primary key
+#  agency_notified_at :datetime
+#  description        :text
+#  incident_types     :string           default([]), not null, is an Array
+#  location           :text
+#  occurred_at        :datetime
+#  reported_at        :datetime
+#  sir_answers        :text
+#  sir_form_code      :string
+#  sir_form_revision  :string
+#  sir_form_snapshot  :text
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#  category_id        :uuid             not null
+#  client_id          :uuid             not null
+#  doctor_id          :uuid
+#  regional_center_id :uuid
+#  reported_by_id     :uuid             not null
+#  reported_to_id     :uuid             not null
 #
 # Indexes
 #
@@ -124,5 +69,39 @@ RSpec.describe IncidentReport do
     report.update!(incident_types: ["missing_person"])
     absence = Category.type("IncidentReport").find_by!(name: "Unauthorized Absence", parent_id: nil)
     expect(report.category_id).to eq(absence.id)
+  end
+
+  it "stamps the current form revision and snapshot on create" do
+    report = create(:incident_report, client_name: "Jordan Hale")
+
+    expect(report.sir_form_code).to eq("rceb")
+    expect(report.sir_form_revision).to eq("3.19.26")
+    expect(report.sir_form_snapshot.fetch("revision")).to eq("3.19.26")
+    expect(report.client_name).to eq("Jordan Hale")
+    expect(report.sir_answers.fetch("client_name")).to eq("Jordan Hale")
+  end
+
+  it "rejects unknown incident types and answer keys for the stamped revision" do
+    report = build(:incident_report, incident_types: ["not_a_catalog_type"])
+    expect(report).not_to be_valid
+    expect(report.errors[:incident_types]).to be_present
+
+    report = build(:incident_report)
+    report.sir_answers = report.sir_answers_hash.merge("not_a_field" => "x")
+    expect(report).not_to be_valid
+    expect(report.errors[:sir_answers]).to be_present
+  end
+
+  it "keeps labels and answers on the frozen snapshot after the live catalog changes" do
+    report = create(:incident_report, incident_types: ["abuse_physical"], client_sex: "female")
+    original_label = report.sir_form.type_label("abuse_physical")
+    mutated = report.sir_form_snapshot.deep_dup
+    mutated["revision"] = "9.9.9"
+    mutated["type_groups"].first["options"].first["label"] = "Changed label"
+    allow(IncidentReports::SirForm).to receive(:current).and_return(IncidentReports::SirForm.from_snapshot(mutated))
+
+    expect(report.reload.sir_form.revision).to eq("3.19.26")
+    expect(report.sir_form.type_label("abuse_physical")).to eq(original_label)
+    expect(IncidentReports::SirExportPayload.call(report)[:client_sex]).to eq("female")
   end
 end

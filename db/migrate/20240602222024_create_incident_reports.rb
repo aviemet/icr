@@ -12,6 +12,13 @@ class CreateIncidentReports < ActiveRecord::Migration[8.0]
       t.belongs_to :reported_to, type: :uuid, null: false, foreign_key: { to_table: :people }
       t.belongs_to :reported_by, type: :uuid, null: false, foreign_key: { to_table: :people }
       t.belongs_to :category, null: false, foreign_key: true, type: :uuid
+      t.belongs_to :regional_center, type: :uuid, null: true, foreign_key: true
+
+      t.string :incident_types, array: true, default: [], null: false
+      t.string :sir_form_code
+      t.string :sir_form_revision
+      t.text :sir_answers
+      t.text :sir_form_snapshot
 
       t.timestamps
     end

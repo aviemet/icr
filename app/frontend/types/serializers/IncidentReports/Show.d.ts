@@ -3,6 +3,7 @@ import type ClientsPersisted from '../Clients/Persisted'
 import type DoctorsPersisted from '../Doctors/Persisted'
 import type ClientHospitalVisitsPersisted from '../Client/HospitalVisits/Persisted'
 import type RegionalCentersOptions from '../RegionalCenters/Options'
+import type IncidentReportsSirForm from './SirForm'
 
 declare global {
   namespace Schema {
@@ -83,6 +84,9 @@ declare global {
       signature_text?: string
       signed_on?: Date
       sir_exports: Array<{ label: string, href: string }>
+      sir_form: IncidentReportsSirForm
+      sir_form_code?: string
+      sir_form_revision?: string
       treating_physician?: string
       updated_at: Date
       witnesses?: string
