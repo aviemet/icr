@@ -1,10 +1,11 @@
 import { router } from "@inertiajs/react"
 import { useTranslation } from "react-i18next"
 
-import { Button, Group, Link, Paper, Table, DataTable, Text, type TableColumn } from "@/components"
+import { Button, Group, Link, Table, DataTable, Text, type TableColumn } from "@/components"
 import { EditButton } from "@/components/Button"
 import { CheckIcon } from "@/components/Icons"
 import * as classes from "@/domains/Settings/SettingsTable.css"
+import { SettingsTablePaper } from "@/domains/Settings/SettingsTablePaper"
 import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
 
@@ -93,12 +94,7 @@ export function PersonTable({ records, model, pagination }: PersonTableProps) {
 	]
 
 	return (
-		<Paper
-			withBorder
-			radius="md"
-			shadow="xs"
-			style={ { overflow: "hidden" } }
-		>
+		<SettingsTablePaper>
 			<Table.Provider
 				selectable
 				model={ model }
@@ -121,6 +117,6 @@ export function PersonTable({ records, model, pagination }: PersonTableProps) {
 					<Table.Pagination pagination={ pagination } model={ model } />
 				) }
 			</Table.Provider>
-		</Paper>
+		</SettingsTablePaper>
 	)
 }

@@ -199,7 +199,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
         employee_id: employee.id,
         starts_at: Time.zone.local(2024, 3, 15, 9, 0, 0),
         ends_at: Time.zone.local(2024, 3, 15, 18, 0, 0),
-        category: nil,
+        service_type: nil,
       )
 
       collector = stub_collector([interval])
@@ -222,7 +222,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
           employee_id: employee.id,
           starts_at: Time.zone.local(date.year, date.month, date.day, 9, 0, 0),
           ends_at: Time.zone.local(date.year, date.month, date.day, 17, 0, 0),
-          category: nil,
+          service_type: nil,
         )
       end
 
@@ -242,7 +242,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
           employee_id: employee.id,
           starts_at: Time.zone.local(date.year, date.month, date.day, 9, 0, 0),
           ends_at: Time.zone.local(date.year, date.month, date.day, 17, 0, 0),
-          category: nil,
+          service_type: nil,
         )
       end
 
@@ -268,42 +268,42 @@ RSpec.describe Payroll::EmployeePeriodHours do
           employee_id: employee.id,
           starts_at: Time.zone.local(2024, 3, 11, 9, 0, 0),
           ends_at: Time.zone.local(2024, 3, 11, 17, 0, 0),
-          category: nil,
+          service_type: nil,
         ),
         Payroll::WorkInterval.new(
           id: "tue",
           employee_id: employee.id,
           starts_at: Time.zone.local(2024, 3, 12, 9, 0, 0),
           ends_at: Time.zone.local(2024, 3, 12, 17, 0, 0),
-          category: nil,
+          service_type: nil,
         ),
         Payroll::WorkInterval.new(
           id: "wed",
           employee_id: employee.id,
           starts_at: Time.zone.local(2024, 3, 13, 9, 0, 0),
           ends_at: Time.zone.local(2024, 3, 13, 17, 0, 0),
-          category: nil,
+          service_type: nil,
         ),
         Payroll::WorkInterval.new(
           id: "thu",
           employee_id: employee.id,
           starts_at: Time.zone.local(2024, 3, 14, 9, 0, 0),
           ends_at: Time.zone.local(2024, 3, 14, 17, 0, 0),
-          category: nil,
+          service_type: nil,
         ),
         Payroll::WorkInterval.new(
           id: "fri",
           employee_id: employee.id,
           starts_at: Time.zone.local(2024, 3, 15, 9, 0, 0),
           ends_at: Time.zone.local(2024, 3, 15, 17, 0, 0),
-          category: nil,
+          service_type: nil,
         ),
         Payroll::WorkInterval.new(
           id: "sat",
           employee_id: employee.id,
           starts_at: Time.zone.local(2024, 3, 16, 9, 0, 0),
           ends_at: Time.zone.local(2024, 3, 16, 13, 0, 0),
-          category: nil,
+          service_type: nil,
         ),
       ]
 
@@ -327,7 +327,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
         employee_id: employee.id,
         starts_at: Time.zone.local(2024, 3, 11, 9, 0, 0),
         ends_at: Time.zone.local(2024, 3, 11, 20, 0, 0),
-        category: nil,
+        service_type: nil,
       )
       rest = (1..4).map do |day_offset|
         date = Date.new(2024, 3, 11) + day_offset
@@ -336,7 +336,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
           employee_id: employee.id,
           starts_at: Time.zone.local(date.year, date.month, date.day, 9, 0, 0),
           ends_at: Time.zone.local(date.year, date.month, date.day, 17, 0, 0),
-          category: nil,
+          service_type: nil,
         )
       end
 
@@ -363,7 +363,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
           employee_id: employee.id,
           starts_at: Time.zone.local(date.year, date.month, date.day, 9, 0, 0),
           ends_at: Time.zone.local(date.year, date.month, date.day, 17, 0, 0),
-          category: nil,
+          service_type: nil,
         )
       end
       saturday = Payroll::WorkInterval.new(
@@ -371,7 +371,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
         employee_id: employee.id,
         starts_at: Time.zone.local(2024, 3, 16, 9, 0, 0),
         ends_at: Time.zone.local(2024, 3, 16, 19, 0, 0),
-        category: nil,
+        service_type: nil,
       )
 
       result = described_class.call(pay_period, [employee.id], collector: stub_collector([*intervals, saturday]))
@@ -391,14 +391,14 @@ RSpec.describe Payroll::EmployeePeriodHours do
         :overtime_exemption,
         name: "Sleep exempt",
         active: true,
-        criteria: [{ "category" => { "operator" => "equals", "value" => service_type.slug } }],
+        criteria: [{ "service_type" => { "operator" => "equals", "value" => service_type.slug } }],
       )
       interval = Payroll::WorkInterval.new(
         id: SecureRandom.uuid,
         employee_id: employee.id,
         starts_at: Time.zone.local(2024, 3, 15, 9, 0, 0),
         ends_at: Time.zone.local(2024, 3, 15, 21, 0, 0),
-        category: service_type,
+        service_type: service_type,
       )
 
       result = described_class.call(pay_period, [employee.id], collector: stub_collector([interval]))
@@ -416,14 +416,14 @@ RSpec.describe Payroll::EmployeePeriodHours do
         :overtime_exemption,
         name: "Sleep inactive",
         active: false,
-        criteria: [{ "category" => { "operator" => "equals", "value" => service_type.slug } }],
+        criteria: [{ "service_type" => { "operator" => "equals", "value" => service_type.slug } }],
       )
       interval = Payroll::WorkInterval.new(
         id: SecureRandom.uuid,
         employee_id: employee.id,
         starts_at: Time.zone.local(2024, 3, 15, 9, 0, 0),
         ends_at: Time.zone.local(2024, 3, 15, 19, 0, 0),
-        category: service_type,
+        service_type: service_type,
       )
 
       result = described_class.call(pay_period, [employee.id], collector: stub_collector([interval]))
@@ -441,14 +441,14 @@ RSpec.describe Payroll::EmployeePeriodHours do
           employee_id: first.id,
           starts_at: Time.zone.local(2024, 3, 15, 9, 0, 0),
           ends_at: Time.zone.local(2024, 3, 15, 19, 0, 0),
-          category: nil,
+          service_type: nil,
         ),
         Payroll::WorkInterval.new(
           id: SecureRandom.uuid,
           employee_id: second.id,
           starts_at: Time.zone.local(2024, 3, 15, 9, 0, 0),
           ends_at: Time.zone.local(2024, 3, 15, 17, 0, 0),
-          category: nil,
+          service_type: nil,
         ),
       ]
 
@@ -468,7 +468,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
         employee_id: employee.id,
         starts_at: Time.zone.local(2024, 3, 15, 8, 0, 0),
         ends_at: Time.zone.local(2024, 3, 15, 20, 0, 0),
-        category: nil,
+        service_type: nil,
       )
 
       result = described_class.call(pay_period, [employee.id], collector: stub_collector([interval]))
@@ -611,7 +611,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
           :overtime_exemption,
           name: "Sleep with IHSS",
           active: true,
-          criteria: [{ "category" => { "operator" => "equals", "value" => service_type.slug } }],
+          criteria: [{ "service_type" => { "operator" => "equals", "value" => service_type.slug } }],
         )
         intervals = [
           Payroll::WorkInterval.new(
@@ -619,7 +619,7 @@ RSpec.describe Payroll::EmployeePeriodHours do
             employee_id: employee.id,
             starts_at: Time.zone.local(2024, 3, 15, 9, 0, 0),
             ends_at: Time.zone.local(2024, 3, 15, 21, 0, 0),
-            category: service_type,
+            service_type: service_type,
             ihss: true,
             client_ids: [ihss_client.id],
           ),

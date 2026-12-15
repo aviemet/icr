@@ -1,7 +1,7 @@
 class UserPolicy < ApplicationPolicy
   class Scope < ApplicationPolicy::Scope
     def resolve
-      return scope.all if user.has_role?(:admin)
+      return scope.all if admin?
 
       case user.person&.agency_role
       when "Employee"

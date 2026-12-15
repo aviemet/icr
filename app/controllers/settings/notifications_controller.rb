@@ -5,17 +5,12 @@ class Settings::NotificationsController < ApplicationController
 
   # @route GET /settings/notifications (settings_notifications)
   def show
-    authorize Setting, :show?
-
-    render inertia: "Settings/Notifications", props: {
-      settings: -> { Setting.render },
-    }
+    render_settings_page("Settings/Notifications")
   end
 
   # @route PUT /settings/notifications (settings_notifications)
   # @route PATCH /settings/notifications (settings_notifications)
   def update
-    authorize Setting, :update?
     persist_settings(redirect_path: settings_notifications_path)
   end
 end

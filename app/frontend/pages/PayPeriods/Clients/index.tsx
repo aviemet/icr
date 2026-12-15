@@ -2,8 +2,9 @@ import { useTranslation } from "react-i18next"
 
 import { Page } from "@/components"
 import { ClientsBoard } from "@/domains/PayPeriods/ClientsBoard"
+import { periodRangeLabel, type FinalizeBlockedReason, type PayrollIndexSummary } from "@/domains/PayPeriods/periodTypes"
 import { type IhssMonthUsage } from "@/features"
-import { formatter, Routes } from "@/lib"
+import { Routes } from "@/lib"
 
 interface PayPeriodsClientsProps {
 	pay_period: Schema.PayPeriod
@@ -17,20 +18,9 @@ interface PayPeriodsClientsProps {
 	can_calculate?: boolean
 	can_finalize?: boolean
 	can_export?: boolean
-	finalize_blocked_reason?:
-		| "already_finalized"
-		| "before_period_end"
-		| "pending_approvals"
-		| "not_calculated"
-		| null
+	finalize_blocked_reason?: FinalizeBlockedReason
 	calculation_invalidated?: boolean
-	summary: {
-		total_count: number
-		approved_count: number
-		pending_count: number
-		flagged_count: number
-		facilitator_pending_shift_count?: number
-	}
+	summary: PayrollIndexSummary
 	period_clients: Schema.ClientsPersisted[]
 	pending_shift_count_by_client: Record<string, number>
 	reviewed_shift_count_by_client: Record<string, number>
@@ -61,8 +51,7 @@ export default function PayPeriodsClients({
 	ihss_month_usage = {},
 }: PayPeriodsClientsProps) {
 	const { t } = useTranslation()
-	const [periodStart, periodEnd] = period_dates
-	const periodRange = periodStart && periodEnd ? formatter.datetime.range(periodStart, periodEnd) : ""
+	const periodRange = periodRangeLabel(period_dates)
 
 	return (
 		<Page

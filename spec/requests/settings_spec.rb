@@ -20,6 +20,15 @@ RSpec.describe "/settings", type: :request do
     it "renders a successful response" do
       get settings_general_url
       expect(response).to be_successful
+      expect_inertia.to render_component "Settings/General"
+    end
+  end
+
+  describe "GET /settings/edit" do
+    it "is not a live route" do
+      expect {
+        Rails.application.routes.recognize_path("/settings/edit", method: :get)
+      }.to raise_error(ActionController::RoutingError)
     end
   end
 

@@ -1,5 +1,7 @@
 import { Text } from "@mantine/core"
 
+import { formatter } from "@/lib"
+
 interface BackgroundPopoverContentProps {
 	date: Date
 	time?: Date
@@ -9,7 +11,7 @@ interface BackgroundPopoverContentProps {
 export function BackgroundPopoverContent({ date }: BackgroundPopoverContentProps) {
 	return (
 		<Text size="sm">
-			Selected: { date.toLocaleDateString() }
+			Selected: { formatter.datetime.dateShort(date) }
 		</Text>
 	)
 }

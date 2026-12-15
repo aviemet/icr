@@ -1,3 +1,5 @@
+import { type ClientHoursSlice } from "@/domains/PayPeriods/clientShiftEmployees"
+import { type EmployeeHoursMap } from "@/domains/PayPeriods/periodTypes"
 import { type IhssMonthUsage } from "@/features"
 
 export interface IhssToggleDelta {
@@ -9,16 +11,9 @@ export interface IhssToggleDelta {
 	ihss_applied_hours_by_occurrence?: Record<string, number>
 	ihss_month_usage?: IhssMonthUsage
 	shift_ot_hours: Record<string, number>
-	employee_hours?: {
-		regular_hours?: number
-		ot_hours?: number
-		ihss_hours?: number
-		company_hours?: number
-		pto_hours?: number
-		sick_hours?: number
-		holiday_hours?: number
-	}
+	employee_hours?: EmployeeHoursMap
 	ihss_hours_used?: number
+	employee_client_hours?: Record<string, ClientHoursSlice>
 }
 
 export function applyIhssToggleToShifts(

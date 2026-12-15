@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
-import { Title, Page, Section } from "@/components"
 import { VendorForm } from "@/domains/Vendors/Form"
+import { RecordFormPage } from "@/features"
 import { Routes } from "@/lib"
 
 interface EditVendorProps {
@@ -13,21 +13,20 @@ const EditVendor = ({ vendor }: EditVendorProps) => {
 	const title = t("views.vendors.edit.title")
 
 	return (
-		<Page title={ title } breadcrumbs={ [
-			{ title: t("views.vendors.index.title"), href: Routes.vendors() },
-			{ title: title, href: Routes.vendor(vendor.slug) },
-			{ title },
-		] }>
-			<Section>
-				<Title>{ title }</Title>
-
-				<VendorForm
-					method="put"
-					to={ Routes.vendor(vendor.slug) }
-					vendor={ vendor }
-				/>
-			</Section>
-		</Page>
+		<RecordFormPage
+			title={ title }
+			breadcrumbs={ [
+				{ title: t("views.vendors.index.title"), href: Routes.vendors() },
+				{ title, href: Routes.vendor(vendor.slug) },
+				{ title },
+			] }
+		>
+			<VendorForm
+				method="put"
+				to={ Routes.vendor(vendor.slug) }
+				vendor={ vendor }
+			/>
+		</RecordFormPage>
 	)
 }
 

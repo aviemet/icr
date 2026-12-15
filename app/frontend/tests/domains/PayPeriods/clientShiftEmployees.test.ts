@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest"
 import {
 	defaultEmployeeId,
 	employeeOptionsFromEmployees,
-	hoursForShifts,
 	resolveSelectedEmployeeId,
 	shiftsForEmployee,
 } from "@/domains/PayPeriods/clientShiftEmployees"
@@ -114,54 +113,5 @@ describe("shiftsForEmployee", () => {
 
 		expect(shiftsForEmployee(shifts, "a").map(shift => shift.id)).toEqual(["1"])
 		expect(shiftsForEmployee(shifts, null)).toEqual([])
-	})
-})
-
-describe("hoursForShifts", () => {
-	it("splits regular and overtime hours for the selected shifts", () => {
-		const shifts = [
-			reviewShift({
-				id: "1",
-				employee_id: "a",
-				employee_name: "Ava",
-				starts_at: new Date("2024-03-18T09:00:00Z"),
-				ends_at: new Date("2024-03-18T17:00:00Z"),
-			}),
-		]
-
-		expect(hoursForShifts(shifts, { "1": 2 })).toEqual({
-			regularHours: 6,
-			otHours: 2,
-			doubleTimeHours: 0,
-			ihssHours: 0,
-		})
-	})
-
-	it("sums IHSS hours from shifts marked IHSS", () => {
-		const shifts = [
-			reviewShift({
-				id: "1",
-				employee_id: "a",
-				employee_name: "Ava",
-				ihss: true,
-				starts_at: new Date("2024-03-18T09:00:00Z"),
-				ends_at: new Date("2024-03-18T15:00:00Z"),
-			}),
-			reviewShift({
-				id: "2",
-				employee_id: "a",
-				employee_name: "Ava",
-				ihss: false,
-				starts_at: new Date("2024-03-19T09:00:00Z"),
-				ends_at: new Date("2024-03-19T17:00:00Z"),
-			}),
-		]
-
-		expect(hoursForShifts(shifts, {})).toEqual({
-			regularHours: 14,
-			otHours: 0,
-			doubleTimeHours: 0,
-			ihssHours: 6,
-		})
 	})
 })

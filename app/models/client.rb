@@ -183,36 +183,48 @@ class Client < ApplicationRecord
       :calendar_customization,
       :household,
       :life_detail,
-      :current_attendants,
-      :regional_center,
       current_manager: :person,
+      regional_center: { contact: :addresses },
       person: { contact: { addresses: :category, emails: :category, phones: :category } },
     )
   }
 
-  scope :includes_show, -> {
-    with_attached_portrait.includes_associated.includes(
-      :doctors,
-      :doctors_clients,
-      :clients_managers,
-      :clients_attendants,
-      :managers,
-      :attendants,
+  scope :includes_schedule, -> {
+    includes_associated.includes(
+      clients_attendants: { attendant: :person },
       support_contacts: { person: { contact: [:phones, :emails, :addresses] } },
-      allergies: [],
-      links: [],
-      diagnoses: :doctor,
-      hospital_visits: [:doctor, :incident_report],
-      enrollments: :vendor,
-      prescriptions: [:medication, :dosage, :doctor],
-      incident_reports: [:category, :reported_by, :reported_to, :doctor],
-      clients_trainings: :training,
-      compliance_form_submissions: [:form_template, :conducted_by, :corrective_actions],
-      documents: [:category, { document_versions: { file_attachment: :blob } }],
       shift_templates: { shift_template_entries: [:employee, :service_type, :clients] },
       household: {
         clients: [:person, :calendar_customization],
         shift_templates: { shift_template_entries: [:employee, :service_type, :clients] },
+      },
+    )
+  }
+
+  scope :includes_show, -> {
+    with_attached_portrait.with_attached_images.includes_associated.includes(
+      :current_attendants,
+      doctors: :person,
+      doctors_clients: { doctor: :person, client: :person },
+      clients_managers: { manager: :person, client: :person },
+      clients_attendants: { attendant: :person, client: :person },
+      managers: :person,
+      attendants: :person,
+      support_contacts: { person: { contact: [:phones, :emails, :addresses] } },
+      allergies: [],
+      links: [],
+      diagnoses: { doctor: :person },
+      hospital_visits: [{ doctor: :person }, :incident_report],
+      enrollments: :vendor,
+      prescriptions: [:medication, :dosage, { doctor: :person }],
+      incident_reports: [:category, :reported_by, :reported_to, { doctor: :person, client: :person }],
+      clients_trainings: :training,
+      compliance_form_submissions: [:form_template, { conducted_by: :person }, :corrective_actions],
+      documents: [:category, { document_versions: { file_attachment: :blob } }],
+      shift_templates: { shift_template_entries: [{ employee: :person }, :service_type, { clients: :person }] },
+      household: {
+        clients: [:person, :calendar_customization],
+        shift_templates: { shift_template_entries: [{ employee: :person }, :service_type, { clients: :person }] },
       },
       emergency_plan: [
         :responses,

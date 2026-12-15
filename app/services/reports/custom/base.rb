@@ -47,7 +47,7 @@ module Reports
 
       def printed_by_line
         name = user.person&.name.presence || user.email
-        "Printed by: #{name} on #{I18n.l(Time.current.to_date)}"
+        "Printed by: #{name} on #{Formatters.date(Time.current)}"
       end
     end
   end

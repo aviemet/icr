@@ -58,10 +58,47 @@ module Payroll
           sick_hours: round(totals[:sick]),
           holiday_hours: round(totals[:holiday]),
           client_ihss_hours: client_ihss.transform_values { |hours| round(hours) },
+          client_hours: client_hours_for(@labels, work_segments, client_ihss),
         )
       end
 
       private
+
+      def client_hours_for(labels, work_segments, client_ihss)
+        interval_clients = work_segments.each_with_object({}) do |segment, hash|
+          next if segment.interval_id.blank?
+
+          hash[segment.interval_id] = Array(segment.client_ids).map(&:to_s).uniq
+        end
+        buckets = Hash.new { |hash, key|
+          hash[key] = { regular_hours: 0.0, ot_hours: 0.0, double_time_hours: 0.0, ihss_hours: 0.0 }
+        }
+
+        labels.each do |label|
+          next if label.interval_id.blank?
+
+          Array(interval_clients[label.interval_id]).each do |client_id|
+            case label.kind
+            when :regular then buckets[client_id][:regular_hours] += label.hours
+            when :ot then buckets[client_id][:ot_hours] += label.hours
+            when :double_time then buckets[client_id][:double_time_hours] += label.hours
+            end
+          end
+        end
+
+        client_ihss.each do |client_id, hours|
+          buckets[client_id][:ihss_hours] += hours
+        end
+
+        buckets.transform_values do |row|
+          {
+            regular_hours: round(row[:regular_hours]),
+            ot_hours: round(row[:ot_hours]),
+            double_time_hours: round(row[:double_time_hours]),
+            ihss_hours: round(row[:ihss_hours]),
+          }
+        end
+      end
 
       def round(hours)
         hours.to_f.round(2)

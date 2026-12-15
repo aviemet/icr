@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next"
 
 import { Button, Group, Stack, Text } from "@/components"
 import { PasswordInput, Switch } from "@/components/Inputs"
+import { EventsSettings } from "@/domains/Settings/User/EventsSettings"
+import { SessionRow } from "@/domains/Settings/User/SessionRow"
 import { Routes, formatter } from "@/lib"
 import { type TwoFactorEnforcement } from "@/types"
 
@@ -106,34 +108,15 @@ export function AccountSecurity({ personSlug, account }: AccountSecurityProps) {
 			</Group>
 			<Stack gap="sm">
 				{ account.sessions.map(session => (
-					<Group key={ session.id } justify="space-between" wrap="nowrap">
-						<Stack gap={ 2 }>
-							<Text size="sm" fw={ 500 }>{ session.device_label || "-" }</Text>
-							<Text size="sm" c="dimmed">
-								{ session.ip || "-" } · { formatter.datetime.dateTimeLong(session.last_seen_at) }
-							</Text>
-						</Stack>
-						<Button
-							size="xs"
-							variant="subtle"
-							color="red"
-							onClick={ () => router.delete(Routes.settingsPeopleSecuritySession(personSlug, session.id)) }
-						>
-							{ t("views.authentication.sessions.revoke") }
-						</Button>
-					</Group>
+					<SessionRow
+						key={ session.id }
+						session={ session }
+						revokeLabel={ t("views.authentication.sessions.revoke") }
+						onRevoke={ sessionId => router.delete(Routes.settingsPeopleSecuritySession(personSlug, sessionId)) }
+					/>
 				)) }
 			</Stack>
-			<Stack gap="sm">
-				{ account.authentication_events.map(event => (
-					<Stack key={ event.id } gap={ 2 }>
-						<Text size="sm" fw={ 500 }>{ event.event }</Text>
-						<Text size="sm" c="dimmed">
-							{ event.ip || "-" } · { formatter.datetime.dateTimeLong(event.created_at) }
-						</Text>
-					</Stack>
-				)) }
-			</Stack>
+			<EventsSettings events={ account.authentication_events } />
 		</Stack>
 	)
 }

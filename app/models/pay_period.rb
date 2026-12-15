@@ -62,6 +62,10 @@ class PayPeriod < ApplicationRecord
     slug
   end
 
+  def period_dates_iso
+    [starts_at, ends_at].map { |date| date.strftime("%FT%T%:z") }
+  end
+
   def finalized?
     finalized_at.present?
   end
@@ -93,8 +97,8 @@ class PayPeriod < ApplicationRecord
 
     sync_shifts!
     ids = employee_ids
-    summary = Payroll::PeriodSummary.call(self, employee_ids: ids)
     hours = Payroll::EmployeePeriodHours.call(self, ids)
+    summary = Payroll::PeriodSummary.new(self, employee_ids: ids, hours: hours).call
 
     PaperTrail.request(whodunnit: user.id) do
       update!(
@@ -240,10 +244,11 @@ class PayPeriod < ApplicationRecord
     return if shifts_in_range.empty?
 
     recurring_event_ids = Calendar::Event.joins(:recurring_patterns).select(:id)
+    timesheets_by_employee_id = timesheets.index_by(&:employee_id)
     attached = false
 
     shifts_in_range.distinct.pluck(:employee_id).compact.each do |employee_id|
-      timesheet = timesheets.find_or_create_by!(employee_id: employee_id)
+      timesheet = timesheets_by_employee_id[employee_id] ||= timesheets.create!(employee_id: employee_id)
       employee_shifts = shifts_in_range.where(employee_id: employee_id)
       attachable = employee_shifts.where.not(calendar_event_id: recurring_event_ids)
       misplaced = attachable.left_outer_joins(:timesheet).where(
@@ -252,8 +257,6 @@ class PayPeriod < ApplicationRecord
       )
       next if misplaced.empty?
 
-      # We are bulk attaching existing shifts to their employee's timesheet by setting timesheet_id only.
-      # Skipping validations and callbacks keeps this operation efficient and avoids re-running business logic on historical shifts.
       misplaced.update_all(timesheet_id: timesheet.id) # rubocop:disable Rails/SkipsModelValidations
       attached = true
     end

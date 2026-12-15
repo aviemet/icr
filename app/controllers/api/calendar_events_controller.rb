@@ -153,13 +153,8 @@ class Api::CalendarEventsController < Api::ApiController
   end
 
   def scheduling_attrs_from_params(exclude_event_id:, exclude_shift_id:)
-    shift = params.dig(:calendar_event, :shift_attributes).presence ||
-      params.dig(:calendar_event, :shift).presence ||
-      {}
-    participants = Array(
-      params.dig(:calendar_event, :event_participants_attributes).presence ||
-      params.dig(:calendar_event, :event_participants),
-    )
+    shift = params.dig(:calendar_event, :shift_attributes).presence || {}
+    participants = Array(params.dig(:calendar_event, :event_participants_attributes))
     client_ids = participants.filter_map { |row|
       next unless row[:participant_type].to_s == "Client"
 
@@ -176,7 +171,18 @@ class Api::CalendarEventsController < Api::ApiController
       client_ids: client_ids.presence || calendar_event&.clients&.map(&:id) || [],
       exclude_event_id: exclude_event_id,
       exclude_shift_id: exclude_shift_id,
+      ihss: shift[:ihss].nil? ? calendar_event&.shift&.ihss : shift[:ihss],
+      ihss_hours: shift[:ihss_hours].presence || existing_shift_ihss_hours,
     }
+  end
+
+  def existing_shift_ihss_hours
+    shift = calendar_event&.shift
+    return if shift.blank? || calendar_event.starts_at.blank?
+
+    shift.occurrence_overrides.find_by(
+      occurrence_starts_at: ShiftOccurrenceOverride.normalize_occurrence_starts_at(calendar_event.starts_at),
+    )&.ihss_hours
   end
 
   # rubocop:disable-next Rails/StrongParametersExpect
@@ -197,17 +203,12 @@ class Api::CalendarEventsController < Api::ApiController
 
   def resolve_shift_service_type
     shift_params = params.dig(:calendar_event, :shift_attributes)
-    shift_params = params.dig(:calendar_event, :shift) if shift_params.blank?
     return if shift_params.blank?
 
-    id_or_slug = shift_params[:service_type_id].presence ||
-      shift_params[:service_type_slug].presence ||
-      shift_params[:category_id].presence ||
-      shift_params[:category_slug].presence
+    id_or_slug = shift_params[:service_type_id].presence
     return if id_or_slug.blank?
 
-    service_type = ServiceType.active.assignable.find_by(id: id_or_slug) ||
-      ServiceType.active.assignable.find_by(slug: id_or_slug)
+    service_type = ServiceType.resolve_assignable(id_or_slug)
     if service_type.blank?
       render json: { errors: { service_type_id: I18n.t("service_types.errors.not_assignable") } },
         status: :unprocessable_content
@@ -215,20 +216,16 @@ class Api::CalendarEventsController < Api::ApiController
     end
 
     shift_params[:service_type_id] = service_type.id
-    shift_params.delete(:service_type_slug)
-    shift_params.delete(:category_id)
-    shift_params.delete(:category_slug)
   end
 
   def enforce_service_type_rules
     shift_params = params.dig(:calendar_event, :shift_attributes)
-    shift_params = params.dig(:calendar_event, :shift) if shift_params.blank?
     return if shift_params.blank?
 
     service_type_id = shift_params[:service_type_id]
     return if service_type_id.blank?
 
-    service_type = ServiceType.active.assignable.find_by(id: service_type_id)
+    service_type = ServiceType.resolve_assignable(service_type_id)
     if service_type.blank?
       render json: { errors: { service_type_id: I18n.t("service_types.errors.not_assignable") } },
         status: :unprocessable_content

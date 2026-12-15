@@ -11,37 +11,27 @@ class Settings::PayrollsController < ApplicationController
 
   # @route GET /settings/payroll/schedule (settings_payroll_schedule)
   def schedule
-    authorize Setting, :show?
-
-    render inertia: "Settings/Payroll/Schedule", props: {
-      settings: -> { Setting.render },
-    }
+    render_settings_page("Settings/Payroll/Schedule")
   end
 
   # @route PUT /settings/payroll/schedule (settings_payroll_schedule)
   # @route PATCH /settings/payroll/schedule (settings_payroll_schedule)
   def update_schedule
-    authorize Setting, :update?
     persist_settings(redirect_path: settings_payroll_schedule_path)
   end
 
   # @route GET /settings/payroll/overtime (settings_payroll_overtime)
   def overtime
-    authorize Setting, :show?
-
-    render inertia: "Settings/Payroll/Overtime", props: {
-      settings: -> { Setting.render },
-      shift_types: -> { ServiceType.ordered.render },
+    render_settings_page(
+      "Settings/Payroll/Overtime",
       service_types: -> { ServiceType.ordered.render },
       overtime_exemptions: -> { OvertimeExemption.order(:name).map(&:render) },
-    }
+    )
   end
 
   # @route PUT /settings/payroll/overtime (settings_payroll_overtime)
   # @route PATCH /settings/payroll/overtime (settings_payroll_overtime)
   def update_overtime
-    authorize Setting, :update?
-
     if double_time_below_daily_overtime?
       message = t("settings.errors.double_time_below_daily_overtime")
       redirect_to settings_payroll_overtime_path,
@@ -55,18 +45,15 @@ class Settings::PayrollsController < ApplicationController
 
   # @route GET /settings/payroll/ihss (settings_payroll_ihss)
   def ihss
-    authorize Setting, :show?
-
-    render inertia: "Settings/Payroll/Ihss", props: {
-      settings: -> { Setting.render },
+    render_settings_page(
+      "Settings/Payroll/Ihss",
       service_types: -> { ServiceType.ordered.render },
-    }
+    )
   end
 
   # @route PUT /settings/payroll/ihss (settings_payroll_ihss)
   # @route PATCH /settings/payroll/ihss (settings_payroll_ihss)
   def update_ihss
-    authorize Setting, :update?
     persist_settings(redirect_path: settings_payroll_ihss_path)
   end
 

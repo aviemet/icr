@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { CriterionValueInput } from "@/domains/Settings/Payroll/Form/OvertimeExemptions/CriterionValueInput"
 import { theme } from "@/lib/theme"
 
-const categoryOptions = [
+const serviceTypeOptions = [
 	{ value: "regular", label: "Regular" },
 	{ value: "overnight", label: "Overnight" },
 ]
@@ -40,7 +40,7 @@ describe("CriterionValueInput", () => {
 
 	it("emits a clamped numeric duration value, keeping the operator", async () => {
 		const onChange = vi.fn()
-		renderInput({ field: "duration", condition: { operator: "greater_than", value: 0 }, categoryOptions, onChange })
+		renderInput({ field: "duration", condition: { operator: "greater_than", value: 0 }, serviceTypeOptions, onChange })
 
 		const input = screen.getByRole("textbox")
 		await userEvent.clear(input)
@@ -51,7 +51,7 @@ describe("CriterionValueInput", () => {
 
 	it("replaces only the edited side of a duration range", async () => {
 		const onChange = vi.fn()
-		renderInput({ field: "duration", condition: { operator: "between", value: [4, 8] }, categoryOptions, onChange })
+		renderInput({ field: "duration", condition: { operator: "between", value: [4, 8] }, serviceTypeOptions, onChange })
 
 		const [minInput, maxInput] = screen.getAllByRole("textbox")
 		expect(minInput).toHaveValue("4")
@@ -68,7 +68,7 @@ describe("CriterionValueInput", () => {
 		const { container } = renderInput({
 			field: "start_time",
 			condition: { operator: "between", value: ["08:00", "17:00"] },
-			categoryOptions,
+			serviceTypeOptions,
 			onChange,
 		})
 
@@ -84,7 +84,7 @@ describe("CriterionValueInput", () => {
 		const { container } = renderInput({
 			field: "end_time",
 			condition: { operator: "equals", value: "17:00" },
-			categoryOptions,
+			serviceTypeOptions,
 			onChange,
 		})
 
@@ -93,9 +93,9 @@ describe("CriterionValueInput", () => {
 		expect(onChange).toHaveBeenLastCalledWith({ operator: "equals", value: "20:15" })
 	})
 
-	it("selects several categories for the 'in' operator", async () => {
+	it("selects several service types for the 'in' operator", async () => {
 		const onChange = vi.fn()
-		renderInput({ field: "category", condition: { operator: "in", value: ["regular"] }, categoryOptions, onChange })
+		renderInput({ field: "service_type", condition: { operator: "in", value: ["regular"] }, serviceTypeOptions, onChange })
 
 		await userEvent.click(screen.getByRole("combobox"))
 		await userEvent.click(await screen.findByRole("option", { name: "Overnight", hidden: true }))
@@ -103,9 +103,9 @@ describe("CriterionValueInput", () => {
 		expect(onChange).toHaveBeenLastCalledWith({ operator: "in", value: ["regular", "overnight"] })
 	})
 
-	it("selects one category for the equals operator", async () => {
+	it("selects one service type for the equals operator", async () => {
 		const onChange = vi.fn()
-		renderInput({ field: "category", condition: { operator: "equals", value: "" }, categoryOptions, onChange })
+		renderInput({ field: "service_type", condition: { operator: "equals", value: "" }, serviceTypeOptions, onChange })
 
 		await userEvent.click(screen.getByRole("combobox"))
 		await userEvent.click(await screen.findByRole("option", { name: "Regular", hidden: true }))

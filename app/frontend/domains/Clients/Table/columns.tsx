@@ -1,14 +1,14 @@
 import { useTranslation } from "react-i18next"
 
-import { Link, Presence, Text, type TableColumn } from "@/components"
+import { Link, Presence, type TableColumn } from "@/components"
 import {
 	CurrencyFormatter,
 	DateTimeFormatter,
 	EmailFormatter,
 	SafePhoneFormatter,
 } from "@/components/Formatters"
-import { ColumnTextFilter } from "@/components/Table"
-import { Routes } from "@/lib"
+import { ClampedTextCell, ColumnTextFilter, OptionalDateCell } from "@/components/Table"
+import { formatter, Routes } from "@/lib"
 import { languageLabel } from "@/lib/languages"
 
 import { ClientTableActions } from "./ClientTableActions"
@@ -30,23 +30,11 @@ function numericValue(value: string | number | null | undefined): number | null 
 	return numeric
 }
 
-function renderOptionalDate(value?: Date | string | null) {
-	if(!value) return <Presence>{ null }</Presence>
-
-	return <DateTimeFormatter format="dateEnglish">{ value }</DateTimeFormatter>
-}
-
-function renderClampedText(value?: string | null) {
-	if(!value) return <Presence>{ null }</Presence>
-
-	return <Text size="sm" lineClamp={ 2 }>{ value }</Text>
-}
-
 function renderHours(value: string | number | null | undefined) {
 	const amount = numericValue(value)
 	if(amount === null) return <Presence>{ null }</Presence>
 
-	return <>{ new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(amount) }</>
+	return <>{ formatter.number.decimal(amount, 2) }</>
 }
 
 function renderMoney(value: string | number | null | undefined) {
@@ -153,7 +141,7 @@ export function useClientTableColumns({
 			title: t("views.clients.table.date_of_birth"),
 			sortable: false,
 			defaultHidden: true,
-			render: (client) => renderOptionalDate(client.person.dob),
+			render: (client) => <OptionalDateCell value={ client.person.dob } />,
 		},
 		{
 			accessor: "uci_number",
@@ -234,7 +222,7 @@ export function useClientTableColumns({
 			title: t("views.clients.table.inactive_at"),
 			sortable: true,
 			defaultHidden: true,
-			render: (client) => renderOptionalDate(client.inactive_at),
+			render: (client) => <OptionalDateCell value={ client.inactive_at } />,
 		},
 		{
 			accessor: "medi_cal_number",
@@ -248,21 +236,21 @@ export function useClientTableColumns({
 			title: t("views.clients.table.ipp_starts"),
 			sortable: false,
 			defaultHidden: true,
-			render: (client) => renderOptionalDate(client.ipp_starts_on),
+			render: (client) => <OptionalDateCell value={ client.ipp_starts_on } />,
 		},
 		{
 			accessor: "ipp_ends_on",
 			title: t("views.clients.table.ipp_ends"),
 			sortable: false,
 			defaultHidden: true,
-			render: (client) => renderOptionalDate(client.ipp_ends_on),
+			render: (client) => <OptionalDateCell value={ client.ipp_ends_on } />,
 		},
 		{
 			accessor: "ipp_review_on",
 			title: t("views.clients.table.ipp_review"),
 			sortable: false,
 			defaultHidden: true,
-			render: (client) => renderOptionalDate(client.ipp_review_on),
+			render: (client) => <OptionalDateCell value={ client.ipp_review_on } />,
 		},
 		{
 			accessor: "preferred_hospital",
@@ -290,14 +278,14 @@ export function useClientTableColumns({
 			title: t("views.clients.table.communication_notes"),
 			sortable: false,
 			defaultHidden: true,
-			render: (client) => renderClampedText(client.communication_notes),
+			render: (client) => <ClampedTextCell value={ client.communication_notes } />,
 		},
 		{
 			accessor: "ihss_notes",
 			title: t("views.clients.table.ihss_notes"),
 			sortable: false,
 			defaultHidden: true,
-			render: (client) => renderClampedText(client.ihss_notes),
+			render: (client) => <ClampedTextCell value={ client.ihss_notes } />,
 		},
 		{
 			accessor: "actions",

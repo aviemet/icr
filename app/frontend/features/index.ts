@@ -1,8 +1,10 @@
 export { IndexPageTemplate } from "./IndexPageTemplate"
 export { SiteLogo } from "./SiteLogo"
 export { AuthPaperLayout } from "./AuthPaperLayout"
+export { DateRangeMeta } from "./DateRangeMeta"
+export { PasswordPairFields } from "./PasswordPairFields"
+export { PersonNameFields } from "./PersonNameFields"
 export { confirmBusyAction } from "./ConfirmBusyAction"
-export * as Dashboard from "./Dashboard"
 export {
 	IhssAuthorizationPanel,
 	IhssBudgetSummary,

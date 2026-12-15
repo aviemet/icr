@@ -17,7 +17,9 @@ class Shifts::OvertimeImpact
     ends_at:,
     service_type_id: nil,
     client_ids: [],
-    exclude_shift_id: nil
+    exclude_shift_id: nil,
+    ihss: false,
+    ihss_hours: nil
   )
     new(
       employee_id: employee_id,
@@ -26,6 +28,8 @@ class Shifts::OvertimeImpact
       service_type_id: service_type_id,
       client_ids: client_ids,
       exclude_shift_id: exclude_shift_id,
+      ihss: ihss,
+      ihss_hours: ihss_hours,
     ).call
   end
 
@@ -68,6 +72,8 @@ class Shifts::OvertimeImpact
     service_type_id: nil,
     client_ids: [],
     exclude_shift_id: nil,
+    ihss: false,
+    ihss_hours: nil,
     drafts: nil,
     pay_period: nil
   )
@@ -77,6 +83,8 @@ class Shifts::OvertimeImpact
     @service_type_id = service_type_id
     @client_ids = Array(client_ids)
     @exclude_shift_id = exclude_shift_id
+    @ihss = ihss
+    @ihss_hours = ihss_hours
     @drafts = Array(drafts).presence
     @pay_period = pay_period
   end
@@ -116,7 +124,7 @@ class Shifts::OvertimeImpact
 
   private
 
-  attr_reader :employee_id, :starts_at, :ends_at, :service_type_id, :client_ids, :exclude_shift_id, :drafts
+  attr_reader :employee_id, :starts_at, :ends_at, :service_type_id, :client_ids, :exclude_shift_id, :ihss, :ihss_hours, :drafts
 
   class FilterExcluded < Payroll::WorkIntervalCollectors::ScheduledShifts
     def initialize(exclude_shift_id:)
@@ -159,6 +167,8 @@ class Shifts::OvertimeImpact
       ends_at: ends_at,
       service_type_id: service_type_id,
       client_ids: client_ids,
+      ihss: ihss,
+      ihss_hours: ihss_hours,
     }]
 
     source.map.with_index do |draft, index|
@@ -169,8 +179,9 @@ class Shifts::OvertimeImpact
         employee_id: employee_id,
         starts_at: draft_start,
         ends_at: draft[:ends_at],
-        category: service_type,
-        ihss: false,
+        service_type: service_type,
+        ihss: ActiveModel::Type::Boolean.new.cast(draft.fetch(:ihss, false)),
+        ihss_hours: draft[:ihss_hours],
         client_ids: Array(draft[:client_ids]),
         leave_kind: TimeOff::LeaveKind.from_slug(service_type&.slug),
       )

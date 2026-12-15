@@ -16,7 +16,22 @@ export {
 	type CoverageWindow,
 } from "./coverage"
 export { CalendarEventPreview } from "./CalendarEventPreview"
+export { clientCoverageGapEvents } from "./clientCoverageGapEvents"
+export { householdCoverageGapEvents } from "./householdCoverageGapEvents"
+export { isScheduleResources } from "./isScheduleResources"
 export { openShiftEvents } from "./openShiftEvents"
+export {
+	processedClientScheduleEvents,
+	type ClientScheduleResources,
+} from "./processedClientScheduleEvents"
+export {
+	processedEmployeeScheduleEvents,
+	type EmployeeScheduleResources,
+} from "./processedEmployeeScheduleEvents"
+export {
+	processedHouseholdScheduleEvents,
+	type HouseholdScheduleResources,
+} from "./processedHouseholdScheduleEvents"
 export { HighlightOpenShiftsSwitch } from "./HighlightOpenShiftsSwitch"
 export { useOpenShiftHighlight } from "./useOpenShiftHighlight"
 export {

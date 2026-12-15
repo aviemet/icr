@@ -3,24 +3,18 @@ class Settings::OnCall::ShiftsController < ApplicationController
 
   # @route POST /settings/on_call/shifts (settings_on_call_shifts)
   def create
-    authorize Setting, :update?
-
     respond_to_result(OnCall::Shifts::Assign.call(shift_params(:employee_id, :starts_at, :ends_at, :reason)))
   end
 
   # @route PATCH /settings/on_call/shifts/:id (settings_on_call_shift)
   # @route PUT /settings/on_call/shifts/:id (settings_on_call_shift)
   def update
-    authorize Setting, :update?
-
     period = OnCall::Period.find(params.expect(:id))
     respond_to_result(OnCall::Shifts::Update.call(period: period, attributes: shift_params(:starts_at, :ends_at)))
   end
 
   # @route DELETE /settings/on_call/shifts/:id (settings_on_call_shift)
   def destroy
-    authorize Setting, :update?
-
     respond_to_result(OnCall::Shifts::Destroy.call(period: OnCall::Period.find(params.expect(:id))))
   end
 

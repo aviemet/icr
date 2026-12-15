@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { CalendarProvider } from "@/components/Calendar"
 import { dayJsLocalizer } from "@/components/Calendar/lib/localizers"
 import { EventPopoverContent } from "@/domains/Clients/EventPopoverContent"
+import { datetime } from "@/lib/formatters"
 
 const localizer = dayJsLocalizer(dayjs)
 
@@ -141,6 +142,8 @@ describe("EventPopoverContent", () => {
 		expect(screen.getByText("Day Program")).toBeInTheDocument()
 		expect(screen.getByText("12.5")).toBeInTheDocument()
 		expect(screen.getByText("Bring lunch")).toBeInTheDocument()
+		expect(screen.getByText(datetime.dateTimeShort(new Date("2026-01-01T09:00:00.000Z")))).toBeInTheDocument()
+		expect(screen.getByText(datetime.dateTimeShort(new Date("2026-01-01T15:00:00.000Z")))).toBeInTheDocument()
 	})
 
 	it("shows the category name for non-shift events and hides zero mileage", () => {

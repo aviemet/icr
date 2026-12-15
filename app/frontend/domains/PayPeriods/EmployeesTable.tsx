@@ -7,26 +7,11 @@ import { finalApproveWithWarning } from "@/domains/PayPeriods/finalApproveWithWa
 import { payrollApprovalStatus } from "@/domains/PayPeriods/payrollFilters"
 import { formatter, initials, Routes } from "@/lib"
 
-interface EmployeeHoursMap {
-	regular_hours?: number
-	ot_hours?: number
-	double_time_hours?: number
-	ihss_hours?: number
-	company_hours?: number
-	pto_hours?: number
-	sick_hours?: number
-	holiday_hours?: number
-}
-
-interface EmployeeExceptionsMap {
-	exception_count?: number
-}
-
-interface UnreviewedShiftRow {
-	id: string
-	starts_at?: string
-	client_names: string[]
-}
+import {
+	type EmployeeExceptionsMap,
+	type EmployeeHoursMap,
+	type UnreviewedShiftRow,
+} from "./periodTypes"
 
 interface EmployeesTableProps {
 	payPeriodSlug: string

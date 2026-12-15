@@ -5,11 +5,7 @@ import { type ReactNode } from "react"
 import { confirmBusyAction } from "@/features/ConfirmBusyAction/confirmBusyAction"
 import { Routes } from "@/lib"
 
-interface UnreviewedShiftRow {
-	id: string
-	starts_at?: string
-	client_names: string[]
-}
+import { type UnreviewedShiftRow } from "./periodTypes"
 
 interface FinalApproveWithWarningOptions {
 	modals: ReturnType<typeof useModals>

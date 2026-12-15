@@ -29,7 +29,7 @@ class TrainingsController < ApplicationController
     render inertia: "Trainings/Index", props: {
       trainings: -> { paginated_trainings.render(:index) },
       pagination: -> { {
-        count: trainings.size,
+        count: paginated_trainings.total_count,
         **pagination_data(paginated_trainings)
       } },
       client_options: -> { training_client_options },
@@ -129,12 +129,16 @@ class TrainingsController < ApplicationController
   end
 
   def training_client_options
-    policy_scope(Client).includes(:person).filter_map do |client|
-      name = client.name.presence || client.slug
-      next if name.blank?
+    policy_scope(Client)
+      .joins(:person)
+      .includes(:person)
+      .order("people.last_name ASC", "people.first_name ASC")
+      .filter_map do |client|
+        name = client.name.presence || client.slug
+        next if name.blank?
 
-      { id: client.id.to_s, name: name }
-    end.sort_by { |option| option[:name].downcase }
+        { id: client.id.to_s, name: name }
+      end
   end
 
   def sync_client_ids!(record, client_ids)

@@ -22,7 +22,7 @@ class TimesheetsController < ApplicationController
       employee: -> { employee.render(:index) },
       pay_period_id: -> { pay_period.id.to_s },
       pay_period_slug: -> { pay_period.slug },
-      period_dates: -> { [pay_period.starts_at, pay_period.ends_at].map { |date| date.strftime("%FT%T%:z") } },
+      period_dates: -> { pay_period.period_dates_iso },
       approval_window_open: -> {
         !pay_period.finalized? && Payroll::Period.approval_window_open?(pay_period.ends_at.to_date)
       },
@@ -37,11 +37,9 @@ class TimesheetsController < ApplicationController
       },
       shift_ot_hours: -> { employee_review_hours_data[:shift_ot_hours] || {} },
       shift_double_time_hours: -> { employee_review_hours_data[:shift_double_time_hours] || {} },
-      employee_hours: -> {
-        employee_review_hours_data.except(:shift_ot_hours, :shift_double_time_hours, :client_ihss_hours)
-      },
+      employee_hours: -> { Payroll::ReviewPayload.employee_hours(employee_review_hours_data) },
       unreviewed_shifts: -> {
-        @review_timesheet.present? ? Payroll::UnreviewedShifts.call(@review_timesheet) : []
+        @review_timesheet.present? ? Payroll::UnreviewedShifts.call(@review_timesheet, occurrences: employee_review_shifts) : []
       },
       ihss_month_usage: -> { employee_review_ihss[:month_usage] },
       ihss_client_names: -> { employee_review_ihss[:client_names] },
@@ -110,7 +108,7 @@ class TimesheetsController < ApplicationController
   def destroy
     authorize timesheet
     if timesheet.pay_period&.finalized?
-      redirect_to timesheets_url, alert: t("pay_periods.finalized_locked")
+      redirect_to payroll_periods_url, alert: t("pay_periods.finalized_locked")
       return
     end
 
@@ -180,51 +178,24 @@ class TimesheetsController < ApplicationController
 
   def employee_review_shifts
     @employee_review_shifts ||= begin
-      base_shifts = PayPeriod.shifts_overlapping_period(pay_period)
-        .assigned
-        .where(employee_id: employee.id)
-        .includes(
-          :category,
-          calendar_event: [
-            :recurring_patterns,
-            :event_exceptions,
-            { clients: :person },
-          ],
-        )
-        .to_a
-      shifts_list = pay_period.shift_occurrences(base_shifts)
-      last_editors = Payroll::ShiftLastEditors.call(base_shifts)
-      shifts_list.each do |shift|
-        shift.instance_variable_set(:@_last_editor, last_editors[shift.calendar_event_id.to_s])
-      end
-      shifts_list
+      base_shifts = period_context.assigned_shifts.select { |shift| shift.employee_id == employee.id }
+      shifts_list = period_context.occurrences.select { |occurrence| occurrence.employee_id == employee.id }
+      Payroll::ReviewPayload.attach_last_editors(shifts_list, shifts: base_shifts)
     end
   end
 
   def employee_review_hours_data
-    @employee_review_hours_data ||=
-      Payroll::EmployeePeriodHours.call(pay_period, [employee.id])[employee.id.to_s] || {}
+    @employee_review_hours_data ||= period_context.hours[employee.id.to_s] || {}
   end
 
   def employee_review_ihss
-    @employee_review_ihss ||= begin
-      clients = employee_review_shifts.flat_map { |row| row.calendar_event&.clients.to_a }.compact.uniq(&:id)
-      client_ids = clients.map(&:id)
-      window = Payroll::Hours::PeriodWindow.for(pay_period)
-      result = Payroll::ClientPeriodIhssHours.with_month_usage(pay_period: pay_period, client_ids: client_ids)
-      ledger = Payroll::IhssLedger.call(
-        client_ids: client_ids,
-        range_start: window.starts_at,
-        range_end: window.ends_at,
-      )
-      applied = ledger.allocations.each_with_object({}) do |(interval_id, allocations), hash|
-        hours = allocations.sum { |allocation| allocation.hours_within(window.starts_at, window.ends_at) }
-        hash[interval_id] = hours.round(2) if hours.positive?
-      end
-      client_names = clients.to_h do |client|
-        [client.id.to_s, client.full_name.presence || client.name]
-      end
-      { month_usage: result.month_usage, applied: applied, client_names: client_names }
-    end
+    @employee_review_ihss ||= Payroll::ReviewPayload.ihss_for_clients(
+      period_context,
+      employee_review_shifts.flat_map { |row| row.calendar_event&.clients.to_a }.compact.uniq(&:id),
+    )
+  end
+
+  def period_context
+    @period_context ||= Payroll::PeriodContext.for(pay_period)
   end
 end

@@ -41,7 +41,7 @@ module Alerts
       def window_label(event)
         return "" if event.blank? || event.starts_at.blank?
 
-        I18n.l(event.starts_at, format: :short)
+        Formatters.datetime_long(event.starts_at)
       end
     end
   end

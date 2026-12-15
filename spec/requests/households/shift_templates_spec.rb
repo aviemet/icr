@@ -38,6 +38,10 @@ RSpec.describe "/households/:slug/shift_templates", type: :request do
       get new_household_shift_template_url(household_record)
       expect(response).to be_successful
       expect(inertia.component).to eq("Households/ShiftTemplates/New")
+      expect(inertia.props.dig("household", "slug")).to eq(household_record.slug)
+      expect(inertia.props.dig("household", "name")).to eq(household_record.name)
+      expect(inertia.props["household"]).not_to have_key("compliance_form_submissions")
+      expect(inertia.props["household_members"].pluck("id")).to match_array(member_clients.map(&:id))
     end
   end
 
@@ -51,6 +55,65 @@ RSpec.describe "/households/:slug/shift_templates", type: :request do
       }.to change(household_record.shift_templates, :count).by(1)
 
       expect(response).to redirect_to(household_url(household_record, tab: "templates"))
+    end
+  end
+
+  describe "GET /edit" do
+    it "renders the edit household template page" do
+      member_clients
+      template = create(:shift_template, :household, household: household_record)
+
+      get edit_household_shift_template_url(household_record, template)
+
+      expect(response).to be_successful
+      expect(inertia.component).to eq("Households/ShiftTemplates/Edit")
+    end
+  end
+
+  describe "PATCH /update" do
+    it "updates the household template name" do
+      member_clients
+      template = create(:shift_template, :household, household: household_record, name: "Old Week")
+
+      patch household_shift_template_url(household_record, template), params: {
+        shift_template: { name: "New Week" },
+      }
+
+      expect(template.reload.name).to eq("New Week")
+      expect(response).to redirect_to(household_url(household_record, tab: "templates"))
+    end
+  end
+
+  describe "DELETE /destroy" do
+    it "destroys the household template" do
+      member_clients
+      template = create(:shift_template, :household, household: household_record)
+
+      expect {
+        delete household_shift_template_url(household_record, template)
+      }.to change(household_record.shift_templates, :count).by(-1)
+
+      expect(response).to redirect_to(household_url(household_record, tab: "templates"))
+    end
+  end
+
+  describe "POST /preview" do
+    it "returns preview alerts for the selected weeks" do
+      employee = create(:employee, :employed)
+      members = member_clients
+      members.each { |member| create(:clients_attendant, client: member, attendant: employee) }
+      template = create(:shift_template, :household, household: household_record)
+      entry = create(:shift_template_entry, shift_template: template, employee: employee, day_of_week: 1)
+      entry.update!(client_ids: members.map(&:id))
+
+      post preview_household_shift_template_url(household_record, template), params: {
+        week_starts: [Date.new(2030, 1, 7)],
+      }
+
+      expect(response).to be_successful
+      json = response.parsed_body
+      expect(json).to have_key("alerts")
+      expect(json).to have_key("requires_explanation")
     end
   end
 

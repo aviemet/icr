@@ -8,7 +8,7 @@ import {
 } from "@/types/OvertimeExemptionCriteria"
 
 import {
-	type CategoryOption,
+	type ServiceTypeOption,
 	FIELD_OPERATORS,
 	operatorLocaleKey,
 } from "./criterionUtils"
@@ -17,7 +17,7 @@ import { CriterionValueInput } from "./CriterionValueInput"
 interface CriterionFieldProps {
 	field: OvertimeExemptionCriterionField
 	condition: OvertimeExemptionCriterionCondition
-	categoryOptions: CategoryOption[]
+	serviceTypeOptions: ServiceTypeOption[]
 	onChange: (value: OvertimeExemptionCriterionCondition) => void
 	onRemove: () => void
 }
@@ -25,7 +25,7 @@ interface CriterionFieldProps {
 export function CriterionField({
 	field,
 	condition,
-	categoryOptions,
+	serviceTypeOptions,
 	onChange,
 	onRemove,
 }: CriterionFieldProps) {
@@ -48,7 +48,7 @@ export function CriterionField({
 				<CriterionValueInput
 					field={ field }
 					condition={ condition }
-					categoryOptions={ categoryOptions }
+					serviceTypeOptions={ serviceTypeOptions }
 					onChange={ onChange }
 				/>
 			</Box>

@@ -136,6 +136,34 @@ RSpec.describe "/payroll", type: :request do
       end
     end
 
+    it "runs the hours engine once for the period show" do
+      Setting.payroll_period_type = Setting::PAY_PERIOD_TYPES[:bi_weekly]
+      Setting.payroll_period_day = "monday"
+
+      travel_to Time.zone.local(2024, 3, 15, 12, 0, 0) do
+        pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 24))
+        employee = create(:employee)
+        timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
+        create(
+          :shift,
+          employee: employee,
+          timesheet: timesheet,
+          calendar_event: create(
+            :calendar_event,
+            starts_at: Time.zone.local(2024, 3, 15, 9, 0, 0),
+            ends_at: Time.zone.local(2024, 3, 15, 17, 0, 0),
+          ),
+        )
+
+        allow(Payroll::EmployeePeriodHours).to receive(:call).and_call_original
+
+        get period_url(pay_period)
+
+        expect(response).to be_successful
+        expect(Payroll::EmployeePeriodHours).to have_received(:call).once
+      end
+    end
+
     it "keeps can_approve true after the due date while the period is open" do
       Setting.payroll_due_date_rule_type = Setting::PAYROLL_DUE_DATE_RULE_TYPES[:days_after_period_end]
       Setting.payroll_due_date_days = 5
@@ -206,19 +234,36 @@ RSpec.describe "/payroll", type: :request do
     end
   end
 
-  describe "GET /payroll/periods/:id/freeze" do
-    it "redirects freeze into the close workflow" do
+  describe "GET /payroll/periods/:id/close after calculate" do
+    it "reads snapshot pending_count without a live PeriodSummary.call" do
       pay_period = create(
         :pay_period,
-        starts_at: 20.days.ago.beginning_of_day,
-        ends_at: 6.days.ago.end_of_day,
+        starts_at: Time.zone.local(2024, 3, 1).beginning_of_day,
+        ends_at: Time.zone.local(2024, 3, 15).end_of_day,
         finalized_at: nil,
-        approved_at: nil,
       )
+      employee = create(:employee)
+      timesheet = create(:timesheet, pay_period: pay_period, employee: employee, approved_at: nil)
+      create(
+        :shift,
+        employee: employee,
+        timesheet: timesheet,
+        calendar_event: create(
+          :calendar_event,
+          starts_at: Time.zone.local(2024, 3, 10, 9, 0, 0),
+          ends_at: Time.zone.local(2024, 3, 10, 17, 0, 0),
+        ),
+      )
+      pay_period.calculate!(@user)
+      pay_period.reload
 
-      get freeze_period_url(pay_period)
+      allow(Payroll::EmployeePeriodHours).to receive(:call).and_call_original
 
-      expect(response).to redirect_to(close_period_url(pay_period))
+      get close_period_path(pay_period)
+
+      expect(response).to be_successful
+      expect(inertia.props[:summary][:pending_count]).to eq(pay_period.calculated_summary.deep_symbolize_keys[:pending_count])
+      expect(Payroll::EmployeePeriodHours).not_to have_received(:call)
     end
   end
 
@@ -268,23 +313,6 @@ RSpec.describe "/payroll", type: :request do
         company_hours: 8.0,
         ihss_hours: 0.0,
       )
-    end
-  end
-
-  describe "POST /payroll/periods/:id/calculate" do
-    it "sends calculate into the close workflow" do
-      pay_period = create(
-        :pay_period,
-        starts_at: 20.days.ago.beginning_of_day,
-        ends_at: 6.days.ago.end_of_day,
-        finalized_at: nil,
-        approved_at: nil,
-      )
-
-      post calculate_period_url(pay_period)
-
-      expect(response).to redirect_to(close_period_url(pay_period))
-      expect(pay_period.reload).to be_open
     end
   end
 

@@ -27,9 +27,10 @@ module Payroll
             starts_at: interval.starts_at,
             ihss: interval.ihss?,
             consuming_client_id: interval.try(:consuming_client_id),
+            client_ids: interval.client_ids,
             criteria_exempt: interval.criteria_exempt == true,
             leave_kind: interval.leave_kind,
-            category: interval.category,
+            service_type: interval.service_type,
           )
         end
       end

@@ -19,6 +19,7 @@ import * as classes from "@/features/RecordShow/BoardPrimitives.css"
 import { formatter, Routes } from "@/lib"
 
 import { PeriodShell } from "./PeriodShell"
+import { type FinalizeBlockedReason } from "./periodTypes"
 
 export interface IhssClientSummary {
 	client_id: string
@@ -32,13 +33,6 @@ export interface IhssClientSummary {
 	can_edit: boolean
 	over_authorized: boolean
 }
-
-type FinalizeBlockedReason =
-	| "already_finalized"
-	| "before_period_end"
-	| "pending_approvals"
-	| "not_calculated"
-	| null
 
 export interface IhssOverviewBoardProps {
 	payPeriodSlug: string
@@ -181,7 +175,11 @@ export function IhssOverviewBoard({
 										<Text size="sm">{ formatter.number.decimal(row.assigned_hours, 2) }</Text>
 									</Table.Cell>
 									<Table.Cell>
-										<Text size="sm"><Presence>{ row.authorized_hours }</Presence></Text>
+										<Text size="sm">
+											{ typeof row.authorized_hours === "number"
+												? formatter.number.decimal(row.authorized_hours, 2)
+												: <Presence>{ null }</Presence> }
+										</Text>
 									</Table.Cell>
 									<Table.Cell>
 										<Text size="sm">{ formatter.number.decimal(row.remaining_hours, 2) }</Text>

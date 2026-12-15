@@ -139,6 +139,14 @@ function renderBoard(mode: "shift" | "period") {
 				shifts={ [reviewShift()] }
 				shiftExceptionReasons={ {} }
 				shiftOtHours={ {} }
+				employeeClientHours={ {
+					"employee-1": {
+						regular_hours: 6,
+						ot_hours: 0,
+						double_time_hours: 0,
+						ihss_hours: 4,
+					},
+				} }
 				ihssAssignmentMode={ mode }
 				canEditIhss
 			/>
@@ -177,5 +185,12 @@ describe("ClientReviewBoard IHSS column", () => {
 		renderBoard("period")
 
 		expect(screen.queryByRole("columnheader", { name: "IHSS" })).not.toBeInTheDocument()
+	})
+
+	it("shows the engine client-slice hours in the review footer", () => {
+		renderBoard("shift")
+
+		expect(screen.getByText("6.00 hrs")).toBeInTheDocument()
+		expect(screen.getByText("4.00 hrs")).toBeInTheDocument()
 	})
 })

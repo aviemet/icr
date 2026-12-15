@@ -21,7 +21,7 @@ RSpec.describe "/settings/on_call" do
       get settings_on_call_url
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Settings/OnCall")
+      expect_inertia.to render_component "Settings/OnCall"
     end
 
     it "redirects back to the on-call settings page after saving" do

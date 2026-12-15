@@ -80,8 +80,8 @@ module Compliance
       includes(
         :form_template,
         :household,
-        :client,
-        :conducted_by,
+        { client: :person },
+        { conducted_by: :person },
         form_answers: :form_item,
         corrective_actions: :incident_report,
       )

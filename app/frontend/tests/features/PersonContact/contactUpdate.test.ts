@@ -51,6 +51,21 @@ describe("contactUpdateData", () => {
 		)
 	})
 
+	it("builds a household contact payload without a person wrapper", () => {
+		expect(contactUpdateData({
+			root: "household",
+			contactId: "contact-3",
+		}, "phones", [{ id: "phone-2", number: "555-0101" }])).toEqual({
+			tab: "contacts",
+			household: {
+				contact: {
+					id: "contact-3",
+					phones: [{ id: "phone-2", number: "555-0101" }],
+				},
+			},
+		})
+	})
+
 	it("uses the client root when the target is a client", () => {
 		expect(contactUpdateData({
 			root: "client",

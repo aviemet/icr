@@ -27,7 +27,7 @@ module PayrollSpecHelpers
       employee_id: employee.id,
       starts_at: Time.zone.local(date.year, date.month, date.day, start_hour, 0, 0),
       ends_at: Time.zone.local(end_date.year, end_date.month, end_date.day, end_hour, 0, 0),
-      category: attrs[:category],
+      service_type: attrs[:service_type],
       ihss: attrs.fetch(:ihss, false),
       client_ids: attrs[:client_ids] || [],
       consuming_client_id: attrs[:consuming_client_id],

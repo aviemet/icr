@@ -6,7 +6,7 @@ import { useFormField, Submit } from "@/components/Form"
 import { RandomizeIcon } from "@/components/Icons"
 import { FullColorInput, CurrencyInput, DateInput, FileInput, RadioGroup, RichText, Select, TextInput } from "@/components/Inputs"
 import { JobTitlesDropdown } from "@/components/Inputs/Dropdowns"
-import { FormBand, FormBandStack } from "@/features"
+import { FormBand, FormBandStack, PersonNameFields } from "@/features"
 import { generateRandomColor } from "@/lib"
 
 export interface EmployeeInputProps {
@@ -49,15 +49,7 @@ export function Inputs({ employee }: EmployeeInputProps) {
 
 			<FormBand title={ t("views.employees.form.personal_information") }>
 				<Grid gap="lg">
-					<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
-						<TextInput name="employee.person.first_name" label={ t("views.common.person.first_name") } />
-					</Grid.Col>
-					<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
-						<TextInput name="employee.person.middle_name" label={ t("views.common.person.middle_name") } />
-					</Grid.Col>
-					<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
-						<TextInput name="employee.person.last_name" label={ t("views.common.person.last_name") } />
-					</Grid.Col>
+					<PersonNameFields prefix="employee.person" span={ { xs: 12, sm: 6, md: 4 } } />
 					{ !employee.id && (
 						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 							<TextInput

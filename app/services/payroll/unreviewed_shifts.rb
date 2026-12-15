@@ -2,12 +2,13 @@
 
 module Payroll
   class UnreviewedShifts
-    def self.call(timesheet)
-      new(timesheet).call
+    def self.call(timesheet, occurrences: nil)
+      new(timesheet, occurrences: occurrences).call
     end
 
-    def initialize(timesheet)
+    def initialize(timesheet, occurrences: nil)
       @timesheet = timesheet
+      @occurrences = occurrences
     end
 
     def call
@@ -16,6 +17,16 @@ module Payroll
       period = @timesheet.pay_period
       return [] if period.blank?
 
+      occurrence_rows(period)
+        .reject(&:facilitator_approved?)
+        .map { |shift| serialize(shift) }
+    end
+
+    private
+
+    def occurrence_rows(period)
+      return Array(@occurrences) if @occurrences
+
       base_shifts = PayPeriod.shifts_overlapping_period(period)
         .assigned
         .where(employee_id: @timesheet.employee_id)
@@ -23,11 +34,7 @@ module Payroll
         .to_a
 
       period.shift_occurrences(base_shifts)
-        .reject(&:facilitator_approved?)
-        .map { |shift| serialize(shift) }
     end
-
-    private
 
     def serialize(shift)
       clients = shift.calendar_event&.clients || []

@@ -1,5 +1,6 @@
 import { Stack, Text, Title } from "@/components"
 import { type CalendarLocalizer } from "@/components/Calendar/lib/localizers"
+import { formatter } from "@/lib"
 import { ensureDate } from "@/lib/dates"
 
 import { ON_CALL_PERIOD_SOURCE } from "./settingsPanel"
@@ -10,7 +11,7 @@ interface ShiftInfoContentProps {
 	assignedLabel: string
 }
 
-export function ShiftInfoContent({ localizer, period, assignedLabel }: ShiftInfoContentProps) {
+export function ShiftInfoContent({ period, assignedLabel }: ShiftInfoContentProps) {
 	const startsAt = ensureDate(period.starts_at)
 	const endsAt = ensureDate(period.ends_at)
 	const isAssigned = period.source === ON_CALL_PERIOD_SOURCE.override
@@ -20,7 +21,7 @@ export function ShiftInfoContent({ localizer, period, assignedLabel }: ShiftInfo
 		<Stack gap="xs">
 			<Title order={ 4 }>{ title }</Title>
 			<Text size="sm">
-				{ `${localizer.format(startsAt, "ddd M/D h:mm a")} - ${localizer.format(endsAt, "ddd M/D h:mm a")}` }
+				{ `${formatter.datetime.dateWithWeekday(startsAt)} ${formatter.datetime.timeLong(startsAt)} - ${formatter.datetime.dateWithWeekday(endsAt)} ${formatter.datetime.timeLong(endsAt)}` }
 			</Text>
 		</Stack>
 	)

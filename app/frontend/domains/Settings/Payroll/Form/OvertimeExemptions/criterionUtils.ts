@@ -8,7 +8,7 @@ import {
 } from "@/types/OvertimeExemptionCriteria"
 
 export const FIELD_OPERATORS: Record<OvertimeExemptionCriterionField, readonly string[]> = {
-	category: ["equals", "not_equals", "in"],
+	service_type: ["equals", "not_equals", "in"],
 	start_time: ["equals", "before", "after", "between"],
 	end_time: ["equals", "before", "after", "between"],
 	duration: [
@@ -42,18 +42,18 @@ export function operatorLocaleKey(field: OvertimeExemptionCriterionField, operat
 	return OPERATOR_LOCALE_KEYS[operator] ?? operator
 }
 
-export type CategoryOption = {
+export type ServiceTypeOption = {
 	value: string
 	label: string
 }
 
-export function categoryOptionsFromShiftTypes(
-	shiftTypes: Array<Schema.Category | Schema.ServiceType>,
-): CategoryOption[] {
-	return shiftTypes.flatMap(shiftType => {
-		const value = shiftType.slug || shiftType.id
+export function serviceTypeOptionsFromServiceTypes(
+	serviceTypes: Schema.ServiceType[],
+): ServiceTypeOption[] {
+	return serviceTypes.flatMap(serviceType => {
+		const value = serviceType.slug || serviceType.id
 		if(!value) return []
-		return [{ value, label: shiftType.name }]
+		return [{ value, label: serviceType.name }]
 	})
 }
 
@@ -91,15 +91,15 @@ const SUMMARY_KEY = "views.settings.payroll.overtime_exemptions"
 function describeValue(
 	field: OvertimeExemptionCriterionField,
 	condition: OvertimeExemptionCriterionCondition,
-	categoryOptions: CategoryOption[],
+	serviceTypeOptions: ServiceTypeOption[],
 	t: TFunction,
 ): string {
 	const { value } = condition
 
-	if(field === "category") {
+	if(field === "service_type") {
 		const values = Array.isArray(value) ? value : [value]
 		return values
-			.map(entry => categoryOptions.find(option => option.value === String(entry))?.label ?? String(entry))
+			.map(entry => serviceTypeOptions.find(option => option.value === String(entry))?.label ?? String(entry))
 			.join(", ")
 	}
 
@@ -112,7 +112,7 @@ function describeValue(
 
 export function describeCriteriaGroup(
 	group: OvertimeExemptionCriterionGroup,
-	categoryOptions: CategoryOption[],
+	serviceTypeOptions: ServiceTypeOption[],
 	t: TFunction,
 ): string {
 	return Object.keys(group)
@@ -123,7 +123,7 @@ export function describeCriteriaGroup(
 
 			const fieldLabel = t(`${SUMMARY_KEY}.fields.${field}`)
 			const operatorLabel = t(`${SUMMARY_KEY}.operators.${operatorLocaleKey(field, condition.operator)}`).toLowerCase()
-			return [`${fieldLabel} ${operatorLabel} ${describeValue(field, condition, categoryOptions, t)}`]
+			return [`${fieldLabel} ${operatorLabel} ${describeValue(field, condition, serviceTypeOptions, t)}`]
 		})
 		.join(` ${t(`${SUMMARY_KEY}.criteria_and`)} `)
 }

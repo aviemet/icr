@@ -72,13 +72,16 @@ export function ClientsTable({
 			render: (client) => {
 				const budget = budgetForClient(ihssMonthUsage, client.id)
 				const over = (budget?.unmet ?? 0) > 0
+				const authorizedHours = formatter.number.finite(client.ihss_authorized_hours)
 
 				return (
 					<Group gap={ 6 } wrap="nowrap">
 						<Text size="sm" c={ over ? "red" : undefined }>
 							{ formatter.number.decimal(budget?.used ?? 0, 2) }
 							{ " / " }
-							<Presence>{ client.ihss_authorized_hours }</Presence>
+							{ authorizedHours === null
+								? <Presence>{ null }</Presence>
+								: formatter.number.decimal(authorizedHours, 2) }
 						</Text>
 						{ over && (
 							<Badge variant="light" color="red" size="sm">

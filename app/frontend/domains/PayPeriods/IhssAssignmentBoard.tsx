@@ -1,4 +1,5 @@
 import { router } from "@inertiajs/react"
+import axios from "axios"
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -16,32 +17,12 @@ import {
 } from "@/components"
 import { InfoIcon, PreviousIcon } from "@/components/Icons"
 import { NumberInput } from "@/components/Inputs"
-import {
-	budgetForClient,
-	IhssAuthorizationPanel,
-	type IhssMonthUsage,
-} from "@/features"
+import { IhssAuthorizationPanel } from "@/features"
 import * as board from "@/features/RecordShow/BoardPrimitives.css"
-import { formatter, Routes } from "@/lib"
+import { assertStatus, formatter, HTTP_STATUS, Routes } from "@/lib"
 
 import * as classes from "./IhssAssignmentBoard.css"
-
-function fitHoursToBudget(desired: number[], budget: number): number[] {
-	const total = desired.reduce((sum, hours) => sum + hours, 0)
-	if(budget <= 0 || total <= 0) return desired.map(() => 0)
-	if(total <= budget) return desired.map(hours => Number(hours.toFixed(2)))
-
-	let assigned = 0
-	return desired.map((hours, index) => {
-		if(index === desired.length - 1) {
-			return Math.max(0, Number((budget - assigned).toFixed(2)))
-		}
-
-		const share = Number(((hours / total) * budget).toFixed(2))
-		assigned += share
-		return share
-	})
-}
+import { periodRangeLabel } from "./periodTypes"
 
 export interface IhssAssignmentRow {
 	employee_id: string
@@ -66,11 +47,15 @@ export interface IhssAssignmentBoardProps {
 	clientName: string
 	authorizedHours?: number | null
 	assignmentRows: IhssAssignmentRow[]
-	monthUsage?: IhssMonthUsage
-	periodHoursByClient?: Record<string, number>
-	months?: string[]
+	remainingAuthorized?: number
+	maxHours?: number
+	usedOutsidePeriod?: number
 	periodWeeks?: number
 	bucketMode?: string
+}
+
+type WeeklyPreviewResponse = {
+	hours: Record<string, number>
 }
 
 export function IhssAssignmentBoard({
@@ -82,19 +67,17 @@ export function IhssAssignmentBoard({
 	clientName,
 	authorizedHours,
 	assignmentRows,
-	monthUsage = {},
-	periodHoursByClient = {},
-	months = [],
+	remainingAuthorized = 0,
+	maxHours = remainingAuthorized,
+	usedOutsidePeriod = 0,
 	periodWeeks,
 	bucketMode = "total",
 }: IhssAssignmentBoardProps) {
 	const { t } = useTranslation()
-	const [periodStart, periodEnd] = periodDates
-	const periodRange = periodStart && periodEnd ? formatter.datetime.range(periodStart, periodEnd) : ""
+	const periodRange = periodRangeLabel(periodDates)
 	const [rows, setRows] = useState(assignmentRows)
 	const [weeksToApply, setWeeksToApply] = useState(periodWeeks && periodWeeks > 0 ? periodWeeks : 1)
 	const [processing, setProcessing] = useState(false)
-	const monthKey = months[0] ?? Object.keys(Object.values(monthUsage)[0] ?? {})[0]
 	const authorized = authorizedHours ?? rows[0]?.authorized_hours ?? 0
 	const showBuckets = bucketMode === "overnight_day"
 
@@ -103,15 +86,10 @@ export function IhssAssignmentBoard({
 		[rows],
 	)
 
-	const usedOutsidePeriod = Math.max(
-		(budgetForClient(monthUsage, clientId, monthKey)?.used ?? 0) - (periodHoursByClient[clientId] ?? 0),
-		0,
-	)
-	const liveRemaining = Math.max(authorized - usedOutsidePeriod - assignedHours, 0)
+	const liveRemaining = Math.max(maxHours - assignedHours, 0)
 	const monthUsed = usedOutsidePeriod + assignedHours
-	const overAuthorized = authorized <= 0 ? assignedHours > 0 : assignedHours > Math.max(authorized - usedOutsidePeriod, 0)
+	const overAuthorized = assignedHours > maxHours
 	const overWorked = rows.some(row => row.hours > (row.worked_hours ?? 0) && (row.worked_hours ?? 0) >= 0)
-	const maxHours = authorized <= 0 ? 0 : Math.max(authorized - usedOutsidePeriod, 0)
 
 	const updateHours = (index: number, hours: number | string) => {
 		const next = [...rows]
@@ -138,30 +116,31 @@ export function IhssAssignmentBoard({
 	}
 
 	const handleSuggest = () => {
-		setRows(current => {
-			const desired = current.map(row => Math.min(row.suggested_hours ?? 0, row.worked_hours ?? 0))
-			const fitted = fitHoursToBudget(desired, maxHours)
-			return current.map((row, index) => ({
-				...row,
-				hours: fitted[index] ?? 0,
-			}))
-		})
+		setRows(current => current.map(row => ({
+			...row,
+			hours: Math.min(row.suggested_hours ?? 0, row.worked_hours ?? 0),
+		})))
 	}
 
-	const handleApplyWeekly = () => {
-		const factor = weeksToApply > 0 ? weeksToApply : 0
-		setRows(current => {
-			const desired = current.map(row => {
-				const weekly = row.weekly_hours ?? 0
-				const scaled = Number((weekly * factor).toFixed(2))
-				return Math.min(scaled, row.worked_hours ?? 0)
-			})
-			const fitted = fitHoursToBudget(desired, maxHours)
-			return current.map((row, index) => ({
+	const handleApplyWeekly = async () => {
+		setProcessing(true)
+		try {
+			const response = await axios.post<WeeklyPreviewResponse>(
+				Routes.ihssClientPreviewPeriod(payPeriodSlug, clientSlug),
+				{
+					weeks: weeksToApply,
+					weekly_hours: Object.fromEntries(rows.map(row => [row.employee_id, row.weekly_hours ?? 0])),
+				},
+			)
+			assertStatus(response, HTTP_STATUS.OK)
+			const fitted = response.data.hours
+			setRows(current => current.map(row => ({
 				...row,
-				hours: fitted[index] ?? 0,
-			}))
-		})
+				hours: fitted[row.employee_id] ?? 0,
+			})))
+		} finally {
+			setProcessing(false)
+		}
 	}
 
 	const handleClear = () => {
@@ -254,7 +233,7 @@ export function IhssAssignmentBoard({
 								w={ 280 }
 								withArrow
 							>
-								<Button variant="light" onClick={ handleApplyWeekly }>
+								<Button variant="light" onClick={ handleApplyWeekly } loading={ processing }>
 									{ t("views.pay_periods.ihss.apply_weekly") }
 								</Button>
 							</Tooltip>

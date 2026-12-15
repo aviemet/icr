@@ -11,6 +11,7 @@ import {
 	type DateRangeFilterValue,
 } from "@/components/Table/Filters"
 import { useServerTableFilters } from "@/components/Table/useServerTableFilters"
+import { plainTextFromHtml } from "@/domains/Trainings/plainTextFromHtml"
 import { Routes } from "@/lib"
 
 import {
@@ -23,11 +24,6 @@ interface LogEntriesTableProps {
 	records: Schema.OnCallLogEntryList[]
 	model?: string
 	serverFiltered?: boolean
-}
-
-function plainTextFromHtml(html?: string | null) {
-	if(!html) return ""
-	return html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim()
 }
 
 function clampedPlainText(html?: string | null) {

@@ -18,7 +18,7 @@ class TimeOffRequestsController < ApplicationController
 
     current = current_user.person&.employee
     my_requests = if current
-                    policy_scope(TimeOff::Request).where(employee_id: current.id).order(created_at: :desc).limit(50)
+                    policy_scope(TimeOff::Request).where(employee_id: current.id).includes_associated.order(created_at: :desc).limit(50)
                   else
                     TimeOff::Request.none
                   end
@@ -27,8 +27,7 @@ class TimeOffRequestsController < ApplicationController
                     else
                       TimeOff::Request.none
                     end
-    org_pending = if current && policy(TimeOff::Request).approve? &&
-        (current.job_title&.has_role?(:index, TimeOff::Request) || current_user.has_role?(:admin))
+    org_pending = if current && policy(TimeOff::Request).approve? && policy(TimeOff::Request).org_wide_queue?
                     policy_scope(TimeOff::Request)
                       .pending
                       .where.not(id: pending_queue.select(:id))
@@ -38,9 +37,7 @@ class TimeOffRequestsController < ApplicationController
                   else
                     TimeOff::Request.none
                   end
-    org_wide_leave = current && (
-      current.job_title&.has_role?(:index, TimeOff::Request) || current_user.has_role?(:admin)
-    )
+    org_wide_leave = current && policy(TimeOff::Request).org_wide_queue?
     managed_employees = if current && org_wide_leave
                           Employee.actively_employed.includes(:person).order(:created_at)
                         elsif current
@@ -168,12 +165,6 @@ class TimeOffRequestsController < ApplicationController
   end
 
   def manages_or_admin?(employee)
-    return true if current_user.has_role?(:admin)
-
-    current = current_user.person&.employee
-    return false unless current
-
-    current.managed_employees_managers.current.exists?(employee: employee) ||
-      current.job_title&.has_role?(:index, TimeOff::Request)
+    policy(TimeOff::Request).manager_leave_for?(employee)
   end
 end

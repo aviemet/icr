@@ -1,7 +1,7 @@
 class OvertimeExemptionPolicy < ApplicationPolicy
   class Scope < ApplicationPolicy::Scope
     def resolve
-      return scope.all if user.has_role?(:admin)
+      return scope.all if settings_manager?
 
       case user.person&.agency_role
       when "Employee"
@@ -19,21 +19,21 @@ class OvertimeExemptionPolicy < ApplicationPolicy
   end
 
   def index?
-    return true if user.has_role?(:admin)
+    return true if admin?
     return false unless user.person&.employee?
 
     user.person.employee.job_title&.has_role?(:index, Setting) || false
   end
 
   def show?
-    return true if user.has_role?(:admin)
+    return true if admin?
     return false unless user.person&.employee?
 
     user.person.employee.job_title&.has_role?(:show, Setting) || false
   end
 
   def create?
-    return true if user.has_role?(:admin)
+    return true if admin?
     return false unless user.person&.employee?
 
     user.person.employee.job_title&.has_role?(:create, Setting) || false
@@ -44,7 +44,7 @@ class OvertimeExemptionPolicy < ApplicationPolicy
   end
 
   def edit?
-    return true if user.has_role?(:admin)
+    return true if admin?
     return false unless user.person&.employee?
 
     user.person.employee.job_title&.has_role?(:update, Setting) || false
@@ -55,7 +55,7 @@ class OvertimeExemptionPolicy < ApplicationPolicy
   end
 
   def destroy?
-    return true if user.has_role?(:admin)
+    return true if admin?
     return false unless user.person&.employee?
 
     user.person.employee.job_title&.has_role?(:destroy, Setting) || false

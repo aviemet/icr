@@ -226,7 +226,7 @@ module Reports
 
         def install_footer
           name = @user.person&.name.presence || @user.email
-          line = "Printed by: #{name} on #{I18n.l(Time.current.to_date)}"
+          line = "Printed by: #{name} on #{Formatters.date(Time.current)}"
           @pdf.number_pages(
             line,
             at: [@pdf.bounds.left, -10],

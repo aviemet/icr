@@ -9,26 +9,26 @@ import {
 
 import { CriterionField } from "./CriterionField"
 import {
-	type CategoryOption,
+	type ServiceTypeOption,
 	fieldKeys,
 	isFieldKey,
 } from "./criterionUtils"
 
 interface CriteriaGroupProps {
 	group: OvertimeExemptionCriterionGroup
-	categoryOptions: CategoryOption[]
+	serviceTypeOptions: ServiceTypeOption[]
 	onUpdate: (group: OvertimeExemptionCriterionGroup) => void
 	onRemove: () => void
 }
 
 const DEFAULT_CONDITIONS: Record<OvertimeExemptionCriterionField, OvertimeExemptionCriterionCondition> = {
-	category: { operator: "equals", value: "" },
+	service_type: { operator: "equals", value: "" },
 	start_time: { operator: "equals", value: "" },
 	end_time: { operator: "equals", value: "" },
 	duration: { operator: "equals", value: 0 },
 }
 
-export function CriteriaGroup({ group, categoryOptions, onUpdate, onRemove }: CriteriaGroupProps) {
+export function CriteriaGroup({ group, serviceTypeOptions, onUpdate, onRemove }: CriteriaGroupProps) {
 	const { t } = useTranslation()
 
 	const addCriterion = (field: OvertimeExemptionCriterionField | null) => {
@@ -61,7 +61,7 @@ export function CriteriaGroup({ group, categoryOptions, onUpdate, onRemove }: Cr
 							key={ field }
 							field={ field }
 							condition={ condition }
-							categoryOptions={ categoryOptions }
+							serviceTypeOptions={ serviceTypeOptions }
 							onChange={ (newCondition) => onUpdate({ ...group, [field]: newCondition }) }
 							onRemove={ () => removeCriterion(field) }
 						/>

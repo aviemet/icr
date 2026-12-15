@@ -7,7 +7,7 @@ import React, { useEffect, useState } from "react"
 
 import { useFormField, useFormFieldError } from "@/components/Form"
 import { CalendarIcon } from "@/components/Icons"
-import { isUnset } from "@/lib"
+import { formatter, isUnset } from "@/lib"
 import { isDate } from "@/lib/dates"
 
 import { InputWrapper } from "./InputWrapper"
@@ -29,10 +29,10 @@ export interface DateInputProps
 
 function normalizeDateString(entry: unknown): string | null {
 	if(entry === null || entry === undefined || entry === "") return null
-	if(isDate(entry)) return dayjs(entry).format("YYYY-MM-DD")
+	if(isDate(entry)) return formatter.datetime.dateUrl(entry)
 	if(typeof entry === "string") {
 		if(/^\d{4}-\d{2}-\d{2}$/.test(entry)) return entry
-		return dayjs(entry).isValid() ? dayjs(entry).format("YYYY-MM-DD") : entry
+		return dayjs(entry).isValid() ? formatter.datetime.dateUrl(entry) : entry
 	}
 	return null
 }

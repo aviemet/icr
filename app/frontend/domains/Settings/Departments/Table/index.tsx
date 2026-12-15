@@ -1,6 +1,7 @@
-import { Group, Link, Paper, Presence, Table, DataTable, Text, type TableColumn } from "@/components"
+import { Group, Link, Presence, Table, DataTable, Text, type TableColumn } from "@/components"
 import { DeleteButton, EditButton } from "@/components/Button"
 import * as classes from "@/domains/Settings/SettingsTable.css"
+import { SettingsTablePaper } from "@/domains/Settings/SettingsTablePaper"
 import { Routes } from "@/lib"
 
 
@@ -59,12 +60,7 @@ export function DepartmentTable({ records }: DepartmentTableProps) {
 	]
 
 	return (
-		<Paper
-			withBorder
-			radius="md"
-			shadow="xs"
-			style={ { overflow: "hidden" } }
-		>
+		<SettingsTablePaper>
 			<Table.Provider>
 				<DataTable
 					classNames={ { table: classes.table } }
@@ -79,6 +75,6 @@ export function DepartmentTable({ records }: DepartmentTableProps) {
 					) }
 				/>
 			</Table.Provider>
-		</Paper>
+		</SettingsTablePaper>
 	)
 }

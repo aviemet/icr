@@ -5,17 +5,12 @@ class Settings::CalendarsController < ApplicationController
 
   # @route GET /settings/calendar (settings_calendar)
   def show
-    authorize Setting
-
-    render inertia: "Settings/Calendar", props: {
-      settings: -> { Setting.render },
-    }
+    render_settings_page("Settings/Calendar")
   end
 
   # @route PATCH /settings/calendar (settings_calendar)
   # @route PUT /settings/calendar (settings_calendar)
   def update
-    authorize Setting
     persist_settings(fallback_path: settings_calendar_path)
   end
 end

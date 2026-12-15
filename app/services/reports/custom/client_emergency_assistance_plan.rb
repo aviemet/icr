@@ -34,7 +34,7 @@ module Reports
         pdf.move_down 1
         pdf.label_value("Quarterly Review Months", month_names(plan&.quarterly_review_months))
         pdf.move_down 1
-        pdf.label_value("Reviewed On", plan&.reviewed_on.present? ? I18n.l(plan.reviewed_on) : blank)
+        pdf.label_value("Reviewed On", plan&.reviewed_on.present? ? Formatters.date(plan.reviewed_on) : blank)
       end
 
       def render_contacts(pdf)

@@ -50,6 +50,24 @@ class TimesheetPolicy < ApplicationPolicy
     update?
   end
 
+  def self.facilitator_review?(user)
+    return true if ApplicationPolicy.admin_user?(user)
+
+    employee = user&.person&.employee
+    return false if employee.blank?
+
+    job_title = employee.job_title
+    return false if job_title.blank?
+    return false unless job_title.has_role?(:update, Timesheet)
+    return false if job_title.has_role?(:index, Timesheet)
+
+    true
+  end
+
+  def facilitator_review?
+    self.class.facilitator_review?(user)
+  end
+
   def final_approve?
     return true if admin?
     return false unless user.person&.employee?

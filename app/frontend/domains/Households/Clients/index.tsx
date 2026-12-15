@@ -5,12 +5,12 @@ import { useTranslation } from "react-i18next"
 import { Group, Link, Stack } from "@/components"
 import { DeleteButton, ScheduleButton } from "@/components/Button"
 import { Form, Submit } from "@/components/Form"
-import { DateTimeFormatter } from "@/components/Formatters"
 import { DateInput, Select } from "@/components/Inputs"
 import {
 	CollectionAddModal,
 	CollectionManageToggle,
 	CollectionPanel,
+	DateRangeMeta,
 	RecordRow,
 } from "@/features"
 import { Routes } from "@/lib"
@@ -22,20 +22,6 @@ import { MembershipEditModal } from "./MembershipEditModal"
 interface HouseholdClientsProps {
 	household: Schema.HouseholdsShow
 	availableClients?: Schema.ClientsOptions[]
-}
-
-function dateRange(
-	starts: string | Date | null | undefined,
-	ends: string | Date | null | undefined,
-	currentLabel: string,
-) {
-	return (
-		<span>
-			{ starts ? <DateTimeFormatter>{ starts }</DateTimeFormatter> : "-" }
-			{ " - " }
-			{ ends ? <DateTimeFormatter>{ ends }</DateTimeFormatter> : currentLabel }
-		</span>
-	)
 }
 
 export function HouseholdClients({
@@ -108,7 +94,13 @@ export function HouseholdClients({
 								{ membership.client.full_name }
 							</Link>
 						) }
-						meta={ dateRange(membership.starts_at, membership.ends_at, t("views.households.show.clients.current_membership")) }
+						meta={ (
+							<DateRangeMeta
+								starts={ membership.starts_at }
+								ends={ membership.ends_at }
+								currentLabel={ t("views.households.show.clients.current_membership") }
+							/>
+						) }
 						actions={ (
 							<Group wrap="nowrap" gap="xs">
 								{ managing && canUpdate
@@ -151,7 +143,13 @@ export function HouseholdClients({
 								{ membership.client.full_name }
 							</Link>
 						) }
-						meta={ dateRange(membership.starts_at, membership.ends_at, t("views.households.show.clients.current_membership")) }
+						meta={ (
+							<DateRangeMeta
+								starts={ membership.starts_at }
+								ends={ membership.ends_at }
+								currentLabel={ t("views.households.show.clients.current_membership") }
+							/>
+						) }
 					/>
 				)) }
 			</CollectionPanel>

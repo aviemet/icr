@@ -1,19 +1,20 @@
 import { useTranslation } from "react-i18next"
 
-import { Badge, Group, Link, Presence, Text, type TableColumn } from "@/components"
+import { Group, Link, Presence, Text, type TableColumn } from "@/components"
 import { EditButton, ScheduleButton } from "@/components/Button"
 import {
 	CurrencyFormatter,
-	DateTimeFormatter,
 	EmailFormatter,
 	SafePhoneFormatter,
 } from "@/components/Formatters"
+import { ClampedTextCell, OptionalDateCell } from "@/components/Table"
 import {
 	ColumnTextFilter,
 	DateRangeFilterInput,
 	type DateRangeFilterValue,
 } from "@/components/Table/Filters"
-import { employeeStatusBadgeColor } from "@/domains/Employees/employeeStatusBadgeColor"
+import { employeeStatusBadgeColors } from "@/domains/Employees/employeeStatusBadgeColor"
+import { StatusBadge } from "@/features"
 import { Routes } from "@/lib"
 import { languageLabel } from "@/lib/languages"
 
@@ -52,22 +53,6 @@ function serverTextFilter(
 			/>
 		),
 	}
-}
-
-function renderOptionalDate(value?: Date | string | null) {
-	if(!value) return <Presence>{ null }</Presence>
-
-	return (
-		<DateTimeFormatter format="dateShort" tooltipFormats={ ["fromNow"] }>
-			{ value }
-		</DateTimeFormatter>
-	)
-}
-
-function renderClampedText(value?: string | null) {
-	if(!value) return <Presence>{ null }</Presence>
-
-	return <Text size="sm" lineClamp={ 2 }>{ value }</Text>
 }
 
 export function useEmployeeTableColumns({
@@ -168,9 +153,11 @@ export function useEmployeeTableColumns({
 			title: t("views.employees.table.status"),
 			sortable: true,
 			render: (employee) => (
-				<Badge variant="light" color={ employeeStatusBadgeColor(employee.status) } size="sm">
-					{ t(`views.employees.table.statuses.${employee.status}`) }
-				</Badge>
+				<StatusBadge
+					status={ employee.status }
+					colors={ employeeStatusBadgeColors }
+					label={ t(`views.employees.table.statuses.${employee.status}`) }
+				/>
 			),
 		},
 		{
@@ -204,7 +191,7 @@ export function useEmployeeTableColumns({
 					),
 				}
 				: {}),
-			render: (employee) => renderOptionalDate(employee.active_at),
+			render: (employee) => <OptionalDateCell value={ employee.active_at } format="dateShort" tooltipFromNow />,
 		},
 		{
 			accessor: "preferred_language",
@@ -224,7 +211,7 @@ export function useEmployeeTableColumns({
 			title: t("views.employees.table.date_of_birth"),
 			sortable: false,
 			defaultHidden: true,
-			render: (employee) => renderOptionalDate(employee.person.dob),
+			render: (employee) => <OptionalDateCell value={ employee.person.dob } format="dateShort" tooltipFromNow />,
 		},
 		{
 			accessor: "phone_number",
@@ -270,7 +257,7 @@ export function useEmployeeTableColumns({
 					),
 				}
 				: {}),
-			render: (employee) => renderOptionalDate(employee.inactive_at),
+			render: (employee) => <OptionalDateCell value={ employee.inactive_at } format="dateShort" tooltipFromNow />,
 		},
 		{
 			accessor: "departments.name",
@@ -365,7 +352,7 @@ export function useEmployeeTableColumns({
 					value => setText("communication_notes", value),
 				)
 				: {}),
-			render: (employee) => renderClampedText(employee.communication_notes),
+			render: (employee) => <ClampedTextCell value={ employee.communication_notes } />,
 		},
 		{
 			accessor: "termination_reason",
@@ -379,7 +366,7 @@ export function useEmployeeTableColumns({
 					value => setText("termination_reason", value),
 				)
 				: {}),
-			render: (employee) => renderClampedText(employee.termination_reason),
+			render: (employee) => <ClampedTextCell value={ employee.termination_reason } />,
 		},
 		{
 			accessor: "eligible_for_hire",

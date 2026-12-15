@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { DangerousHtml } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
+import { plainTextFromHtml } from "@/domains/Trainings/plainTextFromHtml"
 import { DefinitionItem, DefinitionList, FormBand, FormBandStack } from "@/features"
 
 interface LogEntryShowDetailsProps {
@@ -9,8 +10,7 @@ interface LogEntryShowDetailsProps {
 }
 
 function hasRichText(html?: string | null) {
-	if(!html) return false
-	return html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim().length > 0
+	return plainTextFromHtml(html).length > 0
 }
 
 export function LogEntryShowDetails({ logEntry }: LogEntryShowDetailsProps) {

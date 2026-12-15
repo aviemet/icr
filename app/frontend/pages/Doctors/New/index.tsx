@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
-import { Title, Page, Section } from "@/components"
 import { DoctorForm } from "@/domains/Doctors/Form"
+import { RecordFormPage } from "@/features"
 import { Routes } from "@/lib"
 
 interface INewDoctorProps {
@@ -13,18 +13,18 @@ const NewDoctor = ({ ...data }: INewDoctorProps) => {
 	const title = t("views.doctors.new.title")
 
 	return (
-		<Page title={ title }>
-
-			<Section>
-				<Title>{ title }</Title>
-
-				<DoctorForm
-					to={ Routes.doctors() }
-					{ ...data }
-				/>
-			</Section>
-
-		</Page>
+		<RecordFormPage
+			title={ title }
+			breadcrumbs={ [
+				{ title: t("views.doctors.index.title"), href: Routes.doctors() },
+				{ title },
+			] }
+		>
+			<DoctorForm
+				to={ Routes.doctors() }
+				{ ...data }
+			/>
+		</RecordFormPage>
 	)
 }
 

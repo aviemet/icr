@@ -3,6 +3,6 @@ class Api::DoctorsController < Api::ApiController
 
   # @route GET /api/options/doctors (api_doctors_options)
   def options
-    render json: doctors.includes(person: []).render(:options)
+    render json: doctors.render(:options)
   end
 end

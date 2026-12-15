@@ -26,6 +26,14 @@ module Reports
         pay_period.employee_ids.select { |employee_id| visible.include?(employee_id) }
       end
 
+      def self.period_hours(pay_period, employee_ids)
+        if Payroll::SnapshotHours.ready?(pay_period)
+          Payroll::SnapshotHours.call(pay_period, employee_ids: employee_ids)
+        else
+          Payroll::EmployeePeriodHours.call(pay_period, employee_ids)
+        end
+      end
+
       def self.client_names(occurrence)
         occurrence.calendar_event.clients.map(&:name).sort.join(", ")
       end

@@ -104,6 +104,7 @@ RSpec.describe "TimeOffRequests", type: :request do
     get time_off_requests_path
 
     expect(response).to be_successful
+    expect_inertia.to render_component "TimeOff/Index"
     props = inertia.props.deep_symbolize_keys
     pending_ids = props.fetch(:pending_queue).map { |row| row.fetch(:id).to_s }
     org_ids = props.fetch(:org_pending).map { |row| row.fetch(:id).to_s }

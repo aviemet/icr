@@ -115,17 +115,12 @@ module Payroll
       return if assigned_by_client.empty?
 
       months = ClientPeriodIhssHours.months_for(@period)
-      window = Hours::PeriodWindow.for(@period)
       clients = Client.where(id: assigned_by_client.keys).index_by { |client| client.id.to_s }
-      ledger = IhssLedger.call(
-        client_ids: assigned_by_client.keys,
-        range_start: window.starts_at.beginning_of_month,
-        range_end: window.ends_at,
-      )
 
       assigned_by_client.each do |client_id, assigned|
         client = clients.fetch(client_id)
         authorized = client.ihss_authorized_hours
+        remaining = IhssPeriodAssignmentBoard.remaining_authorized_for(period: @period, client: client)
         if authorized.blank? || authorized.to_f <= 0
           raise AuthorizationExceeded.new(
             client: client,
@@ -136,19 +131,15 @@ module Payroll
           )
         end
 
-        months.each do |month|
-          used_elsewhere = ledger.month_usage.dig(client_id, month, :used).to_f
-          remaining = authorized.to_f - used_elsewhere
-          next if assigned <= remaining
+        next if assigned <= remaining
 
-          raise AuthorizationExceeded.new(
-            client: client,
-            month: month,
-            authorized_hours: authorized.to_f,
-            assigned_hours: assigned,
-            remaining_hours: [remaining, 0.0].max.round(2),
-          )
-        end
+        raise AuthorizationExceeded.new(
+          client: client,
+          month: months.first,
+          authorized_hours: authorized.to_f,
+          assigned_hours: assigned,
+          remaining_hours: remaining,
+        )
       end
     end
   end

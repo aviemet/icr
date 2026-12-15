@@ -20,19 +20,30 @@ module Payroll
       "timesheet_id",
     ].freeze
 
-    def self.call(pay_period)
-      new(pay_period).call
+    def self.call(pay_period, user: nil)
+      new(pay_period, user: user).call
     end
 
-    def initialize(pay_period)
+    def initialize(pay_period, user: nil)
       @pay_period = pay_period
+      @user = user
+    end
+
+    def hours_by_employee_id(employee_ids)
+      if SnapshotHours.ready?(@pay_period)
+        SnapshotHours.call(@pay_period, employee_ids: employee_ids)
+      else
+        EmployeePeriodHours.call(@pay_period, employee_ids)
+      end
     end
 
     def call
-      employee_ids = Employee.order(:created_at).pluck(:id)
-      hours_by_employee = EmployeePeriodHours.call(@pay_period, employee_ids)
+      employee_scope = @user.present? ? Pundit.policy_scope!(@user, Employee) : Employee.all
+      employee_ids = employee_scope.order(:created_at).pluck(:id)
+      hours_by_employee = hours_by_employee_id(employee_ids)
       timesheets = Timesheet
         .where(pay_period_id: @pay_period.id, employee_id: employee_ids)
+        .where.not(approved_at: nil)
         .includes(:employee)
         .index_by(&:employee_id)
       period_starts_on = @pay_period.starts_at.to_date.iso8601
@@ -58,14 +69,13 @@ module Payroll
             employee.full_name.presence || employee.name,
             period_starts_on,
             period_ends_on,
-            format("%.2f", regular_hours),
-            format("%.2f", overtime_hours),
-            format("%.2f", double_time_hours),
-            format("%.2f", pto_hours),
-            format("%.2f", sick_hours),
-            format("%.2f", holiday_hours),
-            format(
-              "%.2f",
+            Formatters.hours(regular_hours),
+            Formatters.hours(overtime_hours),
+            Formatters.hours(double_time_hours),
+            Formatters.hours(pto_hours),
+            Formatters.hours(sick_hours),
+            Formatters.hours(holiday_hours),
+            Formatters.hours(
               regular_hours + overtime_hours + double_time_hours + pto_hours + sick_hours + holiday_hours,
             ),
             timesheet.approved_at.iso8601,

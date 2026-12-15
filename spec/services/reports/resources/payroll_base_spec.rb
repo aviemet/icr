@@ -48,6 +48,19 @@ RSpec.describe Reports::Resources::PayrollBase do
         .to eq(hours.transform_values { |employee_hours| employee_hours[:ot_hours] })
     end
 
+    it "reads snapshot employee hours after calculate" do
+      employee = create(:employee, :employed)
+      shift_for(employee, Time.zone.local(2024, 3, 13, 9), 8)
+      pay_period.calculate!(admin)
+      snapshot = Payroll::SnapshotHours.call(pay_period)
+      allow(Payroll::EmployeePeriodHours).to receive(:call).and_call_original
+
+      rows = records_for(described_class, admin)
+
+      expect(rows.first.hour(:regular_hours)).to eq(snapshot[employee.id.to_s][:regular_hours])
+      expect(Payroll::EmployeePeriodHours).not_to have_received(:call)
+    end
+
     it "limits rows to employees the requester can see" do
       job_title = create(:job_title)
       job_title.add_role(:index, Timesheet)

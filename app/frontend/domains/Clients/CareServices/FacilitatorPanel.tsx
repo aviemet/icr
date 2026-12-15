@@ -9,6 +9,7 @@ import { Select } from "@/components/Inputs"
 import {
 	CollectionAddModal,
 	CollectionPanel,
+	DateRangeMeta,
 	RecordRow,
 } from "@/features"
 import { Routes } from "@/lib"
@@ -20,20 +21,6 @@ import { type FacilitatorOption } from "./FacilitatorTransitionFields"
 interface FacilitatorPanelProps {
 	client: Schema.ClientsShow
 	facilitatorOptions: FacilitatorOption[]
-}
-
-function dateRange(
-	starts: string | Date | null | undefined,
-	ends: string | Date | null | undefined,
-	currentLabel: string,
-) {
-	return (
-		<span>
-			{ starts ? <DateTimeFormatter>{ starts }</DateTimeFormatter> : "-" }
-			{ " - " }
-			{ ends ? <DateTimeFormatter>{ ends }</DateTimeFormatter> : currentLabel }
-		</span>
-	)
 }
 
 export function FacilitatorPanel({
@@ -148,7 +135,13 @@ export function FacilitatorPanel({
 						<RecordRow
 							key={ assignment.id }
 							title={ assignment.manager.person.name }
-							meta={ dateRange(assignment.starts_at, assignment.ends_at, currentLabel) }
+							meta={ (
+								<DateRangeMeta
+									starts={ assignment.starts_at }
+									ends={ assignment.ends_at }
+									currentLabel={ currentLabel }
+								/>
+							) }
 						/>
 					)) }
 				</CollectionPanel>

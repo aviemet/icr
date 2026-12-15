@@ -91,7 +91,7 @@ module Reports
     end
 
     def pay_period_label(pay_period)
-      "#{I18n.l(pay_period.starts_at.to_date)} - #{I18n.l(pay_period.ends_at.to_date)}"
+      "#{Formatters.date(pay_period.starts_at)} - #{Formatters.date(pay_period.ends_at)}"
     end
 
     def required?(config)
@@ -191,7 +191,7 @@ module Reports
     def describe_value(config, value)
       case config.fetch(:type).to_s
       when "boolean" then value ? "Yes" : "No"
-      when "date_range" then value.is_a?(Range) ? "#{I18n.l(value.begin)} - #{I18n.l(value.end)}" : ""
+      when "date_range" then value.is_a?(Range) ? "#{Formatters.date(value.begin)} - #{Formatters.date(value.end)}" : ""
       when "pay_period" then value.is_a?(PayPeriod) ? pay_period_label(value) : ""
       when "select" then option_pairs(config).to_h[value] || "All"
       when "client" then (value && Client.find_by(id: value)&.name) || "All"

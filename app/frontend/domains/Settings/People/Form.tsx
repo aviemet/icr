@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
-import { TextInput } from "@/components/Inputs"
+import { PersonNameFields } from "@/features"
 import { type HTTPVerb } from "@/lib"
 
 type PersonFormData = {
@@ -26,18 +26,7 @@ export function PersonForm({ method = "post", to, person, ...props }: PersonForm
 			{ ...props }
 		>
 			<Grid>
-				<Grid.Col span={ { xs: 12, sm: 4 } }>
-					<TextInput name="person.first_name" label={ t("views.common.person.first_name") } />
-				</Grid.Col>
-				<Grid.Col span={ { xs: 12, sm: 4 } }>
-					<TextInput name="person.middle_name" label={ t("views.common.person.middle_name") } />
-				</Grid.Col>
-				<Grid.Col span={ { xs: 12, sm: 4 } }>
-					<TextInput name="person.last_name" label={ t("views.common.person.last_name") } />
-				</Grid.Col>
-				<Grid.Col span={ { xs: 12, sm: 6 } }>
-					<TextInput name="person.nick_name" label={ t("views.common.person.nick_name") } />
-				</Grid.Col>
+				<PersonNameFields prefix="person" includeNickName span={ { xs: 12, sm: 4 } } />
 				<Grid.Col span={ 12 }>
 					<Submit>
 						{ t("views.settings.people.update") }

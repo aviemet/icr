@@ -31,6 +31,7 @@ RSpec.describe "/compliance/form_submissions", type: :request do
       expect(rows.pluck(:household_id)).to include(household.id)
       expect(rows.pluck(:form_template_id).uniq).to eq([template.id])
       expect(inertia.props[:counts][:due]).to be >= 1
+      expect(rows.find { |row| row[:household_id] == household.id }).to be_present
     end
   end
 
@@ -44,6 +45,14 @@ RSpec.describe "/compliance/form_submissions", type: :request do
         status: :draft,
         due_on: Date.current,
       )
+    end
+
+    it "serializes nested client and conducted-by person names" do
+      get compliance_form_submission_url(submission)
+
+      props = inertia.props[:form_submission]
+      expect(props.dig(:client, :person, :name)).to eq(client.person.name)
+      expect(props.dig(:conducted_by, :person, :name)).to eq(submission.conducted_by&.person&.name)
     end
 
     it "updates answers and submits" do
@@ -84,6 +93,18 @@ RSpec.describe "/compliance/form_submissions", type: :request do
 
       post close_compliance_form_submission_corrective_action_url(submission, action)
       expect(action.reload).not_to be_open
+    end
+
+    it "updates a corrective action" do
+      action = create(:compliance_corrective_action, form_submission: submission, description: "Blocked exit")
+
+      patch compliance_form_submission_corrective_action_url(submission, action), params: {
+        corrective_action: { description: "Cleared exit", remedy: "Removed clutter" },
+      }
+
+      expect(action.reload.description).to eq("Cleared exit")
+      expect(action.remedy).to eq("Removed clutter")
+      expect(response).to redirect_to(compliance_form_submission_path(submission))
     end
   end
 end

@@ -11,19 +11,19 @@ import {
 	type TableColumn,
 } from "@/components"
 
-import { type CategoryOption, describeCriteriaGroup } from "./criterionUtils"
+import { type ServiceTypeOption, describeCriteriaGroup } from "./criterionUtils"
 import { ExemptionFormModalBody } from "./ExemptionFormModalBody"
 
 interface ExemptionsTableProps {
 	exemptions: Schema.OvertimeExemption[]
-	categoryOptions: CategoryOption[]
+	serviceTypeOptions: ServiceTypeOption[]
 }
 
-export function ExemptionsTable({ exemptions, categoryOptions }: ExemptionsTableProps) {
+export function ExemptionsTable({ exemptions, serviceTypeOptions }: ExemptionsTableProps) {
 	const { t } = useTranslation()
 
 	const criteriaSummaries = (exemption: Schema.OvertimeExemption): string[] => exemption.criteria
-		.map(group => describeCriteriaGroup(group, categoryOptions, t))
+		.map(group => describeCriteriaGroup(group, serviceTypeOptions, t))
 		.filter(summary => summary !== "")
 
 	const columns: TableColumn<Schema.OvertimeExemption>[] = [
@@ -81,7 +81,7 @@ export function ExemptionsTable({ exemptions, categoryOptions }: ExemptionsTable
 				>
 					<ExemptionFormModalBody
 						exemption={ exemption }
-						categoryOptions={ categoryOptions }
+						serviceTypeOptions={ serviceTypeOptions }
 					/>
 				</Modal>
 			),

@@ -19,6 +19,7 @@ import { nearestHalfHour } from "@/lib/dates"
 import { type CalendarEventData, type CalendarEventEditScope } from "@/queries/calendarEvents"
 import { useCreateClientCalendarEvent, useUpdateClientCalendarEvent } from "@/queries/clients"
 
+import { DEFAULT_SERVICE_TYPE_SLUG } from "./defaultServiceTypeSlug"
 import { EventTotalHours } from "./EventTotalHours"
 import {
 	buildRecurringPatternsAttributes,
@@ -32,7 +33,7 @@ import { ShiftAssigneeSelect } from "./ShiftAssigneeSelect"
 import { clientParticipantIds, clientParticipants, initialShiftClientIds } from "./shiftClientParticipants"
 import { ShiftClientsSelect } from "./ShiftClientsSelect"
 
-const DEFAULT_SERVICE_TYPE_SLUG = "regular"
+export { DEFAULT_SERVICE_TYPE_SLUG } from "./defaultServiceTypeSlug"
 
 const CALENDAR_EVENT_SHIFT = categorySlug("Calendar::Event", "Shift")
 
@@ -125,7 +126,7 @@ function isAbortError(error: unknown) {
 }
 
 export type EventFormClient = Schema.ClientsPersisted
-	& Partial<Pick<Schema.ClientsShow, "clients_attendants" | "current_manager" | "support_contacts" | "household" | "shift_templates">>
+	& Partial<Pick<Schema.ClientsSchedule, "clients_attendants" | "current_manager" | "support_contacts" | "household" | "shift_templates">>
 
 function getClientsFromResources(resources: BaseCalendarEvent["resources"]): EventFormClient[] | undefined {
 	if(typeof resources !== "object" || resources === null || !("clients" in resources)) return undefined
@@ -301,8 +302,7 @@ export function EventForm({
 		const participants = (existingParticipants && existingParticipants.length > 0)
 			? existingParticipants
 			: [{ participant_type: "Client", participant_id: client.id }]
-		const usesRailsAttributes = Object.prototype.hasOwnProperty.call(calendarEvent, "shift_attributes")
-			|| Object.prototype.hasOwnProperty.call(calendarEvent, "event_participants_attributes")
+		const shiftAttributes = calendarEvent.shift_attributes ?? calendarEvent.shift
 
 		const isShiftEvent = (calendarEvent.category_slug ?? eventType) === CALENDAR_EVENT_SHIFT
 
@@ -353,41 +353,23 @@ export function EventForm({
 
 		const allDay = isShiftEvent ? false : Boolean(calendarEvent.all_day)
 
-		const nextCalendarEvent: EventData["calendar_event"] = usesRailsAttributes
-			? {
-				...baseCalendarEvent,
-				all_day: allDay,
-				event_participants_attributes: participants,
-				...(isShiftEvent && calendarEvent.shift_attributes
-					? { shift_attributes: calendarEvent.shift_attributes }
-					: isShiftEvent && calendarEvent.shift
-						? { shift_attributes: calendarEvent.shift }
-						: {}),
-				...(recurringPatterns !== undefined
-					? { recurring_patterns_attributes: recurringPatterns }
-					: {}),
-				...editFields,
-			}
-			: {
-				...baseCalendarEvent,
-				all_day: allDay,
-				event_participants: participants,
-				...(isShiftEvent && calendarEvent.shift ? { shift: calendarEvent.shift } : {}),
-				...(recurringPatterns !== undefined
-					? { recurring_patterns: recurringPatterns }
-					: {}),
-				...editFields,
-			}
+		const nextCalendarEvent: EventData["calendar_event"] = {
+			...baseCalendarEvent,
+			all_day: allDay,
+			event_participants_attributes: participants,
+			...(isShiftEvent && shiftAttributes ? { shift_attributes: shiftAttributes } : {}),
+			...(recurringPatterns !== undefined
+				? { recurring_patterns_attributes: recurringPatterns }
+				: {}),
+			...editFields,
+		}
 
 		const payload: EventData = {
 			...data,
 			calendar_event: nextCalendarEvent,
 		}
 
-		const isShiftAssignee = Boolean(
-			nextCalendarEvent.shift_attributes?.employee_id ||
-			nextCalendarEvent.shift?.employee_id,
-		)
+		const isShiftAssignee = Boolean(nextCalendarEvent.shift_attributes?.employee_id)
 		if(isShiftEvent && isShiftAssignee && !payload.scheduling_explanation) {
 			const preview = await previewScheduleAlerts(payload, {
 				excludeEventId: isEdit ? masterEventId : undefined,

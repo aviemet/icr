@@ -86,6 +86,20 @@ module TimeOff
       manages_employee?(target_employee)
     end
 
+    def org_wide_queue?
+      admin? || job_title_allows?(:index, TimeOff::Request)
+    end
+
+    def manager_leave_for?(target_employee)
+      return true if admin?
+
+      current = current_employee
+      return false unless current
+
+      current.managed_employees_managers.current.exists?(employee: target_employee) ||
+        job_title_allows?(:index, TimeOff::Request)
+    end
+
     private
 
     def own_request?

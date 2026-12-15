@@ -40,5 +40,5 @@ class Timesheet < ApplicationRecord
 
   has_many :shifts, dependent: :nullify
 
-  scope :includes_associated, -> { includes(:pay_period, :employee) }
+  scope :includes_associated, -> { includes(:pay_period, employee: :person) }
 end

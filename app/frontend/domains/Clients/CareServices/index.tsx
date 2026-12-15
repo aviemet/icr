@@ -3,12 +3,12 @@ import { useTranslation } from "react-i18next"
 import { Link, Stack } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { Form, Submit } from "@/components/Form"
-import { DateTimeFormatter } from "@/components/Formatters"
 import { DateInput, Textarea } from "@/components/Inputs"
 import { VendorsDropdown } from "@/components/Inputs/Dropdowns"
 import {
 	CollectionAddModal,
 	CollectionPanel,
+	DateRangeMeta,
 	MetricLine,
 	RecordRow,
 } from "@/features"
@@ -22,20 +22,6 @@ import { NaturalSupportPanel } from "./NaturalSupportPanel"
 interface ClientCareServicesProps {
 	client: Schema.ClientsShow
 	facilitatorOptions?: Schema.CaseloadsFacilitator[] | FacilitatorOption[]
-}
-
-function dateRange(
-	starts: string | Date | null | undefined,
-	ends: string | Date | null | undefined,
-	currentLabel: string,
-) {
-	return (
-		<span>
-			{ starts ? <DateTimeFormatter>{ starts }</DateTimeFormatter> : "-" }
-			{ " - " }
-			{ ends ? <DateTimeFormatter>{ ends }</DateTimeFormatter> : currentLabel }
-		</span>
-	)
 }
 
 function toFacilitatorOptions(
@@ -124,7 +110,13 @@ export function ClientCareServices({
 						<RecordRow
 							key={ enrollment.id }
 							title={ enrollment.vendor.name }
-							meta={ dateRange(enrollment.starts_on, enrollment.ends_on, currentLabel) }
+							meta={ (
+								<DateRangeMeta
+									starts={ enrollment.starts_on }
+									ends={ enrollment.ends_on }
+									currentLabel={ currentLabel }
+								/>
+							) }
 							actions={ canUpdate
 								? (
 									<DeleteButton

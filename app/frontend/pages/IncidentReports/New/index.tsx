@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
-import { Title, Page, Section } from "@/components"
 import { IncidentReportForm } from "@/domains/IncidentReports/Form"
+import { RecordFormPage } from "@/features"
 import { Routes } from "@/lib"
 
 interface INewIncidentReportProps {
@@ -14,19 +14,19 @@ const NewIncidentReport = ({ regional_center_options = [], ...data }: INewIncide
 	const title = t("views.incident_reports.new.title")
 
 	return (
-		<Page title={ title }>
-
-			<Section>
-				<Title>{ title }</Title>
-
-				<IncidentReportForm
-					to={ Routes.incidentReports() }
-					regionalCenterOptions={ regional_center_options }
-					{ ...data }
-				/>
-			</Section>
-
-		</Page>
+		<RecordFormPage
+			title={ title }
+			breadcrumbs={ [
+				{ title: t("views.incident_reports.index.title"), href: Routes.incidentReports() },
+				{ title },
+			] }
+		>
+			<IncidentReportForm
+				to={ Routes.incidentReports() }
+				regionalCenterOptions={ regional_center_options }
+				{ ...data }
+			/>
+		</RecordFormPage>
 	)
 }
 

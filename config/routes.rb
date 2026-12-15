@@ -63,7 +63,6 @@ Rails.application.routes.draw do
   namespace :settings do
     get "", to: "landings#show"
     resource :calendars, path: :calendar, only: [:show, :update], as: :calendar
-    get "calendar/shift_types", to: redirect("/settings/calendar/service_types")
     resources :service_types, path: "calendar/service_types", param: :slug, only: [:index, :create, :update, :destroy]
     get "calendar/scheduling_alerts", to: "calendar_scheduling_alerts#show", as: :calendar_scheduling_alerts
     match "calendar/scheduling_alerts", to: "calendar_scheduling_alerts#update", via: [:patch, :put]
@@ -141,7 +140,7 @@ Rails.application.routes.draw do
       end
     end
   end
-  resource :settings, param: :slug, except: [:new, :create, :destroy]
+  resource :settings, only: [:update]
 
   namespace :on_call do
     resource :schedule, only: [:show]
@@ -269,15 +268,14 @@ Rails.application.routes.draw do
 
     resources :periods, controller: "pay_periods", only: [:show], param: :slug do
       member do
-        get :freeze
         get :close
-        post :calculate
         post :finalize
         get :export
         get :clients
         get "clients/:client_slug", action: :client, as: :client
         get :ihss, action: :ihss
         get "ihss/clients/:client_slug", action: :ihss_client, as: :ihss_client
+        post "ihss/clients/:client_slug/preview", action: :preview_ihss_weekly, as: :ihss_client_preview
         match "ihss/clients/:client_slug", action: :update_ihss, via: [:patch, :put]
       end
       post :adjustments, on: :member, action: :create_adjustment, as: :adjustments
@@ -302,7 +300,6 @@ Rails.application.routes.draw do
         patch :ihss, action: :update_ihss
         patch :mileage, action: :update_mileage
         patch :service_type, action: :update_service_type
-        patch :category, action: :update_service_type
       end
       collection do
         post :bulk_approve
@@ -341,11 +338,6 @@ Rails.application.routes.draw do
   end
 
   resources :doctors, param: :slug
-
-  get "requirements", to: redirect("/settings/requirements")
-  get "requirements/*path", to: redirect { |params, _req| "/settings/requirements/#{params[:path]}" }
-  get "requirement_types", to: redirect("/settings/requirement_types")
-  get "requirement_types/*path", to: redirect { |params, _req| "/settings/requirement_types/#{params[:path]}" }
 
   draw(:api)
 

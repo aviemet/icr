@@ -3,13 +3,13 @@ import { router } from "@inertiajs/react"
 
 import { renameObjectWithAttributes } from "@/lib/collections"
 
-export type PersonContactRoot = "client" | "employee"
+export type PersonContactRoot = "client" | "employee" | "household"
 export type ContactCollection = "phones" | "emails" | "addresses"
 
 export type PersonContactTarget = {
 	root: PersonContactRoot
 	updatePath: string
-	personId: string
+	personId?: string
 	contactId?: string
 	phones: Schema.PhonesPersisted[]
 	emails: Schema.EmailsPersisted[]
@@ -34,6 +34,9 @@ export type ContactUpdatePayload = {
 	tab: "contacts"
 	client?: PersonContactBody
 	employee?: PersonContactBody
+	household?: {
+		contact: ContactAttributes
+	}
 }
 
 export function contactFieldName(
@@ -41,6 +44,10 @@ export function contactFieldName(
 	collection: ContactCollection,
 	field: string,
 ) {
+	if(root === "household") {
+		return `household.contact.${collection}[0].${field}`
+	}
+
 	return `${root}.person.contact.${collection}[0].${field}`
 }
 
@@ -49,9 +56,21 @@ export function contactUpdateData(
 	collection: ContactCollection,
 	records: FormDataConvertible[],
 ): ContactUpdatePayload {
+	if(target.root === "household") {
+		return {
+			tab: "contacts",
+			household: {
+				contact: {
+					id: target.contactId,
+					[collection]: records,
+				},
+			},
+		}
+	}
+
 	const body: PersonContactBody = {
 		person: {
-			id: target.personId,
+			id: target.personId ?? "",
 			contact: {
 				id: target.contactId,
 				[collection]: records,

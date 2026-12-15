@@ -45,4 +45,15 @@ RSpec.describe "Api::ServiceTypes", type: :request do
       expect(ids.index(earlier.id)).to be < ids.index(later.id)
     end
   end
+
+  describe "GET /api/service_types" do
+    it "returns assignable service types" do
+      service_type = ServiceType.find_by(slug: "regular") || create(:service_type, :system)
+
+      get api_service_types_url
+
+      expect(response).to be_successful
+      expect(response.parsed_body.pluck("id")).to include(service_type.id)
+    end
+  end
 end

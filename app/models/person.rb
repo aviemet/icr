@@ -59,7 +59,7 @@ class Person < ApplicationRecord
   accepts_nested_attributes_for :user
   accepts_nested_attributes_for :contact
 
-  scope :includes_associated, -> { includes([:user, :client, :employee, :doctor, :contact]) }
+  scope :includes_associated, -> { includes([:client, :employee, :doctor, :contact, { user: :roles }]) }
 
   def name(include_middle_name: false)
     "#{first_name}#{" #{middle_name}" if include_middle_name} #{last_name}"

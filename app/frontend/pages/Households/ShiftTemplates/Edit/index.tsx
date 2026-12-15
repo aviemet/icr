@@ -1,33 +1,13 @@
-import { router } from "@inertiajs/react"
-import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Button, Group } from "@/components"
-import { Form } from "@/components/Form"
-import { TextInput } from "@/components/Inputs"
-import {
-	patternEntryAttributes,
-	serializerEntriesToDrafts,
-	type PatternEntryDraft,
-} from "@/domains/Clients/ShiftTemplates/entryEventMapping"
-import { TemplatePatternCalendar } from "@/domains/Clients/ShiftTemplates/TemplatePatternCalendar"
-import { FormBand, FormBandStack, RecordFormPage } from "@/features"
+import { ShiftTemplateFormPage } from "@/domains/Clients/ShiftTemplates/ShiftTemplateFormPage"
 import { Routes } from "@/lib"
 
 type EditShiftTemplateProps = {
-	household: Schema.HouseholdsShow
-	household_members: Schema.ClientsShow[]
+	household: Schema.HouseholdsSchedule
+	household_members: Schema.ClientsSchedule[]
 	shift_template: Schema.ShiftTemplatesEdit
 	directors: Schema.EmployeesPersisted[]
-}
-
-const DEFAULT_SERVICE_TYPE_SLUG = "regular"
-const SHIFT_TEMPLATE_FORM_ID = "shift-template-form"
-
-type FormData = {
-	shift_template: {
-		name: string
-	}
 }
 
 const EditHouseholdShiftTemplate = ({
@@ -39,13 +19,9 @@ const EditHouseholdShiftTemplate = ({
 	const { t } = useTranslation()
 	const title = t("views.shift_templates.edit.title")
 	const previewClient = householdMembers[0] ?? household.clients[0]
-	const defaultClientIds = householdMembers.map(member => member.id)
-	const [entries, setEntries] = useState<PatternEntryDraft[]>(() => (
-		serializerEntriesToDrafts(shift_template.shift_template_entries, DEFAULT_SERVICE_TYPE_SLUG, defaultClientIds)
-	))
 
 	return (
-		<RecordFormPage
+		<ShiftTemplateFormPage
 			title={ title }
 			description={ household.name }
 			breadcrumbs={ [
@@ -53,50 +29,16 @@ const EditHouseholdShiftTemplate = ({
 				{ title: household.name, href: Routes.household(household.slug, { tab: "templates" }) },
 				{ title },
 			] }
-		>
-			<FormBandStack>
-				<Form<FormData>
-					id={ SHIFT_TEMPLATE_FORM_ID }
-					method="put"
-					action={ Routes.householdShiftTemplate(household.slug, shift_template.id) }
-					initialData={ {
-						shift_template: {
-							name: shift_template.name ?? "",
-						},
-					} }
-					submitWith={ async (data) => {
-						router.put(Routes.householdShiftTemplate(household.slug, shift_template.id), {
-							shift_template: {
-								name: data.shift_template.name,
-								shift_template_entries_attributes: patternEntryAttributes(entries),
-							},
-						})
-					} }
-				>
-					<FormBand title={ t("views.shift_templates.form.name") }>
-						<TextInput name="shift_template.name" />
-					</FormBand>
-				</Form>
-
-				{ previewClient && (
-					<FormBand title={ t("views.shift_templates.index.title") }>
-						<TemplatePatternCalendar
-							client={ previewClient }
-							memberClients={ householdMembers }
-							directors={ directors }
-							entries={ entries }
-							onChange={ setEntries }
-						/>
-					</FormBand>
-				) }
-
-				<Group justify="flex-end">
-					<Button type="submit" form={ SHIFT_TEMPLATE_FORM_ID }>
-						{ t("views.shift_templates.form.update") }
-					</Button>
-				</Group>
-			</FormBandStack>
-		</RecordFormPage>
+			method="put"
+			action={ Routes.householdShiftTemplate(household.slug, shift_template.id) }
+			initialName={ shift_template.name ?? "" }
+			submitLabel={ t("views.shift_templates.form.update") }
+			previewClient={ previewClient }
+			memberClients={ householdMembers }
+			directors={ directors }
+			entries={ shift_template.shift_template_entries }
+			defaultClientIds={ householdMembers.map(member => member.id) }
+		/>
 	)
 }
 

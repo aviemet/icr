@@ -1,5 +1,7 @@
-import { Checkbox, Stack } from "@mantine/core"
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
+
+import { CheckboxListFilter } from "@/components/Table/Filters"
 
 const OVERTIME_POLICIES = ["standard", "personal_attendant"] as const
 
@@ -11,26 +13,21 @@ export function OvertimePolicyFilter({
 	onSelectedPoliciesChange: (value: string[]) => void
 }) {
 	const { t } = useTranslation()
-
-	const togglePolicy = (policy: string, checked: boolean) => {
-		if(checked) {
-			onSelectedPoliciesChange([...selectedPolicies, policy])
-			return
-		}
-
-		onSelectedPoliciesChange(selectedPolicies.filter(selected => selected !== policy))
-	}
+	const [searchValue, setSearchValue] = useState("")
+	const options = OVERTIME_POLICIES.map(policy => ({
+		value: policy,
+		label: t(`views.employees.table.overtime_policies.${policy}`),
+	}))
 
 	return (
-		<Stack gap="xs" maw={ 220 }>
-			{ OVERTIME_POLICIES.map(policy => (
-				<Checkbox
-					key={ policy }
-					label={ t(`views.employees.table.overtime_policies.${policy}`) }
-					checked={ selectedPolicies.includes(policy) }
-					onChange={ event => togglePolicy(policy, event.currentTarget.checked) }
-				/>
-			)) }
-		</Stack>
+		<CheckboxListFilter
+			label={ t("views.employees.table.overtime_policy") }
+			selectAllLabel={ t("views.employees.table.status_select_all") }
+			options={ options }
+			searchValue={ searchValue }
+			onSearchChange={ setSearchValue }
+			selectedValues={ selectedPolicies }
+			onSelectedValuesChange={ onSelectedPoliciesChange }
+		/>
 	)
 }

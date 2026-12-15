@@ -169,6 +169,34 @@ RSpec.describe Shifts::OvertimeImpact do
     expect(warning.explanation[:triggers].sum { |row| row[:overtime_hours] }).to eq(4.0)
   end
 
+  it "classifies IHSS drafts with the same IHSS flag the saved shift will have" do
+    Setting.ihss_co_employer = false
+    Setting.ihss_assignment_mode = "shift"
+    employee = create(:employee, :employed)
+    client = create(:client, ihss_authorized_hours: 80)
+    day = Time.zone.parse("2026-11-16 09:00")
+    event = create_shift_event(
+      employee: employee,
+      client: client,
+      starts_at: day,
+      ends_at: day + 8.hours,
+    )
+    event.shift.update!(ihss: true)
+
+    warning = described_class.call(
+      employee_id: employee.id,
+      starts_at: day + 9.hours,
+      ends_at: day + 13.hours,
+      service_type_id: ServiceType.find_by(slug: "regular")&.id,
+      client_ids: [client.id],
+      ihss: true,
+    )
+
+    expect(warning).to be_nil
+  ensure
+    Setting.ihss_co_employer = true
+  end
+
   it "returns nil when the draft does not increase overtime" do
     employee = create(:employee, :employed)
     client = create(:client)

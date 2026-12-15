@@ -1,16 +1,16 @@
 import { useModalContext } from "@/components/Modal"
 
-import { type CategoryOption } from "./criterionUtils"
+import { type ServiceTypeOption } from "./criterionUtils"
 import { ExemptionForm, toFormValues } from "./ExemptionForm"
 
 interface ExemptionFormModalBodyProps {
 	exemption?: Schema.OvertimeExemption
-	categoryOptions: CategoryOption[]
+	serviceTypeOptions: ServiceTypeOption[]
 }
 
 export function ExemptionFormModalBody({
 	exemption,
-	categoryOptions,
+	serviceTypeOptions,
 }: ExemptionFormModalBodyProps) {
 	const { close, opened } = useModalContext()
 
@@ -21,7 +21,7 @@ export function ExemptionFormModalBody({
 			key={ exemption?.id ?? "create" }
 			exemption={ exemption }
 			initialValue={ exemption ? toFormValues(exemption) : undefined }
-			categoryOptions={ categoryOptions }
+			serviceTypeOptions={ serviceTypeOptions }
 			onCancel={ close }
 		/>
 	)

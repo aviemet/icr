@@ -190,6 +190,7 @@ class ShiftTemplateApplicator
         ends_at: draft[:ends_at],
         service_type_id: draft[:service_type]&.id,
         client_ids: draft[:client_ids],
+        ihss: false,
       ).alerts.select { |alert| alert[:kind] == "gap" }.map do |alert|
         alert.merge(
           employee_id: draft[:employee].id,
@@ -207,6 +208,7 @@ class ShiftTemplateApplicator
             ends_at: draft[:ends_at],
             service_type_id: draft[:service_type]&.id,
             client_ids: draft[:client_ids],
+            ihss: false,
           }
         end
 

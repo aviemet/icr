@@ -1,14 +1,14 @@
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Grid } from "@/components"
+import { Grid, Group } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { TextInput } from "@/components/Inputs"
 import {
 	DefinitionItem,
 	DefinitionList,
-	FormBand,
 	FormBandStack,
-	ShowEditToggle,
+	ShowEditPanel,
 } from "@/features"
 import { Routes } from "@/lib"
 import { useRecordCanUpdate } from "@/lib/hooks"
@@ -20,39 +20,17 @@ interface HouseholdProfileFormProps {
 export function HouseholdProfileForm({ household }: HouseholdProfileFormProps) {
 	const { t } = useTranslation()
 	const canUpdate = useRecordCanUpdate()
+	const [editing, setEditing] = useState(false)
 
 	return (
-		<ShowEditToggle canUpdate={ canUpdate }>
-			{ ({ editing, controls }) => editing
-				? (
-					<Form
-						action={ Routes.household(household.slug) }
-						method="put"
-						initialData={ {
-							tab: "profile",
-							household: {
-								name: household.name,
-							},
-						} }
-					>
-						<FormBandStack>
-							<FormBand title={ t("views.households.form.household_details") }>
-								<Grid>
-									<Grid.Col span={ { xxs: 12, sm: 6 } }>
-										<TextInput
-											name="household.name"
-											label={ t("views.households.show.profile.name") }
-											required
-										/>
-									</Grid.Col>
-								</Grid>
-							</FormBand>
-						</FormBandStack>
-						{ controls }
-						<Submit>{ t("views.households.form.update") }</Submit>
-					</Form>
-				)
-				: (
+		<FormBandStack>
+			<ShowEditPanel
+				title={ t("views.households.form.household_details") }
+				canUpdate={ canUpdate }
+				editing={ editing }
+				onEdit={ () => setEditing(true) }
+				onCancel={ () => setEditing(false) }
+				view={ (
 					<DefinitionList>
 						<DefinitionItem
 							label={ t("views.households.show.profile.name") }
@@ -60,6 +38,33 @@ export function HouseholdProfileForm({ household }: HouseholdProfileFormProps) {
 						/>
 					</DefinitionList>
 				) }
-		</ShowEditToggle>
+				edit={ (
+					<Form
+						action={ Routes.household(household.slug) }
+						method="put"
+						onSuccess={ () => setEditing(false) }
+						initialData={ {
+							tab: "profile",
+							household: {
+								name: household.name,
+							},
+						} }
+					>
+						<Grid>
+							<Grid.Col span={ { xxs: 12, sm: 6 } }>
+								<TextInput
+									name="household.name"
+									label={ t("views.households.show.profile.name") }
+									required
+								/>
+							</Grid.Col>
+						</Grid>
+						<Group justify="flex-end" mt="md">
+							<Submit>{ t("views.households.form.update") }</Submit>
+						</Group>
+					</Form>
+				) }
+			/>
+		</FormBandStack>
 	)
 }

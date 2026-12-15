@@ -9,11 +9,11 @@ class Requirement::Requirements::IndexSerializer < Requirement::Requirements::Pe
 
   type "number", optional: false
   def trainings_count
-    @object.requirement_items.trainings.size
+    @object.requirement_items.count(&:training?)
   end
 
   type "number", optional: false
   def credentials_count
-    @object.requirement_items.credentials.size
+    @object.requirement_items.count(&:credential?)
   end
 end

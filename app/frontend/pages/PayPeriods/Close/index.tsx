@@ -6,13 +6,14 @@ import {
 	type CloseSummary,
 	type ReadinessGate,
 } from "@/domains/PayPeriods/ClosePeriodBoard"
-import { formatter, Routes } from "@/lib"
+import { periodRangeLabel, type FinalizeBlockedReason } from "@/domains/PayPeriods/periodTypes"
+import { Routes } from "@/lib"
 
 interface PayPeriodsCloseProps {
 	pay_period: Schema.PayPeriod
 	period_dates: [string, string]
 	can_finalize: boolean
-	finalize_blocked_reason?: string | null
+	finalize_blocked_reason?: FinalizeBlockedReason
 	readiness_checklist: ReadinessGate[]
 	summary: CloseSummary
 }
@@ -26,8 +27,7 @@ export default function PayPeriodsClose({
 	summary,
 }: PayPeriodsCloseProps) {
 	const { t } = useTranslation()
-	const [periodStart, periodEnd] = period_dates
-	const periodRange = periodStart && periodEnd ? formatter.datetime.range(periodStart, periodEnd) : ""
+	const periodRange = periodRangeLabel(period_dates)
 
 	return (
 		<Page

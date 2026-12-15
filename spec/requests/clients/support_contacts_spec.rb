@@ -31,4 +31,32 @@ RSpec.describe "/clients/:client_slug/support_contacts" do
       expect(support_contact.contact.phones.first.number).to eq("555-0100")
     end
   end
+
+  describe "PATCH /update" do
+    it "updates the support contact" do
+      client = create(:client)
+      support_contact = create(:client_support_contact, client: client, notes: "Old note")
+
+      patch client_support_contact_url(client, support_contact), params: {
+        support_contact: { notes: "Updated note", priority: 2 },
+      }
+
+      expect(support_contact.reload.notes).to eq("Updated note")
+      expect(support_contact.priority).to eq(2)
+      expect(response).to redirect_to(client_url(client, tab: "contacts"))
+    end
+  end
+
+  describe "DELETE /destroy" do
+    it "destroys the support contact" do
+      client = create(:client)
+      support_contact = create(:client_support_contact, client: client)
+
+      expect {
+        delete client_support_contact_url(client, support_contact)
+      }.to change(Client::SupportContact, :count).by(-1)
+
+      expect(response).to redirect_to(client_url(client, tab: "contacts"))
+    end
+  end
 end

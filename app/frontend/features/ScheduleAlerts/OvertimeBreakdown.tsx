@@ -1,7 +1,7 @@
-import dayjs from "dayjs"
 import { useTranslation } from "react-i18next"
 
 import { Stack, Text } from "@/components"
+import { formatter } from "@/lib"
 
 import { type OvertimeExplanation } from "./previewScheduleAlerts"
 
@@ -22,8 +22,8 @@ export function OvertimeBreakdown({ explanation }: OvertimeBreakdownProps) {
 			<Text size="sm" c="dimmed">{ t(`${KEY}.policy.${explanation.policy}`) }</Text>
 			<Text size="sm" c="dimmed">
 				{ t(`${KEY}.period_summary`, {
-					start: dayjs(explanation.pay_period_starts_on).format("MMM D"),
-					end: dayjs(explanation.pay_period_ends_on).format("MMM D"),
+					start: formatter.datetime.range(explanation.pay_period_starts_on, explanation.pay_period_ends_on).split(" - ")[0],
+					end: formatter.datetime.range(explanation.pay_period_starts_on, explanation.pay_period_ends_on).split(" - ")[1],
 					before: explanation.period_hours_before,
 					after: explanation.period_hours_after,
 				}) }
@@ -39,7 +39,7 @@ export function OvertimeBreakdown({ explanation }: OvertimeBreakdownProps) {
 			{ explanation.triggers.map(trigger => (
 				<Text key={ `${trigger.rule}-${trigger.date}` } size="sm" c="dimmed">
 					{ t(`${KEY}.rules.${trigger.rule}`, {
-						date: dayjs(trigger.date).format("ddd, MMM D"),
+						date: formatter.datetime.dateWithWeekday(trigger.date),
 						before: trigger.hours_before,
 						after: trigger.hours_after,
 						threshold: trigger.threshold ?? "",

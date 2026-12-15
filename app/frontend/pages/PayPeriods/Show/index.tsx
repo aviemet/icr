@@ -2,12 +2,12 @@ import { useTranslation } from "react-i18next"
 
 import { Page } from "@/components"
 import { PeriodShowBoard, type PeriodShowBoardProps } from "@/domains/PayPeriods/PeriodShowBoard"
-import { formatter, Routes } from "@/lib"
+import { periodRangeLabel } from "@/domains/PayPeriods/periodTypes"
+import { Routes } from "@/lib"
 
 export default function PayPeriodsShow(props: PeriodShowBoardProps) {
 	const { t } = useTranslation()
-	const [periodStart, periodEnd] = props.period_dates
-	const periodRange = periodStart && periodEnd ? formatter.datetime.range(periodStart, periodEnd) : ""
+	const periodRange = periodRangeLabel(props.period_dates)
 
 	return (
 		<Page

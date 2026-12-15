@@ -86,10 +86,7 @@ class Category < ApplicationRecord
   end
 
   def in_use?
-    return true if subcategories.exists?
-    return true if records.exists?
-
-    categorizable_type == "Calendar::Event" && Shift.exists?(category_id: id)
+    subcategories.exists? || records.exists?
   end
 
   def remove

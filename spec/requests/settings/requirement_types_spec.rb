@@ -17,6 +17,7 @@ RSpec.describe "/settings/requirement_types", type: :request do
       create(:requirement_type)
       get settings_requirement_types_url
       expect(response).to be_successful
+      expect_inertia.to render_component "Settings/RequirementTypes/Index"
     end
   end
 
@@ -25,6 +26,7 @@ RSpec.describe "/settings/requirement_types", type: :request do
       requirement_type = create(:requirement_type)
       get settings_requirement_type_url(requirement_type)
       expect(response).to be_successful
+      expect_inertia.to render_component "Settings/RequirementTypes/Show"
     end
   end
 
@@ -32,6 +34,7 @@ RSpec.describe "/settings/requirement_types", type: :request do
     it "renders a successful response" do
       get new_settings_requirement_type_url
       expect(response).to be_successful
+      expect_inertia.to render_component "Settings/RequirementTypes/New"
     end
   end
 
@@ -40,6 +43,7 @@ RSpec.describe "/settings/requirement_types", type: :request do
       requirement_type = create(:requirement_type)
       get edit_settings_requirement_type_url(requirement_type)
       expect(response).to be_successful
+      expect_inertia.to render_component "Settings/RequirementTypes/Edit"
     end
   end
 

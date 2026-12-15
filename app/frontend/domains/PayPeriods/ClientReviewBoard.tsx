@@ -25,18 +25,19 @@ import {
 	SummarySplit,
 } from "@/features"
 import * as classes from "@/features/RecordShow/BoardPrimitives.css"
-import { formatter, Routes } from "@/lib"
+import { Routes } from "@/lib"
 
 import { clientHasIhss } from "./clientHasIhss"
 import {
+	type ClientHoursSlice,
 	type ClientPeriodEmployee,
 	defaultEmployeeId,
+	EMPTY_CLIENT_HOURS,
 	employeeOptionsFromEmployees,
-	hoursForShifts,
 	resolveSelectedEmployeeId,
-	shiftsForEmployee,
 } from "./clientShiftEmployees"
 import { ClientShiftsTable } from "./ClientShiftsTable"
+import { periodRangeLabel } from "./periodTypes"
 
 export interface ClientReviewBoardProps {
 	payPeriodId: string
@@ -50,6 +51,7 @@ export interface ClientReviewBoardProps {
 	shiftExceptionReasons: Record<string, string[]>
 	shiftOtHours: Record<string, number>
 	shiftDoubleTimeHours?: Record<string, number>
+	employeeClientHours?: Record<string, ClientHoursSlice>
 	ihssHoursUsed?: number
 	ihssMonthUsage?: IhssMonthUsage
 	ihssAppliedHoursByOccurrence?: Record<string, number>
@@ -68,7 +70,7 @@ export function ClientReviewBoard({
 	shifts,
 	shiftExceptionReasons,
 	shiftOtHours,
-	shiftDoubleTimeHours = {},
+	employeeClientHours = {},
 	ihssHoursUsed = 0,
 	ihssMonthUsage = {},
 	ihssAppliedHoursByOccurrence = {},
@@ -76,8 +78,7 @@ export function ClientReviewBoard({
 	canEditIhss = false,
 }: ClientReviewBoardProps) {
 	const { t } = useTranslation()
-	const [periodStart, periodEnd] = periodDates
-	const periodRange = periodStart && periodEnd ? formatter.datetime.range(periodStart, periodEnd) : ""
+	const periodRange = periodRangeLabel(periodDates)
 	const clientName = periodClient.full_name ?? periodClient.name
 	const showIhss = clientHasIhss(periodClient) && ihssAssignmentMode === "shift"
 	const employeeOptions = useMemo(
@@ -86,6 +87,7 @@ export function ClientReviewBoard({
 	)
 	const [reviewShifts, setReviewShifts] = useState(shifts)
 	const [reviewShiftOtHours, setReviewShiftOtHours] = useState(shiftOtHours)
+	const [reviewEmployeeClientHours, setReviewEmployeeClientHours] = useState(employeeClientHours)
 	const [reviewIhssHoursUsed, setReviewIhssHoursUsed] = useState(ihssHoursUsed)
 	const [reviewMonthUsage, setReviewMonthUsage] = useState(ihssMonthUsage)
 	const [reviewAppliedHours, setReviewAppliedHours] = useState(ihssAppliedHoursByOccurrence)
@@ -94,6 +96,7 @@ export function ClientReviewBoard({
 	)
 	const [prevShifts, setPrevShifts] = useState(shifts)
 	const [prevShiftOtHours, setPrevShiftOtHours] = useState(shiftOtHours)
+	const [prevEmployeeClientHours, setPrevEmployeeClientHours] = useState(employeeClientHours)
 	const [prevIhssHoursUsed, setPrevIhssHoursUsed] = useState(ihssHoursUsed)
 	const [prevMonthUsage, setPrevMonthUsage] = useState(ihssMonthUsage)
 	const [prevAppliedHours, setPrevAppliedHours] = useState(ihssAppliedHoursByOccurrence)
@@ -102,17 +105,20 @@ export function ClientReviewBoard({
 	if(
 		shifts !== prevShifts ||
 		shiftOtHours !== prevShiftOtHours ||
+		employeeClientHours !== prevEmployeeClientHours ||
 		ihssHoursUsed !== prevIhssHoursUsed ||
 		ihssMonthUsage !== prevMonthUsage ||
 		ihssAppliedHoursByOccurrence !== prevAppliedHours
 	) {
 		setPrevShifts(shifts)
 		setPrevShiftOtHours(shiftOtHours)
+		setPrevEmployeeClientHours(employeeClientHours)
 		setPrevIhssHoursUsed(ihssHoursUsed)
 		setPrevMonthUsage(ihssMonthUsage)
 		setPrevAppliedHours(ihssAppliedHoursByOccurrence)
 		setReviewShifts(shifts)
 		setReviewShiftOtHours(shiftOtHours)
+		setReviewEmployeeClientHours(employeeClientHours)
 		setReviewIhssHoursUsed(ihssHoursUsed)
 		setReviewMonthUsage(ihssMonthUsage)
 		setReviewAppliedHours(ihssAppliedHoursByOccurrence)
@@ -142,14 +148,13 @@ export function ClientReviewBoard({
 			reviewIhssHoursUsed,
 		)]
 		: []
-	const selectedShifts = useMemo(
-		() => shiftsForEmployee(reviewShifts, selectedEmployeeId),
-		[reviewShifts, selectedEmployeeId],
-	)
-	const { regularHours, otHours, doubleTimeHours, ihssHours } = useMemo(
-		() => hoursForShifts(selectedShifts, reviewShiftOtHours, shiftDoubleTimeHours),
-		[selectedShifts, reviewShiftOtHours, shiftDoubleTimeHours],
-	)
+	const selectedHours = selectedEmployeeId
+		? (reviewEmployeeClientHours[selectedEmployeeId] ?? EMPTY_CLIENT_HOURS)
+		: EMPTY_CLIENT_HOURS
+	const regularHours = selectedHours.regular_hours
+	const otHours = selectedHours.ot_hours
+	const doubleTimeHours = selectedHours.double_time_hours
+	const ihssHours = selectedHours.ihss_hours
 	const hourTotalRows = [
 		{
 			key: "regular",
@@ -185,6 +190,9 @@ export function ClientReviewBoard({
 		}
 		if(delta.ihss_month_usage) {
 			setReviewMonthUsage(delta.ihss_month_usage)
+		}
+		if(delta.employee_client_hours) {
+			setReviewEmployeeClientHours(current => ({ ...current, ...delta.employee_client_hours }))
 		}
 	}
 

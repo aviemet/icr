@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next"
 
 import { Link } from "@/components"
-import { DateTimeFormatter } from "@/components/Formatters"
-import { CollectionPanel, RecordRow } from "@/features"
+import { CollectionPanel, DateRangeMeta, RecordRow } from "@/features"
 import { Routes } from "@/lib"
 
 interface DoctorHospitalVisitsProps {
@@ -32,15 +31,11 @@ export function DoctorHospitalVisits({ doctor }: DoctorHospitalVisitsProps) {
 								</span>
 							) }
 							{ visit.reason && <span>{ visit.reason }</span> }
-							<span>
-								{ visit.admitted_at
-									? <DateTimeFormatter>{ visit.admitted_at }</DateTimeFormatter>
-									: "-" }
-								{ " - " }
-								{ visit.discharged_at
-									? <DateTimeFormatter>{ visit.discharged_at }</DateTimeFormatter>
-									: "Ongoing" }
-							</span>
+							<DateRangeMeta
+								starts={ visit.admitted_at }
+								ends={ visit.discharged_at }
+								currentLabel="Ongoing"
+							/>
 							{ visit.incident_report_id && (
 								<span>
 									<Link href={ Routes.incidentReport(visit.incident_report_id) }>

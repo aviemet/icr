@@ -30,7 +30,7 @@ module Reports
       def self.records(user, filters)
         pay_period = filters.fetch("pay_period")
         employee_ids = period_employee_ids(user, pay_period)
-        hours = Payroll::EmployeePeriodHours.call(pay_period, employee_ids)
+        hours = period_hours(pay_period, employee_ids)
         visible_clients = visible_client_ids(user)
         employees = Employee.where(id: employee_ids).includes(:person).index_by { |employee| employee.id.to_s }
         client_ids = hours.values.flat_map { |row| row.fetch(:client_ihss_hours, {}).keys }.uniq

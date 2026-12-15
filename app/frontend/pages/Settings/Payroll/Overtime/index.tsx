@@ -6,13 +6,13 @@ import { withLayout } from "@/lib"
 
 export interface PayrollOvertimeSettingsProps {
 	settings: Schema.Setting
-	shift_types: Schema.ServiceType[]
+	service_types: Schema.ServiceType[]
 	overtime_exemptions: Schema.OvertimeExemption[]
 }
 
 const PayrollOvertimeSettings = ({
 	settings,
-	shift_types,
+	service_types,
 	overtime_exemptions,
 }: PayrollOvertimeSettingsProps) => {
 	return (
@@ -22,7 +22,7 @@ const PayrollOvertimeSettings = ({
 
 				<OvertimeExemptions
 					overtime_exemptions={ overtime_exemptions }
-					shift_types={ shift_types }
+					service_types={ service_types }
 				/>
 			</FormBandStack>
 		</Box>

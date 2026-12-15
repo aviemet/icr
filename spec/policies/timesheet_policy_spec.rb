@@ -164,4 +164,16 @@ RSpec.describe TimesheetPolicy, type: :policy do
       expect(described_class.new(user, timesheet)).not_to authorize(:final_approve)
     end
   end
+
+  describe ".facilitator_review?" do
+    it "allows admin and facilitators with update and no index" do
+      expect(described_class.facilitator_review?(stub_admin_user)).to be(true)
+      expect(described_class.facilitator_review?(stub_employee_user(job_title_roles: [[:update, Timesheet]]))).to be(true)
+    end
+
+    it "denies queue index holders and employees without update" do
+      expect(described_class.facilitator_review?(stub_employee_user(job_title_roles: [[:index, Timesheet], [:update, Timesheet]]))).to be(false)
+      expect(described_class.facilitator_review?(stub_employee_user(job_title_roles: [[:show, Timesheet]]))).to be(false)
+    end
+  end
 end

@@ -5,8 +5,8 @@ import {
 	IhssAssignmentBoard,
 	type IhssAssignmentRow,
 } from "@/domains/PayPeriods/IhssAssignmentBoard"
-import { type IhssMonthUsage } from "@/features"
-import { formatter, Routes } from "@/lib"
+import { periodRangeLabel } from "@/domains/PayPeriods/periodTypes"
+import { Routes } from "@/lib"
 
 interface PeriodClientProps {
 	id: string
@@ -21,9 +21,9 @@ interface PayPeriodsIhssClientProps {
 	finalized: boolean
 	period_client: PeriodClientProps
 	assignment_rows: IhssAssignmentRow[]
-	month_usage?: IhssMonthUsage
-	period_hours_by_client?: Record<string, number>
-	months?: string[]
+	remaining_authorized?: number
+	max_hours?: number
+	used_outside_period?: number
 	period_weeks?: number
 	bucket_mode?: string
 }
@@ -34,15 +34,14 @@ export default function PayPeriodsIhssClient({
 	finalized,
 	period_client,
 	assignment_rows,
-	month_usage = {},
-	period_hours_by_client = {},
-	months = [],
+	remaining_authorized = 0,
+	max_hours,
+	used_outside_period = 0,
 	period_weeks,
 	bucket_mode = "total",
 }: PayPeriodsIhssClientProps) {
 	const { t } = useTranslation()
-	const [periodStart, periodEnd] = period_dates
-	const periodRange = periodStart && periodEnd ? formatter.datetime.range(periodStart, periodEnd) : ""
+	const periodRange = periodRangeLabel(period_dates)
 
 	return (
 		<Page
@@ -63,9 +62,9 @@ export default function PayPeriodsIhssClient({
 				clientName={ period_client.name }
 				authorizedHours={ period_client.authorized_hours }
 				assignmentRows={ assignment_rows }
-				monthUsage={ month_usage }
-				periodHoursByClient={ period_hours_by_client }
-				months={ months }
+				remainingAuthorized={ remaining_authorized }
+				maxHours={ max_hours ?? remaining_authorized }
+				usedOutsidePeriod={ used_outside_period }
 				periodWeeks={ period_weeks }
 				bucketMode={ bucket_mode }
 			/>

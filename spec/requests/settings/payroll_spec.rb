@@ -19,11 +19,35 @@ RSpec.describe "Settings::Payrolls", type: :request do
     end
   end
 
+  describe "PATCH /settings/payroll/schedule" do
+    it "updates the pay schedule and redirects back" do
+      Setting.payroll_period_type = "semi_monthly"
+      Setting.payroll_due_date_days = 5
+
+      patch settings_payroll_schedule_url, params: {
+        settings: {
+          payroll_period_type: "weekly",
+          payroll_period_day: "friday",
+          payroll_due_date_days: 3,
+        },
+      }
+
+      expect(response).to redirect_to(settings_payroll_schedule_path)
+      expect(Setting.payroll_period_type).to eq("weekly")
+      expect(Setting.payroll_period_day).to eq("friday")
+      expect(Setting.payroll_due_date_days).to eq(3)
+    end
+  end
+
   describe "GET /settings/payroll/overtime" do
     it "renders a successful response" do
+      service_types = create_list(:service_type, 2)
+
       get settings_payroll_overtime_url
       expect(response).to be_successful
       expect_inertia.to render_component "Settings/Payroll/Overtime"
+      expect(inertia.props[:service_types].pluck(:id)).to eq(ServiceType.ordered.pluck(:id))
+      expect(inertia.props[:service_types].pluck(:id)).to include(*service_types.map(&:id))
     end
   end
 

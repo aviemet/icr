@@ -1,6 +1,5 @@
-import dayjs from "dayjs"
-
 import { type DateInputValue } from "@/components/Inputs"
+import { formatter } from "@/lib"
 import { type ReportDateRange, type ReportFilterConfig } from "@/types/ReportFilterConfig"
 
 export type ReportFilterValue = number | boolean | string | ReportDateRange | null
@@ -34,7 +33,7 @@ export function isReportDateRange(value: ReportFilterValue): value is ReportDate
 function isoDate(value: string | Date | null | undefined) {
 	if(!value) return null
 
-	return dayjs(value).format("YYYY-MM-DD")
+	return formatter.datetime.dateUrl(value)
 }
 
 export function dateRangeFromInput(value: DateInputValue): ReportDateRange | null {

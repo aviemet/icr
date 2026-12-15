@@ -65,7 +65,7 @@ function buildClient(overrides: Partial<Schema.ClientsShow> = {}): Schema.Client
 		referral_label: "North",
 		regional_center_id: "rc-1",
 		referred_by_other: undefined,
-		ihss_authorized_hours: 40,
+		ihss_authorized_hours: "40.0",
 		current_manager: {
 			id: "mgr-1",
 			slug: "lead-mgr",
@@ -196,6 +196,7 @@ describe("ClientOverview", () => {
 		expect(screen.getByText("Maria")).toBeInTheDocument()
 		expect(screen.getByText("Mari")).toBeInTheDocument()
 		expect(screen.getByText("UCI-9")).toBeInTheDocument()
+		expect(screen.getByText("40.00")).toBeInTheDocument()
 		expect(screen.getByText("MED-123")).toBeInTheDocument()
 		expect(screen.getByText("John Muir")).toBeInTheDocument()
 		expect(screen.getByText("Uses AAC device")).toBeInTheDocument()

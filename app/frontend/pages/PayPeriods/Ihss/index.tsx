@@ -5,7 +5,8 @@ import {
 	IhssOverviewBoard,
 	type IhssClientSummary,
 } from "@/domains/PayPeriods/IhssOverviewBoard"
-import { formatter, Routes } from "@/lib"
+import { periodRangeLabel, type FinalizeBlockedReason, type PayrollIndexSummary } from "@/domains/PayPeriods/periodTypes"
+import { Routes } from "@/lib"
 
 interface PayPeriodsIhssProps {
 	pay_period: Schema.PayPeriod
@@ -15,19 +16,9 @@ interface PayPeriodsIhssProps {
 	can_calculate?: boolean
 	can_finalize?: boolean
 	can_export?: boolean
-	finalize_blocked_reason?:
-		| "already_finalized"
-		| "before_period_end"
-		| "pending_approvals"
-		| "not_calculated"
-		| null
+	finalize_blocked_reason?: FinalizeBlockedReason
 	calculation_invalidated?: boolean
-	summary?: {
-		total_count: number
-		approved_count: number
-		pending_count: number
-		flagged_count: number
-	}
+	summary?: PayrollIndexSummary
 	client_summaries: IhssClientSummary[]
 }
 
@@ -45,8 +36,7 @@ export default function PayPeriodsIhss({
 	client_summaries,
 }: PayPeriodsIhssProps) {
 	const { t } = useTranslation()
-	const [periodStart, periodEnd] = period_dates
-	const periodRange = periodStart && periodEnd ? formatter.datetime.range(periodStart, periodEnd) : ""
+	const periodRange = periodRangeLabel(period_dates)
 
 	return (
 		<Page

@@ -2,9 +2,10 @@ import { useTranslation } from "react-i18next"
 
 import { Page } from "@/components"
 import { ClientReviewBoard } from "@/domains/PayPeriods/ClientReviewBoard"
-import { type ClientPeriodEmployee } from "@/domains/PayPeriods/clientShiftEmployees"
+import { type ClientHoursSlice, type ClientPeriodEmployee } from "@/domains/PayPeriods/clientShiftEmployees"
+import { periodRangeLabel } from "@/domains/PayPeriods/periodTypes"
 import { type IhssMonthUsage } from "@/features"
-import { formatter, Routes } from "@/lib"
+import { Routes } from "@/lib"
 
 interface PayPeriodsClientProps {
 	pay_period: Schema.PayPeriod
@@ -18,6 +19,7 @@ interface PayPeriodsClientProps {
 	shift_exception_reasons: Record<string, string[]>
 	shift_ot_hours: Record<string, number>
 	shift_double_time_hours?: Record<string, number>
+	employee_client_hours?: Record<string, ClientHoursSlice>
 	ihss_hours_used?: number
 	ihss_month_usage?: IhssMonthUsage
 	ihss_applied_hours_by_occurrence?: Record<string, number>
@@ -37,6 +39,7 @@ export default function PayPeriodsClient({
 	shift_exception_reasons = {},
 	shift_ot_hours = {},
 	shift_double_time_hours = {},
+	employee_client_hours = {},
 	ihss_hours_used = 0,
 	ihss_month_usage = {},
 	ihss_applied_hours_by_occurrence = {},
@@ -44,8 +47,7 @@ export default function PayPeriodsClient({
 	can_edit_ihss = false,
 }: PayPeriodsClientProps) {
 	const { t } = useTranslation()
-	const [periodStart, periodEnd] = period_dates
-	const periodRange = periodStart && periodEnd ? formatter.datetime.range(periodStart, periodEnd) : ""
+	const periodRange = periodRangeLabel(period_dates)
 	const clientName = period_client.full_name ?? period_client.name ?? "-"
 
 	return (
@@ -75,6 +77,7 @@ export default function PayPeriodsClient({
 				shiftExceptionReasons={ shift_exception_reasons }
 				shiftOtHours={ shift_ot_hours }
 				shiftDoubleTimeHours={ shift_double_time_hours }
+				employeeClientHours={ employee_client_hours }
 				ihssHoursUsed={ ihss_hours_used }
 				ihssMonthUsage={ ihss_month_usage }
 				ihssAppliedHoursByOccurrence={ ihss_applied_hours_by_occurrence }

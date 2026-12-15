@@ -8,6 +8,7 @@ import { BaseCalendarEvent, useCalendarContext } from "@/components/Calendar"
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import * as classes from "@/domains/Clients/EventPopoverContent/EventPopoverContent.css"
 import { EventForm, type EventFormClient } from "@/domains/Clients/schedule/EventForm"
+import { formatter } from "@/lib"
 
 interface OpenShiftPopoverContentProps {
 	event: BaseCalendarEvent
@@ -48,17 +49,17 @@ export function OpenShiftPopoverContent({ event, localizer, client, directors, c
 
 			<Text size="sm">
 				<strong>{ t("views.clients.schedule.popover.start") }:</strong>{ " " }
-				{ localizer.format(event.start, "M/D h:mma") }
+				{ formatter.datetime.dateTimeShort(event.start) }
 			</Text>
 
 			<Text size="sm">
 				<strong>{ t("views.clients.schedule.popover.end") }:</strong>{ " " }
-				{ localizer.format(event.end, "M/D h:mma") }
+				{ formatter.datetime.dateTimeShort(event.end) }
 			</Text>
 
 			<Text size="sm">
 				<strong>{ t("views.clients.schedule.popover.hours") }:</strong>{ " " }
-				{ Math.round(localizer.duration(event.start, event.end) / 60) }
+				{ formatter.number.decimal(localizer.duration(event.start, event.end) / 60, 1) }
 			</Text>
 
 			{ canClaim && client && (

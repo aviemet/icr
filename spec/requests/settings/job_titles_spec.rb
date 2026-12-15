@@ -17,6 +17,8 @@ RSpec.describe "Settings::JobTitles", type: :request do
       expect(names).to include("Coordinator", "Specialist")
       expect(names).to eq(names.sort)
       expect(inertia.props).not_to have_key(:pagination)
+      coordinator = inertia.props[:job_titles].find { |row| row[:name] == "Coordinator" }
+      expect(coordinator.dig(:department, :name)).to eq(Employee::JobTitle.find_by!(name: "Coordinator").department&.name)
     end
   end
 

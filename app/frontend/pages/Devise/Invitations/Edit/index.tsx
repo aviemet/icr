@@ -2,8 +2,8 @@ import { useTranslation } from "react-i18next"
 
 import { Grid, Title, Link } from "@/components"
 import { Form, Submit } from "@/components/Form"
-import { Field, PasswordInput } from "@/components/Inputs"
-import { AuthPaperLayout } from "@/features"
+import { Field } from "@/components/Inputs"
+import { AuthPaperLayout, PasswordPairFields } from "@/features"
 import { Routes, withLayout } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
 
@@ -32,26 +32,10 @@ const InvitationsEdit = () => {
 					<Grid.Col>
 						<Title>{ t("views.devise.invitations.edit.title") }</Title>
 					</Grid.Col>
-					<Grid.Col>
-						<Field>
-							<PasswordInput
-								name="user.password"
-								placeholder={ t("views.devise.invitations.edit.password") }
-								autoComplete="new-password"
-								required
-							/>
-						</Field>
-					</Grid.Col>
-					<Grid.Col>
-						<Field>
-							<PasswordInput
-								name="user.password_confirmation"
-								placeholder={ t("views.devise.invitations.edit.confirm_password") }
-								autoComplete="new-password"
-								required
-							/>
-						</Field>
-					</Grid.Col>
+					<PasswordPairFields
+						passwordPlaceholder={ t("views.devise.invitations.edit.password") }
+						confirmationPlaceholder={ t("views.devise.invitations.edit.confirm_password") }
+					/>
 					<Grid.Col>
 						<Field>
 							<Submit className="large">{ t("views.devise.invitations.edit.submit") }</Submit>

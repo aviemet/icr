@@ -47,17 +47,17 @@ class Doctor < ApplicationRecord
   has_many :hospital_visits, class_name: "Client::HospitalVisit", dependent: :nullify, inverse_of: :doctor
   has_many :incident_reports, dependent: :nullify, inverse_of: :doctor
 
-  scope :includes_associated, -> { includes([:clients, :prescriptions]) }
+  scope :includes_associated, -> { includes(:person) }
 
   scope :includes_show, -> {
     includes(
-      :clients,
-      :incident_reports,
-      diagnoses: :client,
-      hospital_visits: :client,
-      prescriptions: [:medication, :dosage, :client],
+      clients: :person,
+      incident_reports: [{ client: :person }, { doctor: :person }],
+      diagnoses: { client: :person },
+      hospital_visits: { client: :person },
+      prescriptions: [:medication, :dosage, { client: :person }],
       person: { contact: [:phones, :emails, :addresses] },
-      doctors_clients: :client,
+      doctors_clients: { client: :person },
     )
   }
 

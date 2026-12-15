@@ -59,21 +59,28 @@ module Reports
         visible_clients = visible_client_ids(user)
         visible_employees = visible_employee_ids(user)
 
-        ShiftOccurrenceWindow.call(filters.fetch("date_range"), shifts: scoped_shifts(filters)).select do |occurrence|
+        ShiftOccurrenceWindow.call(
+          filters.fetch("date_range"),
+          shifts: scoped_shifts(filters, visible_clients:, visible_employees:),
+        ).select do |occurrence|
           next false if filters["service_type_id"] && occurrence.service_type_id.to_s != filters["service_type_id"]
 
-          client_ids = occurrence.calendar_event.clients.map(&:id)
-          next false if filters["client_id"] && client_ids.map(&:to_s).exclude?(filters["client_id"])
-
-          client_ids.any? { |client_id| visible_clients.include?(client_id) } ||
-            (client_ids.empty? && visible_employees.include?(occurrence.employee_id))
+          true
         end
       end
 
-      def self.scoped_shifts(filters)
-        shifts = Shift.all
-        shifts = shifts.where(employee_id: filters["employee_id"]) if filters["employee_id"]
-        shifts
+      def self.scoped_shifts(filters, visible_clients:, visible_employees:)
+        shifts = Shift.left_joins(calendar_event: :clients)
+        employee_ids = visible_employees.to_a
+        employee_ids &= [filters["employee_id"]] if filters["employee_id"]
+        client_ids = visible_clients.to_a
+        client_ids &= [filters["client_id"]] if filters["client_id"]
+
+        shifts.where(
+          "(clients.id IS NULL AND shifts.employee_id IN (:employee_ids)) OR clients.id IN (:client_ids)",
+          employee_ids: employee_ids.presence || [nil],
+          client_ids: client_ids.presence || [nil],
+        ).distinct
       end
     end
   end

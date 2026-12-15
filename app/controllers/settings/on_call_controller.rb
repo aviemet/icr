@@ -1,5 +1,6 @@
 class Settings::OnCallController < ApplicationController
   include SettingsAccess
+  include SettingsPersistence
 
   strong_params :on_call, permit: [
     :on_call_enabled,
@@ -17,19 +18,15 @@ class Settings::OnCallController < ApplicationController
 
   # @route GET /settings/on_call (settings_on_call)
   def show
-    authorize Setting
-
-    render inertia: "Settings/OnCall", props: {
-      settings: -> { Setting.render },
+    render_settings_page(
+      "Settings/OnCall",
       on_call: -> { OnCall::SettingsPanel.call },
-    }
+    )
   end
 
   # @route PUT /settings/on_call (settings_on_call)
   # @route PATCH /settings/on_call (settings_on_call)
   def update
-    authorize Setting, :update?
-
     permitted = on_call_params
     result = OnCall::UpdateSettings.call(
       attributes: permitted.except(:employee_ids).to_h,

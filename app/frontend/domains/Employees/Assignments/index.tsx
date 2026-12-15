@@ -6,30 +6,12 @@ import { Form, Submit } from "@/components/Form"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { Checkbox, DateInput, Select } from "@/components/Inputs"
 import { ClientsDropdown, EmployeesDropdown } from "@/components/Inputs/Dropdowns"
-import { CollectionAddModal, CollectionPanel, RecordRow } from "@/features"
+import { CollectionAddModal, CollectionPanel, DateRangeMeta, RecordRow } from "@/features"
 import { Routes } from "@/lib"
 import { useRecordCanUpdate } from "@/lib/hooks"
 
 interface EmployeeAssignmentsProps {
 	employee: Schema.EmployeesShow
-}
-
-function DateRangeMeta({
-	starts,
-	ends,
-	currentLabel,
-}: {
-	starts: string | Date | null | undefined
-	ends: string | Date | null | undefined
-	currentLabel: string
-}) {
-	return (
-		<span>
-			{ starts ? <DateTimeFormatter>{ starts }</DateTimeFormatter> : "-" }
-			{ " - " }
-			{ ends ? <DateTimeFormatter>{ ends }</DateTimeFormatter> : currentLabel }
-		</span>
-	)
 }
 
 function startsAtMeta(starts: string | Date | null | undefined) {

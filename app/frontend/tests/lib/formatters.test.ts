@@ -2,7 +2,7 @@ import dayjs from "dayjs"
 import relativeTime from "dayjs/plugin/relativeTime"
 import { describe, it, expect } from "vitest"
 
-import { currency, currencyInputFormat, datetime } from "@/lib/formatters"
+import { currency, currencyInputFormat, datetime, number } from "@/lib/formatters"
 
 dayjs.extend(relativeTime)
 
@@ -32,6 +32,19 @@ describe("currencyInputFormat", () => {
 		expect(format.thousandSeparator).toBe(".")
 		expect(format.currencySymbol).toBe("€")
 		expect(format.decimalScale).toBe(2)
+	})
+})
+
+describe("number", () => {
+	it("reads serializer decimal strings as finite numbers", () => {
+		expect(number.finite("80.0")).toBe(80)
+		expect(number.finite(80)).toBe(80)
+		expect(number.finite(null)).toBeNull()
+		expect(number.finite("")).toBeNull()
+	})
+
+	it("formats serializer decimal strings with the lib decimal digits", () => {
+		expect(number.decimal("80.0", 2)).toBe("80.00")
 	})
 })
 

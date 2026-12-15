@@ -2,8 +2,6 @@ import { useCallback, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import {
-	Box,
-	Button,
 	Calendar,
 	Group,
 	Link,
@@ -12,30 +10,23 @@ import {
 	Title,
 } from "@/components"
 import { Breadcrumb } from "@/components/Breadcrumbs"
-import { BaseCalendarEvent, EventResources } from "@/components/Calendar"
+import { BaseCalendarEvent } from "@/components/Calendar"
 import { type PopoverContentMap } from "@/components/Calendar/components/CalendarPopover"
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { DateRange } from "@/components/Calendar/views"
-import { PlusIcon } from "@/components/Icons"
-import { Modal } from "@/components/Modal"
 import { EventPopoverContent } from "@/domains/Clients/EventPopoverContent"
+import { ClientScheduleActions } from "@/domains/Clients/schedule/ClientScheduleActions"
 import { CombineOfferPrompt } from "@/domains/Clients/schedule/CombineOfferPrompt"
-import { EventForm } from "@/domains/Clients/schedule/EventForm"
 import { EventCalendarPopover } from "@/domains/Clients/schedule/NewEventCalendarPopover"
-import { ClientShiftTemplatesButton } from "@/domains/Clients/ShiftTemplates/ClientShiftTemplatesButton"
 import {
-	coverageWindowFor,
-	deriveCoverageGaps,
-	openShiftEvents,
-	HighlightOpenShiftsSwitch,
+	clientCoverageGapEvents,
+	isScheduleResources,
+	processedClientScheduleEvents,
+	type ClientScheduleResources,
 	useOpenShiftHighlight,
 	useSpecialEventAdornments,
-	scheduleEventBase,
-	scheduleEventResourceFields,
 	scheduleEventTitle,
-	type ScheduleEventResourceFields,
 	SchedulePage,
-	shiftEventColor,
 } from "@/features/CalendarSchedule"
 import { Routes } from "@/lib"
 import { useCalendarScheduleQueryInitialData, useCalendarUrlState, usePageProps, usePermissions } from "@/lib/hooks"
@@ -43,24 +34,10 @@ import { useEventTitleFormatter } from "@/lib/hooks/useEventTitleFormatter"
 import { useGetClientScheduleCoverage, useGetClientSchedules } from "@/queries/clients"
 
 interface ScheduleProps {
-	client: Schema.ClientsShow
+	client: Schema.ClientsSchedule
 	coverage: Schema.ClientsCoverage
 	directors: Schema.EmployeesPersisted[]
 	schedules: Schema.CalendarEventsClient[]
-}
-
-type ScheduleResources = Record<string, object> & Partial<ScheduleEventResourceFields> & {
-	employee: NonNullable<Schema.ShiftsClient["employee"]> | Record<string, never>
-	support_contact?: Schema.ClientSupportContactsPersisted
-	client: Schema.ClientsShow
-}
-
-function isScheduleResources(resources: EventResources | undefined): resources is ScheduleResources {
-	return resources !== undefined && "employee" in resources && "client" in resources
-}
-
-function hasAssignedEmployee(employee: Schema.ShiftsClient["employee"] | undefined | null): employee is NonNullable<Schema.ShiftsClient["employee"]> {
-	return employee !== undefined && employee !== null && typeof employee.id === "string"
 }
 
 const Schedule = ({ client, coverage: initialCoverage, directors, schedules: initialSchedules }: ScheduleProps) => {
@@ -105,30 +82,9 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 		refetchOnWindowFocus: false,
 	})
 
-	const processedSchedules = useMemo((): BaseCalendarEvent<ScheduleResources>[] => {
+	const processedSchedules = useMemo((): BaseCalendarEvent<ClientScheduleResources>[] => {
 		if(!data) return []
-		return data.map((event) => {
-			const employee = event.shift?.employee
-			const supportContact = event.shift?.support_contact
-			const hasSupportContact = supportContact !== undefined && supportContact !== null
-			const serviceType = event.shift?.service_type
-			return {
-				...scheduleEventBase(event, specialAdornments.nonShift),
-				title: event.name ?? "",
-				color: shiftEventColor({
-					client,
-					employee,
-					serviceTypeColor: serviceType?.color,
-					isShift: Boolean(event.shift),
-				}),
-				resources: {
-					employee: hasAssignedEmployee(employee) ? employee : {},
-					...(hasSupportContact ? { support_contact: supportContact } : {}),
-					client,
-					...scheduleEventResourceFields(event),
-				},
-			}
-		})
+		return processedClientScheduleEvents(data, client, specialAdornments.nonShift)
 	}, [specialAdornments.nonShift, client, data])
 
 	const highlightedEvents = useOpenShiftHighlight(
@@ -138,22 +94,18 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 
 	const openShiftTitle = t("views.clients.schedule.popover.open_shift")
 
-	const deriveOpenShifts = useCallback((range: DateRange): BaseCalendarEvent<ScheduleResources>[] => {
+	const deriveOpenShifts = useCallback((range: DateRange): BaseCalendarEvent<ClientScheduleResources>[] => {
 		if(!showOpenShifts || !data || !coverage) return []
 
-		const gaps = deriveCoverageGaps(
-			processedSchedules
-				.filter(event => event.countsTowardDailyTotal)
-				.map(event => ({ start: event.start, end: event.end })),
-			coverageWindowFor(range, coverage, userTimezone),
+		return clientCoverageGapEvents(
+			processedSchedules,
+			range,
+			coverage,
+			userTimezone,
+			client,
+			openShiftTitle,
+			specialAdornments.openShift,
 		)
-
-		return openShiftEvents(gaps, {
-			clientId: client.id,
-			title: openShiftTitle,
-			adornments: specialAdornments.openShift,
-			resources: { employee: {}, client },
-		})
 	}, [specialAdornments.openShift, client, coverage, data, openShiftTitle, processedSchedules, showOpenShifts, userTimezone])
 
 	const breadcrumbs: Breadcrumb[] = [
@@ -173,46 +125,15 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 							</Link>
 						</Title>
 					</Stack>
-					<Group gap="sm">
-						<HighlightOpenShiftsSwitch
-							showOpenShifts={ showOpenShifts }
-							checked={ highlightOpenShifts }
-							onChange={ setHighlightOpenShifts }
-						/>
-						<ClientShiftTemplatesButton
-							clients={ [{
-								slug: client.slug,
-								name: client.full_name,
-								templates: client.shift_templates ?? [],
-								householdSlug: client.household?.slug,
-							}] }
-							manageLinks={ [{
-								href: client.household?.slug
-									? Routes.household(client.household.slug, { tab: "templates" })
-									: Routes.client(client.slug, { tab: "templates" }),
-								label: t("views.shift_templates.apply.manage"),
-							}] }
-							canApply={ canCreateShift }
-						/>
-						{ canCreateShift && (
-							<Box>
-								<Modal
-									trigger={
-										<Button leftSection={ <PlusIcon /> }>
-											{ t("views.clients.schedule.new_shift") }
-										</Button>
-									}
-									title={ t("views.clients.schedule.new_shift") }
-								>
-									<EventForm
-										client={ client }
-										directors={ directors }
-										onShiftSaved={ setCombineShiftId }
-									/>
-								</Modal>
-							</Box>
-						) }
-					</Group>
+					<ClientScheduleActions
+						client={ client }
+						directors={ directors }
+						showOpenShifts={ showOpenShifts }
+						highlightOpenShifts={ highlightOpenShifts }
+						onHighlightOpenShiftsChange={ setHighlightOpenShifts }
+						canCreateShift={ canCreateShift }
+						onShiftSaved={ setCombineShiftId }
+					/>
 				</Group>
 
 				<Calendar
@@ -226,7 +147,7 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 					defaultTitleBuilder={ event => scheduleEventTitle(
 						formatEventTitle,
 						event,
-						isScheduleResources(event.resources) ? event.resources : undefined,
+						isScheduleResources<ClientScheduleResources>(event.resources) ? event.resources : undefined,
 					) }
 					popoverContent={ {
 						event: (event: BaseCalendarEvent, localizer: CalendarLocalizer) => (

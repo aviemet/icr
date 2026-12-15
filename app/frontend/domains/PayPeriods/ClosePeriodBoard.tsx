@@ -24,6 +24,7 @@ import * as board from "@/features/RecordShow/BoardPrimitives.css"
 import { formatter, Routes } from "@/lib"
 
 import * as classes from "./ClosePeriodBoard.css"
+import { periodRangeLabel, type FinalizeBlockedReason } from "./periodTypes"
 
 export interface ReadinessGate {
 	key: string
@@ -49,7 +50,7 @@ export interface ClosePeriodBoardProps {
 	payPeriodSlug: string
 	periodDates: [string, string]
 	canFinalize: boolean
-	finalizeBlockedReason?: string | null
+	finalizeBlockedReason?: FinalizeBlockedReason
 	readinessChecklist: ReadinessGate[]
 	summary: CloseSummary
 }
@@ -74,9 +75,10 @@ export function ClosePeriodBoard({
 }: ClosePeriodBoardProps) {
 	const { t } = useTranslation()
 	const [processing, setProcessing] = useState(false)
-	const [periodStart, periodEnd] = periodDates
-	const periodRange = periodStart && periodEnd ? formatter.datetime.range(periodStart, periodEnd) : ""
-	const formatHours = (count: number) => t("views.timesheets.index.summary_hours", { count })
+	const periodRange = periodRangeLabel(periodDates)
+	const formatHours = (count: number) => t("views.timesheets.index.summary_hours", {
+		count: formatter.number.decimal(count, 2),
+	})
 
 	const commitClose = () => {
 		setProcessing(true)

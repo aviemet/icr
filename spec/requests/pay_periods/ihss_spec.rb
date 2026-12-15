@@ -73,6 +73,55 @@ RSpec.describe "PayPeriods IHSS assignments", type: :request do
       expect(inertia.props[:period_weeks]).to eq((((Date.new(2024, 3, 24) - Date.new(2024, 3, 11)).to_i + 1) / 7.0).round(2))
       expect(inertia.props[:bucket_mode]).to eq("total")
     end
+
+    it "loads assignment rows for the requested client only" do
+      Setting.ihss_assignment_mode = "period"
+      pay_period, employee, client = period_with_pair
+      other_client = create(:client, ihss_authorized_hours: 40)
+      other_employee = create(:employee, :employed)
+      other_timesheet = create(:timesheet, pay_period: pay_period, employee: other_employee)
+      other_event = create(
+        :calendar_event,
+        starts_at: Time.zone.local(2024, 3, 13, 9, 0, 0),
+        ends_at: Time.zone.local(2024, 3, 13, 17, 0, 0),
+      )
+      other_event.event_participants.create!(participant: other_client)
+      create(:shift, employee: other_employee, timesheet: other_timesheet, calendar_event: other_event)
+
+      allow(Payroll::IhssPeriodAssignmentBoard).to receive(:call).and_call_original
+
+      get ihss_client_period_path(pay_period, client)
+
+      expect(response).to be_successful
+      expect(Payroll::IhssPeriodAssignmentBoard).to have_received(:call).with(period: pay_period, client_id: client.id)
+      expect(inertia.props[:assignment_rows].pluck(:client_id).uniq).to eq([client.id.to_s])
+      expect(inertia.props[:assignment_rows].pluck(:employee_id)).to eq([employee.id.to_s])
+      expect(inertia.props[:remaining_authorized]).to eq(
+        Payroll::IhssPeriodAssignmentBoard.call(period: pay_period, client_id: client.id)[:remaining_authorized],
+      )
+    end
+  end
+
+  describe "POST /payroll/periods/:slug/ihss/clients/:client_slug/preview" do
+    it "returns apply weekly hours from the board allocator" do
+      Setting.ihss_assignment_mode = "period"
+      pay_period, employee, client = period_with_pair
+      weekly_hours = { employee.id.to_s => 3.0 }
+
+      post ihss_client_preview_period_path(pay_period, client),
+           params: { weeks: 2, weekly_hours: weekly_hours },
+           as: :json
+
+      expect(response).to be_successful
+      expect(response.parsed_body["hours"]).to eq(
+        Payroll::IhssPeriodAssignmentBoard.apply_weekly(
+          period: pay_period,
+          client_id: client.id,
+          weekly_hours: weekly_hours,
+          weeks: 2,
+        ),
+      )
+    end
   end
 
   describe "PATCH /payroll/periods/:slug/ihss/clients/:client_slug" do

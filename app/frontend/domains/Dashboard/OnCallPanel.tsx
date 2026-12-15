@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next"
 
-import { Anchor, Box, Group, Stack } from "@/components"
+import { Box, Group, Stack } from "@/components"
+import { OnCallCurrentTile } from "@/domains/OnCall/OnCallCurrentTile"
 import { SettingsLink } from "@/domains/OnCall/SettingsLink"
 import {
 	BoardActionGrid,
 	BoardActionTile,
-	MetricLine,
 	MetricTile,
 } from "@/features"
 import { Routes } from "@/lib"
@@ -25,17 +25,7 @@ export function OnCallPanel({ onCall }: OnCallPanelProps) {
 		>
 			<Group justify="space-between" align="flex-end" wrap="wrap" gap="md">
 				<Stack gap="xs" maw={ 320 }>
-					<MetricLine
-						label={ t("views.on_call.dashboard.on_duty") }
-						value={ onCall.employee_name }
-						href={ Routes.employee(onCall.employee_slug) }
-					/>
-					<MetricLine
-						label={ t("views.on_call.dashboard.phone") }
-						value={ dialablePhone
-							? <Anchor href={ `tel:${dialablePhone}` }>{ onCall.phone }</Anchor>
-							: t("views.on_call.dashboard.no_phone") }
-					/>
+					<OnCallCurrentTile current={ onCall } showSpan={ false } />
 					<SettingsLink />
 				</Stack>
 				<Box miw={ 220 }>

@@ -178,10 +178,10 @@ class Shifts::Overlap
   end
 
   def clock(time)
-    time.in_time_zone.strftime("%-I:%M %p")
+    Formatters.clock(time)
   end
 
   def day(time)
-    time.in_time_zone.strftime("%b %-d, %Y")
+    Formatters.day(time)
   end
 end

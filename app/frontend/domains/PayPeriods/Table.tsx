@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Badge, Group, Link, Table, DataTable, type TableColumn } from "@/components"
 import { formatter, Routes } from "@/lib"
 
+import { periodRangeLabel } from "./periodTypes"
 import { periodLifecycleLabel } from "./workflow"
 
 export interface PayPeriodRow {
@@ -36,7 +37,7 @@ export function PayPeriodsTable({ periods, currentPeriodId }: PayPeriodsTablePro
 			render: (period) => (
 				<Group gap="sm" wrap="nowrap">
 					<Link href={ Routes.period(period.slug) }>
-						{ formatter.datetime.range(period.starts_at, period.ends_at) }
+						{ periodRangeLabel([period.starts_at, period.ends_at]) }
 					</Link>
 					{ period.id === currentPeriodId && (
 						<Badge variant="light" color="gray" size="sm">
@@ -75,7 +76,9 @@ export function PayPeriodsTable({ periods, currentPeriodId }: PayPeriodsTablePro
 			accessor: "overtime",
 			title: t("views.pay_periods.index.columns.overtime"),
 			sortable: false,
-			render: (period) => t("views.timesheets.index.summary_hours", { count: period.overtime_hours }),
+			render: (period) => t("views.timesheets.index.summary_hours", {
+				count: formatter.number.decimal(period.overtime_hours, 2),
+			}),
 		},
 		{
 			accessor: "due",

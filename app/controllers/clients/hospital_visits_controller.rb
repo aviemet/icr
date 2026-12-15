@@ -1,4 +1,6 @@
 class Clients::HospitalVisitsController < Clients::BaseController
+  include NestedTabCrud
+
   expose :hospital_visit, model: Client::HospitalVisit, scope: -> { client.hospital_visits }
 
   strong_params :hospital_visit, permit: [
@@ -7,24 +9,35 @@ class Clients::HospitalVisitsController < Clients::BaseController
 
   # @route POST /clients/:client_slug/hospital_visits (client_hospital_visits)
   def create
-    authorize_client_update!
-    hospital_visit.assign_attributes(hospital_visit_params)
-    hospital_visit.save
-    redirect_to_client_tab("medical", section: "hospital_visits")
+    nested_tab_create
   end
 
   # @route PATCH /clients/:client_slug/hospital_visits/:id (client_hospital_visit)
   # @route PUT /clients/:client_slug/hospital_visits/:id (client_hospital_visit)
   def update
-    authorize_client_update!
-    hospital_visit.update(hospital_visit_params)
-    redirect_to_client_tab("medical", section: "hospital_visits")
+    nested_tab_update
   end
 
   # @route DELETE /clients/:client_slug/hospital_visits/:id (client_hospital_visit)
   def destroy
+    nested_tab_destroy
+  end
+
+  private
+
+  def nested_tab_record
+    hospital_visit
+  end
+
+  def nested_tab_params
+    hospital_visit_params
+  end
+
+  def nested_tab_path
+    client_path(client, tab: "medical", section: "hospital_visits")
+  end
+
+  def authorize_nested_owner_update!
     authorize_client_update!
-    hospital_visit.destroy!
-    redirect_to_client_tab("medical", section: "hospital_visits")
   end
 end

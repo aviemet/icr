@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
-import { Title, Page, Section } from "@/components"
 import { VendorForm } from "@/domains/Vendors/Form"
+import { RecordFormPage } from "@/features"
 import { Routes } from "@/lib"
 
 interface INewVendorProps {
@@ -13,18 +13,18 @@ const NewVendor = ({ ...data }: INewVendorProps) => {
 	const title = t("views.vendors.new.title")
 
 	return (
-		<Page title={ title }>
-
-			<Section>
-				<Title>{ title }</Title>
-
-				<VendorForm
-					to={ Routes.vendors() }
-					{ ...data }
-				/>
-			</Section>
-
-		</Page>
+		<RecordFormPage
+			title={ title }
+			breadcrumbs={ [
+				{ title: t("views.vendors.index.title"), href: Routes.vendors() },
+				{ title },
+			] }
+		>
+			<VendorForm
+				to={ Routes.vendors() }
+				{ ...data }
+			/>
+		</RecordFormPage>
 	)
 }
 

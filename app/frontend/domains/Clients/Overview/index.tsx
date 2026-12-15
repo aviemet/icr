@@ -74,6 +74,7 @@ export function ClientOverview({
 	const scheduleHint = canViewOpenShifts && openShiftsCount > 0
 		? t("views.clients.show.overview.open_shifts_count", { count: openShiftsCount })
 		: t("views.clients.show.overview.schedule_hint")
+	const authorizedHours = formatter.number.finite(client.ihss_authorized_hours)
 	const supportContacts = [...(client.support_contacts ?? [])].sort((left, right) => {
 		if(left.is_emergency !== right.is_emergency) {
 			return left.is_emergency ? -1 : 1
@@ -294,7 +295,9 @@ export function ClientOverview({
 						<SummaryReadoutBlock heading={ t("views.clients.show.overview.ihss") }>
 							<SummaryReadoutRow
 								label={ t("views.clients.show.overview.ihss_authorized_hours") }
-								value={ <Presence>{ client.ihss_authorized_hours }</Presence> }
+								value={ authorizedHours === null
+									? <Presence>{ null }</Presence>
+									: formatter.number.decimal(authorizedHours, 2) }
 							/>
 							<SummaryReadoutRow
 								label={ t("views.clients.show.overview.ihss_share_of_cost") }

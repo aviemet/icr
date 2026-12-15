@@ -135,22 +135,19 @@ class OnCall::LogEntriesController < ApplicationController
   end
 
   def version_history(entry)
-    entry.versions.reorder(created_at: :desc).map do |version|
+    versions = entry.versions.reorder(created_at: :desc).to_a
+    users_by_id = User.includes(:person).where(id: versions.filter_map(&:whodunnit).uniq).index_by { |user| user.id.to_s }
+
+    versions.map do |version|
+      user = users_by_id[version.whodunnit.to_s]
       {
         id: version.id.to_s,
         event: version.event,
         created_at: version.created_at.iso8601,
-        editor_name: editor_name_for(version.whodunnit),
+        editor_name: user&.person&.name || user&.email,
         changed_fields: version.changeset&.keys || [],
       }
     end
-  end
-
-  def editor_name_for(whodunnit)
-    return nil if whodunnit.blank?
-
-    user = User.find_by(id: whodunnit)
-    user&.person&.name || user&.email
   end
 
   def reported_to_employee_options

@@ -7,6 +7,7 @@ import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { SplitDateTimeInput } from "@/components/Inputs"
 import { ClientsDropdown, ServiceTypesDropdown } from "@/components/Inputs/Dropdowns"
+import { DEFAULT_SERVICE_TYPE_SLUG } from "@/domains/Clients/schedule/EventForm/defaultServiceTypeSlug"
 import {
 	ExplanationModal,
 	previewScheduleAlerts,
@@ -15,8 +16,6 @@ import {
 import { categorySlug, Routes } from "@/lib"
 import { nearestHalfHour } from "@/lib/dates"
 import { useCreateCalendarEvent } from "@/queries/calendarEvents/mutations"
-
-const DEFAULT_SERVICE_TYPE_SLUG = "regular"
 
 type AddShiftFormData = {
 	client_id: string

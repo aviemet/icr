@@ -284,12 +284,12 @@ class Employee < ApplicationRecord
   }
 
   scope :includes_show, -> {
-    includes_associated.includes(
+    with_attached_resume.with_attached_cover_letter.with_attached_images.includes_associated.includes(
       :pay_rates,
       :credentials,
       :clearances,
-      :managed_clients,
-      :attended_clients,
+      attended_clients: :person,
+      managed_clients: :person,
       clients_managers: { client: { person: :contact } },
       clients_attendants: { client: { person: :contact } },
       managers_employees_managers: { manager: { person: :contact } },

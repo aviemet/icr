@@ -22,4 +22,16 @@ RSpec.describe "/settings/compliance_form_templates", type: :request do
     expect(props[:slug]).to eq(template.slug)
     expect(props[:form_sections].length).to eq(3)
   end
+
+  it "updates a template and redirects to show" do
+    template = Compliance::HazardAssessmentSeed.ensure!
+
+    patch settings_compliance_form_template_url(template.slug), params: {
+      form_template: { name: "Updated Hazard Assessment", description: "Updated description" },
+    }
+
+    expect(template.reload.name).to eq("Updated Hazard Assessment")
+    expect(template.description).to eq("Updated description")
+    expect(response).to redirect_to(settings_compliance_form_template_url(template.slug))
+  end
 end

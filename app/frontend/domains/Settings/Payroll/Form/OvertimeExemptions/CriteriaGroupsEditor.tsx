@@ -9,7 +9,7 @@ import {
 } from "@/types/OvertimeExemptionCriteria"
 
 import { CriteriaGroup } from "./CriteriaGroup"
-import { type CategoryOption, isCriterionValue, isFieldKey } from "./criterionUtils"
+import { type ServiceTypeOption, isCriterionValue, isFieldKey } from "./criterionUtils"
 
 function criteriaFromField(value: unknown): OvertimeExemptionCriteria {
 	if(!Array.isArray(value)) return [{}]
@@ -35,10 +35,10 @@ function criteriaFromField(value: unknown): OvertimeExemptionCriteria {
 }
 
 interface CriteriaGroupsEditorProps {
-	categoryOptions: CategoryOption[]
+	serviceTypeOptions: ServiceTypeOption[]
 }
 
-export function CriteriaGroupsEditor({ categoryOptions }: CriteriaGroupsEditorProps) {
+export function CriteriaGroupsEditor({ serviceTypeOptions }: CriteriaGroupsEditorProps) {
 	const { t } = useTranslation()
 	const [criteriaField, setCriteriaField] = useFormField("overtime_exemption.criteria")
 	const criteria = criteriaFromField(criteriaField)
@@ -74,7 +74,7 @@ export function CriteriaGroupsEditor({ categoryOptions }: CriteriaGroupsEditorPr
 				<CriteriaGroup
 					key={ index }
 					group={ group }
-					categoryOptions={ categoryOptions }
+					serviceTypeOptions={ serviceTypeOptions }
 					onUpdate={ (nextGroup) => updateGroup(index, nextGroup) }
 					onRemove={ () => removeGroup(index) }
 				/>

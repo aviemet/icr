@@ -104,7 +104,7 @@ en:
             criteria: Criteria
             actions: Actions
           fields:
-            category: Category
+            service_type: Service Type
             start_time: Start Time
             end_time: End Time
             duration: Duration (hours)

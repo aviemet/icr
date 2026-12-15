@@ -2,7 +2,7 @@ import { createInstance } from "i18next"
 import { describe, expect, it } from "vitest"
 
 import {
-	categoryOptionsFromShiftTypes,
+	serviceTypeOptionsFromServiceTypes,
 	describeCriteriaGroup,
 	fieldKeys,
 	isCriterionValue,
@@ -20,14 +20,14 @@ describe("operatorLocaleKey", () => {
 	})
 
 	it("keeps 'equals' for other fields and passes unknown operators through", () => {
-		expect(operatorLocaleKey("category", "equals")).toBe("equals")
+		expect(operatorLocaleKey("service_type", "equals")).toBe("equals")
 		expect(operatorLocaleKey("duration", "custom_op")).toBe("custom_op")
 	})
 })
 
-describe("categoryOptionsFromShiftTypes", () => {
+describe("serviceTypeOptionsFromServiceTypes", () => {
 	it("uses the slug and falls back to the id, dropping entries with neither", () => {
-		const options = categoryOptionsFromShiftTypes([
+		const options = serviceTypeOptionsFromServiceTypes([
 			{ id: "1", slug: "regular", name: "Regular" },
 			{ id: "2", slug: "", name: "Overnight" },
 			{ id: "", slug: "", name: "Broken" },
@@ -44,7 +44,7 @@ describe("field and value guards", () => {
 	it("recognizes only configured fields", () => {
 		expect(isFieldKey("duration")).toBe(true)
 		expect(isFieldKey("toString")).toBe(false)
-		expect(fieldKeys()).toEqual(["category", "start_time", "end_time", "duration"])
+		expect(fieldKeys()).toEqual(["service_type", "start_time", "end_time", "duration"])
 	})
 
 	it("accepts scalars and homogeneous non-empty arrays", () => {
@@ -90,7 +90,7 @@ describe("describeCriteriaGroup", () => {
 									criteria_and: "and",
 									criteria_range: "%{from} to %{to}",
 									fields: {
-										category: "Category",
+										service_type: "Service Type",
 										duration: "Duration (hours)",
 										start_time: "Start Time",
 									},
@@ -109,22 +109,22 @@ describe("describeCriteriaGroup", () => {
 		},
 	})
 	const t = i18n.t.bind(i18n)
-	const categoryOptions = [
+	const serviceTypeOptions = [
 		{ value: "personal-care", label: "Personal Care" },
 		{ value: "respite", label: "Respite" },
 	]
 
-	it("joins conditions with 'and' and resolves category labels", () => {
+	it("joins conditions with 'and' and resolves service type labels", () => {
 		const summary = describeCriteriaGroup(
 			{
-				category: { operator: "in", value: ["personal-care", "respite"] },
+				service_type: { operator: "in", value: ["personal-care", "respite"] },
 				duration: { operator: "greater_than", value: 8 },
 			},
-			categoryOptions,
+			serviceTypeOptions,
 			t,
 		)
 
-		expect(summary).toBe("Category in list Personal Care, Respite and Duration (hours) greater than 8")
+		expect(summary).toBe("Service Type in list Personal Care, Respite and Duration (hours) greater than 8")
 	})
 
 	it("describes ranges and time equality", () => {
@@ -133,7 +133,7 @@ describe("describeCriteriaGroup", () => {
 				start_time: { operator: "equals", value: "22:00" },
 				duration: { operator: "between", value: [4, 8] },
 			},
-			categoryOptions,
+			serviceTypeOptions,
 			t,
 		)
 
@@ -141,6 +141,6 @@ describe("describeCriteriaGroup", () => {
 	})
 
 	it("returns an empty string for an empty group", () => {
-		expect(describeCriteriaGroup({}, categoryOptions, t)).toBe("")
+		expect(describeCriteriaGroup({}, serviceTypeOptions, t)).toBe("")
 	})
 })

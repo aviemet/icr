@@ -1721,6 +1721,12 @@
         "shared": {
           "email": "Email",
           "login": "Log In Instead"
+        },
+        "unlocks": {
+          "new": {
+            "submit": "Resend unlock instructions",
+            "title": "Unlock your account"
+          }
         }
       },
       "doctors": {
@@ -3089,20 +3095,6 @@
           "shift_title_text_formats": "Text Formatting:",
           "shift_title_time_formats": "Time Formats:",
           "shift_title_underline": "Underline",
-          "shift_types_add_button": "Add",
-          "shift_types_add_description": "Create a custom category for scheduling and overtime rules.",
-          "shift_types_add_title": "Add shift type",
-          "shift_types_column_actions": "Actions",
-          "shift_types_column_name": "Shift Type",
-          "shift_types_description": "Categories for shifts used in scheduling and overtime exemption rules.",
-          "shift_types_empty": "No shift types yet. Add one below.",
-          "shift_types_existing_description": "System types ship with the app and stay put. Custom types can be removed.",
-          "shift_types_existing_title": "Existing types",
-          "shift_types_name_label": "Name",
-          "shift_types_name_placeholder": "e.g. Training",
-          "shift_types_protected": "Protected",
-          "shift_types_system_badge": "System",
-          "shift_types_title": "Shift Types",
           "show_open_shifts": "Show Open Shifts",
           "special_events_column_description": "Description",
           "special_events_column_name": "Event",
@@ -3337,9 +3329,9 @@
             "edit": "Edit",
             "empty": "No overtime exemptions yet.",
             "fields": {
-              "category": "Category",
               "duration": "Duration (hours)",
               "end_time": "End Time",
+              "service_type": "Service Type",
               "start_time": "Start Time"
             },
             "form_title_create": "New overtime exemption",

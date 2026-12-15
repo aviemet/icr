@@ -16,8 +16,8 @@ class Api::ScheduleAlertsController < Api::ApiController
 
   def preview_attrs
     event = params[:calendar_event].presence || params
-    shift = event[:shift_attributes].presence || event[:shift].presence || {}
-    participants = Array(event[:event_participants_attributes].presence || event[:event_participants])
+    shift = event[:shift_attributes].presence || {}
+    participants = Array(event[:event_participants_attributes])
     client_ids = participants.filter_map { |row|
       next unless row[:participant_type].to_s == "Client"
 
@@ -32,15 +32,15 @@ class Api::ScheduleAlertsController < Api::ApiController
       client_ids: client_ids,
       exclude_event_id: params[:exclude_event_id].presence || event[:id],
       exclude_shift_id: params[:exclude_shift_id].presence || shift[:id],
+      ihss: shift[:ihss],
+      ihss_hours: shift[:ihss_hours],
     }
   end
 
   def resolve_service_type_id(shift)
-    id_or_slug = shift[:service_type_id].presence || shift[:service_type_slug].presence
+    id_or_slug = shift[:service_type_id].presence
     return if id_or_slug.blank?
 
-    service_type = ServiceType.active.assignable.find_by(id: id_or_slug) ||
-      ServiceType.active.assignable.find_by(slug: id_or_slug)
-    service_type&.id
+    ServiceType.resolve_assignable(id_or_slug)&.id
   end
 end

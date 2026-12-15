@@ -2,6 +2,14 @@
 
 module Payroll
   class IhssProportionalAllocator
+    def self.fit_to_budget(hours_by_employee, remaining_authorized)
+      new(
+        remaining_authorized: remaining_authorized,
+        worked_by_employee: hours_by_employee,
+        bucket_mode: "total",
+      ).fit_to_budget
+    end
+
     def self.call(remaining_authorized:, worked_by_employee:, bucket_mode: "total")
       new(
         remaining_authorized: remaining_authorized,
@@ -24,6 +32,14 @@ module Payroll
       else
         allocate_total
       end
+    end
+
+    def fit_to_budget
+      totals = @worked.transform_values { |hours| hours[:overnight] + hours[:day] }
+      total = totals.values.sum
+      return totals.transform_values { |hours| hours.round(2) } if total <= @remaining
+
+      spread(totals, @remaining)
     end
 
     private

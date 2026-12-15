@@ -24,10 +24,13 @@ RSpec.describe Payroll::HoursExport do
           calendar_event: event,
         )
         approved_timesheet.update!(approved_at: Date.new(2024, 3, 18))
-        pay_period.update!(finalized_at: Date.new(2024, 3, 19))
+        pay_period.calculate!(create(:user, :admin))
+        pay_period.finalize!(create(:user, :admin))
 
+        allow(Payroll::EmployeePeriodHours).to receive(:call).and_call_original
         csv = described_class.call(pay_period)
         rows = CSV.parse(csv, headers: true)
+        snapshot = pay_period.calculated_employee_hours[approved_employee.id.to_s]
 
         expect(rows.headers).to eq(described_class::HEADERS)
         expect(rows.length).to eq(1)
@@ -35,11 +38,12 @@ RSpec.describe Payroll::HoursExport do
         expect(rows.first["employee_name"]).to eq(approved_employee.full_name)
         expect(rows.first["period_starts_on"]).to eq("2024-03-11")
         expect(rows.first["period_ends_on"]).to eq("2024-03-17")
-        expect(rows.first["regular_hours"].to_f).to eq(8.0)
-        expect(rows.first["overtime_hours"].to_f).to eq(0.0)
+        expect(rows.first["regular_hours"].to_f).to eq(snapshot["regular_hours"].to_f)
+        expect(rows.first["overtime_hours"].to_f).to eq(snapshot["ot_hours"].to_f)
         expect(rows.first["total_hours"].to_f).to eq(8.0)
         expect(rows.first["approved_at"]).to be_present
         expect(rows.first["timesheet_id"]).to be_present
+        expect(Payroll::EmployeePeriodHours).not_to have_received(:call)
       end
     end
   end

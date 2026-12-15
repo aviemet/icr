@@ -1,3 +1,4 @@
+import { ClampedTextCell } from "./ClampedTextCell"
 import {
 	CheckboxListFilter,
 	ColumnTextFilter,
@@ -6,13 +7,16 @@ import {
 	type CheckboxListFilterOption,
 	type DateRangeFilterValue,
 } from "./Filters"
+import { OptionalDateCell } from "./OptionalDateCell"
 import { Pagination } from "./Pagination"
 import { TableProvider, useTableContext, useTableSectionContext } from "./Provider"
 import { SearchInput } from "./SearchInput"
 import { Section } from "./Section"
 import {
 	defaultServerTableFilterValues,
+	isDateRangeValue,
 	readServerTableFilters,
+	textFilterValue,
 	writeServerTableFilters,
 	type ServerTableFilterField,
 	type ServerTableFilterValues,
@@ -30,6 +34,8 @@ export {
 	readServerTableFilters,
 	writeServerTableFilters,
 	defaultServerTableFilterValues,
+	isDateRangeValue,
+	textFilterValue,
 	useServerTableFilters,
 	CheckboxListFilter,
 	ColumnTextFilter,
@@ -39,6 +45,8 @@ export {
 	type DateRangeFilterValue,
 	type ServerTableFilterField,
 	type ServerTableFilterValues,
+	OptionalDateCell,
+	ClampedTextCell,
 }
 
 export const Table = Object.assign(TableBase, {

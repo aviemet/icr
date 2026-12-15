@@ -56,7 +56,8 @@ module Payroll
         ihss_month_usage: ledger.month_usage_for(client_ids, months),
         ihss_hours_used: @client_id.present? ? period_hours.fetch(@client_id, 0.0).round(2) : nil,
         shift_ot_hours: zero_filled_shift_ot_hours(intervals, hours[:shift_ot_hours] || {}),
-        employee_hours: hours.except(:shift_ot_hours),
+        employee_hours: hours.except(:shift_ot_hours, :client_hours),
+        employee_client_hours: @client_id.present? ? client_hours_for(hours, @client_id) : nil,
       }.compact
     end
 
@@ -97,6 +98,19 @@ module Payroll
 
     def applied_by_occurrence(ledger, window)
       ledger.applied_by_occurrence(window.starts_at, window.ends_at)
+    end
+
+    def client_hours_for(hours, client_id)
+      row = hours[:client_hours] || {}
+      slice = row[client_id.to_s] || row[client_id.to_sym] || {}
+      {
+        @shift.employee_id.to_s => {
+          regular_hours: slice[:regular_hours].to_f,
+          ot_hours: slice[:ot_hours].to_f,
+          double_time_hours: slice[:double_time_hours].to_f,
+          ihss_hours: slice[:ihss_hours].to_f,
+        },
+      }
     end
 
     def zero_filled_shift_ot_hours(intervals, shift_ot_hours)

@@ -24,9 +24,10 @@ RSpec.describe Payroll::Hours::Classifier do
       starts_at: Time.zone.local(date.year, date.month, date.day, 8, 0, 0),
       ihss: attrs.fetch(:ihss, false),
       consuming_client_id: nil,
+      client_ids: attrs.fetch(:client_ids, []),
       criteria_exempt: attrs.fetch(:criteria_exempt, false),
       leave_kind: nil,
-      category: nil,
+      service_type: nil,
     )
   end
 

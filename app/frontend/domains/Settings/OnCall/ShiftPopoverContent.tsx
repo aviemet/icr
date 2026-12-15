@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { Badge, Group, Stack, Text, Title } from "@/components"
 import { type CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { SegmentedControl } from "@/components/Inputs"
+import { formatter } from "@/lib"
 import { ensureDate } from "@/lib/dates"
 
 import { AdjustShiftTimesForm } from "./AdjustShiftTimesForm"
@@ -28,7 +29,7 @@ function isShiftAction(value: string): value is ShiftAction {
 	return value === SHIFT_ACTION.changeTimes || value === SHIFT_ACTION.assignSomeone
 }
 
-export function ShiftPopoverContent({ localizer, period, eligibleEmployees }: ShiftPopoverContentProps) {
+export function ShiftPopoverContent({ period, eligibleEmployees }: ShiftPopoverContentProps) {
 	const { t } = useTranslation()
 	const [action, setAction] = useState<ShiftAction>(SHIFT_ACTION.changeTimes)
 	const startsAt = ensureDate(period.starts_at)
@@ -44,7 +45,7 @@ export function ShiftPopoverContent({ localizer, period, eligibleEmployees }: Sh
 				) }
 			</Group>
 			<Text size="sm">
-				{ `${localizer.format(startsAt, "ddd M/D h:mm a")} - ${localizer.format(endsAt, "ddd M/D h:mm a")}` }
+				{ `${formatter.datetime.dateWithWeekday(startsAt)} ${formatter.datetime.timeLong(startsAt)} - ${formatter.datetime.dateWithWeekday(endsAt)} ${formatter.datetime.timeLong(endsAt)}` }
 			</Text>
 			<SegmentedControl
 				fullWidth

@@ -40,6 +40,7 @@ RSpec.describe "/vendors" do
       create(:vendor)
       get vendors_url
       expect(response).to be_successful
+      expect_inertia.to render_component "Vendors/Index"
     end
   end
 
@@ -48,6 +49,7 @@ RSpec.describe "/vendors" do
       vendor = create(:vendor)
       get vendor_url(vendor)
       expect(response).to be_successful
+      expect_inertia.to render_component "Vendors/Show"
     end
   end
 
@@ -55,6 +57,7 @@ RSpec.describe "/vendors" do
     it "renders a successful response" do
       get new_vendor_url
       expect(response).to be_successful
+      expect_inertia.to render_component "Vendors/New"
     end
   end
 
@@ -63,6 +66,7 @@ RSpec.describe "/vendors" do
       vendor = create(:vendor)
       get edit_vendor_url(vendor)
       expect(response).to be_successful
+      expect_inertia.to render_component "Vendors/Edit"
     end
   end
 

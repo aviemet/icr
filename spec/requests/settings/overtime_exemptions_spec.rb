@@ -6,7 +6,7 @@ RSpec.describe "Settings::OvertimeExemptions", type: :request do
 
   let(:valid_criteria) do
     [{
-      "category" => { "operator" => "equals", "value" => "sleep_shift" },
+      "service_type" => { "operator" => "equals", "value" => "sleep_shift" },
       "duration" => { "operator" => "greater_than_equal", "value" => 8 }
     }]
   end
@@ -57,8 +57,9 @@ RSpec.describe "Settings::OvertimeExemptions", type: :request do
       }, as: :json
 
       exemption = OvertimeExemption.find_by!(name: "Sleep Match")
-      shift = Struct.new(:category, :start_time, :end_time, :duration_hours, keyword_init: true).new(
-        category: "sleep_shift",
+      shift = instance_double(
+        Shift,
+        service_type: instance_double(ServiceType, slug: "sleep_shift"),
         start_time: Time.zone.parse("2024-01-01 22:00"),
         end_time: Time.zone.parse("2024-01-02 06:00"),
         duration_hours: 8,
@@ -71,7 +72,7 @@ RSpec.describe "Settings::OvertimeExemptions", type: :request do
     it "updates name and criteria" do
       exemption = create(:overtime_exemption, name: "Old Name", criteria: valid_criteria)
       updated_criteria = [{
-        "category" => { "operator" => "equals", "value" => "standby" }
+        "service_type" => { "operator" => "equals", "value" => "standby" }
       }]
 
       patch settings_overtime_exemption_url(exemption), params: {

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
-import { Page, Section, Stack, Title } from "@/components"
 import { SubmissionForm } from "@/domains/Compliance"
+import { RecordFormPage } from "@/features"
 import { Routes } from "@/lib"
 
 interface ComplianceFormSubmissionEditProps {
@@ -12,7 +12,7 @@ export default function ComplianceFormSubmissionEdit({ form_submission }: Compli
 	const { t } = useTranslation()
 
 	return (
-		<Page
+		<RecordFormPage
 			title={ t("views.compliance.edit.title", { name: form_submission.form_template.name }) }
 			breadcrumbs={ [
 				{ title: t("views.compliance.title"), href: Routes.complianceFormSubmissions() },
@@ -20,12 +20,7 @@ export default function ComplianceFormSubmissionEdit({ form_submission }: Compli
 				{ title: t("views.compliance.edit.breadcrumb") },
 			] }
 		>
-			<Section variant="panel">
-				<Stack gap="md">
-					<Title order={ 2 }>{ form_submission.form_template.name }</Title>
-					<SubmissionForm formSubmission={ form_submission } />
-				</Stack>
-			</Section>
-		</Page>
+			<SubmissionForm formSubmission={ form_submission } />
+		</RecordFormPage>
 	)
 }

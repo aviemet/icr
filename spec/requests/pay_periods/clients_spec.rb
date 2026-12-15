@@ -144,6 +144,8 @@ RSpec.describe "pay period clients views", type: :request do
       )
       expect(inertia.props[:shift_exception_reasons]).to be_a(Hash)
       expect(inertia.props[:shift_ot_hours]).to be_a(Hash)
+      engine_hours = Payroll::EmployeePeriodHours.call(pay_period, [employee.id])[employee.id.to_s]
+      expect(inertia.props[:employee_client_hours][employee.id.to_s].deep_symbolize_keys).to eq(engine_hours[:client_hours][client.id.to_s])
     end
 
     it "does not flag concurrent coverage by different employees as exceptions" do

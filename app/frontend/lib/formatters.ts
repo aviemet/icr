@@ -48,8 +48,16 @@ export function currencyInputFormat(
 }
 
 export const number = {
-	decimal: (value: number, fractionDigits = 1) =>
-		new Intl.NumberFormat("en-US", { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(value),
+	finite: (value: string | number | null | undefined): number | null => {
+		if(value === null || value === undefined || value === "") return null
+
+		const amount = typeof value === "number" ? value : Number(value)
+		return Number.isFinite(amount) ? amount : null
+	},
+	decimal: (value: number | string, fractionDigits = 1) => {
+		const amount = typeof value === "number" ? value : Number(value)
+		return new Intl.NumberFormat("en-US", { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(amount)
+	},
 }
 
 export const datetime = {

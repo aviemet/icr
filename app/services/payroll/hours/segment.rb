@@ -10,9 +10,10 @@ module Payroll
       :starts_at,
       :ihss,
       :consuming_client_id,
+      :client_ids,
       :criteria_exempt,
       :leave_kind,
-      :category,
+      :service_type,
     ) do
       def ihss?
         ihss == true

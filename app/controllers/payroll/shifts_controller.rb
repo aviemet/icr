@@ -27,22 +27,22 @@ class Payroll::ShiftsController < ApplicationController
 
     period = action_period
     if period.blank? || period.finalized?
-      return render_ihss_failure(t("pay_periods.finalized_locked"), period)
+      return render_failure(t("pay_periods.finalized_locked"), period)
     end
 
     if Setting.ihss_assignment_mode != Setting::IHSS_ASSIGNMENT_MODES[:shift]
-      return render_ihss_failure(t("shifts.ihss_shift_mode_required"), period)
+      return render_failure(t("shifts.ihss_shift_mode_required"), period)
     end
 
     occurrence_starts_at = occurrence_starts_at_param
     if occurrence_starts_at.blank?
-      return render_ihss_failure(t("shifts.occurrence_required"), period)
+      return render_failure(t("shifts.occurrence_required"), period)
     end
 
     ihss = ActiveModel::Type::Boolean.new.cast(params.require(:ihss))
     occurrence = occurrence_for(period, occurrence_starts_at)
     if ihss && !ihss_eligible?(occurrence)
-      return render_ihss_failure(t("shifts.ihss_no_authorization"), period)
+      return render_failure(t("shifts.ihss_no_authorization"), period)
     end
 
     duration_hours = occurrence&.duration_hours
@@ -55,7 +55,7 @@ class Payroll::ShiftsController < ApplicationController
         occurrence_duration_hours: duration_hours,
       )
     rescue ActiveRecord::RecordInvalid => e
-      return render_ihss_failure(e.record.errors.full_messages.to_sentence, period)
+      return render_failure(e.record.errors.full_messages.to_sentence, period)
     end
 
     delta = Payroll::IhssToggleRefresh.call(
@@ -76,12 +76,12 @@ class Payroll::ShiftsController < ApplicationController
 
     period = action_period
     if period.blank? || period.finalized?
-      return render_mileage_failure(t("pay_periods.finalized_locked"), period)
+      return render_failure(t("pay_periods.finalized_locked"), period)
     end
 
     occurrence_starts_at = occurrence_starts_at_param
     if occurrence_starts_at.blank?
-      return render_mileage_failure(t("shifts.occurrence_required"), period)
+      return render_failure(t("shifts.occurrence_required"), period)
     end
 
     begin
@@ -91,7 +91,7 @@ class Payroll::ShiftsController < ApplicationController
         mileage: params[:mileage],
       )
     rescue ActiveRecord::RecordInvalid => e
-      return render_mileage_failure(e.record.errors.full_messages.to_sentence, period)
+      return render_failure(e.record.errors.full_messages.to_sentence, period)
     end
 
     occurrence = occurrence_for(period, occurrence_starts_at)
@@ -103,7 +103,6 @@ class Payroll::ShiftsController < ApplicationController
   end
 
   # @route PATCH /payroll/shifts/:id/service_type (service_type_shift)
-  # @route PATCH /payroll/shifts/:id/category (category_shift)
   def update_service_type
     authorize shift, :update_service_type?
 
@@ -119,9 +118,8 @@ class Payroll::ShiftsController < ApplicationController
       return
     end
 
-    id_or_slug = params[:service_type_id].presence || params[:category_id].presence
-    service_type = ServiceType.active.assignable.find_by(id: id_or_slug) ||
-      ServiceType.active.assignable.find_by(slug: id_or_slug)
+    id_or_slug = params[:service_type_id]
+    service_type = ServiceType.resolve_assignable(id_or_slug)
     if service_type.blank?
       redirect_back_or_to(fallback_period_path(period), alert: t("service_types.errors.not_assignable"))
       return
@@ -149,9 +147,12 @@ class Payroll::ShiftsController < ApplicationController
     client_id = params[:client_id].presence
     targets = bulk_approval_targets(period, client_id)
     approved = 0
+    shifts_by_id = Shift.includes(calendar_event: :clients, timesheet: :pay_period)
+      .where(id: targets.map { |target| target[:shift_id] })
+      .index_by { |row| row.id.to_s }
 
     targets.each do |target|
-      row = Shift.includes(calendar_event: :clients, timesheet: :pay_period).find_by(id: target[:shift_id])
+      row = shifts_by_id[target[:shift_id].to_s]
       next if row.blank?
 
       authorize row, :facilitator_approve?
@@ -228,14 +229,7 @@ class Payroll::ShiftsController < ApplicationController
     clients.any? { |client| client.ihss_authorized_hours.to_f.positive? }
   end
 
-  def render_ihss_failure(message, period)
-    respond_to do |format|
-      format.json { render json: { error: message }, status: :unprocessable_content }
-      format.any { redirect_back_or_to(fallback_period_path(period), alert: message) }
-    end
-  end
-
-  def render_mileage_failure(message, period)
+  def render_failure(message, period)
     respond_to do |format|
       format.json { render json: { error: message }, status: :unprocessable_content }
       format.any { redirect_back_or_to(fallback_period_path(period), alert: message) }

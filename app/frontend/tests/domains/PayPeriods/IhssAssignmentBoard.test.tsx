@@ -1,7 +1,9 @@
 import { MantineProvider } from "@mantine/core"
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import axios from "axios"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 
 import { Form } from "@/components/Form"
 import { IhssAssignmentBoard } from "@/domains/PayPeriods/IhssAssignmentBoard"
@@ -50,6 +52,12 @@ vi.mock("@inertiajs/react", () => ({
 	},
 }))
 
+vi.mock("axios", () => ({
+	default: {
+		post: vi.fn(),
+	},
+}))
+
 describe("IhssAssignmentBoard", () => {
 	beforeEach(() => {
 		Object.defineProperty(window, "matchMedia", {
@@ -85,13 +93,9 @@ describe("IhssAssignmentBoard", () => {
 						clientSlug="roscoe"
 						clientName="Roscoe"
 						authorizedHours={ 10 }
-						months={ ["2024-03"] }
-						monthUsage={ {
-							"c1": {
-								"2024-03": { authorized: 10, used: 4, remaining: 6 },
-							},
-						} }
-						periodHoursByClient={ { c1: 4 } }
+						remainingAuthorized={ 10 }
+						maxHours={ 10 }
+						usedOutsidePeriod={ 0 }
 						assignmentRows={ [
 							{
 								employee_id: "e1",
@@ -133,14 +137,10 @@ describe("IhssAssignmentBoard", () => {
 						clientSlug="roscoe"
 						clientName="Roscoe"
 						authorizedHours={ 40 }
-						months={ ["2024-03"] }
+						remainingAuthorized={ 40 }
+						maxHours={ 40 }
+						usedOutsidePeriod={ 0 }
 						periodWeeks={ 4 }
-						monthUsage={ {
-							"c1": {
-								"2024-03": { authorized: 40, used: 0, remaining: 40 },
-							},
-						} }
-						periodHoursByClient={ { c1: 0 } }
 						assignmentRows={ [
 							{
 								employee_id: "e1",
@@ -162,8 +162,12 @@ describe("IhssAssignmentBoard", () => {
 		await user.click(screen.getByRole("button", { name: "Suggest Allocation" }))
 		expect(screen.getByDisplayValue("12")).toBeInTheDocument()
 
+		vi.mocked(axios.post).mockResolvedValueOnce({
+			status: 200,
+			data: { hours: { e1: 12 } },
+		})
 		await user.click(screen.getByRole("button", { name: "Apply Weekly" }))
-		expect(screen.getByDisplayValue("12")).toBeInTheDocument()
+		expect(await screen.findByDisplayValue("12")).toBeInTheDocument()
 	})
 
 	it("scales apply weekly hours to fit remaining authorized budget", async () => {
@@ -180,14 +184,10 @@ describe("IhssAssignmentBoard", () => {
 						clientSlug="roscoe"
 						clientName="Roscoe"
 						authorizedHours={ 10 }
-						months={ ["2024-03"] }
+						remainingAuthorized={ 10 }
+						maxHours={ 10 }
+						usedOutsidePeriod={ 0 }
 						periodWeeks={ 2 }
-						monthUsage={ {
-							"c1": {
-								"2024-03": { authorized: 10, used: 0, remaining: 10 },
-							},
-						} }
-						periodHoursByClient={ { c1: 0 } }
 						assignmentRows={ [
 							{
 								employee_id: "e1",
@@ -217,10 +217,14 @@ describe("IhssAssignmentBoard", () => {
 			</MantineProvider>,
 		)
 
+		vi.mocked(axios.post).mockResolvedValueOnce({
+			status: 200,
+			data: { hours: { e1: 5, e2: 5 } },
+		})
 		await user.click(screen.getByRole("button", { name: "Apply Weekly" }))
 
 		expect(screen.queryByText("Over authorized")).not.toBeInTheDocument()
-		expect(screen.getByText("0.00")).toBeInTheDocument()
+		expect(await screen.findByText("0.00")).toBeInTheDocument()
 		expect(screen.getAllByDisplayValue("5")).toHaveLength(2)
 
 		await user.click(screen.getByRole("button", { name: "Clear" }))

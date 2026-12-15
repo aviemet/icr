@@ -4,18 +4,18 @@ import { Button, Modal } from "@/components"
 import { PlusIcon } from "@/components/Icons"
 import { FormBand } from "@/features"
 
-import { categoryOptionsFromShiftTypes } from "./criterionUtils"
+import { serviceTypeOptionsFromServiceTypes } from "./criterionUtils"
 import { ExemptionFormModalBody } from "./ExemptionFormModalBody"
 import { ExemptionsTable } from "./ExemptionsTable"
 
 interface OvertimeExemptionsProps {
 	overtime_exemptions: Schema.OvertimeExemption[]
-	shift_types: Schema.ServiceType[]
+	service_types: Schema.ServiceType[]
 }
 
-export function OvertimeExemptions({ overtime_exemptions, shift_types }: OvertimeExemptionsProps) {
+export function OvertimeExemptions({ overtime_exemptions, service_types }: OvertimeExemptionsProps) {
 	const { t } = useTranslation()
-	const categoryOptions = categoryOptionsFromShiftTypes(shift_types)
+	const serviceTypeOptions = serviceTypeOptionsFromServiceTypes(service_types)
 
 	return (
 		<FormBand
@@ -31,13 +31,13 @@ export function OvertimeExemptions({ overtime_exemptions, shift_types }: Overtim
 						</Button>
 					) }
 				>
-					<ExemptionFormModalBody categoryOptions={ categoryOptions } />
+					<ExemptionFormModalBody serviceTypeOptions={ serviceTypeOptions } />
 				</Modal>
 			) }
 		>
 			<ExemptionsTable
 				exemptions={ overtime_exemptions }
-				categoryOptions={ categoryOptions }
+				serviceTypeOptions={ serviceTypeOptions }
 			/>
 		</FormBand>
 	)

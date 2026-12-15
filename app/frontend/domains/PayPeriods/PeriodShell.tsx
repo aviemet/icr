@@ -15,6 +15,7 @@ import * as classes from "@/features/RecordShow/BoardPrimitives.css"
 import { formatter, Routes } from "@/lib"
 
 import { PeriodNextStep } from "./PeriodNextStep"
+import { periodRangeLabel, type FinalizeBlockedReason } from "./periodTypes"
 import {
 	periodLifecycleLabel,
 	periodNextActionKey,
@@ -22,13 +23,6 @@ import {
 } from "./workflow"
 
 export type PeriodShellTab = "employees" | "clients" | "ihss"
-
-type FinalizeBlockedReason =
-	| "already_finalized"
-	| "before_period_end"
-	| "pending_approvals"
-	| "not_calculated"
-	| null
 
 export interface PeriodShellProps {
 	payPeriodSlug: string
@@ -68,8 +62,7 @@ export function PeriodShell({
 	children,
 }: PeriodShellProps) {
 	const { t } = useTranslation()
-	const [periodStart, periodEnd] = periodDates
-	const periodRange = periodStart && periodEnd ? formatter.datetime.range(periodStart, periodEnd) : ""
+	const periodRange = periodRangeLabel(periodDates)
 	const role: PeriodViewerRole = canViewEmployees ? "director" : "facilitator"
 	const nextActionKey = periodNextActionKey(runStatus, role, calculationInvalidated)
 	const lifecycleLabel = periodLifecycleLabel(runStatus, t)

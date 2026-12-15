@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 
 import { Grid, Text } from "@/components"
 import { useFormField } from "@/components/Form/formFieldUtils"
+import { formatter } from "@/lib"
 
 function parseDateTime(value: unknown): dayjs.Dayjs | null {
 	if(value === null || value === undefined || value === "") return null
@@ -27,7 +28,9 @@ export function EventTotalHours() {
 		} else if(hours % 1 === 0) {
 			label = t("views.clients.schedule.event_form.duration_hours", { hours })
 		} else {
-			label = t("views.clients.schedule.event_form.duration_hours", { hours: hours.toFixed(1) })
+			label = t("views.clients.schedule.event_form.duration_hours", {
+				hours: formatter.number.decimal(hours, 1),
+			})
 		}
 	}
 

@@ -1,6 +1,7 @@
 import { Box } from "@/components"
 import { type BaseCalendarEvent, useCalendarContext } from "@/components/Calendar"
 import { type EventFormClient } from "@/domains/Clients/schedule/EventForm"
+import { DEFAULT_SERVICE_TYPE_SLUG } from "@/domains/Clients/schedule/EventForm/defaultServiceTypeSlug"
 import { type ShiftAssigneeClient } from "@/domains/Clients/schedule/EventForm/shiftAssigneeOptions"
 import { type FirstDayOfWeek } from "@/lib/firstDayOfWeek"
 
@@ -9,8 +10,6 @@ import {
 	type PatternEntryDraft,
 } from "./entryEventMapping"
 import { PatternEntryForm } from "./PatternEntryForm"
-
-const DEFAULT_SERVICE_TYPE_SLUG = "regular"
 
 type PatternEventPopoverProps = {
 	client: ShiftAssigneeClient

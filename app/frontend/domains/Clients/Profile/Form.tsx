@@ -10,6 +10,7 @@ import {
 	DefinitionItem,
 	DefinitionList,
 	FormBandStack,
+	PersonNameFields,
 	ShowEditPanel,
 } from "@/features"
 import { Routes } from "@/lib"
@@ -100,30 +101,7 @@ export function ClientProfileForm({
 						} }
 					>
 						<Grid>
-							<Grid.Col span={ { xxs: 12, sm: 4 } }>
-								<TextInput
-									name="client.person.first_name"
-									label={ t("views.common.person.first_name") }
-								/>
-							</Grid.Col>
-							<Grid.Col span={ { xxs: 12, sm: 4 } }>
-								<TextInput
-									name="client.person.middle_name"
-									label={ t("views.common.person.middle_name") }
-								/>
-							</Grid.Col>
-							<Grid.Col span={ { xxs: 12, sm: 4 } }>
-								<TextInput
-									name="client.person.last_name"
-									label={ t("views.common.person.last_name") }
-								/>
-							</Grid.Col>
-							<Grid.Col span={ { xxs: 12, sm: 4 } }>
-								<TextInput
-									name="client.person.nick_name"
-									label={ t("views.common.person.nick_name") }
-								/>
-							</Grid.Col>
+							<PersonNameFields prefix="client.person" includeNickName />
 							<Grid.Col span={ { xxs: 12, sm: 4 } }>
 								<DateInput
 									name="client.person.dob"

@@ -6,15 +6,7 @@ class Settings::CompaniesController < ApplicationController
     :vendor_number,
     :vendor_type,
     :vendor_licensed,
-    contact_attributes: [
-      :id,
-      addresses_attributes: [
-        :id, :name, :address, :address_2, :city, :region, :postal, :country, :notes, :category_id, :_destroy,
-      ],
-      phones_attributes: [
-        :id, :name, :number, :extension, :notes, :category_id, :_destroy,
-      ],
-    ],
+    contact_attributes: StrongParams::CONTACT_ATTRIBUTES,
   ]
 
   # @route GET /settings/company (settings_company)

@@ -20,6 +20,7 @@ RSpec.describe "/trainings", type: :request do
       create(:training)
       get trainings_url
       expect(response).to be_successful
+      expect_inertia.to render_component "Trainings/Index"
     end
 
     it "includes associated clients on each training and client filter options" do
@@ -55,6 +56,7 @@ RSpec.describe "/trainings", type: :request do
       training = create(:training)
       get training_url(training)
       expect(response).to be_successful
+      expect_inertia.to render_component "Trainings/Show"
     end
 
     it "ships linked clients and assignments in lockstep" do
@@ -79,6 +81,7 @@ RSpec.describe "/trainings", type: :request do
     it "renders a successful response" do
       get new_training_url
       expect(response).to be_successful
+      expect_inertia.to render_component "Trainings/New"
     end
 
     it "ships empty client_ids and client options" do
@@ -111,6 +114,7 @@ RSpec.describe "/trainings", type: :request do
       training = create(:training)
       get edit_training_url(training)
       expect(response).to be_successful
+      expect_inertia.to render_component "Trainings/Edit"
     end
 
     it "ships associated client_ids lockstep with client options" do

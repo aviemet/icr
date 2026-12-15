@@ -89,29 +89,19 @@ module IncidentReports
     attr_reader :incident_report, :company
 
     def format_date(value)
-      return if value.blank?
-
-      value.to_date.strftime("%m/%d/%Y")
+      Formatters.sir_date(value)
     end
 
     def format_date_text(value)
-      return if value.blank?
-
-      Date.parse(value.to_s).strftime("%m/%d/%Y")
-    rescue Date::Error
-      value.to_s
+      Formatters.sir_date_text(value)
     end
 
     def format_datetime_date(value)
-      return if value.blank?
-
-      value.in_time_zone.strftime("%m/%d/%Y")
+      Formatters.sir_datetime_date(value)
     end
 
     def format_time(value)
-      return if value.blank?
-
-      value.in_time_zone.strftime("%I:%M %p")
+      Formatters.sir_time(value)
     end
 
     def plain(value)

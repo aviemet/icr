@@ -8,15 +8,12 @@ import { type DateRangeFilterValue } from "./Filters"
 import { useTableContext } from "./Provider"
 import {
 	defaultServerTableFilterValues,
+	isDateRangeValue,
 	readServerTableFilters,
 	writeServerTableFilters,
 	type ServerTableFilterField,
 	type ServerTableFilterValues,
 } from "./serverTableFilters"
-
-function isDateRangeValue(value: string | string[] | DateRangeFilterValue | undefined): value is DateRangeFilterValue {
-	return typeof value === "object" && value !== null && !Array.isArray(value) && "start" in value && "end" in value
-}
 
 function valuesEqual(left: ServerTableFilterValues, right: ServerTableFilterValues) {
 	const leftKeys = Object.keys(left)

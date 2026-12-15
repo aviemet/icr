@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 
-import { DateTimeFormatter } from "@/components/Formatters"
+import { DateRangeMeta } from "@/features"
 
 interface PrescriptionMetaProps {
 	prescription: Schema.PrescriptionsPersisted
@@ -29,15 +29,11 @@ export function PrescriptionMeta({ prescription }: PrescriptionMetaProps) {
 				{ t("views.clients.show.medical.doctor") }:{ " " }
 				{ prescription.doctor?.person?.name || prescription.doctor?.name || "-" }
 			</span>
-			<span>
-				{ prescription.starts_at
-					? <DateTimeFormatter>{ prescription.starts_at }</DateTimeFormatter>
-					: "-" }
-				{ " - " }
-				{ prescription.ends_at
-					? <DateTimeFormatter>{ prescription.ends_at }</DateTimeFormatter>
-					: t("views.clients.show.medical.ongoing") }
-			</span>
+			<DateRangeMeta
+				starts={ prescription.starts_at }
+				ends={ prescription.ends_at }
+				currentLabel={ t("views.clients.show.medical.ongoing") }
+			/>
 		</>
 	)
 }

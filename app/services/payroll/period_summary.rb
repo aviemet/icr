@@ -36,9 +36,12 @@ module Payroll
       new(pay_period, employee_ids: employee_ids).current_summary
     end
 
-    def initialize(pay_period, employee_ids: nil)
+    def initialize(pay_period, employee_ids: nil, hours: nil, exception_counts: nil, shifts: nil)
       @pay_period = pay_period
       @employee_ids = employee_ids
+      @hours = hours
+      @exception_counts = exception_counts
+      @shifts = shifts
     end
 
     def call
@@ -94,7 +97,7 @@ module Payroll
         .where.not(approved_at: nil)
         .count
       total_count = employee_ids.size
-      hours = EmployeePeriodHours.call(@pay_period, employee_ids)
+      hours = @hours || EmployeePeriodHours.call(@pay_period, employee_ids)
       hour_totals = sum_hour_totals(hours)
       period_end = @pay_period.ends_at.to_date
       due_date = Period.payroll_due_date(period_end)
@@ -174,12 +177,13 @@ module Payroll
     end
 
     def facilitator_pending_shift_count
-      shifts = PayPeriod.shifts_overlapping_period(@pay_period)
+      shifts = @shifts || PayPeriod.shifts_overlapping_period(@pay_period)
         .where(employee_id: employee_ids)
         .includes(calendar_event: [:recurring_patterns, :event_exceptions])
         .to_a
+      scoped = shifts.select { |shift| employee_ids.include?(shift.employee_id) }
 
-      @pay_period.shift_occurrences(shifts).count { |occurrence| occurrence.facilitator_approved_at.blank? }
+      @pay_period.shift_occurrences(scoped).count { |occurrence| occurrence.facilitator_approved_at.blank? }
     end
 
     def sum_hour_totals(hours)
@@ -209,7 +213,16 @@ module Payroll
     end
 
     def exception_counts
+      return @exception_counts if @exception_counts
       return {} if employee_ids.empty?
+
+      if @shifts
+        return employee_ids.each_with_object({}) do |employee_id, hash|
+          employee_shifts = @shifts.select { |shift| shift.employee_id == employee_id }
+          data = ShiftExceptions.call(employee_shifts)
+          hash[employee_id.to_s] = { exception_count: data[:exception_count] }
+        end
+      end
 
       Timesheet
         .where(pay_period_id: @pay_period.id, employee_id: employee_ids)

@@ -7,6 +7,7 @@ import { Form, Submit, FormConsumer, type FormConsumerState } from "@/components
 import { SplitDateTimeInput } from "@/components/Inputs"
 import { ServiceTypesDropdown } from "@/components/Inputs/Dropdowns"
 import { type EventFormClient } from "@/domains/Clients/schedule/EventForm"
+import { DEFAULT_SERVICE_TYPE_SLUG } from "@/domains/Clients/schedule/EventForm/defaultServiceTypeSlug"
 import { type ShiftAssigneeClient } from "@/domains/Clients/schedule/EventForm/shiftAssigneeOptions"
 import { ShiftAssigneeSelect } from "@/domains/Clients/schedule/EventForm/ShiftAssigneeSelect"
 import { clientParticipantIds, clientParticipants, initialShiftClientIds } from "@/domains/Clients/schedule/EventForm/shiftClientParticipants"
@@ -16,8 +17,6 @@ import { type FirstDayOfWeek } from "@/lib/firstDayOfWeek"
 
 import { type PatternEntryDraft } from "./entryEventMapping"
 import { combineDateAndTime, dayOfWeekFromDate, patternDayDate, patternEventEnd } from "./patternAnchor"
-
-const DEFAULT_SERVICE_TYPE_SLUG = "regular"
 
 type PatternEntryFormData = {
 	calendar_event: {

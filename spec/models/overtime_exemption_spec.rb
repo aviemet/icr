@@ -22,7 +22,7 @@ RSpec.describe OvertimeExemption, type: :model do
       described_class.new(
         name: "Overnight Sleep Shift",
         criteria: [{
-          "category" => { "operator" => "equals", "value" => "sleep_shift" },
+          "service_type" => { "operator" => "equals", "value" => "sleep_shift" },
           "start_time" => { "operator" => "between", "value" => ["22:00", "06:00"] },
           "duration" => { "operator" => "greater_than_equal", "value" => 8 }
         }],
@@ -33,7 +33,7 @@ RSpec.describe OvertimeExemption, type: :model do
       described_class.new(
         name: "Day Shift",
         criteria: [{
-          "category" => { "operator" => "equals", "value" => "regular" },
+          "service_type" => { "operator" => "equals", "value" => "regular" },
           "start_time" => { "operator" => "between", "value" => ["09:00", "17:00"] }
         }],
       )
@@ -42,7 +42,7 @@ RSpec.describe OvertimeExemption, type: :model do
     context "with overnight shifts" do
       it "matches shift starting before midnight" do
         shift = build_shift(
-          category: "sleep_shift",
+          service_type_slug: "sleep_shift",
           start_time: "22:30",
           end_time: "06:30",
           duration_hours: 8,
@@ -52,7 +52,7 @@ RSpec.describe OvertimeExemption, type: :model do
 
       it "matches shift starting after midnight" do
         shift = build_shift(
-          category: "sleep_shift",
+          service_type_slug: "sleep_shift",
           start_time: "00:30",
           end_time: "08:30",
           duration_hours: 8,
@@ -62,7 +62,7 @@ RSpec.describe OvertimeExemption, type: :model do
 
       it "does not match shift with wrong duration" do
         shift = build_shift(
-          category: "sleep_shift",
+          service_type_slug: "sleep_shift",
           start_time: "22:30",
           end_time: "05:30",
           duration_hours: 7,
@@ -72,7 +72,7 @@ RSpec.describe OvertimeExemption, type: :model do
 
       it "does not match shift outside overnight hours" do
         shift = build_shift(
-          category: "sleep_shift",
+          service_type_slug: "sleep_shift",
           start_time: "20:00",
           end_time: "04:00",
           duration_hours: 8,
@@ -84,7 +84,7 @@ RSpec.describe OvertimeExemption, type: :model do
     context "with daytime shifts" do
       it "matches shift within daytime hours" do
         shift = build_shift(
-          category: "regular",
+          service_type_slug: "regular",
           start_time: "09:30",
           end_time: "17:30",
           duration_hours: 8,
@@ -94,7 +94,7 @@ RSpec.describe OvertimeExemption, type: :model do
 
       it "matches shift starting within daytime hours even if it extends into evening" do
         shift = build_shift(
-          category: "regular",
+          service_type_slug: "regular",
           start_time: "13:00",
           end_time: "21:00",
           duration_hours: 8,
@@ -110,12 +110,12 @@ RSpec.describe OvertimeExemption, type: :model do
           criteria: [
             {
               # Group 1: Overnight sleep shift
-              "category" => { "operator" => "equals", "value" => "sleep_shift" },
+              "service_type" => { "operator" => "equals", "value" => "sleep_shift" },
               "start_time" => { "operator" => "between", "value" => ["22:00", "06:00"] }
             },
             {
               # Group 2: Long standby shift
-              "category" => { "operator" => "equals", "value" => "standby" },
+              "service_type" => { "operator" => "equals", "value" => "standby" },
               "duration" => { "operator" => "greater_than_equal", "value" => 12 }
             }
           ],
@@ -124,7 +124,7 @@ RSpec.describe OvertimeExemption, type: :model do
 
       it "matches when any criteria group is satisfied (overnight)" do
         shift = build_shift(
-          category: "sleep_shift",
+          service_type_slug: "sleep_shift",
           start_time: "23:00",
           end_time: "07:00",
           duration_hours: 8,
@@ -134,7 +134,7 @@ RSpec.describe OvertimeExemption, type: :model do
 
       it "matches when any criteria group is satisfied (long standby)" do
         shift = build_shift(
-          category: "standby",
+          service_type_slug: "standby",
           start_time: "08:00",
           end_time: "20:00",
           duration_hours: 12,
@@ -144,7 +144,7 @@ RSpec.describe OvertimeExemption, type: :model do
 
       it "does not match when no criteria group is fully satisfied" do
         shift = build_shift(
-          category: "standby",
+          service_type_slug: "standby",
           start_time: "09:00",
           end_time: "17:00",
           duration_hours: 8,
@@ -162,7 +162,7 @@ RSpec.describe OvertimeExemption, type: :model do
 
     instance_double(
       Shift,
-      category: attributes[:category],
+      service_type: instance_double(ServiceType, slug: attributes[:service_type_slug]),
       start_time: start_time,
       end_time: end_time,
       duration_hours: attributes[:duration_hours],

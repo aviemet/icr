@@ -18,6 +18,7 @@ import {
 } from "@/components"
 import { PlusIcon, PreviousIcon } from "@/components/Icons"
 import { finalApproveWithWarning } from "@/domains/PayPeriods/finalApproveWithWarning"
+import { periodRangeLabel, type EmployeeHoursMap, type UnreviewedShiftRow } from "@/domains/PayPeriods/periodTypes"
 import {
 	authorizationRowsFromUsage,
 	budgetForClient,
@@ -40,23 +41,6 @@ import {
 	mergeShiftOtHours,
 } from "./ihssToggle"
 import { ReviewTable } from "./ReviewTable"
-
-interface EmployeeHoursMap {
-	regular_hours?: number
-	ot_hours?: number
-	double_time_hours?: number
-	ihss_hours?: number
-	company_hours?: number
-	pto_hours?: number
-	sick_hours?: number
-	holiday_hours?: number
-}
-
-interface UnreviewedShiftRow {
-	id: string
-	starts_at?: string
-	client_names: string[]
-}
 
 export interface EmployeeReviewBoardProps {
 	employee: Schema.EmployeesIndex
@@ -101,8 +85,7 @@ export function EmployeeReviewBoard({
 }: EmployeeReviewBoardProps) {
 	const { t } = useTranslation()
 	const modals = useModals()
-	const [periodStart, periodEnd] = periodDates
-	const periodRange = periodStart && periodEnd ? formatter.datetime.range(periodStart, periodEnd) : ""
+	const periodRange = periodRangeLabel(periodDates)
 	const [reviewShifts, setReviewShifts] = useState(shifts)
 	const [reviewShiftOtHours, setReviewShiftOtHours] = useState(shiftOtHours)
 	const [reviewEmployeeHours, setReviewEmployeeHours] = useState(employeeHours)

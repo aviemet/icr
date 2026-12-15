@@ -24,21 +24,21 @@ RSpec.describe OvertimeExemption::CriteriaNormalizer do
 
     it "leaves non-duration values unchanged" do
       result = described_class.call([{
-        "category" => { "operator" => "equals", "value" => "sleep_shift" }
+        "service_type" => { "operator" => "equals", "value" => "sleep_shift" }
       }])
 
       expect(result).to eq([{
-        "category" => { "operator" => "equals", "value" => "sleep_shift" }
+        "service_type" => { "operator" => "equals", "value" => "sleep_shift" }
       }])
     end
 
     it "stringifies field keys" do
       result = described_class.call([{
-        category: { operator: "equals", value: "standby" }
+        service_type: { operator: "equals", value: "standby" }
       }])
 
       expect(result).to eq([{
-        "category" => { "operator" => "equals", "value" => "standby" }
+        "service_type" => { "operator" => "equals", "value" => "standby" }
       }])
     end
   end

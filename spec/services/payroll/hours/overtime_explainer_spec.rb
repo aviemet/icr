@@ -109,10 +109,10 @@ RSpec.describe Payroll::Hours::OvertimeExplainer do
       :overtime_exemption,
       name: "Sleep exempt",
       active: true,
-      criteria: [{ "category" => { "operator" => "equals", "value" => service_type.slug } }],
+      criteria: [{ "service_type" => { "operator" => "equals", "value" => service_type.slug } }],
     )
     existing = [work_interval(employee, monday, 9, 17, id: "existing")]
-    draft = work_interval(employee, monday, 17, 23, id: "draft", category: service_type)
+    draft = work_interval(employee, monday, 17, 23, id: "draft", service_type: service_type)
 
     explanation = explain(existing, draft)
 

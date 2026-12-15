@@ -24,7 +24,7 @@ function AgendaViewComponent<TEventResources extends EventResources>({
 	displayStrategy,
 	titleBuilder,
 }: AgendaViewProps<TEventResources>) {
-	const { getEventTitle } = useCalendarContext()
+	const { getEventTitle, localizer } = useCalendarContext()
 	const eventsByDay = useDisplayStrategy<TEventResources, "agenda", AgendaDisplayProperties>(
 		VIEWS.agenda,
 		displayStrategy
@@ -65,15 +65,9 @@ function AgendaViewComponent<TEventResources extends EventResources>({
 						{ event.allDay
 							? <Text size="sm">All Day</Text>
 							: <Text size="sm">
-								{ displayProperties.displayStart.toLocaleTimeString(undefined, {
-									hour: "numeric",
-									minute: "2-digit",
-								}) }
+								{ localizer.format(displayProperties.displayStart, "h:mm A") }
 								{ " - " }
-								{ displayProperties.displayEnd.toLocaleTimeString(undefined, {
-									hour: "numeric",
-									minute: "2-digit",
-								}) }
+								{ localizer.format(displayProperties.displayEnd, "h:mm A") }
 							</Text>
 						}
 					</span>
@@ -110,11 +104,7 @@ function AgendaViewComponent<TEventResources extends EventResources>({
 				return (
 					<Box key={ dayKey } className={ classes.dayGroup }>
 						<DayHeader>
-							{ date.toLocaleDateString(undefined, {
-								weekday: "long",
-								month: "long",
-								day: "numeric",
-							}) }
+							{ localizer.format(date, localizer.messages.formats.dayTitle) }
 						</DayHeader>
 
 						{ sortedEvents.map(({ event, displayProperties }) =>

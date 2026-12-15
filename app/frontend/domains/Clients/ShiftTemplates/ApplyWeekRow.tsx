@@ -57,8 +57,8 @@ export function ApplyWeekRow({
 			<Group justify="space-between" mb={ 6 }>
 				<Text size="sm" fw={ 600 }>
 					{ t("views.shift_templates.apply.week_of", {
-						start: dayjs(weekStart).format("MMM D"),
-						end: dayjs(weekEnd).format("MMM D"),
+						start: datetime.range(weekStart, weekEnd).split(" - ")[0],
+						end: datetime.range(weekStart, weekEnd).split(" - ")[1],
 					}) }
 				</Text>
 				{ occupied && (

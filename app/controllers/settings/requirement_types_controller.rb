@@ -20,7 +20,7 @@ class Settings::RequirementTypesController < ApplicationController
     render inertia: "Settings/RequirementTypes/Index", props: {
       requirement_types: -> { paginated_types.render(:index) },
       pagination: -> { {
-        count: requirement_types.size,
+        count: paginated_types.total_count,
         **pagination_data(paginated_types)
       } },
     }

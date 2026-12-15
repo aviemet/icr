@@ -174,6 +174,8 @@ RSpec.describe "/timesheets", type: :request do
       timesheet = create(:timesheet)
       get timesheet_url(timesheet)
       expect(response).to be_successful
+      expect_inertia.to render_component "Timesheets/Show"
+      expect(inertia.props[:timesheet].dig(:employee, :person, :name)).to eq(timesheet.employee.person.name)
     end
   end
 
@@ -181,6 +183,7 @@ RSpec.describe "/timesheets", type: :request do
     it "renders a successful response" do
       get new_timesheet_url
       expect(response).to be_successful
+      expect_inertia.to render_component "Timesheets/New"
     end
   end
 
@@ -189,6 +192,7 @@ RSpec.describe "/timesheets", type: :request do
       timesheet = create(:timesheet)
       get edit_timesheet_url(timesheet)
       expect(response).to be_successful
+      expect_inertia.to render_component "Timesheets/Edit"
     end
   end
 
@@ -269,6 +273,16 @@ RSpec.describe "/timesheets", type: :request do
     it "redirects to the payroll periods list" do
       timesheet = create(:timesheet, pay_period: create(:pay_period, finalized_at: nil, approved_at: nil))
       delete timesheet_url(timesheet)
+      expect(response).to redirect_to(payroll_periods_url)
+    end
+
+    it "rejects destroy when the pay period is finalized" do
+      timesheet = create(:timesheet, pay_period: create(:pay_period, finalized_at: Time.current, approved_at: nil))
+
+      expect {
+        delete timesheet_url(timesheet)
+      }.not_to change(Timesheet, :count)
+
       expect(response).to redirect_to(payroll_periods_url)
     end
   end

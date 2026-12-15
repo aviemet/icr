@@ -66,7 +66,7 @@ module Payroll
           employee_id: row.employee_id,
           starts_at: row.starts_at,
           ends_at: row.ends_at,
-          category: row.service_type,
+          service_type: row.service_type,
           ihss: row.ihss,
           ihss_hours: row.ihss_hours,
           client_ids: row.calendar_event.clients.map(&:id),

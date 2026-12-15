@@ -16,33 +16,14 @@ import { formatter } from "@/lib"
 import { AdjustmentForm } from "./AdjustmentForm"
 import { payrollDueDateLabel } from "./dueDateLabel"
 import { PeriodShell } from "./PeriodShell"
+import {
+	type EmployeeExceptionsMap,
+	type EmployeeHoursMap,
+	type FinalizeBlockedReason,
+	type PayrollIndexSummary,
+	type UnreviewedShiftRow,
+} from "./periodTypes"
 import { WorkQueue } from "./WorkQueue"
-
-interface EmployeeHoursMap {
-	regular_hours?: number
-	ot_hours?: number
-	double_time_hours?: number
-	ihss_hours?: number
-	company_hours?: number
-}
-
-interface EmployeeExceptionsMap {
-	exception_count?: number
-}
-
-interface UnreviewedShiftRow {
-	id: string
-	starts_at?: string
-	client_names: string[]
-}
-
-interface PayrollIndexSummary {
-	total_count: number
-	approved_count: number
-	pending_count: number
-	flagged_count: number
-	facilitator_pending_shift_count?: number
-}
 
 interface AdjustmentRow {
 	id: string
@@ -53,13 +34,6 @@ interface AdjustmentRow {
 	timesheet_id?: string
 	created_at: string
 }
-
-type FinalizeBlockedReason =
-	| "already_finalized"
-	| "before_period_end"
-	| "pending_approvals"
-	| "not_calculated"
-	| null
 
 export interface PeriodShowBoardProps {
 	pay_period: Schema.PayPeriod
@@ -172,7 +146,9 @@ export function PeriodShowBoard({
 					/>
 					<SummaryReadoutRow
 						label={ t("views.pay_periods.index.summary.overtime") }
-						value={ t("views.timesheets.index.summary_hours", { count: overtimeHours }) }
+						value={ t("views.timesheets.index.summary_hours", {
+							count: formatter.number.decimal(overtimeHours, 2),
+						}) }
 					/>
 					<SummaryReadoutRow
 						label={ t("views.pay_periods.index.summary.approved_label") }

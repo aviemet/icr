@@ -79,8 +79,8 @@ describe("ClientsBoard", () => {
 
 	it("shows the pending review signal and employees tab for directors", () => {
 		const periodClients = [
-			client({ id: "1", name: "Roscoe Morgan", ihss_authorized_hours: 80 }),
-			client({ id: "2", name: "Mozell Nader", ihss_authorized_hours: 40 }),
+			client({ id: "1", name: "Roscoe Morgan", ihss_authorized_hours: "80.0" }),
+			client({ id: "2", name: "Mozell Nader", ihss_authorized_hours: "40.0" }),
 		]
 
 		render(

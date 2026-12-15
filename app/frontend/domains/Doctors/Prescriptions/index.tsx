@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next"
 
 import { Link } from "@/components"
-import { DateTimeFormatter } from "@/components/Formatters"
-import { CollectionPanel, RecordRow } from "@/features"
+import { CollectionPanel, DateRangeMeta, RecordRow } from "@/features"
 import { Routes } from "@/lib"
 
 interface DoctorPrescriptionsProps {
@@ -44,15 +43,11 @@ export function DoctorPrescriptions({ doctor }: DoctorPrescriptionsProps) {
 										</Link>
 									</span>
 								) }
-								<span>
-									{ prescription.starts_at
-										? <DateTimeFormatter>{ prescription.starts_at }</DateTimeFormatter>
-										: "-" }
-									{ " - " }
-									{ prescription.ends_at
-										? <DateTimeFormatter>{ prescription.ends_at }</DateTimeFormatter>
-										: "Ongoing" }
-								</span>
+								<DateRangeMeta
+									starts={ prescription.starts_at }
+									ends={ prescription.ends_at }
+									currentLabel="Ongoing"
+								/>
 							</>
 						) }
 					/>

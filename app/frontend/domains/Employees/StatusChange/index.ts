@@ -1,4 +1,5 @@
 export { AcceptOfferForm } from "./AcceptOfferForm"
+export { EmployeeStatusDesk } from "./EmployeeStatusDesk"
 export { DeclineApplicationForm } from "./DeclineApplicationForm"
 export { MakeOfferForm } from "./MakeOfferForm"
 export { OffboardingForm } from "./OffboardingForm"

@@ -256,19 +256,19 @@ module Reports
       def format_address_line1(address)
         return if address.blank?
 
-        [address.address, address.address_2.presence].compact_blank.join(", ")
+        Formatters.address_line1(address)
       end
 
       def format_address_city(address)
         return if address.blank?
 
-        [address.city, address.region, address.postal].compact_blank.join(", ")
+        Formatters.address_city_line(address)
       end
 
       def format_date(value)
         return if value.blank?
 
-        I18n.l(value.to_date)
+        Formatters.date(value)
       end
     end
   end

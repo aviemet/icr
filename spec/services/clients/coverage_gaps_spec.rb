@@ -115,5 +115,45 @@ RSpec.describe Clients::CoverageGaps do
         expect(gaps).to eq([])
       end
     end
+
+    it "returns the same batched gaps as per-client for_client for a shared schedule" do
+      travel_to Time.zone.local(2026, 11, 16, 10, 0, 0) do
+        other_client = create(:client)
+        other_employee = create(:employee, :employed)
+        create(:clients_attendant, client: other_client, attendant: other_employee, starts_at: 1.month.ago)
+
+        shift_event(starts_at: Time.zone.local(2026, 11, 16, 0), ends_at: Time.zone.local(2026, 11, 16, 9))
+        category_event(starts_at: Time.zone.local(2026, 11, 16, 9), ends_at: Time.zone.local(2026, 11, 16, 15), category_name: "Day Program")
+        shift_event(starts_at: Time.zone.local(2026, 11, 16, 18), ends_at: Time.zone.local(2026, 11, 17, 6))
+
+        other_event = create(
+          :calendar_event,
+          starts_at: Time.zone.local(2026, 11, 16, 0),
+          ends_at: Time.zone.local(2026, 11, 16, 12),
+        )
+        create(:event_participant, calendar_event: other_event, participant: other_client)
+        create(:shift, calendar_event: other_event, employee: other_employee, service_type: coverage_type)
+        later_event = create(
+          :calendar_event,
+          starts_at: Time.zone.local(2026, 11, 16, 14),
+          ends_at: Time.zone.local(2026, 11, 17, 0),
+        )
+        create(:event_participant, calendar_event: later_event, participant: other_client)
+        create(:shift, calendar_event: later_event, employee: other_employee, service_type: coverage_type)
+
+        range_start = Time.zone.local(2026, 11, 15)
+        range_end = Time.zone.local(2026, 11, 22)
+        clients = [client, other_client]
+        batched = described_class.call(clients: clients, range_start: range_start, range_end: range_end)
+        per_client = clients.flat_map do |record|
+          described_class.for_client(record, range_start: range_start, range_end: range_end)
+        end
+
+        expect(batched.map { |gap| [gap.client.id, gap.starts_at, gap.ends_at] })
+          .to eq(per_client.map { |gap| [gap.client.id, gap.starts_at, gap.ends_at] })
+        expect(described_class.coverage_for(clients).map(&:coverage_scheduled_through))
+          .to eq(clients.map { |record| described_class.scheduled_through(record)&.iso8601 })
+      end
+    end
   end
 end

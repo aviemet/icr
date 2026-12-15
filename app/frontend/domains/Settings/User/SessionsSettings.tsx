@@ -1,19 +1,13 @@
 import { router } from "@inertiajs/react"
 import { useTranslation } from "react-i18next"
 
-import { Badge, Button, Group, Stack, Text } from "@/components"
-import { Routes, formatter } from "@/lib"
+import { Button, Group, Stack, Text } from "@/components"
+import { Routes } from "@/lib"
 
-type SessionRow = {
-	id: string
-	ip?: string | null
-	device_label?: string | null
-	last_seen_at: string
-	current?: boolean
-}
+import { SessionRow, type SessionRowRecord } from "./SessionRow"
 
 interface SessionsSettingsProps {
-	sessions: SessionRow[]
+	sessions: SessionRowRecord[]
 }
 
 export function SessionsSettings({ sessions }: SessionsSettingsProps) {
@@ -43,29 +37,13 @@ export function SessionsSettings({ sessions }: SessionsSettingsProps) {
 				: (
 					<Stack gap="sm">
 						{ sessions.map(session => (
-							<Group key={ session.id } justify="space-between" align="flex-start" wrap="nowrap">
-								<Stack gap={ 2 }>
-									<Group gap="xs">
-										<Text size="sm" fw={ 500 }>{ session.device_label || "-" }</Text>
-										{ session.current && (
-											<Badge size="xs">{ t("views.authentication.sessions.current") }</Badge>
-										) }
-									</Group>
-									<Text size="sm" c="dimmed">
-										{ session.ip || "-" } · { formatter.datetime.dateTimeLong(session.last_seen_at) }
-									</Text>
-								</Stack>
-								{ !session.current && (
-									<Button
-										size="xs"
-										variant="subtle"
-										color="red"
-										onClick={ () => router.delete(Routes.settingsUserSession(session.id)) }
-									>
-										{ t("views.authentication.sessions.revoke") }
-									</Button>
-								) }
-							</Group>
+							<SessionRow
+								key={ session.id }
+								session={ session }
+								currentLabel={ t("views.authentication.sessions.current") }
+								revokeLabel={ t("views.authentication.sessions.revoke") }
+								onRevoke={ sessionId => router.delete(Routes.settingsUserSession(sessionId)) }
+							/>
 						)) }
 					</Stack>
 				) }

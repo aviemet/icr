@@ -19,7 +19,7 @@ class InterviewsController < ApplicationController
     render inertia: "Interviews/Index", props: {
       employee_interviews: -> { paginated_employee_interviews.render(:index) },
       pagination: -> { {
-        count: employee_interviews.size,
+        count: paginated_employee_interviews.total_count,
         **pagination_data(paginated_employee_interviews)
       } },
     }

@@ -323,6 +323,7 @@ RSpec.describe "/employees" do
       expect(props[:credentials].pluck(:id)).to eq([credential.id])
       expect(props[:clearances].pluck(:id)).to eq([clearance.id])
       expect(props[:attended_clients].pluck(:id)).to eq([client.id])
+      expect(props[:attended_clients].map { |row| row.dig(:person, :name) }).to eq([client.person.name])
       expect(props[:employees_trainings].pluck(:training_id)).to eq([training.id])
       expect(props[:emergency_contacts_count]).to eq(1)
       expect(props[:expiring_credentials_count]).to eq(1)
@@ -546,6 +547,10 @@ RSpec.describe "/employees" do
 
       expect(response).to be_successful
       expect_inertia.to render_component "Employees/Schedule"
+      expect(inertia.props[:employee][:slug]).to eq(employee.slug)
+      expect(inertia.props[:employee][:name]).to eq(employee.name)
+      expect(inertia.props[:employee][:full_name]).to eq(employee.full_name)
+      expect(inertia.props[:employee]).not_to have_key(:credentials)
     end
   end
 
@@ -679,6 +684,32 @@ RSpec.describe "/employees" do
         employee.reload
         expect(employee.color).to eq("#112233")
         expect(employee.preferred_language).to eq("Spanish")
+      end
+
+      it "keeps omitted profile fields when a band update omits them" do
+        employee = create(:employee, :employed, number: "EMP-KEEP", color: "#112233")
+        job_title = create(:job_title)
+        employee.assign_job_title(job_title)
+        original_last_name = employee.person.last_name
+
+        patch employee_url(employee), params: {
+          tab: "profile",
+          employee: {
+            number: "EMP-KEEP",
+            person_attributes: {
+              id: employee.person.id,
+              first_name: "Ada",
+            },
+          },
+        }
+
+        employee.reload
+        expect(employee.person.first_name).to eq("Ada")
+        expect(employee.person.last_name).to eq(original_last_name)
+        expect(employee.color).to eq("#112233")
+        expect(employee.job_title).to eq(job_title)
+        expect(employee.number).to eq("EMP-KEEP")
+        expect(response).to redirect_to(employee_url(employee, tab: "profile"))
       end
     end
 

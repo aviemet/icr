@@ -25,7 +25,8 @@ export {
 export { CollectionPanel, type CollectionPanelProps } from "./CollectionPanel"
 export { RecordRow, type RecordRowProps, type RecordRowTone } from "./RecordRow"
 export { StatusBadge, type StatusBadgeProps } from "./StatusBadge"
-export { FormBand, FormBandStack, type FormBandProps, type FormBandStackProps } from "./FormBand"
+export { FormBand, type FormBandProps } from "./FormBand"
+export { FormBandStack, type FormBandStackProps } from "./FormBandStack"
 export { FormBandSection, type FormBandSectionProps } from "./FormBandSection"
 export { DropzoneField, type DropzoneFieldProps } from "./DropzoneField"
 export { RecordFormPage, type RecordFormPageProps } from "./RecordFormPage"
@@ -45,21 +46,14 @@ export {
 	ShowEditPanel,
 	type ShowEditPanelProps,
 } from "./ShowEditPanel"
-export { DefinitionList, DefinitionItem, type DefinitionListProps, type DefinitionItemProps } from "./DefinitionList"
-export {
-	SummarySplit,
-	SummaryLeftColumn,
-	SummaryReadout,
-	SummaryReadoutBlock,
-	SummaryReadoutRow,
-	SummaryReadoutHero,
-	type SummarySplitProps,
-	type SummaryLeftColumnProps,
-	type SummaryReadoutProps,
-	type SummaryReadoutBlockProps,
-	type SummaryReadoutRowProps,
-	type SummaryReadoutHeroProps,
-} from "./SummaryReadout"
+export { DefinitionList, type DefinitionListProps } from "./DefinitionList"
+export { DefinitionItem, type DefinitionItemProps } from "./DefinitionItem"
+export { SummarySplit, type SummarySplitProps } from "./SummarySplit"
+export { SummaryLeftColumn, type SummaryLeftColumnProps } from "./SummaryLeftColumn"
+export { SummaryReadout, type SummaryReadoutProps } from "./SummaryReadout"
+export { SummaryReadoutBlock, type SummaryReadoutBlockProps } from "./SummaryReadoutBlock"
+export { SummaryReadoutRow, type SummaryReadoutRowProps } from "./SummaryReadoutRow"
+export { SummaryReadoutHero, type SummaryReadoutHeroProps } from "./SummaryReadoutHero"
 export { GroupLabel, type GroupLabelProps } from "./GroupLabel"
 export { TeamMemberList } from "./TeamMemberList"
 export { TeamMemberRow, type TeamMemberRowProps } from "./TeamMemberRow"

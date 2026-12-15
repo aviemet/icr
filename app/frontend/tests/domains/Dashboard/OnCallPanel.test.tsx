@@ -8,7 +8,7 @@ import { theme } from "@/lib/theme"
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
 		t: (key: string) => {
-			if(key === "views.on_call.dashboard.no_phone") return "No phone on file"
+			if(key === "views.on_call.settings.current.no_phone") return "No phone on file"
 			return key
 		},
 	}),
@@ -67,7 +67,7 @@ describe("OnCallPanel", () => {
 	it("dials the holder's phone without the extension", () => {
 		renderPanel(baseOnCall)
 
-		expect(screen.getByRole("link", { name: "555-010-0199 x14" })).toHaveAttribute("href", "tel:555-010-0199")
+		expect(screen.getByRole("link", { name: /555/ })).toHaveAttribute("href", "tel:+15550100199")
 	})
 
 	it("links to the e-pager schedule and log", () => {

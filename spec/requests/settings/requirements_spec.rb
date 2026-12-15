@@ -33,6 +33,7 @@ RSpec.describe "/settings/requirements", type: :request do
       create(:requirement)
       get settings_requirements_url
       expect(response).to be_successful
+      expect_inertia.to render_component "Settings/Requirements/Index"
     end
 
     it "includes type name, scope label, enforcement, and fulfillable counts" do
@@ -61,6 +62,7 @@ RSpec.describe "/settings/requirements", type: :request do
       get settings_requirement_url(requirement)
 
       expect(response).to be_successful
+      expect_inertia.to render_component "Settings/Requirements/Show"
       props = inertia.props[:requirement]
       expect(props[:type_name]).to eq(requirement.requirement_type.name)
       expect(props[:training_ids]).to eq([training.id])
@@ -79,6 +81,7 @@ RSpec.describe "/settings/requirements", type: :request do
       get new_settings_requirement_url
 
       expect(response).to be_successful
+      expect_inertia.to render_component "Settings/Requirements/New"
       expect(inertia.props[:requirement][:training_ids]).to eq([])
       expect(inertia.props[:requirement][:credential_types]).to eq([])
       expect(inertia.props[:requirement_type_options].pluck(:id)).to include(type.id)
@@ -99,6 +102,7 @@ RSpec.describe "/settings/requirements", type: :request do
       get edit_settings_requirement_url(requirement)
 
       expect(response).to be_successful
+      expect_inertia.to render_component "Settings/Requirements/Edit"
       expect(inertia.props[:requirement][:training_ids]).to eq([training.id])
       expect(inertia.props[:requirement][:credential_types]).to eq(["drivers_license"])
     end

@@ -168,6 +168,28 @@ RSpec.describe "Employees nested resources" do
       }.to change(Identification, :count).by(1)
       expect(response).to redirect_to(employee_url(employee, tab: "credentials"))
     end
+
+    it "updates an identification" do
+      identification = create(:identification, identificationable: employee, number: "D1234567")
+
+      patch employee_identification_url(employee, identification), params: {
+        identification: { number: "D7654321", notes: "Renewed" },
+      }
+
+      expect(identification.reload.number).to eq("D7654321")
+      expect(identification.notes).to eq("Renewed")
+      expect(response).to redirect_to(employee_url(employee, tab: "credentials"))
+    end
+
+    it "destroys an identification" do
+      identification = create(:identification, identificationable: employee)
+
+      expect {
+        delete employee_identification_url(employee, identification)
+      }.to change(Identification, :count).by(-1)
+
+      expect(response).to redirect_to(employee_url(employee, tab: "credentials"))
+    end
   end
 
   describe "pay rates" do
@@ -257,8 +279,28 @@ RSpec.describe "Employees nested resources" do
         "application/pdf",
       )
       expect {
-        post employee_documents_url(employee), params: { document: file }
+        post employee_documents_url(employee), params: { document: { file: file } }
       }.to change { employee.reload.documents.count }.by(1)
+      expect(response).to redirect_to(employee_url(employee, tab: "documents"))
+    end
+
+    it "destroys a document" do
+      document = create(:document, documentable: employee)
+
+      expect {
+        delete employee_document_url(employee, document)
+      }.to change { employee.reload.documents.count }.by(-1)
+
+      expect(response).to redirect_to(employee_url(employee, tab: "documents"))
+    end
+
+    it "appends a document version" do
+      document = create(:document, documentable: employee)
+      file = fixture_file_upload(Rails.root.join("spec/fixtures/files/sample.pdf"), "application/pdf")
+
+      post versions_employee_document_url(employee, document), params: { document: { file: file } }
+
+      expect(document.document_versions.order(:version_number).pluck(:version_number)).to eq([1, 2])
       expect(response).to redirect_to(employee_url(employee, tab: "documents"))
     end
   end

@@ -1,8 +1,7 @@
+import { emptyDateRangeFilterValue } from "@/components/Table/Filters"
 import {
-	emptyDateRangeFilterValue,
-	type DateRangeFilterValue,
-} from "@/components/Table/Filters"
-import {
+	isDateRangeValue,
+	textFilterValue,
 	type ServerTableFilterField,
 	type ServerTableFilterValues,
 } from "@/components/Table/serverTableFilters"
@@ -37,10 +36,6 @@ export const employeeServerFilterOnly = [
 	"workforce_view",
 ]
 
-function isDateRangeValue(value: string | string[] | DateRangeFilterValue | undefined): value is DateRangeFilterValue {
-	return typeof value === "object" && value !== null && !Array.isArray(value) && "start" in value && "end" in value
-}
-
 export function employeeFiltersFromServerValues(
 	values: ServerTableFilterValues,
 ): EmployeeColumnFilters {
@@ -71,8 +66,4 @@ export function employeeFiltersFromServerValues(
 		terminationReason: textFilterValue(values.termination_reason),
 		eligibleForRehire: textFilterValue(values.eligible_for_hire),
 	}
-}
-
-function textFilterValue(value: string | string[] | DateRangeFilterValue | undefined) {
-	return typeof value === "string" ? value : ""
 }

@@ -21,6 +21,8 @@ module Shifts
         client_ids: shift.calendar_event&.clients&.map(&:id),
         exclude_event_id: shift.calendar_event_id,
         exclude_shift_id: shift.id,
+        ihss: shift.ihss,
+        ihss_hours: nil,
       ).record!(shift: shift, explanation: explanation, created_by: created_by, alerts: alerts)
     end
 
@@ -32,7 +34,9 @@ module Shifts
       client_ids: [],
       exclude_event_id: nil,
       exclude_shift_id: nil,
-      scheduling_explanation: nil
+      scheduling_explanation: nil,
+      ihss: false,
+      ihss_hours: nil
     )
       @employee_id = employee_id
       @starts_at = Calendar::Recurring::OccurrenceTime.parse(starts_at)
@@ -42,6 +46,8 @@ module Shifts
       @exclude_event_id = exclude_event_id
       @exclude_shift_id = exclude_shift_id
       @scheduling_explanation = scheduling_explanation.to_s.strip.presence
+      @ihss = ActiveModel::Type::Boolean.new.cast(ihss)
+      @ihss_hours = ihss_hours
     end
 
     def preview
@@ -90,7 +96,7 @@ module Shifts
     private
 
     attr_reader :employee_id, :starts_at, :ends_at, :service_type_id, :client_ids,
-      :exclude_event_id, :exclude_shift_id, :scheduling_explanation
+      :exclude_event_id, :exclude_shift_id, :scheduling_explanation, :ihss, :ihss_hours
 
     def overtime_alerts?(alerts)
       alerts.any? { |alert| (alert[:kind] || alert.try(:kind)) == "overtime" }
@@ -112,6 +118,8 @@ module Shifts
         service_type_id: service_type_id,
         client_ids: client_ids,
         exclude_shift_id: exclude_shift_id,
+        ihss: ihss,
+        ihss_hours: ihss_hours,
       )
       alerts << serialize_overtime(overtime) if overtime
       alerts
@@ -173,8 +181,8 @@ module Shifts
       return "" if event.blank? || event.starts_at.blank? || event.ends_at.blank?
 
       [
-        I18n.l(event.starts_at, format: :long),
-        I18n.l(event.ends_at, format: :long),
+        Formatters.datetime_long(event.starts_at),
+        Formatters.datetime_long(event.ends_at),
       ].join(" - ")
     end
 

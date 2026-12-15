@@ -55,9 +55,18 @@ class ServiceType < ApplicationRecord
   scope :ordered, -> { order(:position, :name) }
   scope :includes_associated, -> { all }
 
+  def self.resolve_assignable(id_or_slug, fallback_slug: nil)
+    return if id_or_slug.blank? && fallback_slug.blank?
+
+    found = active.assignable.find_by(id: id_or_slug) || active.assignable.find_by(slug: id_or_slug)
+    return found if found.present?
+    return if fallback_slug.blank?
+
+    find_by(slug: fallback_slug)
+  end
+
   def self.default
     active.assignable.ordered.find_by(slug: "regular") ||
-      active.assignable.ordered.find_by(slug: "standard") ||
       active.assignable.ordered.first ||
       ordered.first
   end

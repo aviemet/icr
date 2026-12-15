@@ -3,6 +3,8 @@ import {
 	type DateRangeFilterValue,
 } from "@/components/Table/Filters"
 import {
+	isDateRangeValue,
+	textFilterValue,
 	type ServerTableFilterField,
 	type ServerTableFilterValues,
 } from "@/components/Table/serverTableFilters"
@@ -24,14 +26,6 @@ export type LogEntriesColumnFilters = {
 	callerName: string
 	occurredAt: DateRangeFilterValue
 	createdAt: DateRangeFilterValue
-}
-
-function isDateRangeValue(value: string | string[] | DateRangeFilterValue | undefined): value is DateRangeFilterValue {
-	return typeof value === "object" && value !== null && !Array.isArray(value) && "start" in value && "end" in value
-}
-
-function textFilterValue(value: string | string[] | DateRangeFilterValue | undefined) {
-	return typeof value === "string" ? value : ""
 }
 
 export function logEntriesFiltersFromServerValues(values: ServerTableFilterValues): LogEntriesColumnFilters {

@@ -15,7 +15,7 @@ FactoryBot.define do
     active { true }
     criteria do
       [{
-        "category" => { "operator" => "equals", "value" => "sleep_shift" }
+        "service_type" => { "operator" => "equals", "value" => "sleep_shift" }
       }]
     end
   end

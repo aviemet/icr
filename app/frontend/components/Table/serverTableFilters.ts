@@ -94,8 +94,12 @@ function writeDateRangeParam(params: URLSearchParams, key: string, value: DateRa
 	params.set(dateRangeTypeKey(key), "range")
 }
 
-function isDateRangeValue(value: string | string[] | DateRangeFilterValue | undefined): value is DateRangeFilterValue {
+export function isDateRangeValue(value: string | string[] | DateRangeFilterValue | undefined): value is DateRangeFilterValue {
 	return typeof value === "object" && value !== null && !Array.isArray(value) && "start" in value && "end" in value
+}
+
+export function textFilterValue(value: string | string[] | DateRangeFilterValue | undefined) {
+	return typeof value === "string" ? value : ""
 }
 
 function arraysEqual(left: string[], right: string[]) {

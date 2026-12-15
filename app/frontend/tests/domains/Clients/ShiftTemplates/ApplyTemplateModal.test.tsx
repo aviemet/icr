@@ -10,6 +10,7 @@ import { Button } from "@/components"
 import { ApplyTemplateModal } from "@/domains/Clients/ShiftTemplates/ApplyTemplateModal"
 import { templateMonthWeeks, weekStartKey } from "@/domains/Clients/ShiftTemplates/applyWeeks"
 import { Routes } from "@/lib"
+import { datetime } from "@/lib/formatters"
 import { theme } from "@/lib/theme"
 import { server } from "@/tests/helpers/mockServer"
 
@@ -132,8 +133,8 @@ describe("ApplyTemplateModal", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Open Apply" }))
 		expect(await screen.findByRole("dialog")).toBeInTheDocument()
 
-		const occupiedLabel = `${dayjs(occupiedWeek[0]).format("MMM D")} - ${dayjs(occupiedWeek[6]).format("MMM D")}`
-		const emptyLabel = `${dayjs(emptyWeek[0]).format("MMM D")} - ${dayjs(emptyWeek[6]).format("MMM D")}`
+		const occupiedLabel = datetime.range(occupiedWeek[0], occupiedWeek[6])
+		const emptyLabel = datetime.range(emptyWeek[0], emptyWeek[6])
 
 		await waitFor(() => {
 			expect(screen.getByRole("button", { name: new RegExp(emptyLabel) })).toHaveAttribute("aria-disabled", "false")
@@ -206,7 +207,7 @@ describe("ApplyTemplateModal", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Open Apply" }))
 		expect(await screen.findByRole("dialog")).toBeInTheDocument()
 
-		const emptyLabel = `${dayjs(emptyWeek[0]).format("MMM D")} - ${dayjs(emptyWeek[6]).format("MMM D")}`
+		const emptyLabel = datetime.range(emptyWeek[0], emptyWeek[6])
 		await waitFor(() => {
 			expect(screen.getByRole("button", { name: new RegExp(emptyLabel) })).toHaveAttribute("aria-disabled", "false")
 		})
@@ -256,7 +257,7 @@ describe("ApplyTemplateModal", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Open Apply" }))
 		expect(await screen.findByRole("dialog")).toBeInTheDocument()
 
-		const emptyLabel = `${dayjs(emptyWeek[0]).format("MMM D")} - ${dayjs(emptyWeek[6]).format("MMM D")}`
+		const emptyLabel = datetime.range(emptyWeek[0], emptyWeek[6])
 		await waitFor(() => {
 			expect(screen.getByRole("button", { name: new RegExp(emptyLabel) })).toHaveAttribute("aria-disabled", "false")
 		})

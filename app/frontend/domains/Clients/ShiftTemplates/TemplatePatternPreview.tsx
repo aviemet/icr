@@ -4,6 +4,7 @@ import { Box } from "@/components"
 import { Calendar, type DailyTotalGroup } from "@/components/Calendar"
 import { VIEWS } from "@/components/Calendar/views"
 import { type EventFormClient } from "@/domains/Clients/schedule/EventForm"
+import { DEFAULT_SERVICE_TYPE_SLUG } from "@/domains/Clients/schedule/EventForm/defaultServiceTypeSlug"
 import { scheduleEventTitle } from "@/features/CalendarSchedule"
 import { resolveFirstDayOfWeek } from "@/lib/firstDayOfWeek"
 import { usePageProps } from "@/lib/hooks"
@@ -20,7 +21,6 @@ import {
 import { PATTERN_ANCHOR_MONDAY } from "./patternAnchor"
 import { createPatternLocalizer } from "./patternLocalizer"
 
-const DEFAULT_SERVICE_TYPE_SLUG = "regular"
 const PREVIEW_VIEWS = [VIEWS.weekStrip] as const
 
 type TemplatePatternPreviewProps = {

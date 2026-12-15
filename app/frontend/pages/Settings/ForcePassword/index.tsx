@@ -2,8 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { Grid, Title } from "@/components"
 import { Form, Submit } from "@/components/Form"
-import { Field, PasswordInput } from "@/components/Inputs"
-import { AuthPaperLayout } from "@/features"
+import { AuthPaperLayout, PasswordPairFields } from "@/features"
 import { Routes, withLayout } from "@/lib"
 
 const ForcePassword = () => {
@@ -22,26 +21,10 @@ const ForcePassword = () => {
 							{ t("views.authentication.force_password.title") }
 						</Title>
 					</Grid.Col>
-					<Grid.Col>
-						<Field>
-							<PasswordInput
-								name="user.password"
-								label={ t("views.authentication.password.new") }
-								autoComplete="new-password"
-								required
-							/>
-						</Field>
-					</Grid.Col>
-					<Grid.Col>
-						<Field>
-							<PasswordInput
-								name="user.password_confirmation"
-								label={ t("views.authentication.password.confirm") }
-								autoComplete="new-password"
-								required
-							/>
-						</Field>
-					</Grid.Col>
+					<PasswordPairFields
+						passwordLabel={ t("views.authentication.password.new") }
+						confirmationLabel={ t("views.authentication.password.confirm") }
+					/>
 					<Grid.Col>
 						<Submit className="large">
 							{ t("views.authentication.force_password.submit") }

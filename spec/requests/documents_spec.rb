@@ -64,7 +64,7 @@ RSpec.describe "document security" do
       file = fixture_file_upload(spoofed.path, "application/pdf")
 
       expect {
-        post client_documents_url(client), params: { document: file }
+        post client_documents_url(client), params: { document: { file: file } }
       }.not_to change(Document, :count)
 
       expect(response).to redirect_to(client_url(client, tab: "documents"))
@@ -76,7 +76,7 @@ RSpec.describe "document security" do
       file = fixture_file_upload(Rails.root.join("spec/fixtures/files/sample.pdf"), "application/pdf")
 
       expect {
-        post employee_identification_documents_url(employee, identification), params: { document: file }
+        post employee_identification_documents_url(employee, identification), params: { document: { file: file } }
       }.to change { identification.documents.count }.by(1)
 
       document = identification.documents.order(:created_at).last
@@ -84,6 +84,43 @@ RSpec.describe "document security" do
       get document_download_path(document)
       expect(response).to have_http_status(:ok)
       expect(response.body.b).to start_with("%PDF".b)
+    end
+
+    it "downloads a stored document version" do
+      client = create(:client)
+      document = create(:document, documentable: client)
+      version = document.current_version
+
+      get document_version_download_path(document, version)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body.b).to start_with("%PDF".b)
+    end
+
+    it "destroys an identification scan" do
+      employee = create(:employee)
+      identification = create(:identification, identificationable: employee)
+      document = create(:document, documentable: identification)
+
+      expect {
+        delete employee_identification_document_url(employee, identification, document)
+      }.to change { identification.documents.count }.by(-1)
+
+      expect(response).to redirect_to(employee_url(employee, tab: "credentials"))
+    end
+
+    it "appends a version to an identification scan" do
+      employee = create(:employee)
+      identification = create(:identification, identificationable: employee)
+      document = create(:document, documentable: identification)
+      file = fixture_file_upload(Rails.root.join("spec/fixtures/files/sample.pdf"), "application/pdf")
+
+      post versions_employee_identification_document_url(employee, identification, document), params: {
+        document: { file: file },
+      }
+
+      expect(document.document_versions.order(:version_number).pluck(:version_number)).to eq([1, 2])
+      expect(response).to redirect_to(employee_url(employee, tab: "credentials"))
     end
 
     it "finds a client by exact UCI and ignores a partial UCI" do

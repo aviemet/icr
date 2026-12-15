@@ -6,8 +6,8 @@ class PayrollMailer < ApplicationMailer
     @due_date = params[:due_date]
     @period_url = params[:period_url]
     @period_label = [
-      I18n.l(@pay_period.starts_at.to_date, format: :long),
-      I18n.l(@pay_period.ends_at.to_date, format: :long),
+      Formatters.date_long(@pay_period.starts_at),
+      Formatters.date_long(@pay_period.ends_at),
     ].join(" - ")
 
     mail(

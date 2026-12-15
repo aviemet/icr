@@ -1,22 +1,10 @@
 class Households::ShiftTemplatesController < Households::BaseController
-  expose :shift_template, scope: -> { household.shift_templates.includes_associated }
+  include ShiftTemplates::OwnerActions
 
-  strong_params :shift_template,
-    permit: [
-      :name,
-      {
-        shift_template_entries_attributes: [
-          :id,
-          :day_of_week,
-          :starts_at,
-          :ends_at,
-          :employee_id,
-          :service_type_id,
-          :_destroy,
-          { client_ids: [] },
-        ],
-      },
-    ]
+  expose :household, id: -> { params[:household_slug] || params[:slug] },
+    scope: -> { policy_scope(Household.includes_schedule) },
+    find_by: :slug
+  expose :shift_template, scope: -> { household.shift_templates.includes_associated }
 
   # @route GET /households/:household_slug/shift_templates/new (new_household_shift_template)
   def new
@@ -79,60 +67,21 @@ class Households::ShiftTemplatesController < Households::BaseController
 
   # @route POST /households/:household_slug/shift_templates/:id/preview (preview_household_shift_template)
   def preview
-    authorize shift_template, :apply?
-
-    result = ShiftTemplateApplicator.preview(shift_template, week_starts: parsed_week_starts)
-    render json: {
-      alerts: result.alerts,
-      requires_explanation: result.requires_explanation,
-    }
+    super
   end
 
   # @route POST /households/:household_slug/shift_templates/:id/apply (apply_household_shift_template)
   def apply
-    authorize shift_template, :apply?
-
-    week_starts = parsed_week_starts
-
-    if week_starts.empty?
-      redirect_to_schedule(alert: t("views.shift_templates.apply.weeks_required"))
-      return
-    end
-
-    occupied_weeks = week_starts.select { |week_start|
-      ShiftTemplateApplicator.week_blocked?(shift_template, week_start)
-    }
-    if occupied_weeks.any?
-      redirect_to_schedule(alert: t("views.shift_templates.apply.occupied_week"))
-      return
-    end
-
-    preview_result = ShiftTemplateApplicator.preview(shift_template, week_starts: week_starts)
-    if preview_result.requires_explanation && params[:scheduling_explanation].to_s.strip.blank?
-      redirect_to_schedule(alert: t("shifts.scheduling_notices.explanation_required"))
-      return
-    end
-
-    if ShiftTemplateApplicator.apply(
-      shift_template,
-      week_starts:,
-      scheduling_explanation: params[:scheduling_explanation],
-      created_by: current_user,
-    )
-      session[:combine_offer] = { "household_slug" => household.slug }
-      redirect_to_schedule(notice: t("views.shift_templates.apply.success"))
-    else
-      redirect_to_schedule(alert: t("views.shift_templates.apply.failed"))
-    end
+    super
   end
 
   private
 
   def template_page_props(template, view)
     {
-      household: -> { Household.includes_show.find(household.id).render(:show) },
+      household: -> { household.render(:schedule) },
       household_members: -> {
-        Client.includes_show.where(id: household.clients.select(:id)).order(:created_at).render(:show)
+        Client.includes_schedule.where(id: household.clients.select(:id)).order(:created_at).render(:schedule)
       },
       shift_template: -> { template.render(view) },
       directors: -> { Employees::DirectorRoster.call.render(:persisted) },
@@ -143,32 +92,11 @@ class Households::ShiftTemplatesController < Households::BaseController
     redirect_back_or_to schedule_household_path(household), **flash
   end
 
-  def parsed_week_starts
-    Array(params[:week_starts]).filter_map { |value| Date.parse(value.to_s) rescue nil } # rubocop:disable Style/RescueModifier
-      .map { |date| date.beginning_of_week(Setting.calendar_week_start_day) }
-      .uniq
+  def combine_offer_payload
+    { "household_slug" => household.slug }
   end
 
   def default_template_name
     I18n.t("views.shift_templates.defaults.name", name: household.name)
-  end
-
-  def resolved_shift_template_params
-    attrs = shift_template_params.to_h
-    entries = attrs["shift_template_entries_attributes"] || attrs[:shift_template_entries_attributes]
-    return attrs if entries.blank?
-
-    resolved_entries = Array(entries).map { |entry| resolve_entry_service_type(entry.to_h) }
-    attrs.merge("shift_template_entries_attributes" => resolved_entries)
-  end
-
-  def resolve_entry_service_type(entry)
-    id_or_slug = entry["service_type_id"].presence || entry[:service_type_id].presence
-    return entry if id_or_slug.blank?
-
-    service_type = ServiceType.active.assignable.find_by(id: id_or_slug) ||
-      ServiceType.active.assignable.find_by(slug: id_or_slug) ||
-      ServiceType.find_by(slug: "regular")
-    entry.merge("service_type_id" => service_type&.id)
   end
 end

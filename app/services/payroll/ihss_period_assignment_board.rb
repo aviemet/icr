@@ -2,12 +2,21 @@
 
 module Payroll
   class IhssPeriodAssignmentBoard
-    def self.call(period:)
-      new(period: period).call
+    def self.call(period:, client_id: nil)
+      new(period: period, client_id: client_id).call
     end
 
     def self.worked_hours_by_pair(period)
       new(period: period).worked_hours_by_pair
+    end
+
+    def self.apply_weekly(period:, client_id:, weekly_hours:, weeks:)
+      new(period: period, client_id: client_id).apply_weekly(weekly_hours: weekly_hours, weeks: weeks)
+    end
+
+    def self.remaining_authorized_for(period:, client:)
+      board = call(period: period, client_id: client.id)
+      board[:remaining_authorized].to_f
     end
 
     def self.weeks_factor_for(period)
@@ -15,15 +24,16 @@ module Payroll
       (month.end_of_month.day / 7.0).round(2)
     end
 
-    def initialize(period:)
+    def initialize(period:, client_id: nil)
       @period = period
+      @client_id = client_id&.to_s
       @window = Hours::PeriodWindow.for(period)
       @overnight_slugs = Array(Setting.ihss_overnight_service_type_slugs).map(&:to_s).compact_blank.uniq
     end
 
     def call
       rows = employee_client_pairs
-      client_ids = rows.map { |row| row[:client_id].to_s }.uniq
+      client_ids = @client_id.present? ? [@client_id] : rows.map { |row| row[:client_id].to_s }.uniq
       assignments = Payroll::IhssPeriodAssignment
         .where(pay_period_id: @period.id)
         .index_by { |row| "#{row.employee_id}:#{row.client_id}" }
@@ -56,6 +66,8 @@ module Payroll
         }
       end
 
+      authorization = authorization_for(client_ids.first, ihss)
+
       {
         assignment_rows: assignment_rows,
         client_summaries: client_summaries(assignment_rows, ihss),
@@ -66,7 +78,22 @@ module Payroll
         period_weeks: period_weeks,
         bucket_mode: bucket_mode,
         overnight_slugs: @overnight_slugs,
+        remaining_authorized: authorization[:remaining_authorized],
+        max_hours: authorization[:remaining_authorized],
+        used_outside_period: authorization[:used_outside],
       }
+    end
+
+    def apply_weekly(weekly_hours:, weeks:)
+      board = call
+      remaining = board[:remaining_authorized].to_f
+      factor = weeks.to_f
+      desired = board[:assignment_rows].each_with_object({}) do |row, hash|
+        weekly = weekly_hours_value(weekly_hours, row[:employee_id])
+        scaled = (weekly * factor).round(2)
+        hash[row[:employee_id]] = [scaled, row[:worked_hours].to_f].min
+      end
+      IhssProportionalAllocator.fit_to_budget(desired, remaining)
     end
 
     def worked_hours_by_pair
@@ -80,6 +107,16 @@ module Payroll
       { overnight: 0.0, day: 0.0 }
     end
 
+    def overlapping_shifts
+      scope = PayPeriod.shifts_overlapping_period(@period).assigned
+      return scope if @client_id.blank?
+
+      shift_ids = scope.joins(calendar_event: :event_participants).where(
+        event_participants: { participant_type: "Client", participant_id: @client_id },
+      ).distinct.select(:id)
+      scope.where(id: shift_ids)
+    end
+
     def bucket_mode
       @overnight_slugs.empty? ? "total" : "overnight_day"
     end
@@ -90,8 +127,7 @@ module Payroll
     end
 
     def employee_client_pairs
-      shifts = PayPeriod.shifts_overlapping_period(@period)
-        .assigned
+      shifts = overlapping_shifts
         .includes(:employee, calendar_event: { clients: :person })
 
       pairs = {}
@@ -99,6 +135,8 @@ module Payroll
         next if shift.employee.blank?
 
         shift.calendar_event&.clients&.each do |client|
+          next if @client_id.present? && client.id.to_s != @client_id
+
           key = "#{shift.employee_id}:#{client.id}"
           pairs[key] ||= {
             employee_id: shift.employee_id,
@@ -115,7 +153,7 @@ module Payroll
     end
 
     def worked_hours_by_bucket_pair
-      employee_ids = PayPeriod.shifts_overlapping_period(@period).assigned.distinct.pluck(:employee_id)
+      employee_ids = employee_client_pairs.pluck(:employee_id).uniq
       return {} if employee_ids.empty?
 
       intervals = WorkIntervalCollectors::ScheduledShifts.new.intervals_for(
@@ -133,6 +171,8 @@ module Payroll
         share = interval.duration_hours / clients.size
         bucket_key = overnight_interval?(interval) ? :overnight : :day
         clients.each do |client_id|
+          next if @client_id.present? && client_id.to_s != @client_id
+
           hash["#{interval.employee_id}:#{client_id}"][bucket_key] += share
         end
       end.transform_values do |hours|
@@ -146,13 +186,11 @@ module Payroll
     def overnight_interval?(interval)
       return false if @overnight_slugs.empty?
 
-      slug = interval.category.respond_to?(:slug) ? interval.category.slug : nil
+      slug = interval.service_type.respond_to?(:slug) ? interval.service_type.slug : nil
       @overnight_slugs.include?(slug.to_s)
     end
 
     def suggestions_by_client(client_ids, buckets, ihss)
-      months = ClientPeriodIhssHours.months_for(@period)
-      month_key = months.first
       client_ids.index_with do |client_id|
         attendants = buckets.each_with_object({}) do |(pair_key, hours), hash|
           employee_id, pair_client_id = pair_key.split(":", 2)
@@ -162,27 +200,38 @@ module Payroll
         end
         next {} if attendants.empty?
 
-        budget = ihss.month_usage.dig(client_id, month_key)
-        period_consumed = ihss.hours_by_client[client_id].to_f
-        used_outside = [budget&.dig(:used).to_f - period_consumed, 0.0].max
-        authorized = budget&.dig(:authorized)
-        remaining = if authorized.present? && authorized.to_f.positive?
-                      [authorized.to_f - used_outside, 0.0].max
-                    else
-                      0.0
-                    end
-
         IhssProportionalAllocator.call(
-          remaining_authorized: remaining,
+          remaining_authorized: authorization_for(client_id, ihss)[:remaining_authorized],
           worked_by_employee: attendants,
           bucket_mode: bucket_mode,
         )
       end
     end
 
-    def client_summaries(assignment_rows, ihss)
+    def authorization_for(client_id, ihss)
       months = ClientPeriodIhssHours.months_for(@period)
       month_key = months.first
+      budget = ihss.month_usage.dig(client_id.to_s, month_key) || ihss.month_usage.dig(client_id, month_key)
+      period_consumed = ihss.hours_by_client[client_id.to_s].to_f
+      used_outside = [budget&.dig(:used).to_f - period_consumed, 0.0].max
+      authorized = budget&.dig(:authorized)
+      remaining_authorized = if authorized.present? && authorized.to_f.positive?
+                               [authorized.to_f - used_outside, 0.0].max.round(2)
+                             else
+                               0.0
+                             end
+      {
+        used_outside: used_outside.round(2),
+        remaining_authorized: remaining_authorized,
+      }
+    end
+
+    def weekly_hours_value(weekly_hours, employee_id)
+      source = weekly_hours.respond_to?(:to_unsafe_h) ? weekly_hours.to_unsafe_h : weekly_hours.to_h
+      (source[employee_id] || source[employee_id.to_s] || source[employee_id.to_sym]).to_f
+    end
+
+    def client_summaries(assignment_rows, ihss)
       grouped = assignment_rows.group_by { |row| row[:client_id] }
 
       grouped.map { |client_id, rows|
@@ -190,14 +239,8 @@ module Payroll
         assigned = rows.sum { |row| row[:hours].to_f }
         worked = rows.sum { |row| row[:worked_hours].to_f }
         authorized = first[:authorized_hours]
-        budget = ihss.month_usage.dig(client_id, month_key)
-        period_consumed = ihss.hours_by_client[client_id].to_f
-        used_outside = [budget&.dig(:used).to_f - period_consumed, 0.0].max
-        room = if authorized.present? && authorized.to_f.positive?
-                 [authorized.to_f - used_outside, 0.0].max
-               else
-                 0.0
-               end
+        authorization = authorization_for(client_id, ihss)
+        room = authorization[:remaining_authorized]
         remaining = [room - assigned, 0.0].max.round(2)
         can_edit = authorized.present? && authorized.to_f.positive?
 

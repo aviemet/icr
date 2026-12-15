@@ -69,4 +69,24 @@ RSpec.describe Payroll::IhssPeriodAssignmentBoard do
     expect(row[:worked_day_hours]).to eq(0.0)
     expect(board[:bucket_mode]).to eq("overnight_day")
   end
+
+  it "loads assignment rows for one client when client_id is given" do
+    pay_period, employee, client = period_with_pair
+    other_client = create(:client, ihss_authorized_hours: 40)
+    other_employee = create(:employee, :employed)
+    other_timesheet = create(:timesheet, pay_period: pay_period, employee: other_employee)
+    other_event = create(
+      :calendar_event,
+      starts_at: Time.zone.local(2024, 3, 19, 9, 0, 0),
+      ends_at: Time.zone.local(2024, 3, 19, 17, 0, 0),
+    )
+    other_event.event_participants.create!(participant: other_client)
+    create(:shift, employee: other_employee, timesheet: other_timesheet, calendar_event: other_event)
+
+    board = described_class.call(period: pay_period, client_id: client.id)
+
+    expect(board[:assignment_rows].pluck(:client_id)).to eq([client.id.to_s])
+    expect(board[:assignment_rows].pluck(:employee_id)).to eq([employee.id.to_s])
+    expect(board[:client_summaries].pluck(:client_id)).to eq([client.id.to_s])
+  end
 end

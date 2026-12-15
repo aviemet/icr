@@ -106,6 +106,10 @@ RSpec.describe Payroll::ReplaceIhssPeriodAssignments do
       expect(error.remaining_hours).to eq(2.0)
       expect(error.month).to eq("2024-03")
     }
+
+    expect(
+      Payroll::IhssPeriodAssignmentBoard.remaining_authorized_for(period: second_period, client: client),
+    ).to eq(2.0)
   end
 
   it "clears an assignment when hours are negative" do

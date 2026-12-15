@@ -1,9 +1,7 @@
 class ShiftPolicy < ApplicationPolicy
   def facilitator_approve?
     return true if admin?
-    return false unless user.person&.employee?
-    return false unless job_title_allows?(:update, Timesheet)
-    return false if job_title_allows?(:index, Timesheet) && !admin?
+    return false unless TimesheetPolicy.facilitator_review?(user)
 
     caseload_owns_all_clients?
   end

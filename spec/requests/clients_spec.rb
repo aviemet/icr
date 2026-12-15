@@ -268,6 +268,7 @@ RSpec.describe "/clients" do
       expect(props[:diagnoses].pluck(:id)).to eq([diagnosis.id])
       expect(props[:support_contacts].pluck(:id)).to eq([support_contact.id])
       expect(props[:doctors].pluck(:id)).to eq([doctor.id])
+      expect(props[:doctors].map { |row| row.dig(:person, :name) }).to eq([doctor.person.name])
       expect(props[:doctors_clients].pluck(:id)).to eq([doctors_client.id])
       expect(props[:doctors_clients].pluck(:doctor_id)).to eq([doctor.id])
       expect(props[:hospital_visits].pluck(:id)).to eq([hospital_visit.id])
@@ -540,6 +541,12 @@ RSpec.describe "/clients" do
 
       expect(response).to have_http_status(:ok)
       expect_inertia.to render_component "Clients/Schedule"
+      expect(inertia.props[:client][:slug]).to eq(client.slug)
+      expect(inertia.props[:client][:full_name]).to eq(client.full_name)
+      expect(inertia.props[:client]).to have_key(:color_mappings)
+      expect(inertia.props[:client]).to have_key(:shift_templates)
+      expect(inertia.props[:client]).to have_key(:clients_attendants)
+      expect(inertia.props[:client]).not_to have_key(:allergies)
     end
 
     it "redirects a household member to the household schedule scoped to that client" do

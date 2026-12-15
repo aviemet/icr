@@ -2,15 +2,15 @@ import { useTranslation } from "react-i18next"
 
 import { DangerousHtml, Link } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
-import { CollectionPanel, DefinitionItem, DefinitionList, FormBandSection, MetricTile, RecordRow } from "@/features"
+import { plainTextFromHtml } from "@/domains/Trainings/plainTextFromHtml"
+import { CollectionPanel, DateRangeMeta, DefinitionItem, DefinitionList, FormBandSection, MetricTile, RecordRow } from "@/features"
 import { Routes } from "@/lib"
 
 import * as classes from "./Show.css"
 import { sirAnswer, sirOptionLabel, sirTypeLabel, type SirAgency, type SirTypeOption } from "./sirTypeGroups"
 
 function hasRichText(html?: string | null) {
-	if(!html) return false
-	return html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim().length > 0
+	return plainTextFromHtml(html).length > 0
 }
 
 function catalogLabel(value: string | null | undefined, options: SirTypeOption[]) {
@@ -294,15 +294,11 @@ export function IncidentReportShow({ incident_report }: IncidentReportShowProps)
 						meta={ (
 							<>
 								{ visit.reason && <span>{ visit.reason }</span> }
-								<span>
-									{ visit.admitted_at
-										? <DateTimeFormatter>{ visit.admitted_at }</DateTimeFormatter>
-										: "-" }
-									{ " - " }
-									{ visit.discharged_at
-										? <DateTimeFormatter>{ visit.discharged_at }</DateTimeFormatter>
-										: t("views.incident_reports.show.ongoing") }
-								</span>
+								<DateRangeMeta
+									starts={ visit.admitted_at }
+									ends={ visit.discharged_at }
+									currentLabel={ t("views.incident_reports.show.ongoing") }
+								/>
 							</>
 						) }
 					/>

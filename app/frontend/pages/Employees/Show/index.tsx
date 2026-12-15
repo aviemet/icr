@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next"
 
-import { Avatar, Badge, Link, Presence, ScheduleButton, Text } from "@/components"
+import { Avatar, Link, Presence, ScheduleButton, Text } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
-import { employeeStatusBadgeColor } from "@/domains/Employees/employeeStatusBadgeColor"
+import { employeeStatusBadgeColors } from "@/domains/Employees/employeeStatusBadgeColor"
 import { type RequirementFulfillmentsPayload } from "@/domains/Employees/Requirements"
-import { RecordShowShell } from "@/features"
+import { RecordShowShell, StatusBadge } from "@/features"
 import { initials, Routes } from "@/lib"
 
 import Assignments from "./Assignments"
@@ -46,7 +46,6 @@ const ShowEmployee = ({
 	const statusLabel = employeeStatus
 		? t(`views.employees.table.statuses.${employeeStatus}`, { defaultValue: employeeStatus })
 		: ""
-	const statusColor = employeeStatus ? employeeStatusBadgeColor(employeeStatus) : "blue"
 
 	return (
 		<RecordShowShell
@@ -61,7 +60,13 @@ const ShowEmployee = ({
 				</Avatar>
 			) }
 			badge={ employeeStatus
-				? <Badge color={ statusColor } variant="light">{ statusLabel }</Badge>
+				? (
+					<StatusBadge
+						status={ employeeStatus }
+						colors={ employeeStatusBadgeColors }
+						label={ statusLabel }
+					/>
+				)
 				: undefined }
 			meta={ (
 				<>

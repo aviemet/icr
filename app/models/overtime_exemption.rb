@@ -41,15 +41,8 @@ class OvertimeExemption < ApplicationRecord
     value = conditions["value"]
 
     case field
-    when "category"
-      service_type_slug = if shift.respond_to?(:service_type) && shift.service_type.respond_to?(:slug)
-                            shift.service_type&.slug
-                          elsif shift.respond_to?(:category) && shift.category.respond_to?(:slug)
-                            shift.category&.slug
-                          else
-                            shift.try(:category) || shift.try(:service_type)
-                          end
-      evaluate_equality(service_type_slug, value, operator)
+    when "service_type"
+      evaluate_equality(shift.service_type&.slug, value, operator)
     when "start_time"
       evaluate_time(shift.start_time, value, operator)
     when "end_time"
@@ -177,12 +170,12 @@ class OvertimeExemption < ApplicationRecord
   end
 
   def valid_field?(field)
-    %w[category start_time end_time duration].include?(field)
+    %w[service_type start_time end_time duration].include?(field)
   end
 
   def valid_operator?(field, operator)
     case field
-    when "category"
+    when "service_type"
       %w[equals not_equals in].include?(operator)
     when "start_time", "end_time"
       %w[equals before after between].include?(operator)
@@ -195,7 +188,7 @@ class OvertimeExemption < ApplicationRecord
 
   def valid_value?(field, operator, value)
     case field
-    when "category"
+    when "service_type"
       case operator
       when "equals", "not_equals"
         value.is_a?(String)

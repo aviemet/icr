@@ -6,7 +6,7 @@ module Payroll
     :employee_id,
     :starts_at,
     :ends_at,
-    :category,
+    :service_type,
     :ihss,
     :client_ids,
     :leave_kind,

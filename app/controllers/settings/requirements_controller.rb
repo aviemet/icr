@@ -27,7 +27,7 @@ class Settings::RequirementsController < ApplicationController
     render inertia: "Settings/Requirements/Index", props: {
       requirements: -> { paginated_requirements.render(:index) },
       pagination: -> { {
-        count: requirements.size,
+        count: paginated_requirements.total_count,
         **pagination_data(paginated_requirements)
       } },
     }
@@ -127,12 +127,16 @@ class Settings::RequirementsController < ApplicationController
   end
 
   def client_options
-    policy_scope(Client).includes(:person).filter_map do |client|
-      name = client.name.presence
-      next if name.blank?
+    policy_scope(Client)
+      .joins(:person)
+      .includes(:person)
+      .order("people.last_name ASC", "people.first_name ASC")
+      .filter_map do |client|
+        name = client.name.presence
+        next if name.blank?
 
-      { id: client.id, name: name }
-    end.sort_by { |option| option[:name].downcase }
+        { id: client.id, name: name }
+      end
   end
 
   def training_options

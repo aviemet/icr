@@ -45,7 +45,7 @@ class Employee::JobTitle < ApplicationRecord
 
   validates :name, presence: true
 
-  scope :includes_associated, -> { includes([:active_employees, :department]) }
+  scope :includes_associated, -> { includes(:department) }
   scope :with_active_employees, -> { joins(:active_employees_job_titles).distinct }
 
   def permissions_hash

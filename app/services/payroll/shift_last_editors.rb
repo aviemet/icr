@@ -39,6 +39,7 @@ module Payroll
     def latest_time_update_versions(event_ids)
       versions = PaperTrail::Version
         .where(item_type: "Calendar::Event", event: "update", item_id: event_ids)
+        .where("object_changes LIKE ? OR object_changes LIKE ?", "%starts_at%", "%ends_at%")
         .order(created_at: :desc)
         .to_a
 

@@ -58,4 +58,32 @@ RSpec.describe "/clients/:client_slug/prescriptions" do
       expect(client.prescriptions.last.dosage.administration_method).to eq("injection")
     end
   end
+
+  describe "PATCH /update" do
+    it "updates the prescription dates" do
+      client = create(:client)
+      prescription = create(:prescription, client: client, starts_at: Date.current)
+
+      patch client_prescription_url(client, prescription), params: {
+        prescription: { starts_at: Date.yesterday, ends_at: Date.tomorrow },
+      }
+
+      expect(prescription.reload.starts_at).to eq(Date.yesterday)
+      expect(prescription.ends_at).to eq(Date.tomorrow)
+      expect(response).to redirect_to(client_url(client, tab: "medical", section: "medications"))
+    end
+  end
+
+  describe "DELETE /destroy" do
+    it "destroys the prescription" do
+      client = create(:client)
+      prescription = create(:prescription, client: client)
+
+      expect {
+        delete client_prescription_url(client, prescription)
+      }.to change(Prescription, :count).by(-1)
+
+      expect(response).to redirect_to(client_url(client, tab: "medical", section: "medications"))
+    end
+  end
 end

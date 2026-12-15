@@ -78,6 +78,10 @@ class ApplicationPolicy
     policy_methods.select { |m| m.to_s.end_with?("?") }
   end
 
+  def self.admin_user?(user)
+    user&.has_role?(:admin) || false
+  end
+
   protected
 
   def admin?

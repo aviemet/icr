@@ -21,7 +21,7 @@ class Requirement::TypePolicy < ApplicationPolicy
 
   class Scope < ApplicationPolicy::Scope
     def resolve
-      return scope.all if user.has_role?(:admin)
+      return scope.all if admin?
 
       if user.person&.employee&.job_title&.has_role?(:index, Requirement::Requirement)
         scope.all

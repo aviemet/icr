@@ -1,5 +1,5 @@
 import { DataTable } from "@/components"
-import { type ServerTableFilterField } from "@/components/Table/serverTableFilters"
+import { textFilterValue, type ServerTableFilterField } from "@/components/Table/serverTableFilters"
 import { useServerTableFilters } from "@/components/Table/useServerTableFilters"
 
 import * as classes from "./ClientTable.css"
@@ -42,10 +42,10 @@ export function ClientTable({
 		serverFiltered,
 		canUpdates,
 		filters: {
-			firstName: typeof values.first_name === "string" ? values.first_name : "",
-			lastName: typeof values.last_name === "string" ? values.last_name : "",
-			number: typeof values.number === "string" ? values.number : "",
-			uciNumber: typeof values.uci_number === "string" ? values.uci_number : "",
+			firstName: textFilterValue(values.first_name),
+			lastName: textFilterValue(values.last_name),
+			number: textFilterValue(values.number),
+			uciNumber: textFilterValue(values.uci_number),
 		},
 		setText,
 	})

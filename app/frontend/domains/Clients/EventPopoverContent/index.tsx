@@ -13,7 +13,7 @@ import { TrashIcon } from "@/components/Icons"
 import { EventForm, type EventFormClient } from "@/domains/Clients/schedule/EventForm"
 import { OpenShiftPopoverContent } from "@/domains/Clients/schedule/OpenShiftPopoverContent"
 import { type ScheduleRecurrenceResources } from "@/features/CalendarSchedule"
-import { Routes } from "@/lib"
+import { formatter, Routes } from "@/lib"
 import { useDeleteClientCalendarEvent } from "@/queries/clients"
 
 import { eventPopoverDetails } from "./eventDetails"
@@ -268,19 +268,19 @@ export function EventPopoverContent({
 
 			<Text size="sm">
 				<strong>{ t("views.clients.schedule.popover.start") }:</strong>{ " " }
-				{ localizer.format(event.start, "M/D h:mma") }
+				{ formatter.datetime.dateTimeShort(event.start) }
 			</Text>
 
 			<Text size="sm">
 				<strong>{ t("views.clients.schedule.popover.end") }:</strong>{ " " }
-				{ localizer.format(event.end, "M/D h:mma") }
+				{ formatter.datetime.dateTimeShort(event.end) }
 			</Text>
 
 			{ event.allDay
 				? <Text size="sm">{ t("views.clients.schedule.popover.all_day") }</Text>
 				: <Text size="sm">
 					<strong>{ t("views.clients.schedule.popover.hours") }:</strong>{ " " }
-					{ Math.round(localizer.duration(event.start, event.end) / 60) }
+					{ formatter.number.decimal(localizer.duration(event.start, event.end) / 60, 1) }
 				</Text>
 			}
 

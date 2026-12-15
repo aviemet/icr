@@ -47,7 +47,7 @@ module Reports
       def self.records(user, filters)
         pay_period = filters.fetch("pay_period")
         employee_ids = period_employee_ids(user, pay_period)
-        hours = Payroll::EmployeePeriodHours.call(pay_period, employee_ids)
+        hours = period_hours(pay_period, employee_ids)
         approvals = Timesheet.where(pay_period_id: pay_period.id, employee_id: employee_ids)
           .pluck(:employee_id, :approved_at).to_h
 

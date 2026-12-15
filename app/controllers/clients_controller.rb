@@ -2,7 +2,7 @@ class ClientsController < ApplicationController
   include Searchable
 
   expose :clients, -> { index_clients }
-  expose :client, id: -> { params[:slug] }, scope: -> { policy_scope(Client.includes_associated) }, find_by: :slug
+  expose :client, id: -> { params[:slug] }, scope: -> { policy_scope(client_member_scope) }, find_by: :slug
 
   sortable_fields %w(active_at inactive_at number people.first_name people.last_name)
 
@@ -20,18 +20,7 @@ class ClientsController < ApplicationController
     :requires_24_hour_coverage,
     person_attributes: [
       :id, :first_name, :last_name, :middle_name, :nick_name, :dob, :characteristics,
-      contact_attributes: [
-        :id,
-        addresses_attributes: [
-          :id, :name, :address, :address_2, :city, :region, :postal, :country, :notes, :category_id, :_destroy,
-        ],
-        phones_attributes: [
-          :id, :name, :number, :extension, :notes, :category_id, :_destroy,
-        ],
-        emails_attributes: [
-          :id, :name, :email, :notes, :category_id, :_destroy,
-        ],
-      ],
+      contact_attributes: StrongParams::CONTACT_ATTRIBUTES,
     ],
     life_detail_attributes: [
       :id, :adls, :adaptive_supports, :behavior_supports, :routines, :risk_flags,
@@ -52,7 +41,7 @@ class ClientsController < ApplicationController
         page_clients.to_h { |record| [record.id, policy(record).update?] }
       },
       pagination: -> { {
-        count: clients.count,
+        count: paginated_clients.total_count,
         **pagination_data(paginated_clients)
       } },
       can_filter_caseload: -> { can_filter_caseload? },
@@ -66,7 +55,6 @@ class ClientsController < ApplicationController
   def show
     authorize client
 
-    client_for_show = Client.includes_show.find(client.id)
     SensitiveAccessEvent.record!(
       user: current_user,
       action: "client_show",
@@ -76,12 +64,12 @@ class ClientsController < ApplicationController
     )
 
     render inertia: "Clients/Show", props: {
-      client: -> { client_for_show.render(:show) },
+      client: -> { client.render(:show) },
       can_update: -> { policy(client).update? },
       can_view_open_shifts: -> { Shifts::OpenVisibility.can_view?(current_user, client) },
       open_shifts_count: -> { Shifts::OpenVisibility.future_open_count_for_client(current_user, client) },
       training_options: -> {
-        linked_ids = client_for_show.clients_trainings.map(&:training_id)
+        linked_ids = client.clients_trainings.map(&:training_id)
         Employee::Training.active.where.not(id: linked_ids).order(:name).render(:options)
       },
       regional_center_options: -> { regional_center_options },
@@ -121,13 +109,11 @@ class ClientsController < ApplicationController
       return redirect_to schedule_household_path(household, client: client.slug, **params.permit(:date, :view).to_h.symbolize_keys)
     end
 
-    client_for_show = Client.includes_show.find(client.id)
-
     range_start, range_end = DateRangeCalculator.new(params).call
     masters = client.schedule_events_between(range_start, range_end)
 
     render inertia: "Clients/Schedule", props: {
-      client: -> { client_for_show.render(:show) },
+      client: -> { client.render(:schedule) },
       directors: -> { Employees::DirectorRoster.call.render(:persisted) },
       can_update: -> { policy(client).update? },
       coverage: -> { Clients::CoverageSerializer.render(Clients::CoverageGaps.coverage_for([client]).sole) },
@@ -185,6 +171,13 @@ class ClientsController < ApplicationController
   end
 
   private
+
+  def client_member_scope
+    return Client.includes_show if action_name == "show"
+    return Client.includes_schedule if action_name == "schedule"
+
+    Client.includes_associated
+  end
 
   def index_clients
     relation = policy_scope(Client.includes_associated)

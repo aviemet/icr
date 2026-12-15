@@ -8,7 +8,7 @@ import { DateInput, LanguageInput, Select, Switch, Textarea, TextInput } from "@
 import { pageChrome } from "@/components/PageChrome"
 import { IhssFundingFields } from "@/domains/Clients/Form/IhssFundingFields"
 import { ReferralFields } from "@/domains/Clients/Form/ReferralFields"
-import { FormBand, FormBandStack } from "@/features"
+import { FormBand, FormBandStack, PersonNameFields } from "@/features"
 import { type HTTPVerb } from "@/lib"
 
 export interface ClientFormProps {
@@ -64,26 +64,7 @@ export function ClientForm({
 					icon={ <PersonIcon size={ 16 } /> }
 				>
 					<Grid>
-						<Grid.Col span={ { xxs: 12, sm: 4 } }>
-							<TextInput
-								name="client.person.first_name"
-								label={ t("views.common.person.first_name") }
-								required
-							/>
-						</Grid.Col>
-						<Grid.Col span={ { xxs: 12, sm: 4 } }>
-							<TextInput
-								name="client.person.middle_name"
-								label={ t("views.common.person.middle_name") }
-							/>
-						</Grid.Col>
-						<Grid.Col span={ { xxs: 12, sm: 4 } }>
-							<TextInput
-								name="client.person.last_name"
-								label={ t("views.common.person.last_name") }
-								required
-							/>
-						</Grid.Col>
+						<PersonNameFields prefix="client.person" required />
 						<Grid.Col span={ { xxs: 12, sm: 4 } }>
 							<TextInput
 								name="client.number"

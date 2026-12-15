@@ -38,16 +38,10 @@ module DocumentActions
   end
 
   def uploaded_document_file
-    raw = params[:document]
-    return raw if raw.is_a?(ActionDispatch::Http::UploadedFile)
-
     params.dig(:document, :file)
   end
 
   def document_category_id
-    raw = params[:document]
-    return if raw.is_a?(ActionDispatch::Http::UploadedFile)
-
     params.dig(:document, :category_id).presence
   end
 

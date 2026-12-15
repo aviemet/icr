@@ -7,7 +7,7 @@ import {
 } from "@/types/OvertimeExemptionCriteria"
 
 import {
-	type CategoryOption,
+	type ServiceTypeOption,
 	numberPair,
 	stringPair,
 	toNumber,
@@ -16,17 +16,17 @@ import {
 interface CriterionValueInputProps {
 	field: OvertimeExemptionCriterionField
 	condition: OvertimeExemptionCriterionCondition
-	categoryOptions: CategoryOption[]
+	serviceTypeOptions: ServiceTypeOption[]
 	onChange: (value: OvertimeExemptionCriterionCondition) => void
 }
 
 export function CriterionValueInput({
 	field,
 	condition,
-	categoryOptions,
+	serviceTypeOptions,
 	onChange,
 }: CriterionValueInputProps) {
-	if(field === "category") {
+	if(field === "service_type") {
 		if(condition.operator === "in") {
 			const selected = Array.isArray(condition.value)
 				? condition.value.map(entry => String(entry))
@@ -34,7 +34,7 @@ export function CriterionValueInput({
 
 			return (
 				<MultiSelect
-					data={ categoryOptions }
+					data={ serviceTypeOptions }
 					value={ selected }
 					onChange={ (value) => onChange({ ...condition, value }) }
 					searchable
@@ -47,7 +47,7 @@ export function CriterionValueInput({
 
 		return (
 			<Select
-				data={ categoryOptions }
+				data={ serviceTypeOptions }
 				value={ selected }
 				onChange={ (value) => onChange({ ...condition, value: value || "" }) }
 				searchable

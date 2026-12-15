@@ -40,14 +40,6 @@ class PayPeriodPolicy < ApplicationPolicy
     timesheet_queue_access? || timesheet_review_access?
   end
 
-  def calculate?
-    update?
-  end
-
-  def freeze?
-    calculate?
-  end
-
   def finalize?
     update?
   end
@@ -71,6 +63,14 @@ class PayPeriodPolicy < ApplicationPolicy
     return false unless user.person&.employee?
 
     timesheet_queue_access?
+  end
+
+  def director_access?
+    update?
+  end
+
+  def facilitator_approve?
+    TimesheetPolicy.facilitator_review?(user)
   end
 
   private

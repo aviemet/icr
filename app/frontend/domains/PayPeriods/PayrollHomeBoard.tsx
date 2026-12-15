@@ -21,6 +21,7 @@ import { formatter, Routes } from "@/lib"
 
 import { payrollDueDateLabel } from "./dueDateLabel"
 import { PeriodNextStep } from "./PeriodNextStep"
+import { periodRangeLabel, type FinalizeBlockedReason } from "./periodTypes"
 import { PayPeriodsTable, type PayPeriodRow } from "./Table"
 import {
 	periodLifecycleLabel,
@@ -43,13 +44,6 @@ interface PeriodSummary {
 	overtime_hours: number
 }
 
-type FinalizeBlockedReason =
-	| "already_finalized"
-	| "before_period_end"
-	| "pending_approvals"
-	| "not_calculated"
-	| null
-
 export interface PayrollHomeBoardProps {
 	current_summary: PeriodSummary
 	can_finalize: boolean
@@ -70,7 +64,7 @@ export function PayrollHomeBoard({
 	periods,
 }: PayrollHomeBoardProps) {
 	const { t } = useTranslation()
-	const periodRange = formatter.datetime.range(current_summary.starts_at, current_summary.ends_at)
+	const periodRange = periodRangeLabel([current_summary.starts_at, current_summary.ends_at])
 	const dueInDays = current_summary.payroll_due_date
 		? dayjs(current_summary.payroll_due_date).startOf("day").diff(dayjs().startOf("day"), "day")
 		: 0
@@ -159,7 +153,9 @@ export function PayrollHomeBoard({
 								label={ t("views.pay_periods.index.summary.overtime") }
 								value={ (
 									<Link href={ reviewHref }>
-										{ t("views.timesheets.index.summary_hours", { count: current_summary.overtime_hours }) }
+										{ t("views.timesheets.index.summary_hours", {
+											count: formatter.number.decimal(current_summary.overtime_hours, 2),
+										}) }
 									</Link>
 								) }
 							/>

@@ -1,20 +1,27 @@
 class Employees::ImagesController < Employees::BaseController
+  include ImageActions
+
   # @route POST /employees/:employee_slug/images (employee_images)
   def create
-    authorize_employee_update!
-
-    if params[:image].present?
-      employee.images.attach(params[:image])
-    end
-
-    redirect_to_employee_tab("documents")
+    super
   end
 
   # @route DELETE /employees/:employee_slug/images/:id (employee_image)
   def destroy
+    super
+  end
+
+  private
+
+  def image_owner
+    employee
+  end
+
+  def authorize_image_owner_update!
     authorize_employee_update!
-    image = employee.images.find(params.expect(:id))
-    image.purge
+  end
+
+  def redirect_to_image_tab
     redirect_to_employee_tab("documents")
   end
 end

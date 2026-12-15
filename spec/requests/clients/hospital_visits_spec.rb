@@ -31,6 +31,21 @@ RSpec.describe "/clients/:client_slug/hospital_visits" do
     end
   end
 
+  describe "PATCH /update" do
+    it "updates the hospital visit" do
+      client = create(:client)
+      visit = create(:client_hospital_visit, client: client, hospital_name: "County General")
+
+      patch client_hospital_visit_url(client, visit), params: {
+        hospital_visit: { hospital_name: "City Medical", reason: "Follow-up" },
+      }
+
+      expect(visit.reload.hospital_name).to eq("City Medical")
+      expect(visit.reason).to eq("Follow-up")
+      expect(response).to redirect_to(client_url(client, tab: "medical", section: "hospital_visits"))
+    end
+  end
+
   describe "DELETE /destroy" do
     it "destroys the hospital visit" do
       client = create(:client)

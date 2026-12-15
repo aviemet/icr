@@ -52,9 +52,27 @@ class Household < ApplicationRecord
 
   scope :includes_associated, -> {
     includes(
-      :clients,
+      clients: :person,
       contact: { addresses: :category, emails: :category, phones: :category },
       current_households_clients: { client: :person },
+    )
+  }
+
+  scope :includes_schedule, -> {
+    includes_associated.includes(
+      current_memberships: { client: [:person, :calendar_customization] },
+      clients: [
+        :calendar_customization,
+        :household,
+        {
+          current_manager: :person,
+          person: { contact: { addresses: :category, emails: :category, phones: :category } },
+          clients_attendants: { attendant: :person },
+          support_contacts: { person: { contact: [:phones, :emails, :addresses] } },
+          shift_templates: { shift_template_entries: [:employee, :service_type, :clients] },
+        },
+      ],
+      shift_templates: { shift_template_entries: [:employee, :service_type, :clients] },
     )
   }
 

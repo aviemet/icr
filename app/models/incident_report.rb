@@ -74,7 +74,16 @@ class IncidentReport < ApplicationRecord
   before_validation :assign_sir_defaults
   before_validation :assign_category_from_incident_types
 
-  scope :includes_associated, -> { includes([:reported_by, :client, :reported_to, :doctor, :hospital_visits, :regional_center]) }
+  scope :includes_associated, -> {
+    includes([
+      :reported_by,
+      :reported_to,
+      :hospital_visits,
+      :regional_center,
+      { client: :person },
+      { doctor: :person },
+    ])
+  }
 
   IncidentReports::SirForm.current.answer_fields.each do |field|
     key = field.fetch("key")
@@ -219,10 +228,6 @@ class IncidentReport < ApplicationRecord
     address = client.person&.contact&.resolved_primary_address
     return if address.blank?
 
-    [
-      address.address,
-      address.address_2.presence,
-      [address.city, address.region, address.postal].compact_blank.join(", "),
-    ].compact_blank.join(", ")
+    Formatters.address_one_line(address)
   end
 end

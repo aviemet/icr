@@ -30,9 +30,12 @@ RSpec.describe "/incident_reports" do
 
   describe "GET /index" do
     it "renders a successful response" do
-      create(:incident_report)
+      incident_report = create(:incident_report)
       get incident_reports_url
       expect(response).to be_successful
+      expect_inertia.to render_component "IncidentReports/Index"
+      serialized = inertia.props[:incident_reports].find { |row| row[:id] == incident_report.id }
+      expect(serialized.dig(:client, :person, :name)).to eq(incident_report.client.person.name)
     end
   end
 
@@ -41,6 +44,7 @@ RSpec.describe "/incident_reports" do
       incident_report = create(:incident_report)
       get incident_report_url(incident_report)
       expect(response).to be_successful
+      expect_inertia.to render_component "IncidentReports/Show"
     end
 
     it "keeps show answers, catalog snapshot, and export payload on the same keys" do
@@ -71,6 +75,7 @@ RSpec.describe "/incident_reports" do
     it "renders a successful response" do
       get new_incident_report_url
       expect(response).to be_successful
+      expect_inertia.to render_component "IncidentReports/New"
     end
 
     it "ships the current SIR catalog with the form payload" do
@@ -99,6 +104,7 @@ RSpec.describe "/incident_reports" do
       incident_report = create(:incident_report)
       get edit_incident_report_url(incident_report)
       expect(response).to be_successful
+      expect_inertia.to render_component "IncidentReports/Edit"
     end
   end
 

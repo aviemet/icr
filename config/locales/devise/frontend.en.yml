@@ -24,6 +24,10 @@ en:
           password: Password
           confirm_password: Confirm Password
           submit: Set Password And Continue
+      unlocks:
+        new:
+          submit: Resend unlock instructions
+          title: Unlock your account
       shared:
         email: Email
         login: Log In Instead

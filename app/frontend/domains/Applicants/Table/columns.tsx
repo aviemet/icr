@@ -1,10 +1,11 @@
 import { useTranslation } from "react-i18next"
 
-import { Badge, Group, Link, type TableColumn } from "@/components"
+import { Group, Link, type TableColumn } from "@/components"
 import { EditButton } from "@/components/Button"
 import { ColumnTextFilter } from "@/components/Table"
-import { employeeStatusBadgeColor } from "@/domains/Employees/employeeStatusBadgeColor"
+import { employeeStatusBadgeColors } from "@/domains/Employees/employeeStatusBadgeColor"
 import { JobTitleFilter } from "@/domains/Employees/Table/JobTitleFilter"
+import { StatusBadge } from "@/features"
 import { Routes } from "@/lib"
 
 import { applicantJobTitleName, type ApplicantColumnFilters } from "./filterApplicants"
@@ -86,9 +87,11 @@ export function useApplicantTableColumns({
 				/>
 			),
 			render: (employee) => (
-				<Badge variant="light" color={ employeeStatusBadgeColor(employee.status) } size="sm">
-					{ t(`views.employees.table.statuses.${employee.status}`) }
-				</Badge>
+				<StatusBadge
+					status={ employee.status }
+					colors={ employeeStatusBadgeColors }
+					label={ t(`views.employees.table.statuses.${employee.status}`) }
+				/>
 			),
 		},
 		{

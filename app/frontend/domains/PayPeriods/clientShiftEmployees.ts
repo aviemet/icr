@@ -1,5 +1,3 @@
-import { hoursBetween } from "@/lib/dates"
-
 export type ClientPeriodEmployee = {
 	id: string
 	name: string
@@ -58,45 +56,16 @@ export function shiftsForEmployee(
 	return shifts.filter(shift => String(shift.employee_id) === employeeId)
 }
 
-function shiftDurationHours(shift: Schema.ShiftsReview): number {
-	const startsAt = new Date(String(shift.starts_at)).getTime()
-	const endsAt = new Date(String(shift.ends_at)).getTime()
-	if(!Number.isFinite(startsAt) || !Number.isFinite(endsAt) || endsAt <= startsAt) {
-		return 0
-	}
-
-	return Number(hoursBetween(new Date(startsAt), new Date(endsAt)).toFixed(2))
+export type ClientHoursSlice = {
+	regular_hours: number
+	ot_hours: number
+	double_time_hours: number
+	ihss_hours: number
 }
 
-export function hoursForShifts(
-	shifts: Schema.ShiftsReview[],
-	shiftOtHours: Record<string, number>,
-	shiftDoubleTimeHours: Record<string, number> = {},
-): { regularHours: number, otHours: number, doubleTimeHours: number, ihssHours: number } {
-	let totalHours = 0
-	let otHours = 0
-	let doubleTimeHours = 0
-	let ihssHours = 0
-
-	for(const shift of shifts) {
-		const shiftHours = shiftDurationHours(shift)
-		const shiftOt = shiftOtHours[shift.id] ?? 0
-		const shiftDoubleTime = shiftDoubleTimeHours[shift.id] ?? 0
-
-		totalHours += shiftHours
-		otHours += shiftOt
-		doubleTimeHours += shiftDoubleTime
-		if(shift.ihss) {
-			ihssHours += shiftHours
-		}
-	}
-
-	const regularHours = Math.max(Number((totalHours - otHours - doubleTimeHours).toFixed(2)), 0)
-
-	return {
-		regularHours,
-		otHours: Number(otHours.toFixed(2)),
-		doubleTimeHours: Number(doubleTimeHours.toFixed(2)),
-		ihssHours: Number(ihssHours.toFixed(2)),
-	}
+export const EMPTY_CLIENT_HOURS: ClientHoursSlice = {
+	regular_hours: 0,
+	ot_hours: 0,
+	double_time_hours: 0,
+	ihss_hours: 0,
 }

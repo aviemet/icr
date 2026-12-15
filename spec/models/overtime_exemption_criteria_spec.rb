@@ -15,7 +15,7 @@ RSpec.describe OvertimeExemption, type: :model do
     )
   end
 
-  describe "category operators" do
+  describe "service_type operators" do
     {
       ["equals", "regular"] => { "regular" => true, "standby" => false },
       ["not_equals", "regular"] => { "regular" => false, "standby" => true },
@@ -23,7 +23,7 @@ RSpec.describe OvertimeExemption, type: :model do
     }.each do |(operator, value), expectations|
       expectations.each do |slug, expected|
         it "#{operator} #{value.inspect} against #{slug} is #{expected}" do
-          expect(exemption_for("category", operator, value).matches?(shift_at(slug: slug))).to be(expected)
+          expect(exemption_for("service_type", operator, value).matches?(shift_at(slug: slug))).to be(expected)
         end
       end
     end
@@ -74,8 +74,8 @@ RSpec.describe OvertimeExemption, type: :model do
       exemption = described_class.new(
         name: "Rule",
         criteria: [
-          { "category" => { "operator" => "equals", "value" => "sleep" }, "duration" => { "operator" => "greater_than_equal", "value" => 8 } },
-          { "category" => { "operator" => "equals", "value" => "standby" } },
+          { "service_type" => { "operator" => "equals", "value" => "sleep" }, "duration" => { "operator" => "greater_than_equal", "value" => 8 } },
+          { "service_type" => { "operator" => "equals", "value" => "standby" } },
         ],
       )
 
@@ -108,7 +108,7 @@ RSpec.describe OvertimeExemption, type: :model do
     end
 
     it "rejects a missing operator or value" do
-      expect(errors_for([{ "category" => { "operator" => "equals" } }])).to include(a_string_matching(/invalid conditions for 'category'/))
+      expect(errors_for([{ "service_type" => { "operator" => "equals" } }])).to include(a_string_matching(/invalid conditions for 'service_type'/))
     end
 
     it "rejects an operator that does not belong to the field" do
@@ -116,8 +116,8 @@ RSpec.describe OvertimeExemption, type: :model do
     end
 
     {
-      "category equals with an array" => ["category", "equals", ["a"]],
-      "category in with a string" => ["category", "in", "a"],
+      "service_type equals with an array" => ["service_type", "equals", ["a"]],
+      "service_type in with a string" => ["service_type", "in", "a"],
       "time with a malformed clock" => ["start_time", "after", "9am"],
       "time between with one entry" => ["start_time", "between", ["09:00"]],
       "duration with a non-number" => ["duration", "greater_than", "long"],

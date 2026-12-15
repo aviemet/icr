@@ -1,22 +1,10 @@
 import { useTranslation } from "react-i18next"
 
 import { Page } from "@/components"
+import { type EmployeeHoursMap, type UnreviewedShiftRow } from "@/domains/PayPeriods/periodTypes"
 import { EmployeeReviewBoard } from "@/domains/TimeSheets/EmployeeReviewBoard"
 import { type IhssMonthUsage } from "@/features"
 import { Routes } from "@/lib"
-
-interface EmployeeHoursMap {
-	regular_hours?: number
-	ot_hours?: number
-	ihss_hours?: number
-	company_hours?: number
-}
-
-interface UnreviewedShiftRow {
-	id: string
-	starts_at?: string
-	client_names: string[]
-}
 
 interface TimesheetsEmployeeReviewProps {
 	employee: Schema.EmployeesIndex

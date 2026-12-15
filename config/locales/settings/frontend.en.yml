@@ -153,20 +153,6 @@ en:
         shift_title_underline: Underline
         shift_title_start_time: Start Time
         shift_title_end_time: End Time
-        shift_types_title: Shift Types
-        shift_types_description: Categories for shifts used in scheduling and overtime exemption rules.
-        shift_types_existing_title: Existing types
-        shift_types_existing_description: System types ship with the app and stay put. Custom types can be removed.
-        shift_types_column_name: Shift Type
-        shift_types_column_actions: Actions
-        shift_types_system_badge: System
-        shift_types_protected: Protected
-        shift_types_empty: No shift types yet. Add one below.
-        shift_types_add_title: Add shift type
-        shift_types_add_description: Create a custom category for scheduling and overtime rules.
-        shift_types_name_label: Name
-        shift_types_name_placeholder: e.g. Training
-        shift_types_add_button: Add
         service_types_title: Service Types
         service_types_description: Configurable kinds of scheduled work with billing, payroll, and calendar rules.
         service_types_existing_title: Existing types

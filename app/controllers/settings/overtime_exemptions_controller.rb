@@ -7,7 +7,7 @@ class Settings::OvertimeExemptionsController < ApplicationController
       :name,
       :active,
       criteria: [
-        category: [:operator, :value, { value: [] }],
+        service_type: [:operator, :value, { value: [] }],
         start_time: [:operator, :value, { value: [] }],
         end_time: [:operator, :value, { value: [] }],
         duration: [:operator, :value, { value: [] }],

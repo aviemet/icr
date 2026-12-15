@@ -77,7 +77,7 @@ module Reports
         address = primary_contact_entry(contact, :addresses)
         return if address.nil?
 
-        [address.address, address.address_2, address.city, address.region, address.postal].compact_blank.join(", ")
+        Formatters.address_one_line(address)
       end
 
       def self.local_date(time)

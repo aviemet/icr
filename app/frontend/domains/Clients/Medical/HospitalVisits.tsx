@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next"
 import { Group, Link, Stack } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { Form, Submit } from "@/components/Form"
-import { DateTimeFormatter } from "@/components/Formatters"
 import {
 	DateInput,
 	Select,
@@ -14,6 +13,7 @@ import { DoctorsDropdown } from "@/components/Inputs/Dropdowns"
 import {
 	CollectionAddModal,
 	CollectionPanel,
+	DateRangeMeta,
 	RecordRow,
 } from "@/features"
 import { Routes } from "@/lib"
@@ -113,15 +113,11 @@ export function MedicalHospitalVisits({ client }: MedicalHospitalVisitsProps) {
 										</Link>
 									</span>
 								) }
-								<span>
-									{ visit.admitted_at
-										? <DateTimeFormatter>{ visit.admitted_at }</DateTimeFormatter>
-										: "-" }
-									{ " - " }
-									{ visit.discharged_at
-										? <DateTimeFormatter>{ visit.discharged_at }</DateTimeFormatter>
-										: t("views.clients.show.medical.ongoing") }
-								</span>
+								<DateRangeMeta
+									starts={ visit.admitted_at }
+									ends={ visit.discharged_at }
+									currentLabel={ t("views.clients.show.medical.ongoing") }
+								/>
 								{ visit.incident_report_id && (
 									<span>
 										<Link href={ Routes.incidentReport(visit.incident_report_id) }>

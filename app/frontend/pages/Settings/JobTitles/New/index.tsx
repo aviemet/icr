@@ -1,5 +1,5 @@
-import { Title, Page, Section } from "@/components"
 import { JobTitleForm, type JobTitleFormProps } from "@/domains/Settings/JobTitles/Form"
+import { RecordFormPage } from "@/features"
 import { Routes, withLayout } from "@/lib"
 
 interface NewJobTitleProps {
@@ -11,22 +11,19 @@ const NewJobTitle = ({ job_title, permissions }: NewJobTitleProps) => {
 	const title = "New Job Title"
 
 	return (
-		<Page title={ title } breadcrumbs={ [
-			{ title: "Job Titles", href: Routes.settingsJobTitles() },
-			{ title: "New Job Title", href: window.location.href },
-		] }>
-
-			<Section>
-				<Title>{ title }</Title>
-
-				<JobTitleForm
-					to={ Routes.settingsJobTitles() }
-					job_title={ job_title }
-					permissions={ permissions }
-				/>
-			</Section>
-
-		</Page>
+		<RecordFormPage
+			title={ title }
+			breadcrumbs={ [
+				{ title: "Job Titles", href: Routes.settingsJobTitles() },
+				{ title: "New Job Title" },
+			] }
+		>
+			<JobTitleForm
+				to={ Routes.settingsJobTitles() }
+				job_title={ job_title }
+				permissions={ permissions }
+			/>
+		</RecordFormPage>
 	)
 }
 

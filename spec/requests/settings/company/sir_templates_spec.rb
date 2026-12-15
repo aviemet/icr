@@ -80,4 +80,21 @@ RSpec.describe "Settings company SIR templates" do
     expect(response).to redirect_to(settings_company_incident_reports_path)
     expect(Company.instance.sir_template_override).not_to be_attached
   end
+
+  it "clears a stored SIR template override" do
+    matching = rewrite_docx(IncidentReports::SirTemplates::Rceb.shipped_bytes) do |document|
+      ns = { "w" => IncidentReports::DocxFields::WORD_NS }
+      node = document.xpath("//w:t", ns).find { |text| text.text == "Vendor Name: " }
+      node.content = "SIR TEMPLATE MARKER"
+    end
+
+    post settings_company_sir_template_url, params: { sir_template: uploaded_file(matching, "matching") }
+    expect(Company.instance.sir_template_override).to be_attached
+
+    delete settings_company_sir_template_url
+
+    expect(response).to redirect_to(settings_company_incident_reports_path)
+    expect(Company.instance.sir_template_override).not_to be_attached
+    expect(Company.instance.sir_template_override_code).to be_nil
+  end
 end

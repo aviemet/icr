@@ -9,12 +9,12 @@ class CreateOvertimeExemptions < ActiveRecord::Migration[8.0]
       # Example structure:
       # criteria: [
       #   { # Group 1 (all these must be true)
-      #     category: { operator: "equals", value: "sleep_shift" },
+      #     service_type: { operator: "equals", value: "sleep_shift" },
       #     start_time: { operator: "between", value: ["22:00", "23:59"] },
       #     duration: { operator: "greater_than_equal", value: 8 }
       #   },
       #   { # Group 2 (if any group is true, shift is exempt)
-      #     category: { operator: "equals", value: "standby" },
+      #     service_type: { operator: "equals", value: "standby" },
       #     duration: { operator: "greater_than_equal", value: 12 }
       #   }
       # ]

@@ -10,7 +10,7 @@ import {
 } from "@/types/OvertimeExemptionCriteria"
 
 import { CriteriaGroupsEditor } from "./CriteriaGroupsEditor"
-import { type CategoryOption, isFieldKey } from "./criterionUtils"
+import { type ServiceTypeOption, isFieldKey } from "./criterionUtils"
 
 export type OvertimeExemptionFormValues = {
 	name: string
@@ -25,7 +25,7 @@ type OvertimeExemptionFormData = {
 interface ExemptionFormProps {
 	exemption?: Schema.OvertimeExemption
 	initialValue?: OvertimeExemptionFormValues
-	categoryOptions: CategoryOption[]
+	serviceTypeOptions: ServiceTypeOption[]
 	onCancel: () => void
 }
 
@@ -62,7 +62,7 @@ export function toFormValues(exemption: Schema.OvertimeExemption): OvertimeExemp
 export function ExemptionForm({
 	exemption,
 	initialValue,
-	categoryOptions,
+	serviceTypeOptions,
 	onCancel,
 }: ExemptionFormProps) {
 	const { t } = useTranslation()
@@ -98,7 +98,7 @@ export function ExemptionForm({
 					/>
 				</Group>
 
-				<CriteriaGroupsEditor categoryOptions={ categoryOptions } />
+				<CriteriaGroupsEditor serviceTypeOptions={ serviceTypeOptions } />
 
 				<Group>
 					<Submit>

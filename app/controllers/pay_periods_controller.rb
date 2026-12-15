@@ -25,7 +25,7 @@ class PayPeriodsController < ApplicationController
     eligibility = Payroll::FinalizeEligibility.call(current_period, summary: current_summary)
     recent_periods = PayPeriod.recent_first.limit(10)
 
-    director_access = employee_combined_access?
+    director_access = policy(current_period).director_access?
 
     render inertia: "PayPeriods/Index", props: {
       current_period: -> { current_period.render },
@@ -44,22 +44,17 @@ class PayPeriodsController < ApplicationController
   # @route GET /payroll/periods/:slug (period)
   def show
     authorize pay_period
-    unless employee_combined_access?
+    unless policy(pay_period).director_access?
       redirect_to clients_period_path(pay_period)
       return
     end
 
     pay_period.sync_shifts! unless pay_period.finalized?
 
-    employee_ids = employees.pluck(:id)
-    summary_service = Payroll::PeriodSummary.new(pay_period, employee_ids: employee_ids)
-    live_summary = summary_service.call
-    display_summary = if pay_period.calculated? || pay_period.finalized?
-                        Payroll::PeriodSummary.current_summary(pay_period, employee_ids: employee_ids)
-                      else
-                        live_summary
-                      end
-    eligibility = Payroll::FinalizeEligibility.call(pay_period, summary: live_summary)
+    context = period_context
+    live_summary = context.live_summary
+    display_summary = context.display_summary
+    eligibility = context.eligibility
     paginated_employees = paginate(employees, :employees)
     queue = Payroll::EmployeeQueue.call(
       period: pay_period,
@@ -67,22 +62,24 @@ class PayPeriodsController < ApplicationController
       total_count: employees.count,
       pagination: pagination_data(paginated_employees),
       exception_counts: live_summary[:exception_counts],
+      hours: context.hours,
+      occurrences: context.occurrences,
     )
 
     render inertia: "PayPeriods/Show", props: {
       pay_period: -> { pay_period.render },
-      period_dates: -> { [pay_period.starts_at, pay_period.ends_at].map { |date| date.strftime("%FT%T%:z") } },
+      period_dates: -> { pay_period.period_dates_iso },
       payroll_due_date: -> { display_summary[:payroll_due_date] },
       approval_window_open: -> { display_summary[:approval_window_open] },
       run_status: -> { pay_period.run_status },
       finalized: -> { pay_period.finalized? },
-      can_approve: -> { eligibility[:can_approve] && employee_combined_access? },
+      can_approve: -> { eligibility[:can_approve] && policy(pay_period).director_access? },
       can_finalize: -> { eligibility[:can_finalize] },
-      can_calculate: -> { eligibility[:can_calculate] && employee_combined_access? },
+      can_calculate: -> { eligibility[:can_calculate] && policy(pay_period).director_access? },
       finalize_blocked_reason: -> { eligibility[:finalize_blocked_reason] },
       can_export: -> { eligibility[:can_export] },
       can_view_clients: -> { true },
-      can_view_ihss: -> { employee_combined_access? && Setting.ihss_assignment_mode == Setting::IHSS_ASSIGNMENT_MODES[:period] },
+      can_view_ihss: -> { policy(pay_period).director_access? && Setting.ihss_assignment_mode == Setting::IHSS_ASSIGNMENT_MODES[:period] },
       calculation_invalidated: -> { pay_period.calculation_invalidated? },
       summary: -> {
         display_summary.slice(
@@ -106,21 +103,21 @@ class PayPeriodsController < ApplicationController
 
     client_scope = Payroll::ClientScopeForUser.call(user: current_user, period: pay_period)
     client_ids = client_scope.pluck(:id)
-    summary_service = Payroll::PeriodSummary.new(pay_period, employee_ids: pay_period.employee_ids)
-    summary = summary_service.call
+    context = period_context
+    summary = context.live_summary
     queue = Payroll::ClientPeriodQueue.call(period: pay_period, client_ids: client_ids)
-    ihss = Payroll::ClientPeriodIhssHours.with_month_usage(pay_period: pay_period, client_ids: client_ids)
+    ihss = context.ihss_usage(client_ids: client_ids)
 
-    eligibility = Payroll::FinalizeEligibility.call(pay_period, summary: summary)
-    director_access = employee_combined_access?
+    eligibility = context.eligibility
+    director_access = policy(pay_period).director_access?
 
     render inertia: "PayPeriods/Clients", props: {
       pay_period: -> { pay_period.render },
-      period_dates: -> { [pay_period.starts_at, pay_period.ends_at].map { |date| date.strftime("%FT%T%:z") } },
+      period_dates: -> { pay_period.period_dates_iso },
       payroll_due_date: -> { summary[:payroll_due_date] },
       run_status: -> { pay_period.run_status },
       finalized: -> { pay_period.finalized? },
-      can_facilitator_approve: -> { !pay_period.finalized? && facilitator_approve_access? },
+      can_facilitator_approve: -> { !pay_period.finalized? && policy(pay_period).facilitator_approve? },
       can_view_employees: -> { director_access },
       can_view_ihss: -> { director_access && Setting.ihss_assignment_mode == Setting::IHSS_ASSIGNMENT_MODES[:period] },
       can_calculate: -> { eligibility[:can_calculate] && director_access },
@@ -128,7 +125,7 @@ class PayPeriodsController < ApplicationController
       can_export: -> { eligibility[:can_export] && director_access },
       finalize_blocked_reason: -> { eligibility[:finalize_blocked_reason] },
       calculation_invalidated: -> { pay_period.calculation_invalidated? },
-      summary: -> { summary_service.show_counts },
+      summary: -> { summary.slice(*Payroll::PeriodSummary::SHOW_COUNT_KEYS) },
       period_clients: -> { queue[:period_clients] },
       pending_shift_count_by_client: -> { queue[:pending_shift_count_by_client] },
       reviewed_shift_count_by_client: -> { queue[:reviewed_shift_count_by_client] },
@@ -144,12 +141,13 @@ class PayPeriodsController < ApplicationController
     authorize pay_period, :show?
     pay_period.sync_shifts! unless pay_period.finalized? || inertia_partial_data_request?
 
+    context = period_context
     render inertia: "PayPeriods/Client", props: {
       pay_period: -> { pay_period.render },
-      period_dates: -> { [pay_period.starts_at, pay_period.ends_at].map { |date| date.strftime("%FT%T%:z") } },
+      period_dates: -> { pay_period.period_dates_iso },
       finalized: -> { pay_period.finalized? },
-      can_facilitator_approve: -> { !pay_period.finalized? && facilitator_approve_access? },
-      can_view_employees: -> { employee_combined_access? },
+      can_facilitator_approve: -> { !pay_period.finalized? && policy(pay_period).facilitator_approve? },
+      can_view_employees: -> { policy(pay_period).director_access? },
       period_client: -> { client_review_client.render(:persisted) },
       period_employees: -> { client_review_employees_payload },
       shifts: -> { client_review_shifts.map { |row| row.render(:review) } },
@@ -158,11 +156,12 @@ class PayPeriodsController < ApplicationController
       },
       shift_ot_hours: -> { client_review_shift_maps[:ot] },
       shift_double_time_hours: -> { client_review_shift_maps[:double_time] },
+      employee_client_hours: -> { context.client_hours_for(client_review_client.id) },
       ihss_hours_used: -> { client_review_ihss[:hours_by_client][client_review_client.id.to_s] || 0.0 },
       ihss_month_usage: -> { client_review_ihss[:month_usage] },
-      ihss_applied_hours_by_occurrence: -> { client_review_ihss_applied },
+      ihss_applied_hours_by_occurrence: -> { context.applied_by_occurrence },
       ihss_assignment_mode: -> { Setting.ihss_assignment_mode },
-      can_edit_ihss: -> { !pay_period.finalized? && employee_combined_access? },
+      can_edit_ihss: -> { !pay_period.finalized? && policy(pay_period).director_access? },
     }
   end
 
@@ -176,12 +175,13 @@ class PayPeriodsController < ApplicationController
     end
 
     board = Payroll::IhssPeriodAssignmentBoard.call(period: pay_period)
-    summary = Payroll::PeriodSummary.call(pay_period)
-    eligibility = Payroll::FinalizeEligibility.call(pay_period, summary: summary)
+    context = period_context
+    summary = context.live_summary
+    eligibility = context.eligibility
 
     render inertia: "PayPeriods/Ihss", props: {
       pay_period: -> { pay_period.render },
-      period_dates: -> { [pay_period.starts_at, pay_period.ends_at].map { |date| date.strftime("%FT%T%:z") } },
+      period_dates: -> { pay_period.period_dates_iso },
       run_status: -> { pay_period.run_status },
       finalized: -> { pay_period.finalized? },
       can_calculate: -> { eligibility[:can_calculate] },
@@ -208,9 +208,9 @@ class PayPeriodsController < ApplicationController
     end
 
     client = ihss_assignment_client
-    board = Payroll::IhssPeriodAssignmentBoard.call(period: pay_period)
+    board = Payroll::IhssPeriodAssignmentBoard.call(period: pay_period, client_id: client.id)
     client_id = client.id.to_s
-    rows = board[:assignment_rows].select { |row| row[:client_id] == client_id }
+    rows = board[:assignment_rows]
     if rows.empty?
       redirect_to ihss_period_path(pay_period), alert: t("pay_periods.ihss_client_missing")
       return
@@ -218,7 +218,7 @@ class PayPeriodsController < ApplicationController
 
     render inertia: "PayPeriods/IhssClient", props: {
       pay_period: -> { pay_period.render },
-      period_dates: -> { [pay_period.starts_at, pay_period.ends_at].map { |date| date.strftime("%FT%T%:z") } },
+      period_dates: -> { pay_period.period_dates_iso },
       finalized: -> { pay_period.finalized? },
       period_client: -> {
         {
@@ -235,7 +235,29 @@ class PayPeriodsController < ApplicationController
       weeks_factor: -> { board[:weeks_factor] },
       period_weeks: -> { board[:period_weeks] },
       bucket_mode: -> { board[:bucket_mode] },
+      remaining_authorized: -> { board[:remaining_authorized] },
+      max_hours: -> { board[:max_hours] },
+      used_outside_period: -> { board[:used_outside_period] },
     }
+  end
+
+  # @route POST /payroll/periods/:slug/ihss/clients/:client_slug/preview (ihss_client_preview_period)
+  def preview_ihss_weekly
+    authorize pay_period, :update?
+
+    if Setting.ihss_assignment_mode != Setting::IHSS_ASSIGNMENT_MODES[:period]
+      render json: { hours: {} }, status: :unprocessable_content
+      return
+    end
+
+    client = ihss_assignment_client
+    hours = Payroll::IhssPeriodAssignmentBoard.apply_weekly(
+      period: pay_period,
+      client_id: client.id,
+      weekly_hours: params[:weekly_hours],
+      weeks: params[:weeks],
+    )
+    render json: { hours: hours }
   end
 
   # @route PUT /payroll/periods/:slug/ihss/clients/:client_slug (ihss_client_period)
@@ -280,12 +302,6 @@ class PayPeriodsController < ApplicationController
     )
   end
 
-  # @route GET /payroll/periods/:slug/freeze (freeze_period)
-  def freeze
-    authorize pay_period, :close?
-    redirect_to close_period_path(pay_period)
-  end
-
   # @route GET /payroll/periods/:slug/close (close_period)
   def close
     authorize pay_period, :close?
@@ -296,12 +312,13 @@ class PayPeriodsController < ApplicationController
     end
 
     pay_period.sync_shifts! unless pay_period.finalized?
-    summary = Payroll::PeriodSummary.call(pay_period)
-    eligibility = Payroll::FinalizeEligibility.call(pay_period, summary: summary)
+    context = period_context
+    summary = context.display_summary
+    eligibility = context.eligibility
 
     render inertia: "PayPeriods/Close", props: {
       pay_period: -> { pay_period.render },
-      period_dates: -> { [pay_period.starts_at, pay_period.ends_at].map { |date| date.strftime("%FT%T%:z") } },
+      period_dates: -> { pay_period.period_dates_iso },
       can_finalize: -> { eligibility[:can_finalize] },
       finalize_blocked_reason: -> { eligibility[:finalize_blocked_reason] },
       readiness_checklist: -> { eligibility[:readiness_checklist] },
@@ -324,12 +341,6 @@ class PayPeriodsController < ApplicationController
     }
   end
 
-  # @route POST /payroll/periods/:slug/calculate (calculate_period)
-  def calculate
-    authorize pay_period, :calculate?
-    redirect_to close_period_path(pay_period)
-  end
-
   # @route POST /payroll/periods/:slug/finalize (finalize_period)
   def finalize
     authorize pay_period, :finalize?
@@ -344,8 +355,8 @@ class PayPeriodsController < ApplicationController
       return
     end
 
-    summary = Payroll::PeriodSummary.call(pay_period)
-    eligibility = Payroll::FinalizeEligibility.call(pay_period, summary: summary)
+    period_context.display_summary
+    eligibility = period_context.eligibility
     unless eligibility[:can_finalize]
       redirect_to close_period_path(pay_period), alert: t("pay_periods.finalize_blocked")
       return
@@ -365,7 +376,7 @@ class PayPeriodsController < ApplicationController
       return
     end
 
-    csv = Payroll::HoursExport.call(pay_period)
+    csv = Payroll::HoursExport.call(pay_period, user: current_user)
     pay_period.record_export!(current_user)
 
     filename = "payroll-hours-#{pay_period.starts_at.to_date.iso8601}-#{pay_period.ends_at.to_date.iso8601}.csv"
@@ -420,15 +431,14 @@ class PayPeriodsController < ApplicationController
 
   def client_review_shifts
     @client_review_shifts ||= begin
-      shifts_list = Payroll::ClientPeriodQueue.shifts_for_client(
-        period: pay_period,
-        client_id: client_review_client.id,
-      )
-      last_editors = Payroll::ShiftLastEditors.call(shifts_list)
-      shifts_list.each do |shift|
-        shift.instance_variable_set(:@_last_editor, last_editors[shift.calendar_event_id.to_s])
-      end
-      shifts_list
+      client_id = client_review_client.id
+      shifts_list = period_context.occurrences.select { |occurrence|
+        Array(occurrence.calendar_event&.clients).any? { |client| client.id == client_id }
+      }
+      base_shifts = period_context.assigned_shifts.select { |shift|
+        Array(shift.calendar_event&.clients).any? { |client| client.id == client_id }
+      }
+      Payroll::ReviewPayload.attach_last_editors(shifts_list, shifts: base_shifts)
     end
   end
 
@@ -444,62 +454,16 @@ class PayPeriodsController < ApplicationController
   end
 
   def client_review_shift_maps
-    @client_review_shift_maps ||= begin
-      employee_ids = client_review_shifts.map(&:employee_id).compact.uniq
-      hours_by_employee = Payroll::EmployeePeriodHours.call(pay_period, employee_ids)
-      ot = {}
-      double_time = {}
-      hours_by_employee.each_value do |hours_data|
-        ot.merge!(hours_data[:shift_ot_hours] || {})
-        double_time.merge!(hours_data[:shift_double_time_hours] || {})
-      end
-      {
-        ot: ot.transform_keys(&:to_s),
-        double_time: double_time.transform_keys(&:to_s),
-      }
-    end
+    @client_review_shift_maps ||= period_context.shift_maps(
+      employee_ids: client_review_shifts.map(&:employee_id).compact.uniq,
+    )
   end
 
   def client_review_ihss
-    @client_review_ihss ||= begin
-      result = Payroll::ClientPeriodIhssHours.with_month_usage(
-        pay_period: pay_period,
-        client_ids: [client_review_client.id],
-      )
-      { hours_by_client: result.hours_by_client, month_usage: result.month_usage }
-    end
+    @client_review_ihss ||= Payroll::ReviewPayload.ihss_for_clients(period_context, [client_review_client])
   end
 
-  def client_review_ihss_applied
-    window = Payroll::Hours::PeriodWindow.for(pay_period)
-    ledger = Payroll::IhssLedger.call(
-      client_ids: [client_review_client.id],
-      range_start: window.starts_at,
-      range_end: window.ends_at,
-    )
-    ledger.allocations.each_with_object({}) do |(interval_id, allocations), hash|
-      hours = allocations.sum { |allocation| allocation.hours_within(window.starts_at, window.ends_at) }
-      hash[interval_id] = hours.round(2) if hours.positive?
-    end
-  end
-
-  def employee_combined_access?
-    return true if current_user.has_role?(:admin)
-
-    policy(pay_period).update?
-  end
-
-  def facilitator_approve_access?
-    return true if current_user.has_role?(:admin)
-
-    employee = current_user.person&.employee
-    return false if employee.blank?
-
-    job_title = employee.job_title
-    return false if job_title.blank?
-    return false unless job_title.has_role?(:update, Timesheet)
-    return false if job_title.has_role?(:index, Timesheet)
-
-    true
+  def period_context
+    @period_context ||= Payroll::PeriodContext.for(pay_period)
   end
 end

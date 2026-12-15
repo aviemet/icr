@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
-import { Anchor, Badge, Box, Group, Stack, Text } from "@/components"
-import { DateTimeFormatter } from "@/components/Formatters"
+import { Badge, Box, Group, Stack } from "@/components"
+import { OnCallCurrentTile } from "@/domains/OnCall/OnCallCurrentTile"
 import { SettingsLink } from "@/domains/OnCall/SettingsLink"
 import {
 	BoardActionTile,
@@ -25,41 +25,15 @@ export function LogCurrentPanel({ current, label }: LogCurrentPanelProps) {
 			tone={ current && !dialablePhone ? "alert" : "default" }
 		>
 			<Group justify="space-between" align="flex-end" wrap="wrap" gap="md">
-				{ current
-					? (
-						<Stack gap="xs" maw={ 320 }>
-							<MetricLine
-								label={ t("views.on_call.dashboard.on_duty") }
-								value={ current.employee_name }
-								href={ Routes.employee(current.employee_slug) }
-							/>
-							<MetricLine
-								label={ t("views.on_call.dashboard.phone") }
-								value={ dialablePhone
-									? <Anchor href={ `tel:${dialablePhone}` }>{ current.phone }</Anchor>
-									: t("views.on_call.dashboard.no_phone") }
-							/>
-							<MetricLine
-								label={ t("views.on_call.schedule.shift") }
-								value={ (
-									<Text span size="sm">
-										<DateTimeFormatter format="dateTimeShort">{ current.starts_at }</DateTimeFormatter>
-										{ " - " }
-										<DateTimeFormatter format="dateTimeShort">{ current.ends_at }</DateTimeFormatter>
-									</Text>
-								) }
-							/>
-							{ current.overridden && (
-								<MetricLine
-									label={ t("views.on_call.dashboard.override") }
-									value={ <Badge variant="light">{ t("views.on_call.dashboard.override_badge") }</Badge> }
-								/>
-							) }
-						</Stack>
-					)
-					: (
-						<Text size="sm" c="dimmed">{ t("views.on_call.settings.current.none") }</Text>
+				<Stack gap="xs" maw={ 320 }>
+					<OnCallCurrentTile current={ current } />
+					{ current?.overridden && (
+						<MetricLine
+							label={ t("views.on_call.dashboard.override") }
+							value={ <Badge variant="light">{ t("views.on_call.dashboard.override_badge") }</Badge> }
+						/>
 					) }
+				</Stack>
 				<Stack gap="xs" align="flex-end">
 					<Box miw={ 220 }>
 						<BoardActionTile

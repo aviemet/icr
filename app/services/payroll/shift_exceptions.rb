@@ -60,7 +60,10 @@ module Payroll
 
         overlapping = shifts.select { |s| s.id != shift.id && overlap?(shift, s) }
         overlapping.each do |other|
-          result[shift_id.to_s] << I18n.t("payroll.shift_exceptions.overlap", time: other.start_time&.strftime("%m/%d %I:%M %p"))
+          result[shift_id.to_s] << I18n.t(
+            "payroll.shift_exceptions.overlap",
+            time: other.start_time && "#{Formatters.sir_datetime_date(other.start_time)} #{Formatters.sir_time(other.start_time)}",
+          )
         end
       end
       result.to_h

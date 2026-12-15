@@ -97,14 +97,6 @@ RSpec.describe Category do
       expect(event.reload.category).to eq(category)
     end
 
-    it "treats a category used only by a shift as in use" do
-      category = create(:category, categorizable_type: calendar_type)
-      shift = create(:shift)
-      shift.update_columns(category_id: category.id) # rubocop:disable Rails/SkipsModelValidations
-
-      expect(category).to be_in_use
-    end
-
     it "refuses a direct destroy while records use the category" do
       category = create(:category, categorizable_type: "Vendor")
       create(:vendor, category: category)

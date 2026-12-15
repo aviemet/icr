@@ -232,7 +232,7 @@ export function ReviewRow({
 
 			<Table.Cell>
 				<Group gap={ 6 } wrap="nowrap">
-					<Text size="sm">{ dayjs(String(shift.starts_at)).format("MMM D") }</Text>
+					<Text size="sm">{ formatter.datetime.dateShort(shift.starts_at) }</Text>
 					<Text size="xs" c="dimmed">{ weekdayLabel }</Text>
 				</Group>
 			</Table.Cell>

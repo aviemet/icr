@@ -42,6 +42,30 @@ RSpec.describe PayPeriod, type: :model do
         "calculated_by_id",
       )
     end
+
+    it "runs the hours engine once and derives summary totals from that hash" do
+      employee = create(:employee)
+      timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
+      create(
+        :shift,
+        employee: employee,
+        timesheet: timesheet,
+        calendar_event: create(
+          :calendar_event,
+          starts_at: pay_period.starts_at + 1.day + 9.hours,
+          ends_at: pay_period.starts_at + 1.day + 17.hours,
+        ),
+      )
+
+      allow(Payroll::EmployeePeriodHours).to receive(:call).and_call_original
+
+      pay_period.calculate!(user)
+
+      expect(Payroll::EmployeePeriodHours).to have_received(:call).once
+      hours = pay_period.reload.calculated_employee_hours
+      summary = pay_period.calculated_summary.deep_symbolize_keys
+      expect(summary[:regular_hours]).to eq(hours.values.sum { |row| row["regular_hours"].to_f }.round(2))
+    end
   end
 
   describe "#invalidate_calculation!" do

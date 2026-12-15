@@ -11,22 +11,11 @@ import {
 	type PayrollIndexTab,
 } from "./payrollFilters"
 import { PayrollTableFooter } from "./PayrollTableFooter"
-
-interface EmployeeHoursMap {
-	regular_hours?: number
-	ot_hours?: number
-	double_time_hours?: number
-}
-
-interface EmployeeExceptionsMap {
-	exception_count?: number
-}
-
-interface UnreviewedShiftRow {
-	id: string
-	starts_at?: string
-	client_names: string[]
-}
+import {
+	type EmployeeExceptionsMap,
+	type EmployeeHoursMap,
+	type UnreviewedShiftRow,
+} from "./periodTypes"
 
 interface WorkQueueProps {
 	payPeriodId: string

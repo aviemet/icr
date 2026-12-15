@@ -1405,13 +1405,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
     t.date "facilitator_approved_at"
     t.boolean "ihss", default: false, null: false
     t.decimal "mileage", precision: 8, scale: 2
-    t.uuid "category_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "support_contact_id"
     t.uuid "service_type_id", null: false
     t.index ["calendar_event_id"], name: "index_shifts_on_calendar_event_id", unique: true
-    t.index ["category_id"], name: "index_shifts_on_category_id"
     t.index ["employee_id"], name: "index_shifts_on_employee_id"
     t.index ["service_type_id"], name: "index_shifts_on_service_type_id"
     t.index ["support_contact_id"], name: "index_shifts_on_support_contact_id"
@@ -1731,7 +1729,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   add_foreign_key "shift_templates", "clients"
   add_foreign_key "shift_templates", "households"
   add_foreign_key "shifts", "calendar_events"
-  add_foreign_key "shifts", "categories"
   add_foreign_key "shifts", "client_support_contacts", column: "support_contact_id"
   add_foreign_key "shifts", "employees"
   add_foreign_key "shifts", "service_types"

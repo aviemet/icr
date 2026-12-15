@@ -55,7 +55,8 @@ RSpec.describe Payroll::IhssToggleRefresh do
     delta = toggle(shift, shift.starts_at, ihss: false)
     page_hours = Payroll::EmployeePeriodHours.call(pay_period, [employee.id])[employee.id.to_s]
 
-    expect(delta[:employee_hours]).to eq(page_hours.except(:shift_ot_hours))
+    expect(delta[:employee_hours]).to eq(page_hours.except(:shift_ot_hours, :client_hours))
+    expect(delta[:employee_client_hours][employee.id.to_s]).to eq(page_hours[:client_hours][client.id.to_s])
     expect(delta[:employee_hours][:ot_hours]).to eq(4.0)
     expect(delta[:shift_ot_hours]).to eq(page_hours[:shift_ot_hours].transform_values(&:to_f))
   end

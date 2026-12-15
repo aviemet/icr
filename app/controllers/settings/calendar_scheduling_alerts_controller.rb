@@ -7,17 +7,12 @@ class Settings::CalendarSchedulingAlertsController < ApplicationController
 
   # @route GET /settings/calendar/scheduling_alerts (settings_calendar_scheduling_alerts)
   def show
-    authorize Setting
-
-    render inertia: "Settings/Calendar/SchedulingAlerts", props: {
-      settings: -> { Setting.render },
-    }
+    render_settings_page("Settings/Calendar/SchedulingAlerts")
   end
 
   # @route PUT /settings/calendar/scheduling_alerts (settings_calendar_scheduling_alerts)
   # @route PATCH /settings/calendar/scheduling_alerts (settings_calendar_scheduling_alerts)
   def update
-    authorize Setting
     persist_settings(redirect_path: settings_calendar_scheduling_alerts_path)
   end
 end

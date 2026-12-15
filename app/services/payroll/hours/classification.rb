@@ -15,6 +15,7 @@ module Payroll
       :sick_hours,
       :holiday_hours,
       :client_ihss_hours,
+      :client_hours,
     ) do
       def self.empty
         new(
@@ -30,6 +31,7 @@ module Payroll
           sick_hours: 0.0,
           holiday_hours: 0.0,
           client_ihss_hours: {},
+          client_hours: {},
         )
       end
 
@@ -47,6 +49,7 @@ module Payroll
           sick_hours: sick_hours,
           holiday_hours: holiday_hours,
           client_ihss_hours: client_ihss_hours,
+          client_hours: client_hours,
         }
       end
     end

@@ -120,10 +120,7 @@ module Reports
       def format_address(address)
         return if address.blank?
 
-        [
-          [address.address, address.address_2.presence].compact_blank.join(", "),
-          [address.city, address.region, address.postal].compact_blank.join(", "),
-        ].compact_blank.join(", ")
+        Formatters.address_two_line(address)
       end
 
       def company_office_phone

@@ -1,6 +1,10 @@
 module SettingsPersistence
   private
 
+  def render_settings_page(component, **props)
+    render inertia: component, props: { settings: -> { Setting.render } }.merge(props)
+  end
+
   def persist_settings(redirect_path: nil, fallback_path: nil, strip_values: false)
     ActiveRecord::Base.transaction do
       settings_params.each_key do |key|

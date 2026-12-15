@@ -14,13 +14,7 @@ import { countClientsWithPending } from "./clientBoardMetrics"
 import { ClientsTable } from "./ClientsTable"
 import { payrollDueDateLabel } from "./dueDateLabel"
 import { PeriodShell } from "./PeriodShell"
-
-type FinalizeBlockedReason =
-	| "already_finalized"
-	| "before_period_end"
-	| "pending_approvals"
-	| "not_calculated"
-	| null
+import { type FinalizeBlockedReason } from "./periodTypes"
 
 export interface ClientsBoardProps {
 	payPeriodSlug: string

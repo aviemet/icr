@@ -1,5 +1,5 @@
-import { Title, Page, Section } from "@/components"
 import { DepartmentForm } from "@/domains/Settings/Departments/Form"
+import { RecordFormPage } from "@/features"
 import { Routes, withLayout } from "@/lib"
 
 interface NewDepartmentProps {
@@ -10,15 +10,15 @@ const NewDepartment = ({ ...data }: NewDepartmentProps) => {
 	const title = "New Department"
 
 	return (
-		<Page title={ title } breadcrumbs={ [
-			{ title: "Departments", href: Routes.settingsDepartments() },
-			{ title: "New Department", href: window.location.href },
-		] }>
-			<Section>
-				<Title>{ title }</Title>
-				<DepartmentForm to={ Routes.settingsDepartments() } { ...data } />
-			</Section>
-		</Page>
+		<RecordFormPage
+			title={ title }
+			breadcrumbs={ [
+				{ title: "Departments", href: Routes.settingsDepartments() },
+				{ title: "New Department" },
+			] }
+		>
+			<DepartmentForm to={ Routes.settingsDepartments() } { ...data } />
+		</RecordFormPage>
 	)
 }
 

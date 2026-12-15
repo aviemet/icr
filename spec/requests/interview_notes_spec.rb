@@ -24,4 +24,26 @@ RSpec.describe "Interview notes" do
     expect(note).to be_strong_yes
     expect(note.interview).to eq(interview)
   end
+
+  it "updates a note on an interview" do
+    note = create(:interview_note, interview: interview, employee: employee, note: "Old note")
+
+    patch interview_interview_note_url(interview, note), params: {
+      interview_note: { note: "Updated note", recommendation: "yes" },
+    }
+
+    expect(note.reload.note).to eq("Updated note")
+    expect(note).to be_yes
+    expect(response).to redirect_to(interview_url(interview))
+  end
+
+  it "destroys a note on an interview" do
+    note = create(:interview_note, interview: interview, employee: employee)
+
+    expect {
+      delete interview_interview_note_url(interview, note)
+    }.to change(Employee::InterviewNote, :count).by(-1)
+
+    expect(response).to redirect_to(interview_url(interview))
+  end
 end

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 
 import { Grid, Group, Stack } from "@/components"
 import { DateInput, NumberInput, Select, Switch } from "@/components/Inputs"
+import { formatter } from "@/lib"
 
 import {
 	type RecurrenceConfig,
@@ -184,7 +185,7 @@ export function RepeatFields({
 									const parsed = dayjs(dateValue)
 									onChange({
 										...value,
-										until: parsed.isValid() ? parsed.format("YYYY-MM-DD") : null,
+										until: parsed.isValid() ? formatter.datetime.dateUrl(parsed.toDate()) : null,
 									})
 								} }
 							/>

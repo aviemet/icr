@@ -1,26 +1,28 @@
 class Settings::Company::SquareLogosController < ApplicationController
   include SettingsAccess
+  include CompanyLogoActions
+
   # @route POST /settings/company/square_logo (settings_company_square_logo)
   def create
-    authorize company, :update?
-
-    if params[:square_logo].present?
-      company.attach_square_logo(params[:square_logo])
-    end
-
-    redirect_to settings_company_path, success: t("settings.notices.updated")
+    super
   end
 
   # @route DELETE /settings/company/square_logo (settings_company_square_logo)
   def destroy
-    authorize company, :update?
-    company.square_logo.purge if company.square_logo.attached?
-    redirect_to settings_company_path, success: t("settings.notices.updated")
+    super
   end
 
   private
 
-  def company
-    @company ||= Company.instance
+  def logo_param
+    :square_logo
+  end
+
+  def logo_attach_method
+    :attach_square_logo
+  end
+
+  def logo_attachment
+    :square_logo
   end
 end

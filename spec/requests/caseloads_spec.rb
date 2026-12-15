@@ -29,6 +29,7 @@ RSpec.describe "/caseloads" do
         get caseloads_url
 
         expect(response).to be_successful
+        expect_inertia.to render_component "Caseloads/Index"
         props = inertia.props.deep_symbolize_keys
 
         facilitator_ids = props.fetch(:facilitators).map { |row| row.fetch(:id).to_s }

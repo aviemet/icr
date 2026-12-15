@@ -1,3 +1,5 @@
+import { type EmployeeExceptionsMap } from "./periodTypes"
+
 export type PayrollIndexTab = "all" | "needs_approval" | "flagged" | "approved"
 
 export type PayrollApprovalStatus = "pending" | "approved"
@@ -12,10 +14,6 @@ export function parsePayrollIndexTab(value: string | null | undefined): PayrollI
 
 interface FilterableEmployee {
 	id: string
-}
-
-interface EmployeeExceptionsMap {
-	exception_count?: number
 }
 
 export function payrollApprovalStatus(approvedAt: string | undefined): PayrollApprovalStatus {

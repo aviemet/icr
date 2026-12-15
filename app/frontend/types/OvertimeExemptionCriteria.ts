@@ -5,7 +5,7 @@ export interface OvertimeExemptionCriterionCondition {
 	value: OvertimeExemptionCriterionValue
 }
 
-export type OvertimeExemptionCriterionField = "category" | "start_time" | "end_time" | "duration"
+export type OvertimeExemptionCriterionField = "service_type" | "start_time" | "end_time" | "duration"
 
 export type OvertimeExemptionCriterionGroup = Partial<
 	Record<OvertimeExemptionCriterionField, OvertimeExemptionCriterionCondition>

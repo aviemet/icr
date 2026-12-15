@@ -24,9 +24,9 @@ RSpec.describe Payroll::Hours::Engine do
       :overtime_exemption,
       name: "Sleep exempt",
       active: true,
-      criteria: [{ "category" => { "operator" => "equals", "value" => service_type.slug } }],
+      criteria: [{ "service_type" => { "operator" => "equals", "value" => service_type.slug } }],
     )
-    intervals = [work_interval(employee, Date.new(2024, 3, 15), 9, 21, category: service_type)]
+    intervals = [work_interval(employee, Date.new(2024, 3, 15), 9, 21, service_type: service_type)]
 
     result = described_class.call(pay_period, [employee.id], collector: stub_collector(intervals))
 
@@ -146,13 +146,13 @@ RSpec.describe Payroll::Hours::Engine do
         active: true,
         criteria: [
           {
-            "category" => { "operator" => "equals", "value" => service_type.slug },
+            "service_type" => { "operator" => "equals", "value" => service_type.slug },
             "duration" => { "operator" => "greater_than", "value" => 12 },
           },
         ],
       )
       overnight = work_interval(
-        employee, Date.new(2024, 3, 17), 14, 4, id: "overnight", end_date: Date.new(2024, 3, 18), category: service_type,
+        employee, Date.new(2024, 3, 17), 14, 4, id: "overnight", end_date: Date.new(2024, 3, 18), service_type: service_type,
       )
       collector = stub_collector([overnight])
 
@@ -197,6 +197,22 @@ RSpec.describe Payroll::Hours::Engine do
       expect(hours[:company_hours]).to eq(0.0)
       expect(client_hours[client.id.to_s]).to eq(hours[:client_ihss_hours][client.id.to_s])
     end
+  end
+
+  it "reports per-client hour slices from the same period report" do
+    pay_period = pay_period_for(Date.new(2024, 3, 15))
+    employee = create(:employee)
+    client = create(:client)
+    intervals = [work_interval(employee, Date.new(2024, 3, 15), 9, 19, id: "long", client_ids: [client.id])]
+
+    hours = described_class.call(pay_period, [employee.id], collector: stub_collector(intervals))[employee.id.to_s]
+
+    expect(hours[:client_hours][client.id.to_s]).to eq(
+      regular_hours: 8.0,
+      ot_hours: 2.0,
+      double_time_hours: 0.0,
+      ihss_hours: 0.0,
+    )
   end
 
   it "uses lookback hours outside the period for weekly OT inside the period" do

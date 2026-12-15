@@ -44,7 +44,7 @@ module Reports
       def self.records(user, filters)
         pay_period = filters.fetch("pay_period")
         employee_ids = period_employee_ids(user, pay_period)
-        hours = Payroll::EmployeePeriodHours.call(pay_period, employee_ids)
+        hours = period_hours(pay_period, employee_ids)
         shifts = pay_period.assigned_shifts.where(employee_id: employee_ids).includes(*ShiftOccurrenceWindow::PRELOADS)
 
         pay_period.shift_occurrences(shifts).filter_map do |occurrence|

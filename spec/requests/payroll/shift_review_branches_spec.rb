@@ -92,9 +92,9 @@ RSpec.describe "/payroll/shifts", type: :request do
         end
       end
 
-      it "accepts a service type slug through the legacy category param" do
-        patch category_shift_url(shift), params: {
-          category_id: overnight.slug,
+      it "accepts a service type slug" do
+        patch service_type_shift_url(shift), params: {
+          service_type_id: overnight.slug,
           occurrence_starts_at: event.starts_at.iso8601,
           pay_period_id: pay_period.id,
         }

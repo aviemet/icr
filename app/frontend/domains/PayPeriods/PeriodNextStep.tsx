@@ -3,12 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Group, Link } from "@/components"
 import { Routes } from "@/lib"
 
-type FinalizeBlockedReason =
-	| "already_finalized"
-	| "before_period_end"
-	| "pending_approvals"
-	| "not_calculated"
-	| null
+import { type FinalizeBlockedReason } from "./periodTypes"
 
 export interface PeriodNextStepProps {
 	payPeriodSlug: string

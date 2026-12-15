@@ -7,10 +7,10 @@ class Settings::Company::IncidentReportsController < ApplicationController
   def show
     authorize company
 
-    render inertia: "Settings/Company/IncidentReports", props: {
+    render_settings_page(
+      "Settings/Company/IncidentReports",
       company: -> { company.render(:show) },
-      settings: -> { Setting.render },
-    }
+    )
   end
 
   # @route PUT /settings/company/incident_reports (settings_company_incident_reports)

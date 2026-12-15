@@ -8,12 +8,16 @@ RSpec.describe "/households" do
 
   describe "GET /index" do
     it "renders a successful response" do
-      create(:household)
+      household = create(:household)
+      client = create(:client)
+      create(:households_client, household: household, client: client)
 
       get households_url
 
       expect(response).to be_successful
       expect_inertia.to render_component "Households/Index"
+      serialized = inertia.props[:households].find { |row| row[:id] == household.id }
+      expect(serialized[:clients].map { |member| member.dig(:person, :name) }).to eq([client.person.name])
     end
   end
 
@@ -94,6 +98,18 @@ RSpec.describe "/households" do
     end
   end
 
+  describe "DELETE /destroy" do
+    it "destroys the household and redirects to the index" do
+      household = create(:household)
+
+      expect {
+        delete household_url(household)
+      }.to change(Household, :count).by(-1)
+
+      expect(response).to redirect_to(households_url)
+    end
+  end
+
   describe "memberships" do
     it "assigns a client to the household" do
       household = create(:household)
@@ -156,6 +172,11 @@ RSpec.describe "/households" do
 
       expect(response).to have_http_status(:ok)
       expect_inertia.to render_component "Households/Schedule"
+      expect(inertia.props[:household][:slug]).to eq(household.slug)
+      expect(inertia.props[:household][:name]).to eq(household.name)
+      expect(inertia.props[:household]).to have_key(:current_memberships)
+      expect(inertia.props[:household]).to have_key(:clients)
+      expect(inertia.props[:household]).not_to have_key(:compliance_form_submissions)
     end
 
     it "includes schedules for clients in the household within the date range" do

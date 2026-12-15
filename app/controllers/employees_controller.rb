@@ -20,7 +20,7 @@ class EmployeesController < ApplicationController
   expose :employee,
     id: -> { params[:slug] },
     find_by: :slug,
-    scope: -> { policy_scope(Employee.includes_associated) },
+    scope: -> { policy_scope(employee_member_scope) },
     build_params: -> { employee_params.except(:job_title_id) }
 
   sortable_fields %w(
@@ -56,18 +56,7 @@ class EmployeesController < ApplicationController
     :overtime_policy,
     person_attributes: [
       :id, :first_name, :middle_name, :last_name, :nick_name, :dob,
-      contact_attributes: [
-        :id,
-        addresses_attributes: [
-          :id, :name, :address, :address_2, :city, :region, :postal, :country, :notes, :category_id, :_destroy,
-        ],
-        phones_attributes: [
-          :id, :name, :number, :extension, :notes, :category_id, :_destroy,
-        ],
-        emails_attributes: [
-          :id, :name, :email, :notes, :category_id, :_destroy,
-        ],
-      ],
+      contact_attributes: StrongParams::CONTACT_ATTRIBUTES,
     ],
   ]
   strong_params :login, permit: [:login_email]
@@ -85,7 +74,7 @@ class EmployeesController < ApplicationController
         page_employees.to_h { |record| [record.id, policy(record).update?] }
       },
       pagination: -> { {
-        count: employees.count,
+        count: paginated_employees.total_count,
         **pagination_data(paginated_employees)
       } },
       job_title_options: -> { Employee::JobTitle.order(:name).distinct.pluck(:name) },
@@ -98,14 +87,13 @@ class EmployeesController < ApplicationController
   def show
     authorize employee
 
-    employee_for_show = Employee.includes_show.find(employee.id)
-    requirement_fulfillments = Requirement::FulfillmentForEmployee.call(employee_for_show)
+    requirement_fulfillments = Requirement::FulfillmentForEmployee.call(employee)
 
     render inertia: "Employees/Show", props: {
-      employee: -> { employee_for_show.render(:show) },
+      employee: -> { employee.render(:show) },
       can_update: -> { policy(employee).update? },
       training_options: -> {
-        assigned_ids = employee_for_show.employees_trainings.map(&:training_id)
+        assigned_ids = employee.employees_trainings.map(&:training_id)
         Employee::Training.active.where.not(id: assigned_ids).order(:name).render(:options)
       },
       can_complete_trainings: -> { Employee::TrainingPolicy.new(current_user, Employee::Training).complete? },
@@ -140,7 +128,7 @@ class EmployeesController < ApplicationController
     masters = employee.schedule_events_between(range_start, range_end)
 
     render inertia: "Employees/Schedule", props: {
-      employee: -> { employee.render(:show) },
+      employee: -> { employee.render(:persisted) },
       can_update: -> { policy(employee).update? },
       schedules: lambda {
         Calendar::RenderSchedule.call(
@@ -157,10 +145,8 @@ class EmployeesController < ApplicationController
   def status
     authorize employee, :update?
 
-    employee_for_show = Employee.includes_show.find(employee.id)
-
     render inertia: "Employees/Status", props: {
-      employee: -> { employee_for_show.render(:show) },
+      employee: -> { employee.render(:show) },
       can_update: -> { true },
     }
   end
@@ -269,6 +255,12 @@ class EmployeesController < ApplicationController
   end
 
   private
+
+  def employee_member_scope
+    return Employee.includes_show if %w[show status].include?(action_name)
+
+    Employee.includes_associated
+  end
 
   def employee_status_params
     params.expect(

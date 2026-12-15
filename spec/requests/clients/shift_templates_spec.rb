@@ -31,6 +31,9 @@ RSpec.describe "/clients/:slug/shift_templates", type: :request do
       get new_client_shift_template_url(client_record)
       expect(response).to be_successful
       expect(inertia.component).to eq("Clients/ShiftTemplates/New")
+      expect(inertia.props.dig("client", "slug")).to eq(client_record.slug)
+      expect(inertia.props.dig("client", "full_name")).to eq(client_record.full_name)
+      expect(inertia.props["client"]).not_to have_key("allergies")
     end
   end
 

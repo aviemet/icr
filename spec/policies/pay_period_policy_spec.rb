@@ -44,6 +44,26 @@ RSpec.describe PayPeriodPolicy, type: :policy do
     end
   end
 
+  describe "#director_access?" do
+    it "matches timesheet queue update access" do
+      expect(policy_for(stub_admin_user).director_access?).to be(true)
+      expect(policy_for(queue_user).director_access?).to be(true)
+      expect(policy_for(updater_user).director_access?).to be(false)
+      expect(policy_for(review_user).director_access?).to be(false)
+    end
+  end
+
+  describe "#facilitator_approve?" do
+    it "allows facilitators with timesheet update and no queue index" do
+      expect(policy_for(updater_user).facilitator_approve?).to be(true)
+    end
+
+    it "denies queue index holders" do
+      expect(policy_for(queue_user).facilitator_approve?).to be(false)
+      expect(policy_for(stub_admin_user).facilitator_approve?).to be(true)
+    end
+  end
+
   describe "#create_adjustment?" do
     it "is reserved for admins" do
       expect(policy_for(stub_admin_user).create_adjustment?).to be(true)

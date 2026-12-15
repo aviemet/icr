@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { TextInput, Textarea } from "@/components/Inputs"
+import { PersonNameFields } from "@/features"
 import { type HTTPVerb } from "@/lib"
 
 type DoctorFormRecord = Schema.DoctorsFormData | Schema.DoctorsEdit
@@ -28,15 +29,7 @@ export function DoctorForm({ method = "post", to, doctor, ...props }: DoctorForm
 			{ ...props }
 		>
 			<Grid>
-				<Grid.Col span={ { base: 12, sm: 6 } }>
-					<TextInput name="doctor.person.first_name" label={ t("views.common.person.first_name") } required />
-				</Grid.Col>
-				<Grid.Col span={ { base: 12, sm: 6 } }>
-					<TextInput name="doctor.person.last_name" label={ t("views.common.person.last_name") } required />
-				</Grid.Col>
-				<Grid.Col span={ { base: 12, sm: 6 } }>
-					<TextInput name="doctor.person.middle_name" label={ t("views.common.person.middle_name") } />
-				</Grid.Col>
+				<PersonNameFields prefix="doctor.person" required span={ { base: 12, sm: 6 } } />
 				<Grid.Col span={ { base: 12, sm: 6 } }>
 					<TextInput name="doctor.specialty" label={ t("views.doctors.form.specialty") } />
 				</Grid.Col>

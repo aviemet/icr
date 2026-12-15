@@ -8,15 +8,15 @@ import {
 	Title,
 } from "@/components"
 import { Breadcrumb } from "@/components/Breadcrumbs"
-import { BaseCalendarEvent, EventResources } from "@/components/Calendar"
+import { BaseCalendarEvent } from "@/components/Calendar"
 import { type PopoverContentMap } from "@/components/Calendar/components/CalendarPopover"
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { EventPopoverContent } from "@/domains/Clients/EventPopoverContent"
 import {
-	scheduleEventBase,
-	scheduleEventResourceFields,
+	isScheduleResources,
+	processedEmployeeScheduleEvents,
+	type EmployeeScheduleResources,
 	scheduleEventTitle,
-	type ScheduleEventResourceFields,
 	SchedulePage,
 	useSpecialEventAdornments,
 } from "@/features/CalendarSchedule"
@@ -26,19 +26,8 @@ import { useEventTitleFormatter } from "@/lib/hooks/useEventTitleFormatter"
 import { useGetEmployeeSchedules } from "@/queries/employees"
 
 interface ScheduleProps {
-	employee: Schema.EmployeesShow
+	employee: Schema.EmployeesPersisted
 	schedules: Schema.CalendarEventsEmployee[]
-}
-
-const DEFAULT_EVENT_COLOR = "#94a3b8"
-
-type ScheduleResources = Record<string, object> & ScheduleEventResourceFields & {
-	employee?: Schema.EmployeesPersisted
-	client?: Schema.ClientsPersisted
-}
-
-function isScheduleResources(resources: EventResources | undefined): resources is ScheduleResources {
-	return resources !== undefined && "client" in resources
 }
 
 const Schedule = ({ employee, schedules: initialSchedules }: ScheduleProps) => {
@@ -73,19 +62,9 @@ const Schedule = ({ employee, schedules: initialSchedules }: ScheduleProps) => {
 		refetchOnWindowFocus: false,
 	})
 
-	const processedSchedules = useMemo((): BaseCalendarEvent<ScheduleResources>[] => {
+	const processedSchedules = useMemo((): BaseCalendarEvent<EmployeeScheduleResources>[] => {
 		if(!data) return []
-		return data.map((event) => {
-			const client = event.clients?.[0]
-			const resources: ScheduleResources = scheduleEventResourceFields(event)
-			if(client) resources.client = client
-			return {
-				...scheduleEventBase(event, specialAdornments.nonShift),
-				title: client ? (client.full_name || client.name) : (event.name ?? ""),
-				color: client?.color ?? DEFAULT_EVENT_COLOR,
-				resources,
-			}
-		})
+		return processedEmployeeScheduleEvents(data, specialAdornments.nonShift)
 	}, [specialAdornments.nonShift, data])
 
 	const breadcrumbs: Breadcrumb[] = [
@@ -108,7 +87,7 @@ const Schedule = ({ employee, schedules: initialSchedules }: ScheduleProps) => {
 					onNavigate={ handleNavigate }
 					onViewChange={ handleViewChange }
 					defaultTitleBuilder={ (event) => {
-						const client = isScheduleResources(event.resources) ? event.resources.client : undefined
+						const client = isScheduleResources<EmployeeScheduleResources>(event.resources) ? event.resources.client : undefined
 						return scheduleEventTitle(formatEventTitle, event, undefined, client)
 					} }
 					popoverContent={ {

@@ -24,9 +24,11 @@ RSpec.describe "/doctors" do
     login_user(:admin)
 
     it "renders a successful response" do
-      create(:doctor)
+      doctor = create(:doctor)
       get doctors_url
       expect(response).to be_successful
+      expect_inertia.to render_component "Doctors/Index"
+      expect(inertia.props[:doctors].first.dig(:person, :name)).to eq(doctor.person.name)
     end
   end
 
@@ -37,6 +39,7 @@ RSpec.describe "/doctors" do
       doctor = create(:doctor)
       get doctor_url(doctor)
       expect(response).to be_successful
+      expect_inertia.to render_component "Doctors/Show"
     end
 
     it "ships related medical collections in lockstep" do
@@ -54,6 +57,7 @@ RSpec.describe "/doctors" do
       expect(props[:specialty]).to eq("Cardiology")
       expect(props[:doctors_clients].pluck(:id)).to eq([doctors_client.id])
       expect(props[:clients].pluck(:id)).to eq([client.id])
+      expect(props[:clients].map { |row| row.dig(:person, :name) }).to eq([client.person.name])
       expect(props[:prescriptions].pluck(:id)).to eq([prescription.id])
       expect(props[:diagnoses].pluck(:id)).to eq([diagnosis.id])
       expect(props[:hospital_visits].pluck(:id)).to eq([hospital_visit.id])
@@ -70,6 +74,7 @@ RSpec.describe "/doctors" do
     it "renders a successful response" do
       get new_doctor_url
       expect(response).to be_successful
+      expect_inertia.to render_component "Doctors/New"
     end
   end
 
@@ -80,6 +85,7 @@ RSpec.describe "/doctors" do
       doctor = create(:doctor)
       get edit_doctor_url(doctor)
       expect(response).to be_successful
+      expect_inertia.to render_component "Doctors/Edit"
     end
   end
 
