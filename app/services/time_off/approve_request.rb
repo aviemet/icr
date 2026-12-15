@@ -4,6 +4,20 @@ module TimeOff
   class ApproveRequest
     class Error < StandardError; end
 
+    class ConflictError < Error
+      attr_reader :conflicts
+
+      def initialize(conflicts)
+        @conflicts = conflicts
+        super(
+          I18n.t(
+            "time_off_requests.approve_has_conflicts",
+            count: conflicts.size,
+          ),
+        )
+      end
+    end
+
     def self.call(request:, review_note: nil)
       new(request: request, review_note: review_note).call
     end
@@ -16,14 +30,15 @@ module TimeOff
     def call
       raise Error, "request is not pending" unless @request.pending?
 
+      conflicts = TimeOff::ConflictShifts.call(@request)
+      raise ConflictError, conflicts if conflicts.any?
+
       ActiveRecord::Base.transaction do
-        shift_starts = @request.starts_at
-        shift_ends = shift_starts + @request.hours.to_f.hours
         shift = CreateLeaveShift.call(
           employee: @request.employee,
           service_type_slug: @request.service_type_slug,
-          starts_at: shift_starts,
-          ends_at: shift_ends,
+          starts_at: @request.starts_at,
+          ends_at: @request.ends_at,
           name: "#{@request.kind.upcase} leave",
         )
 
@@ -31,7 +46,6 @@ module TimeOff
           status: :approved,
           reviewed_at: Time.current,
           review_note: @review_note,
-          ends_at: shift_ends,
           shift: shift,
         )
       end

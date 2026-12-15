@@ -8,66 +8,82 @@ class TimeOffRequestsController < ApplicationController
     :kind,
     :starts_at,
     :ends_at,
-    :hours,
+    :hours_per_day,
     :review_note,
   ]
 
-  # @route GET /time_off_requests (time_off_requests)
+  # @route GET /time_off (time_off_requests)
   def index
     authorize TimeOff::Request
 
-    current = current_user.person&.employee
+    current = current_employee
     my_requests = if current
-                    policy_scope(TimeOff::Request).where(employee_id: current.id).includes_index.order(created_at: :desc).limit(50)
+                    policy_scope(TimeOff::Request)
+                      .where(employee_id: current.id)
+                      .includes_index
+                      .order(created_at: :desc)
+                      .limit(10)
                   else
                     TimeOff::Request.none
                   end
-    pending_queue = if current
-                      policy_scope(TimeOff::Request).pending_for_manager(current).includes_index.order(:starts_at)
+    show_team = show_team_panel?(current)
+    team_requests = if show_team
+                      team_upcoming_relation(current).includes_index.order(created_at: :desc).limit(10)
                     else
                       TimeOff::Request.none
                     end
-    org_pending = if current && policy(TimeOff::Request).approve? && policy(TimeOff::Request).org_wide_queue?
-                    policy_scope(TimeOff::Request)
-                      .pending
-                      .where.not(id: pending_queue.select(:id))
-                      .includes_index
-                      .order(:starts_at)
-                      .limit(100)
-                  else
-                    TimeOff::Request.none
-                  end
-    org_wide_leave = current && policy(TimeOff::Request).org_wide_queue?
-    managed_employees = if current && org_wide_leave
-                          Employee.actively_employed.includes(:person).order(:created_at)
-                        elsif current
-                          Employee.where(id: current.managed_employees_managers.current.select(:employee_id))
-                            .includes(:person)
-                            .order(:created_at)
-                        else
-                          Employee.none
-                        end
 
     render inertia: "TimeOff/Index", props: {
       my_requests: -> { my_requests.render(:index) },
-      pending_queue: -> { pending_queue.render(:index) },
-      org_pending: -> { org_pending.render(:index) },
-      managed_employees: -> { managed_employees.render(:member) },
+      team_requests: -> { team_requests.render(:index) },
       current_employee_id: -> { current&.id&.to_s },
       can_approve: -> { policy(TimeOff::Request).approve? },
       can_create: -> { policy(TimeOff::Request).create? },
-      can_manager_leave: -> {
-        policy(TimeOff::Request).create? && managed_employees.any?
-      },
+      can_record_leave: -> { can_record_leave?(current) },
+      show_team_panel: -> { show_team },
     }
   end
 
-  # @route POST /time_off_requests (time_off_requests)
+  # @route GET /time_off/:id (time_off_request)
+  def show
+    authorize time_off_request, :show?
+    time_off_request_with_employee = TimeOff::Request.includes_index.find(time_off_request.id)
+
+    render inertia: "TimeOff/Show", props: {
+      time_off_request: -> { time_off_request_with_employee.render(:index) },
+      can_approve: -> { policy(time_off_request).approve? },
+    }
+  end
+
+  # @route GET /time_off/new (new_time_off_request)
+  def new
+    authorize TimeOff::Request, :create?
+
+    current = current_employee
+    raise Pundit::NotAuthorizedError if current.blank?
+
+    record_leave = ActiveModel::Type::Boolean.new.cast(params[:record_leave])
+    raise Pundit::NotAuthorizedError if record_leave && !can_record_leave?(current)
+
+    render inertia: "TimeOff/New", props: {
+      record_leave: -> { record_leave },
+      managed_employees: -> { managed_employees_for(current).render(:member) },
+      can_create_for_others: -> { can_record_leave?(current) },
+      current_employee_id: -> { current.id.to_s },
+    }
+  end
+
+  # @route POST /time_off (time_off_requests)
   def create
     authorize TimeOff::Request
 
-    employee = resolve_employee_for_create
-    authorize_create_for!(employee)
+    actor = current_employee
+    raise Pundit::NotAuthorizedError if actor.blank?
+
+    employee = resolve_employee_for_create(actor)
+    unless TimeOff::RequestPolicy.new(current_user, TimeOff::Request).create_for_employee?(employee)
+      raise Pundit::NotAuthorizedError
+    end
 
     begin
       TimeOff::SubmitRequest.call(
@@ -75,38 +91,64 @@ class TimeOffRequestsController < ApplicationController
         kind: time_off_request_params[:kind],
         starts_at: time_off_request_params[:starts_at],
         ends_at: time_off_request_params[:ends_at],
-        hours: time_off_request_params[:hours],
+        hours_per_day: time_off_request_params[:hours_per_day],
+        recorded_by: current_user,
+        actor_employee: actor,
       )
-      redirect_to time_off_requests_path, notice: t("time_off_requests.created")
+      notice_key = employee.id == actor.id ? "time_off_requests.created" : "time_off_requests.recorded"
+      redirect_to time_off_requests_path, notice: t(notice_key)
     rescue TimeOff::SubmitRequest::Error => e
-      redirect_to time_off_requests_path, alert: e.message
+      redirect_to new_time_off_request_path(record_leave: employee.id != actor.id || nil), alert: e.message
     end
   end
 
-  # @route POST /time_off_requests/manager_leave (manager_leave_time_off_requests)
-  def manager_leave
-    authorize TimeOff::Request, :create?
+  # @route GET /time_off/pending (pending_time_off_requests)
+  def pending
+    authorize TimeOff::Request, :index?
 
-    employee = Employee.find(time_off_request_params.require(:employee_id))
-    authorize_create_for!(employee)
-    raise Pundit::NotAuthorizedError unless manages_or_admin?(employee)
+    current = current_employee
+    raise Pundit::NotAuthorizedError unless show_team_panel?(current)
 
-    begin
-      TimeOff::RecordManagerLeave.call(
-        employee: employee,
-        kind: time_off_request_params[:kind],
-        starts_at: time_off_request_params[:starts_at],
-        ends_at: time_off_request_params[:ends_at],
-        hours: time_off_request_params[:hours],
-        user: current_user,
-      )
-      redirect_to time_off_requests_path, notice: t("time_off_requests.manager_leave_created")
-    rescue TimeOff::RecordManagerLeave::Error => e
-      redirect_to time_off_requests_path, alert: e.message
-    end
+    team_requests = team_upcoming_relation(current).includes_index.order(created_at: :desc).limit(100)
+
+    render inertia: "TimeOff/Pending", props: {
+      team_requests: -> { team_requests.render(:index) },
+      can_approve: -> { policy(TimeOff::Request).approve? },
+    }
   end
 
-  # @route POST /time_off_requests/:id/approve (approve_time_off_request)
+  # @route GET /time_off/history (history_time_off_requests)
+  def history
+    authorize TimeOff::Request, :index?
+
+    current = current_employee
+    history_scope = if current
+                      policy_scope(TimeOff::Request)
+                        .where(employee_id: current.id)
+                        .includes_index
+                        .order(created_at: :desc)
+                        .limit(100)
+                    else
+                      TimeOff::Request.none
+                    end
+
+    render inertia: "TimeOff/History", props: {
+      requests: -> { history_scope.render(:index) },
+      current_employee_id: -> { current&.id&.to_s },
+    }
+  end
+
+  # @route GET /time_off/:id/conflicts (conflicts_time_off_request)
+  def conflicts
+    authorize time_off_request, :approve?
+
+    rows = TimeOff::ConflictShifts.call(time_off_request)
+    render json: {
+      conflicts: rows.map { |row| conflict_payload(row) },
+    }
+  end
+
+  # @route POST /time_off/:id/approve (approve_time_off_request)
   def approve
     authorize time_off_request, :approve?
 
@@ -115,13 +157,15 @@ class TimeOffRequestsController < ApplicationController
         request: time_off_request,
         review_note: params.dig(:time_off_request, :review_note),
       )
-      redirect_to time_off_requests_path, notice: t("time_off_requests.approved")
+      redirect_to pending_time_off_requests_path, notice: t("time_off_requests.approved")
+    rescue TimeOff::ApproveRequest::ConflictError => e
+      redirect_to time_off_request_path(time_off_request), alert: e.message
     rescue TimeOff::ApproveRequest::Error => e
-      redirect_to time_off_requests_path, alert: e.message
+      redirect_to time_off_request_path(time_off_request), alert: e.message
     end
   end
 
-  # @route POST /time_off_requests/:id/deny (deny_time_off_request)
+  # @route POST /time_off/:id/deny (deny_time_off_request)
   def deny
     authorize time_off_request, :deny?
 
@@ -130,13 +174,13 @@ class TimeOffRequestsController < ApplicationController
         request: time_off_request,
         review_note: params.dig(:time_off_request, :review_note),
       )
-      redirect_to time_off_requests_path, notice: t("time_off_requests.denied")
+      redirect_to pending_time_off_requests_path, notice: t("time_off_requests.denied")
     rescue TimeOff::DenyRequest::Error => e
-      redirect_to time_off_requests_path, alert: e.message
+      redirect_to time_off_request_path(time_off_request), alert: e.message
     end
   end
 
-  # @route POST /time_off_requests/:id/cancel (cancel_time_off_request)
+  # @route POST /time_off/:id/cancel (cancel_time_off_request)
   def cancel
     authorize time_off_request, :cancel?
 
@@ -150,21 +194,70 @@ class TimeOffRequestsController < ApplicationController
 
   private
 
-  def resolve_employee_for_create
+  def current_employee
+    current_user.person&.employee
+  end
+
+  def show_team_panel?(current)
+    return true if policy(TimeOff::Request).org_wide_queue?
+    return false unless current
+
+    current.managed_employees_managers.current.exists?
+  end
+
+  def team_upcoming_relation(current)
+    scope = policy_scope(TimeOff::Request)
+      .where(status: [:pending, :approved])
+      .where(ends_at: Time.zone.now.beginning_of_day..)
+
+    if policy(TimeOff::Request).org_wide_queue?
+      return scope if current.blank?
+
+      scope.where.not(employee_id: current.id)
+    else
+      return TimeOff::Request.none if current.blank?
+
+      managed_ids = current.managed_employees_managers.current.select(:employee_id)
+      scope.where(employee_id: managed_ids)
+    end
+  end
+
+  def can_record_leave?(current)
+    return false unless current
+    return false unless policy(TimeOff::Request).create?
+
+    managed_employees_for(current).exists?
+  end
+
+  def managed_employees_for(current)
+    if policy(TimeOff::Request).org_wide_queue?
+      Employee.actively_employed.includes(:person).order(:created_at)
+    else
+      Employee.where(id: current.managed_employees_managers.current.select(:employee_id))
+        .includes(:person)
+        .order(:created_at)
+    end
+  end
+
+  def resolve_employee_for_create(actor)
     if time_off_request_params[:employee_id].present?
       Employee.find(time_off_request_params[:employee_id])
     else
-      current_user.person.employee
+      actor
     end
   end
 
-  def authorize_create_for!(employee)
-    unless TimeOff::RequestPolicy.new(current_user, TimeOff::Request).create_for_employee?(employee)
-      raise Pundit::NotAuthorizedError
-    end
-  end
-
-  def manages_or_admin?(employee)
-    policy(TimeOff::Request).manager_leave_for?(employee)
+  def conflict_payload(row)
+    {
+      calendar_event_id: row.calendar_event_id,
+      shift_id: row.shift_id,
+      name: row.name,
+      starts_at: row.starts_at,
+      ends_at: row.ends_at,
+      client_names: row.client_names,
+      eligible_employees: row.eligible_employees.map { |employee|
+        { id: employee.id, name: employee.name }
+      },
+    }
   end
 end

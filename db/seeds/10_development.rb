@@ -224,18 +224,20 @@ if Rails.env.development?
         kind: :pto,
         starts_at: 2.weeks.from_now.change(hour: 9),
         ends_at: 2.weeks.from_now.change(hour: 17),
+        hours_per_day: 8.0,
         hours: 8.0,
         status: :pending,
       )
 
       sick_starts = 1.week.ago.change(hour: 9)
-      TimeOff::RecordManagerLeave.call(
+      TimeOff::SubmitRequest.call(
         employee: attendant,
         kind: :sick,
         starts_at: sick_starts,
         ends_at: sick_starts + 8.hours,
-        hours: 8.0,
-        user: facilitator.person.user,
+        hours_per_day: 8.0,
+        recorded_by: facilitator.person.user,
+        actor_employee: facilitator,
       )
 
       holiday_starts = 3.days.ago.change(hour: 9)

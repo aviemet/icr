@@ -7,3 +7,6 @@ en:
     scheduling_overtime:
       message: "Overtime scheduling notice for %{attendant} (%{window})"
       unknown_attendant: an attendant
+    time_off:
+      pending: "%{employee} requested time off starting %{starts_on}"
+      approved: "Approved %{kind} leave starting %{starts_on}"

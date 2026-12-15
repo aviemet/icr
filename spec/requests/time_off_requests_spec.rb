@@ -35,7 +35,7 @@ RSpec.describe "TimeOffRequests", type: :request do
           kind: "pto",
           starts_at: 1.week.from_now.change(hour: 9).iso8601,
           ends_at: 1.week.from_now.change(hour: 17).iso8601,
-          hours: 8,
+          hours_per_day: 8,
         },
       }
     }.to change(TimeOff::Request, :count).by(1)
@@ -65,12 +65,12 @@ RSpec.describe "TimeOffRequests", type: :request do
 
     post approve_time_off_request_path(request)
 
-    expect(response).to redirect_to(time_off_requests_path)
+    expect(response).to redirect_to(pending_time_off_requests_path)
     expect(request.reload).to be_approved
     expect(request.shift).to be_present
   end
 
-  it "shows each pending request once for an org-index approver who is also a primary manager" do
+  it "lists each team upcoming request once for an org-index manager on the landing hub" do
     job_title = create(:job_title)
     job_title.add_role(:approve, TimeOff::Request)
     job_title.add_role(:index, TimeOff::Request)
@@ -80,7 +80,7 @@ RSpec.describe "TimeOffRequests", type: :request do
     manager.assign_job_title(job_title)
     report = create(:employee, :employed)
     create(:employees_manager, employee: report, manager: manager, primary: true)
-    create(
+    report_request = create(
       :time_off_request,
       employee: report,
       kind: :pto,
@@ -106,13 +106,33 @@ RSpec.describe "TimeOffRequests", type: :request do
     expect(response).to be_successful
     expect_inertia.to render_component "TimeOff/Index"
     props = inertia.props.deep_symbolize_keys
-    pending_ids = props.fetch(:pending_queue).map { |row| row.fetch(:id).to_s }
-    org_ids = props.fetch(:org_pending).map { |row| row.fetch(:id).to_s }
-    report_request_id = TimeOff::Request.find_by!(employee: report).id.to_s
+    team_ids = props.fetch(:team_requests).map { |row| row.fetch(:id).to_s }
 
-    expect(pending_ids).to include(report_request_id)
-    expect(org_ids).to include(other.id.to_s)
-    expect(org_ids).not_to include(report_request_id)
-    expect(pending_ids & org_ids).to be_empty
+    expect(team_ids).to contain_exactly(report_request.id.to_s, other.id.to_s)
+    expect(props.fetch(:show_team_panel)).to be(true)
+  end
+
+  it "shows the team panel for a site admin without an employee record" do
+    report = create(:employee, :employed)
+    report_request = create(
+      :time_off_request,
+      employee: report,
+      kind: :pto,
+      hours: 8,
+      starts_at: 1.week.from_now.change(hour: 9),
+      ends_at: 1.week.from_now.change(hour: 17),
+      status: :pending,
+    )
+    user = create(:user, :admin)
+    sign_in user
+
+    get time_off_requests_path
+
+    expect(response).to be_successful
+    props = inertia.props.deep_symbolize_keys
+    team_ids = props.fetch(:team_requests).map { |row| row.fetch(:id).to_s }
+
+    expect(props.fetch(:show_team_panel)).to be(true)
+    expect(team_ids).to contain_exactly(report_request.id.to_s)
   end
 end

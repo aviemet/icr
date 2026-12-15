@@ -2,7 +2,14 @@
 en:
   time_off_requests:
     created: Time off request submitted.
+    recorded: Leave recorded for employee.
     approved: Time off request approved.
     denied: Time off request denied.
     canceled: Time off request canceled.
-    manager_leave_created: Leave recorded for employee.
+    recorded_by: "Recorded by %{name}"
+    approve_has_conflicts:
+      one: This request overlaps %{count} scheduled shift. Resolve conflicts before approving.
+      other: This request overlaps %{count} scheduled shifts. Resolve conflicts before approving.
+    record_has_conflicts:
+      one: This leave overlaps %{count} scheduled shift. Resolve those shifts before recording leave.
+      other: This leave overlaps %{count} scheduled shifts. Resolve those shifts before recording leave.

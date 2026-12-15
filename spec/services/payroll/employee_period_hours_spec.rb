@@ -101,6 +101,46 @@ RSpec.describe Payroll::EmployeePeriodHours do
       expect(result[:company_hours]).to eq(8.0)
     end
 
+    it "attributes multi-day leave from hours_per_day instead of wall-clock duration" do
+      pay_period = pay_period_for(Date.new(2024, 3, 15))
+      employee = create(:employee)
+      timesheet = create(:timesheet, pay_period: pay_period, employee: employee)
+      vacation = ServiceType.find_or_create_by!(slug: "vacation") do |service_type|
+        service_type.name = "Vacation"
+        service_type.system = true
+        service_type.billable = false
+        service_type.payable = true
+        service_type.color = "#B45309"
+        service_type.position = 0
+      end
+      starts_at = Time.zone.local(2024, 3, 13, 9, 0, 0)
+      ends_at = Time.zone.local(2024, 3, 15, 17, 0, 0)
+      leave_event = create(:calendar_event, starts_at: starts_at, ends_at: ends_at)
+      leave_shift = create(
+        :shift,
+        employee: employee,
+        timesheet: timesheet,
+        calendar_event: leave_event,
+        service_type: vacation,
+      )
+      create(
+        :time_off_request,
+        employee: employee,
+        kind: :pto,
+        starts_at: starts_at,
+        ends_at: ends_at,
+        hours_per_day: 8.0,
+        hours: 24.0,
+        status: :approved,
+        shift: leave_shift,
+      )
+
+      result = described_class.call(pay_period, [employee.id])[employee.id.to_s]
+
+      expect(result[:pto_hours]).to eq(24.0)
+      expect(result[:regular_hours]).to eq(0.0)
+    end
+
     it "splits overnight shift across two days and applies threshold OT only after daily totals exceed 8" do
       pay_period = pay_period_for(Date.new(2024, 3, 15))
       employee = create(:employee)

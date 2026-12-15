@@ -156,6 +156,16 @@ class Shifts::Overlap
   end
 
   def overlap_sentence(occurrence, clients)
+    if leave_occurrence?(occurrence)
+      return I18n.t(
+        "shifts.errors.over_approved_time_off",
+        employee: shift.employee.name,
+        start_time: clock(occurrence.starts_at),
+        end_time: clock(occurrence.ends_at),
+        date: day(occurrence.starts_at),
+      )
+    end
+
     if clients.any?
       I18n.t(
         "shifts.errors.overlap_with_clients",
@@ -175,6 +185,10 @@ class Shifts::Overlap
         date: day(occurrence.starts_at),
       )
     end
+  end
+
+  def leave_occurrence?(occurrence)
+    TimeOff::LeaveKind.leave_slug?(occurrence.shift&.service_type&.slug)
   end
 
   def clock(time)

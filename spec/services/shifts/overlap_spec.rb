@@ -154,6 +154,40 @@ RSpec.describe Shifts::Overlap do
     expect(described_class.message_for(candidate.shift)).to include("Vacation")
   end
 
+  it "names approved leave with the dedicated time-off message" do
+    employee = create(:employee, :employed)
+    employee.person.update!(first_name: "Jordan", last_name: "Lee")
+    client = create(:client)
+    starts_at = Time.zone.parse("2026-11-16 09:00")
+    ends_at = Time.zone.parse("2026-11-16 17:00")
+    Category.type("Calendar::Event").find_or_create_by!(name: "Shift") { |category| category.system = true }
+    ServiceType.find_or_create_by!(slug: "vacation") do |service_type|
+      service_type.name = "Vacation"
+      service_type.system = true
+      service_type.billable = false
+      service_type.payable = true
+      service_type.assignable = false
+      service_type.counts_toward_coverage = false
+      service_type.color = "#B45309"
+      service_type.position = 0
+    end
+    TimeOff::CreateLeaveShift.call(
+      employee: employee,
+      service_type_slug: "vacation",
+      starts_at: starts_at,
+      ends_at: ends_at,
+      name: "PTO leave",
+    )
+    candidate = build_shift_event(employee: employee, client: client, starts_at: starts_at, ends_at: ends_at)
+
+    message = described_class.message_for(candidate.shift)
+
+    expect(message).to include("Jordan Lee")
+    expect(message).to include("approved time off")
+    expect(message).to include("9:00 AM")
+    expect(message).to include("5:00 PM")
+  end
+
   it "counts further overlapping shifts after the earliest one" do
     employee = create(:employee, :employed)
     early_client = create(:client)

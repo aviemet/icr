@@ -24,13 +24,17 @@ module Payroll
           .sort_by { |row| [row.starts_at, row.id.to_s] }
         Payroll::ShiftOccurrence.preload_approvals!(rows)
         Payroll::ShiftOccurrence.preload_overrides!(rows)
-        rows.map { |row| work_interval_for(row) }
+        rows.flat_map { |row| work_intervals_for(row, range_start, range_end) }
       end
 
       def candidate_shifts(range_start, range_end, employee_ids)
         Shift
           .where(employee_id: employee_ids, calendar_event_id: event_ids_for(range_start, range_end))
-          .includes(:service_type, calendar_event: [:clients, :recurring_patterns, :event_exceptions])
+          .includes(
+            :service_type,
+            :time_off_request,
+            calendar_event: [:clients, :recurring_patterns, :event_exceptions],
+          )
       end
 
       def client_shifts(range_start, range_end, client_ids)
@@ -44,7 +48,11 @@ module Payroll
 
         Shift
           .where(id: shift_ids)
-          .includes(:service_type, calendar_event: [:clients, :recurring_patterns, :event_exceptions])
+          .includes(
+            :service_type,
+            :time_off_request,
+            calendar_event: [:clients, :recurring_patterns, :event_exceptions],
+          )
       end
 
       def event_ids_for(range_start, range_end)
@@ -59,19 +67,52 @@ module Payroll
         end
       end
 
-      def work_interval_for(row)
+      def work_intervals_for(row, range_start, range_end)
         slug = row.service_type&.slug
-        WorkInterval.new(
-          id: row.id,
-          employee_id: row.employee_id,
-          starts_at: row.starts_at,
-          ends_at: row.ends_at,
-          service_type: row.service_type,
-          ihss: row.ihss,
-          ihss_hours: row.ihss_hours,
-          client_ids: row.calendar_event.clients.map(&:id),
-          leave_kind: TimeOff::LeaveKind.from_slug(slug),
-        )
+        leave_kind = TimeOff::LeaveKind.from_slug(slug)
+        request = leave_kind.present? ? row.time_off_request : nil
+
+        if request&.hours_per_day.present?
+          leave_day_intervals(row, request, leave_kind, range_start, range_end)
+        else
+          [
+            WorkInterval.new(
+              id: row.id,
+              employee_id: row.employee_id,
+              starts_at: row.starts_at,
+              ends_at: row.ends_at,
+              service_type: row.service_type,
+              ihss: row.ihss,
+              ihss_hours: row.ihss_hours,
+              client_ids: row.calendar_event.clients.map(&:id),
+              leave_kind: leave_kind,
+            ),
+          ]
+        end
+      end
+
+      def leave_day_intervals(row, request, leave_kind, range_start, range_end)
+        first_day = [request.starts_at.to_date, range_start.to_date].max
+        last_day = [request.ends_at.to_date, range_end.to_date].min
+        return [] if first_day > last_day
+
+        hours_per_day = request.hours_per_day.to_f
+        client_ids = row.calendar_event.clients.map(&:id)
+
+        (first_day..last_day).map do |date|
+          day_start = Time.zone.local(date.year, date.month, date.day, 0, 0, 0)
+          WorkInterval.new(
+            id: "#{row.id}:#{date}",
+            employee_id: row.employee_id,
+            starts_at: day_start,
+            ends_at: day_start + hours_per_day.hours,
+            service_type: row.service_type,
+            ihss: false,
+            ihss_hours: nil,
+            client_ids: client_ids,
+            leave_kind: leave_kind,
+          )
+        end
       end
     end
   end

@@ -5,30 +5,70 @@ en:
       index:
         title: Time Off
         description: Request leave and review pending requests. Accrual stays with payroll.
+        subtitle: Upcoming leave, requests, and approvals
         spotlight_description: Request and approve leave
+        view_history: Past Time Off
+        view_all: View All
+        request_cta: Request Time Off
+        request_cta_hint: Submit PTO or sick leave for yourself
+        record_cta: Record Leave
+        record_cta_hint: Enter approved leave for a report
+        my_panel_title: My Time Off
+        team_panel_title: Team Time Off
+        team_view_all_hint: Upcoming leave for your reports
+        empty_my_requests: No time-off requests yet.
+        empty_team_requests: No upcoming team time off.
+        upcoming_title: Upcoming
+        empty_upcoming: No upcoming time off.
+        pending_title: Pending approvals
+        pending_count: "%{count} pending"
+        pending_cta: Review Pending
+        pending_cta_hint: Approve or deny time-off requests
         my_requests_title: My requests
         pending_queue_title: Direct reports pending
         org_pending_title: All pending
         request_title: Request time off
-        manager_leave_title: Record leave for a report
+        record_title: Record leave
+        history_title: Past time off
         kind: Kind
         kind_pto: PTO
         kind_sick: Sick
         starts_at: Starts
         ends_at: Ends
         hours: Hours
+        hours_per_day: Hours Per Day
+        hours_summary: "%{days} days x %{hours_per_day} h/day = %{total} hours total"
+        hours_summary_hint: Enter start, end, and hours per day to see the total.
         status: Status
         employee: Employee
         actions: Actions
         submit: Submit request
-        record_leave: Record leave
+        submit_record: Record Leave
         approve: Approve
         deny: Deny
         cancel: Cancel
+        review: Review
+        review_title: Review Time Off
+        conflicts_title: Schedule Conflicts
+        back_pending: Back to Pending
         review_note: Note
         empty_requests: No requests yet.
         empty_pending: No pending requests.
+        empty_history: No past time off.
         status_pending: Pending
         status_approved: Approved
         status_denied: Denied
         status_canceled: Canceled
+        approve_modal_title: Resolve schedule conflicts
+        approve_modal_clear: No overlapping shifts. You can approve this request.
+        approve_modal_description: This employee is scheduled during the requested time off. Delete or reassign each shift before approving.
+        approve_modal_loading: Checking schedule conflicts...
+        approve_modal_conflict_clients: "Clients: %{clients}"
+        approve_modal_no_clients: No clients
+        approve_modal_reassign: Reassign
+        approve_modal_delete: Delete
+        approve_modal_select_employee: Choose employee
+        approve_modal_confirm: Approve Time Off
+        approve_modal_close: Close
+        approve_modal_reassign_explanation: Reassigned for time-off approval
+        back_home: Back to Time Off

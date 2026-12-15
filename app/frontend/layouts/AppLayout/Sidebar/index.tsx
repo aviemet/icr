@@ -141,7 +141,7 @@ export function Sidebar() {
 								label={ t("views.time_off.index.title") }
 								href={ Routes.timeOffRequests() }
 								leftSection={ <CalendarIcon /> }
-								active={ matchesAtPosition(paths, [0, "time_off_requests"]) }
+								active={ matchesAtPosition(paths, [0, "time_off"]) }
 							/>
 						) }
 						{ can("report_definitions", "index") && (

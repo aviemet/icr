@@ -58,6 +58,11 @@ class Shift < ApplicationRecord
     dependent: :destroy,
     inverse_of: :shift
 
+  has_one :time_off_request,
+    class_name: "TimeOff::Request",
+    dependent: :nullify,
+    inverse_of: :shift
+
   validates :calendar_event_id, uniqueness: true
   validate :assignee_present
   validate :no_overlapping_shifts_for_employee

@@ -252,14 +252,16 @@ Rails.application.routes.draw do
 
   resources :caseloads, only: [:index, :create, :update]
 
-  resources :time_off_requests, only: [:index, :create] do
+  resources :time_off_requests, path: "time_off", only: [:index, :new, :create, :show] do
+    collection do
+      get :pending
+      get :history
+    end
     member do
+      get :conflicts
       post :approve
       post :deny
       post :cancel
-    end
-    collection do
-      post :manager_leave
     end
   end
 

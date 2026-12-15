@@ -1,37 +1,34 @@
-import { TimeOffBoard } from "@/domains/TimeOff/TimeOffBoard"
+import { TimeOffHomeBoard } from "@/domains/TimeOff/TimeOffHomeBoard"
 import { withLayout } from "@/lib"
 
 export interface TimeOffIndexProps {
 	my_requests: Schema.TimeOffRequestsIndex[]
-	pending_queue: Schema.TimeOffRequestsIndex[]
-	org_pending: Schema.TimeOffRequestsIndex[]
-	managed_employees: Schema.EmployeesPersisted[]
+	team_requests: Schema.TimeOffRequestsIndex[]
 	current_employee_id?: string
 	can_approve: boolean
 	can_create: boolean
-	can_manager_leave: boolean
+	can_record_leave: boolean
+	show_team_panel: boolean
 }
 
 const TimeOffIndex = ({
 	my_requests,
-	pending_queue,
-	org_pending,
-	managed_employees,
+	team_requests,
 	current_employee_id,
 	can_approve,
 	can_create,
-	can_manager_leave,
+	can_record_leave,
+	show_team_panel,
 }: TimeOffIndexProps) => {
 	return (
-		<TimeOffBoard
+		<TimeOffHomeBoard
 			myRequests={ my_requests }
-			pendingQueue={ pending_queue }
-			orgPending={ org_pending }
-			managedEmployees={ managed_employees }
+			teamRequests={ team_requests }
 			currentEmployeeId={ current_employee_id }
 			canApprove={ can_approve }
 			canCreate={ can_create }
-			canManagerLeave={ can_manager_leave }
+			canRecordLeave={ can_record_leave }
+			showTeamPanel={ show_team_panel }
 		/>
 	)
 }

@@ -9,6 +9,7 @@ declare global {
       employee_id: unknown
       ends_at: unknown
       hours: unknown
+      hours_per_day: unknown
       kind: unknown
       review_note: unknown
       reviewed_at: unknown

@@ -9,6 +9,7 @@ module TimeOff
         starts_at: { type: :datetime },
         ends_at: { type: :datetime },
         hours: { type: :number },
+        hours_per_day: { type: :number },
         status: { type: :string },
         reviewed_at: { type: :datetime, optional: true },
         review_note: { type: :string, optional: true },

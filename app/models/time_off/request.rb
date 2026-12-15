@@ -4,18 +4,19 @@
 #
 # Table name: time_off_requests
 #
-#  id          :uuid             not null, primary key
-#  ends_at     :datetime         not null
-#  hours       :decimal(8, 2)    not null
-#  kind        :integer          not null
-#  review_note :text
-#  reviewed_at :datetime
-#  starts_at   :datetime         not null
-#  status      :integer          default("pending"), not null
-#  created_at  :datetime         not null
-#  updated_at  :datetime         not null
-#  employee_id :uuid             not null
-#  shift_id    :uuid
+#  id            :uuid             not null, primary key
+#  ends_at       :datetime         not null
+#  hours         :decimal(8, 2)    not null
+#  hours_per_day :decimal(8, 2)    not null
+#  kind          :integer          not null
+#  review_note   :text
+#  reviewed_at   :datetime
+#  starts_at     :datetime         not null
+#  status        :integer          default("pending"), not null
+#  created_at    :datetime         not null
+#  updated_at    :datetime         not null
+#  employee_id   :uuid             not null
+#  shift_id      :uuid
 #
 # Indexes
 #
@@ -50,8 +51,8 @@ module TimeOff
       canceled: 3,
     }
 
-    validates :starts_at, :ends_at, :hours, :kind, :status, presence: true
-    validates :hours, numericality: { greater_than: 0 }
+    validates :starts_at, :ends_at, :hours, :hours_per_day, :kind, :status, presence: true
+    validates :hours, :hours_per_day, numericality: { greater_than: 0 }
     validates :ends_at, ends_after_starts: true
 
     scope :pending_for_manager, ->(manager) {
@@ -74,6 +75,5 @@ module TimeOff
 
       "sick"
     end
-
   end
 end

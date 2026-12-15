@@ -1,7 +1,7 @@
 import { router } from "@inertiajs/react"
 import { useTranslation } from "react-i18next"
 
-import { Button, DataTable, Group, Presence, type TableColumn, Text } from "@/components"
+import { Button, DataTable, Group, Link, Presence, type TableColumn, Text } from "@/components"
 import { formatter, Routes } from "@/lib"
 
 type TimeOffRequestRow = Schema.TimeOffRequestsIndex
@@ -71,7 +71,7 @@ export function RequestsTable({
 			title: t("views.time_off.index.starts_at"),
 			sortable: false,
 			render: (request) => (
-				<Presence>{ request.starts_at ? formatter.datetime.dateShort(request.starts_at) : null }</Presence>
+				<Presence>{ request.starts_at ? formatter.datetime.dateTimeShort(request.starts_at) : null }</Presence>
 			),
 		},
 		{
@@ -79,8 +79,14 @@ export function RequestsTable({
 			title: t("views.time_off.index.ends_at"),
 			sortable: false,
 			render: (request) => (
-				<Presence>{ request.ends_at ? formatter.datetime.dateShort(request.ends_at) : null }</Presence>
+				<Presence>{ request.ends_at ? formatter.datetime.dateTimeShort(request.ends_at) : null }</Presence>
 			),
+		},
+		{
+			accessor: "hours_per_day",
+			title: t("views.time_off.index.hours_per_day"),
+			sortable: false,
+			render: (request) => formatter.number.decimal(Number(request.hours_per_day), 2),
 		},
 		{
 			accessor: "hours",
@@ -104,22 +110,13 @@ export function RequestsTable({
 				return (
 					<Group gap="xs">
 						{ canApprove && (
-							<>
-								<Button
-									size="xs"
-									variant="filled"
-									onClick={ () => router.post(Routes.approveTimeOffRequest(request.id)) }
-								>
-									{ t("views.time_off.index.approve") }
-								</Button>
-								<Button
-									size="xs"
-									variant="default"
-									onClick={ () => router.post(Routes.denyTimeOffRequest(request.id)) }
-								>
-									{ t("views.time_off.index.deny") }
-								</Button>
-							</>
+							<Link
+								as="button"
+								href={ Routes.timeOffRequest(request.id) }
+								buttonProps={ { size: "xs", variant: "filled" } }
+							>
+								{ t("views.time_off.index.review") }
+							</Link>
 						) }
 						{ canCancelOwn && currentEmployeeId === request.employee_id && (
 							<Button

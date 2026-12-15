@@ -5,6 +5,8 @@ module Alerts
     SOURCES = [
       Alerts::Sources::TwoFactor,
       Alerts::Sources::SchedulingOvertime,
+      Alerts::Sources::PendingTimeOff,
+      Alerts::Sources::ApprovedTimeOff,
     ].freeze
 
     def self.for(user)

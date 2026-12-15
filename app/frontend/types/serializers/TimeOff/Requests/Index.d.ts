@@ -10,6 +10,7 @@ declare global {
       employee_id: string
       ends_at: datetime
       hours: number
+      hours_per_day: number
       kind: string
       review_note?: string
       reviewed_at?: datetime

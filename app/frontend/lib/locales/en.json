@@ -7,6 +7,10 @@
         "message": "Overtime scheduling notice for %{attendant} (%{window})",
         "unknown_attendant": "an attendant"
       },
+      "time_off": {
+        "approved": "Approved %{kind} leave starting %{starts_on}",
+        "pending": "%{employee} requested time off starting %{starts_on}"
+      },
       "two_factor": {
         "deadline": "Your company requires two-factor authentication. Set it up before %{deadline} to avoid being locked out of your account.",
         "pending": "Your company requires two-factor authentication. Enable 2FA to avoid being locked out of your account."
@@ -615,6 +619,7 @@
         "assignee_required": "Choose an employee or a natural support person for this shift.",
         "clients_not_in_household": "A shift can include several clients only when they are members of the same household.",
         "one_assignee": "Choose either an employee or a natural support person.",
+        "over_approved_time_off": "%{employee} has approved time off from %{start_time} to %{end_time} on %{date}.",
         "overlap_more": {
           "one": " %{count} more overlapping shift.",
           "other": " %{count} more overlapping shifts."
@@ -675,11 +680,20 @@
       "pm": "PM"
     },
     "time_off_requests": {
+      "approve_has_conflicts": {
+        "one": "This request overlaps %{count} scheduled shift. Resolve conflicts before approving.",
+        "other": "This request overlaps %{count} scheduled shifts. Resolve conflicts before approving."
+      },
       "approved": "Time off request approved.",
       "canceled": "Time off request canceled.",
       "created": "Time off request submitted.",
       "denied": "Time off request denied.",
-      "manager_leave_created": "Leave recorded for employee."
+      "record_has_conflicts": {
+        "one": "This leave overlaps %{count} scheduled shift. Resolve those shifts before recording leave.",
+        "other": "This leave overlaps %{count} scheduled shifts. Resolve those shifts before recording leave."
+      },
+      "recorded": "Leave recorded for employee.",
+      "recorded_by": "Recorded by %{name}"
     },
     "timesheets": {
       "approval_window_closed": "Approval is only allowed after the period has closed and before the payroll due date.",
@@ -1649,7 +1663,7 @@
           "open_schedule_hint": "Open schedule",
           "open_shift": "Open shift",
           "open_shifts": "Open shifts to fill",
-          "title": "Staffing (next 30 days)",
+          "title": "Staffing",
           "view_caseloads": "View caseloads"
         },
         "team": {
@@ -3513,24 +3527,57 @@
         "index": {
           "actions": "Actions",
           "approve": "Approve",
+          "approve_modal_clear": "No overlapping shifts. You can approve this request.",
+          "approve_modal_close": "Close",
+          "approve_modal_confirm": "Approve Time Off",
+          "approve_modal_conflict_clients": "Clients: %{clients}",
+          "approve_modal_delete": "Delete",
+          "approve_modal_description": "This employee is scheduled during the requested time off. Delete or reassign each shift before approving.",
+          "approve_modal_loading": "Checking schedule conflicts...",
+          "approve_modal_no_clients": "No clients",
+          "approve_modal_reassign": "Reassign",
+          "approve_modal_reassign_explanation": "Reassigned for time-off approval",
+          "approve_modal_select_employee": "Choose employee",
+          "approve_modal_title": "Resolve schedule conflicts",
+          "back_home": "Back to Time Off",
+          "back_pending": "Back to Pending",
           "cancel": "Cancel",
+          "conflicts_title": "Schedule Conflicts",
           "deny": "Deny",
           "description": "Request leave and review pending requests. Accrual stays with payroll.",
           "employee": "Employee",
+          "empty_history": "No past time off.",
+          "empty_my_requests": "No time-off requests yet.",
           "empty_pending": "No pending requests.",
           "empty_requests": "No requests yet.",
+          "empty_team_requests": "No upcoming team time off.",
+          "empty_upcoming": "No upcoming time off.",
           "ends_at": "Ends",
+          "history_title": "Past time off",
           "hours": "Hours",
+          "hours_per_day": "Hours Per Day",
+          "hours_summary": "%{days} days x %{hours_per_day} h/day = %{total} hours total",
+          "hours_summary_hint": "Enter start, end, and hours per day to see the total.",
           "kind": "Kind",
           "kind_pto": "PTO",
           "kind_sick": "Sick",
-          "manager_leave_title": "Record leave for a report",
+          "my_panel_title": "My Time Off",
           "my_requests_title": "My requests",
           "org_pending_title": "All pending",
+          "pending_count": "%{count} pending",
+          "pending_cta": "Review Pending",
+          "pending_cta_hint": "Approve or deny time-off requests",
           "pending_queue_title": "Direct reports pending",
-          "record_leave": "Record leave",
+          "pending_title": "Pending approvals",
+          "record_cta": "Record Leave",
+          "record_cta_hint": "Enter approved leave for a report",
+          "record_title": "Record leave",
+          "request_cta": "Request Time Off",
+          "request_cta_hint": "Submit PTO or sick leave for yourself",
           "request_title": "Request time off",
+          "review": "Review",
           "review_note": "Note",
+          "review_title": "Review Time Off",
           "spotlight_description": "Request and approve leave",
           "starts_at": "Starts",
           "status": "Status",
@@ -3539,7 +3586,14 @@
           "status_denied": "Denied",
           "status_pending": "Pending",
           "submit": "Submit request",
-          "title": "Time Off"
+          "submit_record": "Record Leave",
+          "subtitle": "Upcoming leave, requests, and approvals",
+          "team_panel_title": "Team Time Off",
+          "team_view_all_hint": "Upcoming leave for your reports",
+          "title": "Time Off",
+          "upcoming_title": "Upcoming",
+          "view_all": "View All",
+          "view_history": "Past Time Off"
         }
       },
       "timesheets": {

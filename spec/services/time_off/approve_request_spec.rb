@@ -34,5 +34,34 @@ RSpec.describe TimeOff::ApproveRequest do
     expect(request).to be_approved
     expect(request.shift).to be_present
     expect(request.shift.service_type.slug).to eq("vacation")
+    expect(request.shift.calendar_event.starts_at).to eq(request.starts_at)
+    expect(request.shift.calendar_event.ends_at).to eq(request.ends_at)
+  end
+
+  it "refuses approve while overlapping work shifts remain" do
+    employee = create(:employee, :employed)
+    client = create(:client)
+    starts_at = Time.zone.local(2024, 3, 15, 9, 0, 0)
+    create_shift_event(
+      employee: employee,
+      client: client,
+      starts_at: starts_at,
+      ends_at: starts_at + 8.hours,
+    )
+    request = create(
+      :time_off_request,
+      employee: employee,
+      kind: :pto,
+      hours: 8,
+      starts_at: starts_at,
+      ends_at: starts_at + 8.hours,
+    )
+
+    expect {
+      described_class.call(request: request)
+    }.to raise_error(described_class::ConflictError)
+
+    expect(request.reload).to be_pending
+    expect(request.shift).to be_nil
   end
 end
