@@ -11,13 +11,12 @@ import {
 	setupInertiaListeners,
 	handlePageLayout,
 } from "./middleware"
+import { PRODUCT_NAME } from "../lib/productName"
 
 dayjs.extend(localizedFormat)
 dayjs.extend(localizedFormat)
 dayjs.extend(duration)
 dayjs.extend(relativeTime)
-
-const SITE_TITLE = "Super SLS"
 
 export type PagesObject<T = object> = { default: React.ComponentType<T> & {
 	layout?: (children: React.ReactNode) => React.JSX.Element
@@ -30,7 +29,7 @@ setupCSRFToken()
 setupInertiaListeners(router)
 
 createInertiaApp({
-	title: title => `${SITE_TITLE} - ${title}`,
+	title: title => `${PRODUCT_NAME} - ${title}`,
 
 	resolve: async (name) => {
 		const pageImporter = pages[`../pages/${name}/index.tsx`]

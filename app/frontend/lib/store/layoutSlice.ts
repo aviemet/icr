@@ -1,5 +1,6 @@
 import { StateCreator } from "zustand"
 
+import { PRODUCT_NAME } from "../productName"
 import { defaultColor } from "../theme"
 
 export const COLLAPSED_MENUS_STORAGE_KEY = "icr:sidebar:collapsedMenus"
@@ -36,7 +37,7 @@ export const createLayoutSlice: StateCreator<LayoutSlice> = (set) => ({
 	sidebarOpen: true,
 	collapsedMenus: loadCollapsedMenus(),
 	primaryColor: defaultColor,
-	siteTitle: "Super SLS",
+	siteTitle: PRODUCT_NAME,
 
 	toggleSidebarOpen: sidebarOpen => set(state => {
 		let setValue = sidebarOpen

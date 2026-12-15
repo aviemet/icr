@@ -33,6 +33,7 @@ const NewHouseholdShiftTemplate = ({
 			action={ Routes.householdShiftTemplates(household.slug) }
 			initialName={ shift_template.name ?? "" }
 			submitLabel={ t("views.shift_templates.form.create") }
+			cancelRoute={ Routes.household(household.slug, { tab: "templates" }) }
 			previewClient={ previewClient }
 			memberClients={ householdMembers }
 			directors={ directors }

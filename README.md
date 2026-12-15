@@ -1,14 +1,14 @@
-# ICR
+# FeroCare
 
 **Supported Living Services, run from one coherent surface.**
 
-ICR is the operations suite for an SLS agency: clients, employees, schedules, care records, and payroll in a single Rails application. It is built for one company, tuned to how that company actually works, and designed so the screens that run the day tell one shared truth.
+FeroCare is the operations suite for an SLS agency: clients, employees, schedules, care records, and payroll in a single Rails application. It is built for one company, tuned to how that company actually works, and designed so the screens that run the day tell one shared truth.
 
 ---
 
 ## Why this exists
 
-SLS work is relationship-heavy and paperwork-heavy at the same time. Managers need to know who is working with whom, when shifts land, what credentials are current, and whether a pay period is ready to close. Spreadsheets and bolted-on tools drift. ICR keeps people, schedules, and hours on the same rails.
+SLS work is relationship-heavy and paperwork-heavy at the same time. Managers need to know who is working with whom, when shifts land, what credentials are current, and whether a pay period is ready to close. Spreadsheets and bolted-on tools drift. FeroCare keeps people, schedules, and hours on the same rails.
 
 One company. One settings model. No multi-tenant maze. The product is the agency's system of record, not a marketplace of tenants.
 

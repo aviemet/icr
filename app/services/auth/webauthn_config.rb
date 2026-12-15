@@ -7,7 +7,7 @@ module Auth
     def relying_party
       WebAuthn::RelyingParty.new(
         allowed_origins: [origin],
-        name: Setting.company_name.presence || "ICR",
+        name: Setting.company_name.presence || "FeroCare",
         id: rp_id,
       )
     end

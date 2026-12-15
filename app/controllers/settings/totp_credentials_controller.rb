@@ -13,7 +13,7 @@ class Settings::TotpCredentialsController < ApplicationController
 
     uri = credential.provisioning_uri(
       account_name: current_user.email,
-      issuer: Setting.company_name.presence || "ICR",
+      issuer: Setting.company_name.presence || "FeroCare",
     )
     png = RQRCode::QRCode.new(uri).as_png(size: 240)
     qr = "data:image/png;base64,#{Base64.strict_encode64(png.to_s)}"

@@ -2,6 +2,7 @@ import clsx from "clsx"
 
 import { Box, Center, Paper, Group } from "@/components"
 
+import { ProductLogo } from "../ProductLogo"
 import * as classes from "./AuthPaperLayout.css"
 
 export interface AuthPaperLayoutProps {
@@ -15,6 +16,7 @@ export function AuthPaperLayout({ children, bottomLinks }: AuthPaperLayoutProps)
 		<Center p="lg" className={ clsx(classes.loginWrapper) }>
 			<Paper shadow="md" radius="md" withBorder className={ clsx(classes.loginPaper) }>
 				<Box className={ clsx(classes.loginContent) } p="xl">
+					<ProductLogo />
 					<Box className={ clsx(classes.loginContentInner) }>
 						{ children }
 					</Box>

@@ -1,5 +1,6 @@
 export { IndexPageTemplate } from "./IndexPageTemplate"
 export { SiteLogo } from "./SiteLogo"
+export { ProductLogo } from "./ProductLogo"
 export { AuthPaperLayout } from "./AuthPaperLayout"
 export { DateRangeMeta } from "./DateRangeMeta"
 export { PasswordPairFields } from "./PasswordPairFields"

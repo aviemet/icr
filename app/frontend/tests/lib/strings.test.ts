@@ -1,3 +1,4 @@
+import dayjs from "dayjs"
 import { describe, it, expect } from "vitest"
 
 import {
@@ -121,6 +122,24 @@ describe("formatEventTitle", () => {
 		expect(() =>
 			formatEventTitle("{full_name}", start, end, { full_name: undefined })
 		).toThrow("Missing required variable")
+	})
+
+	it("formats an end-of-day clock as midnight", () => {
+		const start = dayjs("2026-12-12T22:00:00").toDate()
+		const end = dayjs("2026-12-12").endOf("day").toDate()
+		expect(formatEventTitle("{end:h:mma}", start, end, {})).toBe("12:00am")
+	})
+
+	it("keeps a 23:59:00 end as 11:59pm", () => {
+		const start = dayjs("2026-12-12T22:00:00").toDate()
+		const end = dayjs("2026-12-12T23:59:00").toDate()
+		expect(formatEventTitle("{end:h:mma}", start, end, {})).toBe("11:59pm")
+	})
+
+	it("keeps a midnight end as 12:00am", () => {
+		const start = dayjs("2026-12-12T22:00:00").toDate()
+		const end = dayjs("2026-12-13T00:00:00").toDate()
+		expect(formatEventTitle("{end:h:mma}", start, end, {})).toBe("12:00am")
 	})
 })
 

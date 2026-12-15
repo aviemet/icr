@@ -28,6 +28,7 @@ const EditShiftTemplate = ({ client, household_members = [], shift_template, dir
 			action={ Routes.clientShiftTemplate(client.slug, shift_template.id) }
 			initialName={ shift_template.name ?? "" }
 			submitLabel={ t("views.shift_templates.form.update") }
+			cancelRoute={ Routes.client(client.slug, { tab: "templates" }) }
 			previewClient={ client }
 			memberClients={ memberClients }
 			directors={ directors }

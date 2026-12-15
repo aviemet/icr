@@ -73,6 +73,15 @@ export const initials = (str: string) => {
 	return initials
 }
 
+function clockForTitleEnd(endTime: Date): Date {
+	const end = dayjs(endTime)
+	if(end.hour() === 23 && end.minute() === 59 && end.second() === 59) {
+		return end.add(1, "day").startOf("day").toDate()
+	}
+
+	return endTime
+}
+
 /**
  * Returns a formatted string for a Shift event title
  */
@@ -86,7 +95,7 @@ export const buildShiftTitle = ({ start, end, name }: {
 		title += formatter.datetime.timeShort(start)
 
 		if(end) {
-			title += ` - ${formatter.datetime.timeShort(end)}`
+			title += ` - ${formatter.datetime.timeShort(clockForTitleEnd(end))}`
 		}
 	}
 	if(name) {
@@ -126,7 +135,7 @@ export const formatEventTitle = (
 	result = result.replace(
 		/{(start|end):([YMDHhmsAa\-/ :]+)}/g,
 		(match, timeType, format) => {
-			const time = timeType === "start" ? startTime : endTime
+			const time = timeType === "start" ? startTime : clockForTitleEnd(endTime)
 			const formatted = dayjs(time).format(format)
 			if(formatted === format) throw new Error(`Invalid date format: ${format}`)
 			return formatted

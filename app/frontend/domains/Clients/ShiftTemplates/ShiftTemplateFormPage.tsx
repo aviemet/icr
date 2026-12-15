@@ -2,7 +2,7 @@ import { router } from "@inertiajs/react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Button, Group } from "@/components"
+import { Button, Group, Link } from "@/components"
 import { type Breadcrumb } from "@/components/Breadcrumbs"
 import { Form } from "@/components/Form"
 import { TextInput } from "@/components/Inputs"
@@ -32,6 +32,7 @@ interface ShiftTemplateFormPageProps {
 	action: string
 	initialName: string
 	submitLabel: string
+	cancelRoute: string
 	previewClient?: Schema.ClientsSchedule
 	memberClients?: Schema.ClientsSchedule[]
 	directors: Schema.EmployeesPersisted[]
@@ -47,6 +48,7 @@ export function ShiftTemplateFormPage({
 	action,
 	initialName,
 	submitLabel,
+	cancelRoute,
 	previewClient,
 	memberClients,
 	directors,
@@ -108,6 +110,13 @@ export function ShiftTemplateFormPage({
 				) }
 
 				<Group justify="flex-end">
+					<Link
+						href={ cancelRoute }
+						as="button"
+						buttonProps={ { variant: "default" } }
+					>
+						{ t("views.common.actions.cancel") }
+					</Link>
 					<Button type="submit" form={ SHIFT_TEMPLATE_FORM_ID }>
 						{ submitLabel }
 					</Button>
