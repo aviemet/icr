@@ -133,6 +133,10 @@ class User < ApplicationRecord
     active
   end
 
+  def admin?
+    has_cached_role?(:admin)
+  end
+
   private
 
   def coerce_json

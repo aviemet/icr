@@ -52,6 +52,38 @@ module DevActsAs
     clear_acting_user_memo!
   end
 
+  def acts_as_user_summary(user)
+    {
+      id: user.id,
+      email: user.email,
+      name: user.person&.name,
+    }
+  end
+
+  def acts_as_acting_summary(user)
+    acts_as_user_summary(user).merge(
+      agency_role: user.person&.agency_role,
+      job_title: user.person&.employee&.job_title&.name,
+    )
+  end
+
+  def acts_as_candidates
+    User
+      .includes(person: [:client, { employee: :job_title }])
+      .order(:email)
+      .map { |user| acts_as_candidate_summary(user) }
+  end
+
+  def acts_as_candidate_summary(user)
+    {
+      id: user.id,
+      email: user.email,
+      name: user.person&.name,
+      agency_role: user.person&.agency_role,
+      job_title: user.person&.employee&.job_title&.name,
+    }
+  end
+
   class_methods do
     def acts_as_override_active?
       DevActsAs.enabled?

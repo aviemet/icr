@@ -125,8 +125,9 @@ function isAbortError(error: unknown) {
 		&& error.name === "AbortError"
 }
 
-export type EventFormClient = Schema.ClientsPersisted
+export type EventFormClient = (Schema.ClientsPersisted | Schema.ClientsOptions)
 	& Partial<Pick<Schema.ClientsSchedule, "clients_attendants" | "current_manager" | "support_contacts" | "household" | "shift_templates">>
+
 
 function getClientsFromResources(resources: BaseCalendarEvent["resources"]): EventFormClient[] | undefined {
 	if(typeof resources !== "object" || resources === null || !("clients" in resources)) return undefined

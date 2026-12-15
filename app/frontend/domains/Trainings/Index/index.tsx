@@ -91,7 +91,7 @@ export function TrainingTable({
 					<Group gap={ 4 } wrap="wrap">
 						{ clients.map((client) => (
 							<Link key={ client.id } href={ Routes.client(client.slug) }>
-								{ client.person?.name || client.slug }
+								{ client.name || client.slug }
 							</Link>
 						)) }
 					</Group>

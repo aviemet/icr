@@ -26,7 +26,7 @@ RSpec.shared_examples "an index-role scope" do |resource_class|
   end
 
   it "returns nothing for a user without a person" do
-    user = instance_double(User, has_role?: false, person: nil)
+    user = instance_double(User, admin?: false, person: nil)
 
     expect(resolve_for(user)).to eq(:nothing)
   end

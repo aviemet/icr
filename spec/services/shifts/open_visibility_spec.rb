@@ -75,6 +75,31 @@ RSpec.describe Shifts::OpenVisibility do
 
       expect(described_class.future_open_shifts_for(attendant_user)).to be_empty
     end
+
+    it "limits dashboard gaps to the next 30 days" do
+      near_gap_start = Time.zone.local(2026, 4, 20, 8)
+      near_gap_end = Time.zone.local(2026, 4, 20, 12)
+      far_gap_start = Time.zone.local(2026, 5, 20, 8)
+      far_gap_end = Time.zone.local(2026, 5, 20, 12)
+
+      cover(client, starts_at: Time.zone.local(2026, 4, 13), ends_at: near_gap_start)
+      cover(client, starts_at: near_gap_end, ends_at: far_gap_start)
+      cover(client, starts_at: far_gap_end, ends_at: far_gap_end.beginning_of_day + 1.day)
+
+      gaps = described_class.future_open_shifts_for(admin)
+
+      expect(gaps.map { |gap| [gap.starts_at, gap.ends_at] }).to eq([
+        [near_gap_start, near_gap_end],
+      ])
+      expect(described_class.future_open_count_for_client(admin, client)).to eq(2)
+    end
+
+    it "skips clients that do not require 24-hour coverage" do
+      client.update!(requires_24_hour_coverage: false)
+      schedule_with_gap(client, gap_start: Time.zone.local(2026, 4, 14, 8), gap_end: Time.zone.local(2026, 4, 14, 12))
+
+      expect(described_class.future_open_shifts_for(admin)).to be_empty
+    end
   end
 
   describe "#future_open_count_for_client" do

@@ -2,8 +2,11 @@ import { CATEGORY_EVENT_COLOR } from "./coverage"
 
 export const ATTENDANT_COLOR_ENTITY = "employees"
 
-export type ColorMappedClient = Pick<Schema.ClientsPersisted, "color_mappings" | "custom_attendant_colors">
-export type ColorMappedEmployee = Pick<Schema.EmployeesPersisted, "id" | "color">
+export type ColorMappedClient = Pick<
+	Schema.ClientsOptions | Schema.ClientsPersisted,
+	"color_mappings" | "custom_attendant_colors"
+>
+export type ColorMappedEmployee = Pick<Schema.EmployeesPersisted | Schema.EmployeesOptions, "id" | "color">
 
 export function attendantColor(
 	client: ColorMappedClient | null | undefined,

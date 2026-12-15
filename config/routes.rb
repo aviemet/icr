@@ -341,13 +341,15 @@ Rails.application.routes.draw do
 
   draw(:api)
 
-  authenticate :user, ->(user) { user.has_role?(:admin) } do
+  authenticate :user, ->(user) { user.admin? } do
     mount Flipper::UI.app(Flipper) => "/admin/flipper"
   end
 
   if Rails.env.local?
     namespace :dev do
-      resource :acts_as, only: [:create, :destroy], controller: "acts_as"
+      resource :acts_as, only: [:create, :destroy], controller: "acts_as" do
+        get :candidates, on: :collection
+      end
     end
   end
 end

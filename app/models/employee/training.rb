@@ -41,4 +41,8 @@ class Employee::Training < ApplicationRecord
   scope :includes_associated, -> {
     includes(employees_trainings: { employee: :person }, clients_trainings: { client: :person })
   }
+
+  scope :includes_index, -> {
+    includes(clients: :person)
+  }
 end

@@ -189,6 +189,15 @@ class Client < ApplicationRecord
     )
   }
 
+  scope :includes_index, -> {
+    includes(
+      :household,
+      :regional_center,
+      current_manager: :person,
+      person: { contact: [:phones, :emails, :addresses] },
+    )
+  }
+
   scope :includes_schedule, -> {
     includes_associated.includes(
       clients_attendants: { attendant: :person },

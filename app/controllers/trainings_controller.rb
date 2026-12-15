@@ -1,7 +1,7 @@
 class TrainingsController < ApplicationController
   include Searchable
 
-  expose :trainings, -> { policy_scope(search(Employee::Training.includes_associated)) }
+  expose :trainings, -> { policy_scope(search(Employee::Training.includes_index)) }
   expose :training, -> { policy_scope(Employee::Training.includes_associated).find(params.expect(:id)) }
 
   sortable_fields %w(name description estimated_minutes status)

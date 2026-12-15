@@ -381,13 +381,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   create_table "companies", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
     t.uuid "regional_center_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
     t.string "vendor_number"
     t.string "vendor_type"
     t.boolean "vendor_licensed", default: false, null: false
     t.string "sir_template_override_code"
     t.string "sir_template_override_revision"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["regional_center_id"], name: "index_companies_on_regional_center_id"
   end
 
@@ -937,14 +937,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
     t.uuid "reported_to_id", null: false
     t.uuid "reported_by_id", null: false
     t.uuid "category_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
     t.uuid "regional_center_id"
     t.string "incident_types", default: [], null: false, array: true
     t.string "sir_form_code"
     t.string "sir_form_revision"
     t.text "sir_answers"
     t.text "sir_form_snapshot"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["category_id"], name: "index_incident_reports_on_category_id"
     t.index ["client_id"], name: "index_incident_reports_on_client_id"
     t.index ["doctor_id"], name: "index_incident_reports_on_doctor_id"
@@ -1390,9 +1390,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   create_table "shift_templates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name"
     t.uuid "client_id"
+    t.uuid "household_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "household_id"
     t.index ["client_id"], name: "index_shift_templates_on_client_id"
     t.index ["household_id"], name: "index_shift_templates_on_household_id"
     t.check_constraint "client_id IS NOT NULL AND household_id IS NULL OR client_id IS NULL AND household_id IS NOT NULL", name: "shift_templates_owner_present"

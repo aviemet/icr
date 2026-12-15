@@ -12,9 +12,9 @@ module Alerts
       end
 
       def call
-        return [] unless user&.has_role?(:admin)
+        return [] unless user&.admin?
 
-        ShiftSchedulingNotice.unacknowledged_overtime.includes(shift: [:employee, { calendar_event: :clients }]).map { |notice|
+        ShiftSchedulingNotice.unacknowledged_overtime.includes(shift: [{ employee: :person }, { calendar_event: :clients }]).map { |notice|
           Alerts::Alert.new(
             key: "scheduling_overtime_#{notice.id}",
             severity: "warning",

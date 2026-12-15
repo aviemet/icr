@@ -74,6 +74,25 @@ RSpec.describe "/clients" do
       expect(row[:city]).to eq("Oakland, CA")
     end
 
+    it "serializes household as slug and name without nested clients" do
+      household = create(:household, name: "Shared Home")
+      member = create(:client)
+      roommate = create(:client)
+      create(:households_client, household: household, client: member)
+      create(:households_client, household: household, client: roommate)
+
+      get clients_url
+
+      row = inertia.props[:clients].find { |entry| entry[:id] == member.id }
+
+      expect(row[:household]).to include(slug: household.slug, name: "Shared Home")
+      expect(row[:household]).not_to have_key(:clients)
+      expect(row[:person]).not_to have_key(:agency_role)
+      expect(row[:person]).not_to have_key(:login_enabled)
+      expect(row).not_to have_key(:color_mappings)
+      expect(row).not_to have_key(:regional_center)
+    end
+
     context "with search params" do
       it "lists only clients matching search params" do
         clients = create_list(:client, 2)

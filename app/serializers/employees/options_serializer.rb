@@ -13,5 +13,5 @@ class Employees::OptionsSerializer < ApplicationSerializer
     :inactive_at,
   )
 
-  belongs_to :person, serializer: PersonSerializer
+  belongs_to :person, serializer: People::OptionsSerializer
 end

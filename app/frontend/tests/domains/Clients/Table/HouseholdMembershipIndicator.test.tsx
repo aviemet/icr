@@ -45,7 +45,6 @@ describe("HouseholdMembershipIndicator", () => {
 						id: "hh-1",
 						slug: "santos-home",
 						name: "Santos Home",
-						clients: [],
 						created_at: new Date("2024-01-01"),
 						updated_at: new Date("2024-01-01"),
 					} }

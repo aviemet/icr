@@ -1649,7 +1649,7 @@
           "open_schedule_hint": "Open schedule",
           "open_shift": "Open shift",
           "open_shifts": "Open shifts to fill",
-          "title": "Staffing",
+          "title": "Staffing (next 30 days)",
           "view_caseloads": "View caseloads"
         },
         "team": {

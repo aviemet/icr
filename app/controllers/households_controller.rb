@@ -1,7 +1,7 @@
 class HouseholdsController < ApplicationController
   include Searchable
 
-  expose :households, -> { policy_scope(search(Household.includes_associated)) }
+  expose :households, -> { policy_scope(search(Household.includes_index)) }
   expose :household, id: -> { params[:slug] }, scope: -> { policy_scope(household_member_scope) }, find_by: :slug
 
   sortable_fields %w(name)

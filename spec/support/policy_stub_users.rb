@@ -1,6 +1,6 @@
 module PolicyStubUsers
   def stub_admin_user
-    instance_double(User, id: nil, has_role?: true, person: nil)
+    instance_double(User, id: nil, admin?: true, person: nil)
   end
 
   def stub_employee_user(job_title: nil, job_title_roles: [], employee: nil, person: nil)
@@ -14,7 +14,7 @@ module PolicyStubUsers
       employee?: true,
     )
 
-    instance_double(User, has_role?: false, person: person)
+    instance_double(User, admin?: false, person: person)
   end
 
   def stub_client_user(client: nil, person: nil)
@@ -27,7 +27,7 @@ module PolicyStubUsers
       employee?: false,
     )
 
-    instance_double(User, has_role?: false, person: person)
+    instance_double(User, admin?: false, person: person)
   end
 
   def stub_job_title(roles: [])

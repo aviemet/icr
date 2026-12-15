@@ -8,7 +8,7 @@ import { type useSpecialEventAdornments } from "./specialEventAdornments"
 export type HouseholdScheduleResources = Record<string, object> & Partial<ScheduleEventResourceFields> & {
 	client?: EventFormClient
 	clients?: EventFormClient[]
-	employee?: Schema.EmployeesPersisted
+	employee?: Schema.EmployeesPersisted | Schema.EmployeesOptions
 	support_contact?: Schema.ClientSupportContactsPersisted
 }
 

@@ -17,7 +17,9 @@ RSpec.describe "/households" do
       expect(response).to be_successful
       expect_inertia.to render_component "Households/Index"
       serialized = inertia.props[:households].find { |row| row[:id] == household.id }
-      expect(serialized[:clients].map { |member| member.dig(:person, :name) }).to eq([client.person.name])
+      expect(serialized[:clients].pluck(:name)).to eq([client.person.name])
+      expect(serialized[:clients].first).not_to have_key(:color_mappings)
+      expect(serialized[:clients].first).not_to have_key(:person)
     end
   end
 

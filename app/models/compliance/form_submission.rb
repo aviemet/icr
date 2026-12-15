@@ -86,6 +86,15 @@ module Compliance
         corrective_actions: :incident_report,
       )
     }
+
+    scope :includes_index, -> {
+      preload(
+        :form_template,
+        :household,
+        :corrective_actions,
+        { client: :person },
+      )
+    }
     scope :incomplete, -> { where(status: :draft) }
     scope :open_statuses, -> { where(status: [:draft, :submitted]) }
     scope :due_or_overdue, ->(on = Date.current) {

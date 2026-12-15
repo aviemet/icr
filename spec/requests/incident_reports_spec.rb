@@ -35,7 +35,10 @@ RSpec.describe "/incident_reports" do
       expect(response).to be_successful
       expect_inertia.to render_component "IncidentReports/Index"
       serialized = inertia.props[:incident_reports].find { |row| row[:id] == incident_report.id }
-      expect(serialized.dig(:client, :person, :name)).to eq(incident_report.client.person.name)
+      expect(serialized[:location]).to eq(incident_report.location)
+      expect(serialized).not_to have_key(:client)
+      expect(serialized).not_to have_key(:doctor)
+      expect(serialized).not_to have_key(:description)
     end
   end
 

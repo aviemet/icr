@@ -1,7 +1,7 @@
 class DoctorsController < ApplicationController
   include Searchable
 
-  expose :doctors, -> { search(Doctor.includes_associated) }
+  expose :doctors, -> { search(Doctor.includes_index) }
   expose :doctor, id: -> { params[:slug] }, scope: -> { Doctor.includes_show }, find_by: :slug
 
   sortable_fields %w[first_name last_name specialty practice_name]

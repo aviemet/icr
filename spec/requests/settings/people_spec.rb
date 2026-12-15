@@ -36,8 +36,14 @@ RSpec.describe "Settings::People", type: :request do
       get settings_people_url
 
       rows = inertia.props[:people]
-      expect(rows.find { |row| row[:id] == administrator_person.id }[:administrator]).to be(true)
-      expect(rows.find { |row| row[:id] == plain_person.id }[:administrator]).to be(false)
+      admin_row = rows.find { |row| row[:id] == administrator_person.id }
+      plain_row = rows.find { |row| row[:id] == plain_person.id }
+      expect(admin_row[:administrator]).to be(true)
+      expect(plain_row[:administrator]).to be(false)
+      expect(admin_row).not_to have_key(:client)
+      expect(admin_row).not_to have_key(:employee)
+      expect(admin_row[:user]).to include(:email)
+      expect(admin_row[:user]).not_to have_key(:person)
     end
   end
 

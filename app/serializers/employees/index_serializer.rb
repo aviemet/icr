@@ -1,4 +1,26 @@
-class Employees::IndexSerializer < Employees::PersistedSerializer
+class Employees::IndexSerializer < ApplicationSerializer
+  object_as :employee, model: "Employee"
+
+  include Persisted
+  include PersonFields
+
+  attributes(
+    :slug,
+    :number,
+    :active_at,
+    :inactive_at,
+    :color,
+    :status,
+    :preferred_language,
+    :communication_notes,
+    :eligible_for_hire,
+    :termination_reason,
+    :overtime_policy,
+  )
+
+  belongs_to :person, serializer: People::RosterSerializer
+  has_one :job_title, serializer: Employee::JobTitleSerializer
+  belongs_to :desired_job_title, serializer: Employee::JobTitleSerializer, optional: true
   has_one :current_pay_rate, serializer: Employee::PayRates::PersistedSerializer, optional: true
 
   type :string, optional: true

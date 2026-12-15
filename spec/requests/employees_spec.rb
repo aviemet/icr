@@ -197,6 +197,10 @@ RSpec.describe "/employees" do
       expect(row[:job_title][:department][:name]).to eq("Care Department")
       expect(row[:current_pay_rate][:rate_cents]).to eq(2500)
       expect(row[:current_pay_rate][:period]).to eq("hourly")
+      expect(row).not_to have_key(:color_mappings)
+      expect(row).not_to have_key(:resume)
+      expect(row[:person]).to include(:login_enabled, :invitation_pending)
+      expect(row[:person]).not_to have_key(:agency_role)
     end
 
     it "sorts by job title, department, and login email" do

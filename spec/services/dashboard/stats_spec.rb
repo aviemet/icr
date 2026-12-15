@@ -67,6 +67,19 @@ RSpec.describe Dashboard::Stats do
       expect(payload.week_tracked_hours).to be_within(0.01).of(8.0)
     end
 
+    it "clips assigned shift hours that cross the week boundary" do
+      employed = create(:employee, :employed)
+      week_end = Time.zone.local(2026, 4, 13, 12, 0, 0).end_of_week
+      week_event = create(:calendar_event,
+        starts_at: week_end - 2.hours,
+        ends_at: week_end + 3.hours,)
+      create(:shift, employee: employed, calendar_event: week_event)
+
+      payload = described_class.new(admin).payload
+
+      expect(payload.week_tracked_hours).to be_within(0.01).of(2.0)
+    end
+
     it "includes pending terminations for an admin" do
       pending = create(:employee, :employed)
       pending.update!(inactive_at: 2.days.from_now, termination_reason: "Leaving")

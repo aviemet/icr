@@ -123,9 +123,12 @@ module Payroll
     end
 
     def lightweight_row
-      timesheets = Timesheet.where(pay_period_id: @pay_period.id)
-      total_count = timesheets.count
-      approved_count = timesheets.where.not(approved_at: nil).count
+      total_count, approved_count = Timesheet.where(pay_period_id: @pay_period.id).pick(
+        Arel.sql("COUNT(*)"),
+        Arel.sql("COUNT(approved_at)"),
+      )
+      total_count = total_count.to_i
+      approved_count = approved_count.to_i
       period_end = @pay_period.ends_at.to_date
       due_date = Period.payroll_due_date(period_end)
 

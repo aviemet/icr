@@ -17,7 +17,7 @@ module TimeOff
         created_at: { type: :datetime },
       )
 
-      has_one :employee, serializer: Employees::PersistedSerializer
+      has_one :employee, serializer: Employees::MemberSerializer
     end
   end
 end

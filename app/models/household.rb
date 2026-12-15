@@ -58,6 +58,10 @@ class Household < ApplicationRecord
     )
   }
 
+  scope :includes_index, -> {
+    includes(clients: :person)
+  }
+
   scope :includes_schedule, -> {
     includes_associated.includes(
       current_memberships: { client: [:person, :calendar_customization] },

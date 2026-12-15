@@ -168,7 +168,7 @@ RSpec.describe "Time off request actions", type: :request do
 
       get time_off_requests_path
 
-      expect(inertia.props[:my_requests].first.dig(:employee, :person, :name)).to eq(employee.person.name)
+      expect(inertia.props[:my_requests].first.dig(:employee, :name)).to eq(employee.person.name)
     end
 
     it "limits managed employees to direct reports for a manager without org-wide index" do

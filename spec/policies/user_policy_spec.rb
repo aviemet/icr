@@ -68,14 +68,14 @@ RSpec.describe UserPolicy, type: :policy do
     end
 
     it "allows a user to view their own settings" do
-      user = instance_double(User, id: 1, has_role?: false, person: nil)
+      user = instance_double(User, id: 1, admin?: false, person: nil)
       expect(described_class.new(user, user)).to authorize(:show)
     end
   end
 
   permissions :update? do
     it "allows a user to update their own record" do
-      user = instance_double(User, id: 1, has_role?: false, person: nil)
+      user = instance_double(User, id: 1, admin?: false, person: nil)
       expect(described_class.new(user, user)).to authorize(:update)
     end
   end

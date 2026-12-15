@@ -2,7 +2,7 @@ class Compliance::FormSubmissionsController < ApplicationController
   require_feature :compliance_forms
 
   expose :form_submissions, -> {
-    policy_scope(Compliance::FormSubmission.includes_associated)
+    policy_scope(Compliance::FormSubmission.includes_index)
   }
   expose :form_submission, model: Compliance::FormSubmission, scope: -> { Compliance::FormSubmission.includes_associated }
 

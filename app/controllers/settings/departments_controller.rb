@@ -1,6 +1,6 @@
 class Settings::DepartmentsController < ApplicationController
   include SettingsAccess
-  expose :departments, -> { Employee::Department.includes_associated.order(:name) }
+  expose :departments, -> { Employee::Department.includes_index.order(:name) }
   expose :department,
     model: Employee::Department,
     id: -> { params[:slug] },

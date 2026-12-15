@@ -6,5 +6,5 @@ Flipper.configure do |config|
 end
 
 Flipper.register(:admins) do |actor|
-  actor.respond_to?(:has_role?) && actor.has_role?(:admin)
+  actor.respond_to?(:admin?) && actor.admin?
 end

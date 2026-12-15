@@ -31,7 +31,13 @@ RSpec.describe "/compliance/form_submissions", type: :request do
       expect(rows.pluck(:household_id)).to include(household.id)
       expect(rows.pluck(:form_template_id).uniq).to eq([template.id])
       expect(inertia.props[:counts][:due]).to be >= 1
-      expect(rows.find { |row| row[:household_id] == household.id }).to be_present
+      row = rows.find { |entry| entry[:household_id] == household.id }
+      expect(row).to be_present
+      expect(row[:subject_label]).to eq(household.name)
+      expect(row[:form_template]).to include(name: template.name)
+      expect(row).not_to have_key(:household)
+      expect(row).not_to have_key(:client)
+      expect(row).not_to have_key(:conducted_by)
     end
   end
 

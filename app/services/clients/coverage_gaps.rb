@@ -73,8 +73,14 @@ class Clients::CoverageGaps
     end
   end
 
-  def self.upcoming(clients:, now: Time.current, zone: Time.zone)
-    call(clients: clients, range_start: now.in_time_zone(zone).beginning_of_day, now: now, zone: zone)
+  def self.upcoming(clients:, range_end: nil, now: Time.current, zone: Time.zone)
+    call(
+      clients: clients,
+      range_start: now.in_time_zone(zone).beginning_of_day,
+      range_end: range_end,
+      now: now,
+      zone: zone,
+    )
       .select { |gap| gap.ends_at > now }
       .sort_by(&:starts_at)
   end
@@ -246,7 +252,7 @@ class Clients::CoverageGaps
       .for_schedule_range(start_time, end_time)
       .reselect("calendar_events.id")
 
-    Calendar::Event.where(id: ids).with_schedule_association_preloads
+    Calendar::Event.where(id: ids).with_coverage_association_preloads
   end
 
   def self.rows_grouped_by_client_id(occurrences, client_ids)

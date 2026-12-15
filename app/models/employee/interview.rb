@@ -39,6 +39,8 @@ class Employee::Interview < ApplicationRecord
   has_many :interview_notes, class_name: "Employee::InterviewNote", dependent: :destroy, inverse_of: :interview
 
   scope :includes_associated, -> { includes([:employee, :interviewers, :interview_notes]) }
+
+  scope :includes_index, -> { all }
   scope :upcoming, -> { where("scheduled_at > ?", Time.current) }
   scope :past, -> { where(scheduled_at: ..Time.current) }
 end

@@ -307,7 +307,7 @@ class EmployeesController < ApplicationController
   end
 
   def can_scope_employees?
-    current_user&.has_role?(:admin)
+    current_user&.admin?
   end
 
   def employment_gate_errors_for(record, event)

@@ -1,7 +1,7 @@
 class InterviewsController < ApplicationController
   include Searchable
 
-  expose :employee_interviews, -> { search(policy_scope(Employee::Interview.includes_associated)) }
+  expose :employee_interviews, -> { search(policy_scope(Employee::Interview.includes_index)) }
   expose :employee_interview, model: Employee::Interview, scope: ->{ policy_scope(Employee::Interview.includes_associated) }
 
   sortable_fields %w(employee_id scheduled_at notes)

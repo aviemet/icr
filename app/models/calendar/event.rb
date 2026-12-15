@@ -162,6 +162,17 @@ class Calendar::Event < ApplicationRecord
     where(id: non_recurring_ids).or(where(id: recurring_ids))
   }
 
+  scope :with_coverage_association_preloads, -> {
+    includes([
+      :recurring_patterns,
+      :event_exceptions,
+      :event_participants,
+      :clients,
+      :category,
+      { shift: :service_type },
+    ])
+  }
+
   scope :with_schedule_association_preloads, -> {
     includes([
       :recurring_patterns,

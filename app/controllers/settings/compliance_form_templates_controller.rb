@@ -2,7 +2,7 @@ class Settings::ComplianceFormTemplatesController < ApplicationController
   include SettingsAccess
   require_feature :compliance_forms
 
-  expose :form_templates, -> { policy_scope(Compliance::FormTemplate.includes_associated.order(:name)) }
+  expose :form_templates, -> { policy_scope(Compliance::FormTemplate.includes_index.order(:name)) }
   expose :form_template,
          model: Compliance::FormTemplate,
          id: -> { params[:slug] },

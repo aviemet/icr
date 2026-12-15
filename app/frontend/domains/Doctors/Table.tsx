@@ -13,7 +13,7 @@ export function DoctorTable({ records, model }: DoctorTableProps) {
 			accessor: "name",
 			title: "Name",
 			sortable: true,
-			render: (doctor) => <Link href={ Routes.doctor(doctor.slug) }>{ doctor.person?.name || doctor.name }</Link>,
+			render: (doctor) => <Link href={ Routes.doctor(doctor.slug) }>{ doctor.name }</Link>,
 		},
 		{
 			accessor: "specialty",

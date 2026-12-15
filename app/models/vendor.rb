@@ -34,4 +34,6 @@ class Vendor < ApplicationRecord
   validates :name, presence: true
 
   scope :includes_associated, -> { includes([:category]) }
+
+  scope :includes_index, -> { all }
 end

@@ -148,4 +148,36 @@ RSpec.describe User, type: :model do
       expect(user.limit("User")).to be_nil
     end
   end
+
+  describe "#admin?" do
+    it "is true for users with the admin role" do
+      user = create(:user, :admin)
+      expect(user.admin?).to be true
+    end
+
+    it "is false for users without the admin role" do
+      user = create(:user)
+      expect(user.admin?).to be false
+    end
+
+    it "does not query roles when the association is already loaded" do
+      created = create(:user, :admin)
+      user = described_class.find(created.id)
+      expect(user.roles.loaded?).to be true
+
+      role_queries = 0
+      callback = lambda { |_name, _start, _finish, _id, payload|
+        sql = payload[:sql].to_s
+        role_queries += 1 if sql.match?(/FROM ["']?roles["']?/i) && !sql.match?(/schema_migrations|pg_/)
+      }
+
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+        5.times { user.admin? }
+        5.times { ApplicationPolicy.admin_user?(user) }
+        5.times { ApplicationPolicy.new(user, Client).send(:admin?) }
+      end
+
+      expect(role_queries).to eq(0)
+    end
+  end
 end

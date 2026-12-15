@@ -49,6 +49,8 @@ class Doctor < ApplicationRecord
 
   scope :includes_associated, -> { includes(:person) }
 
+  scope :includes_index, -> { includes_associated }
+
   scope :includes_show, -> {
     includes(
       clients: :person,

@@ -3,7 +3,7 @@ class VendorsController < ApplicationController
 
   require_feature :vendors
 
-  expose :vendors, -> { search(Vendor.includes_associated) }
+  expose :vendors, -> { search(Vendor.includes_index) }
   expose :vendor, id: ->{ params[:slug] }, scope: ->{ Vendor.includes_associated }, find_by: :slug
 
   sortable_fields %w(category_id name notes)

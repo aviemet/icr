@@ -16,7 +16,7 @@ class ApplicationPolicy
     attr_reader :user, :scope
 
     def admin?
-      user&.has_role?(:admin) || false
+      user&.admin? || false
     end
 
     def employee
@@ -79,7 +79,7 @@ class ApplicationPolicy
   end
 
   def self.admin_user?(user)
-    user&.has_role?(:admin) || false
+    user&.admin? || false
   end
 
   protected
@@ -87,7 +87,7 @@ class ApplicationPolicy
   def admin?
     return @admin if defined?(@admin)
 
-    @admin = user&.has_role?(:admin) || false
+    @admin = user&.admin? || false
   end
 
   def client?

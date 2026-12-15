@@ -1,8 +1,12 @@
-class Vendors::IndexSerializer < VendorSerializer
+class Vendors::IndexSerializer < ApplicationSerializer
+  object_as :vendor, model: "Vendor"
+
+  include Persisted
+
   attributes(
-    :id,
     :slug,
-    :updated_at,
-    :created_at,
+    :name,
+    :notes,
+    :category_id,
   )
 end

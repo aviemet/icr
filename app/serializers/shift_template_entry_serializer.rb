@@ -36,9 +36,9 @@ class ShiftTemplateEntrySerializer < ApplicationSerializer
     :shift_template_id,
   )
 
-  belongs_to :employee, serializer: Employees::PersistedSerializer, optional: true
+  belongs_to :employee, serializer: Employees::MemberSerializer, optional: true
   belongs_to :service_type, serializer: ServiceTypeSerializer
-  has_many :clients, serializer: Clients::PersistedSerializer
+  has_many :clients, serializer: Clients::MemberSerializer
 
   type "string[]"
   def client_ids

@@ -275,11 +275,15 @@ class Employee < ApplicationRecord
   scope :includes_associated, -> { includes([:person, :job_title, :calendar_customization]) }
 
   scope :includes_roster, -> {
-    includes_associated.includes(
+    includes(
       :current_pay_rate,
+      :desired_job_title,
       job_title: :department,
       primary_manager: :person,
-      person: [:user, { contact: [:phones, :emails, :addresses] }],
+      person: [
+        { user: :pending_invitations },
+        { contact: [:phones, :emails, :addresses] },
+      ],
     )
   }
 

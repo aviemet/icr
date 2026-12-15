@@ -61,6 +61,10 @@ class Person < ApplicationRecord
 
   scope :includes_associated, -> { includes([:client, :employee, :doctor, :contact, { user: :roles }]) }
 
+  scope :includes_index, -> {
+    includes([:client, :employee, { user: [:roles, :pending_invitations] }])
+  }
+
   def name(include_middle_name: false)
     "#{first_name}#{" #{middle_name}" if include_middle_name} #{last_name}"
   end
@@ -70,7 +74,7 @@ class Person < ApplicationRecord
       "Employee"
     elsif client.present?
       "Client"
-    elsif user.present? && user.has_role?(:admin)
+    elsif user.present? && user.admin?
       "Administrator"
     else
       ""

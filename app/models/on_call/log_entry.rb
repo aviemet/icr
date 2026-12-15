@@ -61,6 +61,13 @@ class OnCall::LogEntry < ApplicationRecord
       { on_call_period: { employee: :person } },
     )
   }
+
+  scope :includes_index, -> {
+    includes(
+      { client: :person },
+      { on_call_period: { employee: :person } },
+    )
+  }
   scope :newest_first, -> { order(occurred_at: :desc, created_at: :desc) }
 
   def escalated?

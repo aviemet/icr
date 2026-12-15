@@ -1,7 +1,7 @@
 class Settings::PeopleController < ApplicationController
   include SettingsAccess
 
-  expose :people, -> { search(Person.includes_associated) }
+  expose :people, -> { search(Person.includes_index) }
   expose :person, id: ->{ params[:slug] }, scope: ->{ Person.includes_associated }, find_by: :slug
 
   sortable_fields %w[email active first_name last_name number]
@@ -33,7 +33,7 @@ class Settings::PeopleController < ApplicationController
       can_grant_administrator: -> { administrator_grantable?(linked_user) },
     }
 
-    if current_user.has_role?(:admin)
+    if current_user.admin?
       if linked_user.present?
         props[:account_security] = -> {
           {
@@ -95,6 +95,6 @@ class Settings::PeopleController < ApplicationController
     policy(:admin_security).update? &&
       person.employee.present? &&
       linked_user.present? &&
-      !linked_user.has_role?(:admin)
+      !linked_user.admin?
   end
 end

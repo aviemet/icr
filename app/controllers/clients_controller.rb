@@ -180,7 +180,7 @@ class ClientsController < ApplicationController
   end
 
   def index_clients
-    relation = policy_scope(Client.includes_associated)
+    relation = policy_scope(Client.includes_index)
     relation = basic_search(relation)
     relation = advanced_search(relation)
     relation = apply_filterable_defaults(relation)
@@ -190,7 +190,7 @@ class ClientsController < ApplicationController
   end
 
   def can_filter_caseload?
-    return true if current_user&.has_role?(:admin)
+    return true if current_user&.admin?
 
     job_title = current_user&.person&.employee&.job_title
     job_title&.has_role?(:index, Client) || false
@@ -206,7 +206,7 @@ class ClientsController < ApplicationController
   end
 
   def default_caseload_only?
-    return false if current_user.has_role?(:admin)
+    return false if current_user.admin?
     return false if Employees::DirectorRoster.current?(current_user.person&.employee)
 
     true

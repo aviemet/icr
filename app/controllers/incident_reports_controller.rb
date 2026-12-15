@@ -1,7 +1,7 @@
 class IncidentReportsController < ApplicationController
   include Searchable
 
-  expose :incident_reports, -> { search(IncidentReport.includes_associated) }
+  expose :incident_reports, -> { search(IncidentReport.includes_index) }
   expose :incident_report, scope: ->{ IncidentReport }, find: ->(id, scope){ scope.includes_associated.find(id) }
 
   sortable_fields %w(occurred_at reported_by_id client_id reported_at agency_notified_at reported_to_id location)

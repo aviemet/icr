@@ -6,8 +6,8 @@ import { type useSpecialEventAdornments } from "./specialEventAdornments"
 const DEFAULT_EVENT_COLOR = "#94a3b8"
 
 export type EmployeeScheduleResources = Record<string, object> & ScheduleEventResourceFields & {
-	employee?: Schema.EmployeesPersisted
-	client?: Schema.ClientsPersisted
+	employee?: Schema.EmployeesPersisted | Schema.EmployeesOptions
+	client?: Schema.ClientsOptions
 }
 
 export function processedEmployeeScheduleEvents(

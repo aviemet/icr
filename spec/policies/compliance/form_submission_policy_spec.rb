@@ -101,7 +101,7 @@ RSpec.describe Compliance::FormSubmissionPolicy, type: :policy do
   describe "employee with no employee record on the person" do
     it "cannot reach caseload-gated actions" do
       person = instance_double(Person, employee: nil, client: nil, agency_role: "Employee", employee?: false)
-      user = instance_double(User, has_role?: false, person: person)
+      user = instance_double(User, admin?: false, person: person)
 
       expect(policy_for(user, own_client_submission).show?).to be(false)
     end

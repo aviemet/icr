@@ -30,4 +30,6 @@ class Employee::Department < ApplicationRecord
   validates :name, presence: true
 
   scope :includes_associated, -> { includes(:job_titles) }
+
+  scope :includes_index, -> { all }
 end

@@ -12,4 +12,9 @@ class Clients::OptionsSerializer < ApplicationSerializer
     :active_at,
     :inactive_at,
   )
+
+  type :boolean, optional: false
+  def custom_attendant_colors # rubocop:disable Naming/PredicateMethod
+    @object.custom_attendant_colors?
+  end
 end

@@ -58,6 +58,8 @@ module Compliance
       includes(form_sections: :form_items)
     }
 
+    scope :includes_index, -> { all }
+
     def cadence_interval
       return 3.months if quarterly?
 

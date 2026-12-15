@@ -28,7 +28,10 @@ RSpec.describe "/doctors" do
       get doctors_url
       expect(response).to be_successful
       expect_inertia.to render_component "Doctors/Index"
-      expect(inertia.props[:doctors].first.dig(:person, :name)).to eq(doctor.person.name)
+      row = inertia.props[:doctors].first
+      expect(row[:name]).to eq(doctor.person.name)
+      expect(row[:person]).not_to have_key(:agency_role)
+      expect(row[:person]).not_to have_key(:login_enabled)
     end
   end
 

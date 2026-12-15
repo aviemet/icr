@@ -33,7 +33,7 @@ module Payroll
     private
 
     def admin?
-      @user.has_role?(:admin)
+      @user.admin?
     end
 
     def timesheet_index?

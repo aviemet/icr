@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Shifts::OpenVisibility
+  DASHBOARD_HORIZON = 30.days
+
   def self.can_view?(user, client = nil)
     new(user).can_view?(client)
   end
@@ -29,7 +31,10 @@ class Shifts::OpenVisibility
   def future_open_shifts
     return [] unless can_view_any?
 
-    @future_open_shifts ||= Clients::CoverageGaps.upcoming(clients: visible_clients)
+    @future_open_shifts ||= Clients::CoverageGaps.upcoming(
+      clients: visible_clients,
+      range_end: dashboard_horizon_end,
+    )
   end
 
   def future_open_count
@@ -38,6 +43,7 @@ class Shifts::OpenVisibility
 
   def future_open_count_for_client(client)
     return 0 unless can_view?(client)
+    return 0 unless client.requires_24_hour_coverage?
 
     Clients::CoverageGaps.upcoming(clients: [client]).size
   end
@@ -54,7 +60,9 @@ class Shifts::OpenVisibility
   end
 
   def admin?
-    user.has_role?(:admin)
+    return @admin if defined?(@admin)
+
+    @admin = user.admin?
   end
 
   def current_employee
@@ -78,6 +86,10 @@ class Shifts::OpenVisibility
 
   def visible_clients
     scope = admin? ? Client.all : Client.where(id: managed_client_ids)
-    scope.includes(:person).to_a
+    scope.where(requires_24_hour_coverage: true).includes(:person).to_a
+  end
+
+  def dashboard_horizon_end
+    DASHBOARD_HORIZON.from_now.in_time_zone.end_of_day
   end
 end

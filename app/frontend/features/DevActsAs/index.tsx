@@ -1,22 +1,15 @@
 import { router } from "@inertiajs/react"
-import { Drawer, Stack, Text, Button, Group, UnstyledButton, ActionIcon } from "@mantine/core"
+import { Drawer, Stack, Text, Button, Group, UnstyledButton, ActionIcon, Loader, Center } from "@mantine/core"
 import { useDisclosure } from "@mantine/hooks"
+import { useQuery } from "@tanstack/react-query"
 import clsx from "clsx"
 import { useTranslation } from "react-i18next"
 
 import { UserSettingsIcon } from "@/components/Icons"
 import { Routes } from "@/lib"
-import { usePageProps } from "@/lib/hooks"
+import { usePageProps, type ActsAsCandidate } from "@/lib/hooks"
 
 import * as classes from "./DevActsAs.css"
-
-type ActsAsCandidate = {
-	id: string
-	email: string
-	name: string | null
-	agency_role: string | null
-	job_title: string | null
-}
 
 function candidateLabel(candidate: ActsAsCandidate, userFallback: string) {
 	const roleParts = [candidate.agency_role, candidate.job_title].filter(Boolean)
@@ -52,17 +45,31 @@ export function DevActsAsBanner() {
 	)
 }
 
+async function fetchActsAsCandidates() {
+	const { default: axios } = await import("axios")
+	const response = await axios.get<{ candidates: ActsAsCandidate[] }>(Routes.candidatesDevActsAs())
+	return response.data.candidates
+}
+
 export function DevActsAsButton() {
 	const { t } = useTranslation()
 	const { auth } = usePageProps()
 	const actsAs = auth.acts_as
 	const [opened, { open, close }] = useDisclosure(false)
 
+	const candidatesQuery = useQuery({
+		queryKey: ["dev-acts-as-candidates"],
+		queryFn: fetchActsAsCandidates,
+		enabled: opened,
+		staleTime: 60_000,
+	})
+
 	if(!actsAs) return null
 
 	const actingUser = actsAs.acting_user
 	const activeCandidateId = actingUser?.id
 	const userFallback = t("views.common.dev_acts_as.user")
+	const candidates = candidatesQuery.data ?? []
 
 	const startActsAs = (userId: string) => {
 		router.post(Routes.devActsAs(), { user_id: userId }, {
@@ -112,7 +119,13 @@ export function DevActsAsButton() {
 						</Group>
 					) }
 
-					{ actsAs.candidates.map(candidate => (
+					{ candidatesQuery.isFetching && (
+						<Center py="md">
+							<Loader size="sm" />
+						</Center>
+					) }
+
+					{ !candidatesQuery.isFetching && candidates.map(candidate => (
 						<UnstyledButton
 							key={ candidate.id }
 							className={ clsx(

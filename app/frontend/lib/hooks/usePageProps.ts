@@ -18,7 +18,6 @@ export type ActsAsShare = {
 	active: boolean
 	true_user: ActsAsUserSummary
 	acting_user: ActsAsCandidate | null
-	candidates: ActsAsCandidate[]
 }
 
 export interface SharedInertiaProps extends PageProps {

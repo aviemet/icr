@@ -51,8 +51,7 @@ module InertiaShare::Permissions
   def build_permission_values_for(policy)
     policy_methods = policy.policy_methods
 
-    # Cache common checks like admin? at policy instance level
-    policy.instance_variable_set(:@admin, policy.admin?) if policy.respond_to?(:admin?)
+    policy.instance_variable_set(:@admin, policy.send(:admin?)) if policy.respond_to?(:admin?, true)
 
     policy_methods.each_with_object({}) do |method, permissions|
       action = method.to_s.chomp("?").to_sym

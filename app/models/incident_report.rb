@@ -85,6 +85,8 @@ class IncidentReport < ApplicationRecord
     ])
   }
 
+  scope :includes_index, -> { all }
+
   IncidentReports::SirForm.current.answer_fields.each do |field|
     key = field.fetch("key")
     kind = field.fetch("kind")

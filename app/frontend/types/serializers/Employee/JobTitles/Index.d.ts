@@ -4,14 +4,14 @@ import type EmployeeDepartment from '../Department'
 declare global {
   namespace Schema {
     interface EmployeeJobTitlesIndex {
-      id: unknown
-      created_at: unknown
-      department: EmployeeDepartment
-      department_id: unknown
-      description: unknown
-      name: unknown
-      slug: unknown
-      updated_at: unknown
+      id: string
+      created_at: Date
+      department?: EmployeeDepartment
+      department_id?: string
+      description?: string
+      name: string
+      slug: string
+      updated_at: Date
     }
   }
 }

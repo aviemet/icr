@@ -18,12 +18,12 @@ class TimeOffRequestsController < ApplicationController
 
     current = current_user.person&.employee
     my_requests = if current
-                    policy_scope(TimeOff::Request).where(employee_id: current.id).includes_associated.order(created_at: :desc).limit(50)
+                    policy_scope(TimeOff::Request).where(employee_id: current.id).includes_index.order(created_at: :desc).limit(50)
                   else
                     TimeOff::Request.none
                   end
     pending_queue = if current
-                      policy_scope(TimeOff::Request).pending_for_manager(current).includes_associated.order(:starts_at)
+                      policy_scope(TimeOff::Request).pending_for_manager(current).includes_index.order(:starts_at)
                     else
                       TimeOff::Request.none
                     end
@@ -31,7 +31,7 @@ class TimeOffRequestsController < ApplicationController
                     policy_scope(TimeOff::Request)
                       .pending
                       .where.not(id: pending_queue.select(:id))
-                      .includes_associated
+                      .includes_index
                       .order(:starts_at)
                       .limit(100)
                   else
@@ -52,7 +52,7 @@ class TimeOffRequestsController < ApplicationController
       my_requests: -> { my_requests.render(:index) },
       pending_queue: -> { pending_queue.render(:index) },
       org_pending: -> { org_pending.render(:index) },
-      managed_employees: -> { managed_employees.render(:persisted) },
+      managed_employees: -> { managed_employees.render(:member) },
       current_employee_id: -> { current&.id&.to_s },
       can_approve: -> { policy(TimeOff::Request).approve? },
       can_create: -> { policy(TimeOff::Request).create? },

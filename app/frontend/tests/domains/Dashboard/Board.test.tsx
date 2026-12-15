@@ -19,7 +19,7 @@ vi.mock("react-i18next", () => ({
 			if(key === "views.dashboard.time.my_hours_week") return "Your hours this week"
 			if(key === "views.dashboard.time.pending_timesheets") return "Timesheets pending approval"
 			if(key === "views.dashboard.staffing.open_shifts") return "Open shifts to fill"
-			if(key === "views.dashboard.staffing.title") return "Staffing"
+			if(key === "views.dashboard.staffing.title") return "Staffing (next 30 days)"
 			if(key === "views.dashboard.my_schedule.title") return "My Schedule"
 			if(key === "views.dashboard.activity.item_employee") return `New employee: ${options?.name ?? ""}`
 			return key
@@ -167,7 +167,7 @@ describe("DashboardBoard", () => {
 			"href",
 			"/clients/arthur-considine/schedule",
 		)
-		expect(screen.queryByText("Staffing")).not.toBeInTheDocument()
+		expect(screen.queryByText("Staffing (next 30 days)")).not.toBeInTheDocument()
 	})
 
 	it("renders pending terminations with cancel", () => {

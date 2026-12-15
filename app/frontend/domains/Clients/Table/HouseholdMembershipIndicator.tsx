@@ -5,7 +5,7 @@ import { HomeIcon } from "@/components/Icons"
 import { Routes } from "@/lib"
 
 interface HouseholdMembershipIndicatorProps {
-	household?: Schema.HouseholdsPersisted | null
+	household?: Schema.HouseholdsOptions | null
 }
 
 export function HouseholdMembershipIndicator({ household }: HouseholdMembershipIndicatorProps) {

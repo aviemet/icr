@@ -98,15 +98,15 @@ class Dashboard::Stats
   attr_reader :user
 
   def clients_scope
-    user ? Pundit.policy_scope(user, Client) : Client.none
+    @clients_scope ||= user ? Pundit.policy_scope(user, Client) : Client.none
   end
 
   def employees_scope
-    user ? Pundit.policy_scope(user, Employee) : Employee.none
+    @employees_scope ||= user ? Pundit.policy_scope(user, Employee) : Employee.none
   end
 
   def timesheets_scope
-    user ? Pundit.policy_scope(user, Timesheet) : Timesheet.none
+    @timesheets_scope ||= user ? Pundit.policy_scope(user, Timesheet) : Timesheet.none
   end
 
   def today
@@ -139,7 +139,7 @@ class Dashboard::Stats
   end
 
   def staffing_visible?
-    Shifts::OpenVisibility.can_view?(user)
+    open_visibility.can_view?
   end
 
   def open_visibility
@@ -227,14 +227,17 @@ class Dashboard::Stats
     employee_ids = employees_scope.pluck(:id)
     return 0.0 if employee_ids.empty?
 
-    events = Calendar::Event.for_schedule_range(range_start, range_end)
+    clipped_hours_sql = ActiveRecord::Base.sanitize_sql_array([
+      "EXTRACT(EPOCH FROM (LEAST(calendar_events.ends_at, ?) - GREATEST(calendar_events.starts_at, ?))) / 3600.0",
+      range_end,
+      range_start,
+    ])
+
+    Calendar::Event.for_schedule_range(range_start, range_end)
       .joins(:shift)
       .merge(Shift.assigned.where(employee_id: employee_ids))
-      .includes(:recurring_patterns, :event_exceptions)
-
-    Calendar::Event.occurrences_in(events, range_start: range_start, range_end: range_end).sum do |occurrence|
-      (occurrence.ends_at - occurrence.starts_at) / 1.hour
-    end.to_f
+      .sum(Arel.sql(clipped_hours_sql))
+      .to_f
   end
 
   def pending_timesheet_count
@@ -249,7 +252,7 @@ class Dashboard::Stats
 
   def can_view_pending_terminations?
     return false if user.blank?
-    return true if user.has_role?(:admin)
+    return true if user.admin?
 
     job_title = user.person&.employee&.job_title
     job_title&.has_role?(:update, Employee) || false

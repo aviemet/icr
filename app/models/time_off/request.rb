@@ -65,6 +65,10 @@ module TimeOff
       includes(employee: { person: :contact })
     }
 
+    scope :includes_index, -> {
+      includes(employee: :person)
+    }
+
     def service_type_slug
       return "vacation" if pto?
 

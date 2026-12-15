@@ -20,6 +20,17 @@ RSpec.describe "Dev::ActsAs", type: :request do
     allow(DevActsAs).to receive(:enabled?).and_return(true)
   end
 
+  describe "GET /dev/acts_as/candidates" do
+    it "returns the acts-as candidate list as json" do
+      get candidates_dev_acts_as_path
+
+      expect(response).to have_http_status(:ok)
+      body = response.parsed_body
+      emails = body.fetch("candidates").map { |row| row.fetch("email") }
+      expect(emails).to include(@admin.email, facilitator_user.email)
+    end
+  end
+
   describe "POST /dev/acts_as" do
     it "switches effective user and shared permissions to the target" do
       Rails.cache.write("user_permissions/#{@admin.id}", { "settings" => { "index" => true } })
@@ -42,6 +53,7 @@ RSpec.describe "Dev::ActsAs", type: :request do
       expect(auth.fetch(:acts_as).fetch(:active)).to be(true)
       expect(auth.fetch(:acts_as).fetch(:true_user).fetch(:email)).to eq(@admin.email)
       expect(auth.fetch(:acts_as).fetch(:acting_user).fetch(:email)).to eq(facilitator_user.email)
+      expect(auth.fetch(:acts_as)).not_to have_key(:candidates)
       expect(permissions.dig(:settings, :index)).to be(false)
       expect(permissions.dig(:clients, :index)).to be(true)
     end

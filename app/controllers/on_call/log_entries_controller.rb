@@ -18,7 +18,7 @@ class OnCall::LogEntriesController < ApplicationController
   def index
     authorize OnCall::LogEntry
 
-    entries = search(policy_scope(OnCall::LogEntry.includes_associated))
+    entries = search(policy_scope(OnCall::LogEntry.includes_index))
     entries = entries.newest_first if params[:sort].blank?
     paginated = paginate(entries, :on_call_log_entries)
     assignment = OnCall::CurrentAssignment.call
