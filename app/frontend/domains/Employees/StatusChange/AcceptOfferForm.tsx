@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { DateInput } from "@/components/Inputs"
-import { Routes } from "@/lib"
+import { employeeStatusPath } from "@/domains/Employees/employeeRecordPaths"
 
 export interface AcceptOfferFormProps {
 	employee: Schema.EmployeesShow
@@ -14,7 +14,7 @@ export function AcceptOfferForm({ employee }: AcceptOfferFormProps) {
 
 	return (
 		<Form
-			action={ Routes.statusEmployee(employee.slug) }
+			action={ employeeStatusPath(employee) }
 			initialData={ {
 				employee: {
 					event: "accept_offer",

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { DateInput } from "@/components/Inputs"
-import { Routes } from "@/lib"
+import { employeeStatusPath } from "@/domains/Employees/employeeRecordPaths"
 
 export interface OnboardingFormProps {
 	employee: Schema.EmployeesShow
@@ -14,7 +14,7 @@ export function OnboardingForm({ employee }: OnboardingFormProps) {
 
 	return (
 		<Form
-			action={ Routes.statusEmployee(employee.slug) }
+			action={ employeeStatusPath(employee) }
 			initialData={ {
 				employee: {
 					event: "begin_employment",

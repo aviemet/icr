@@ -67,6 +67,7 @@ describe("SettingsLayout company subnav", () => {
 			"Job Titles",
 			"Departments",
 			"Requirements",
+			"Hiring Pipeline",
 			"On-Call",
 		])
 

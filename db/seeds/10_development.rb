@@ -216,7 +216,28 @@ if Rails.env.development?
         employee_number: "EMP-SEED01",
         notes: "Extended after strong interview. Includes weekend differential discussion.",
       })
-      offered_applicant.make_offer! if offered_applicant.may_make_offer?
+      offered_applicant.make_offer! if offered_applicant.may_make_offer!
+
+      lead_stage = Employee::PipelineStage.find_by(name: "Lead")
+      interview_stage = Employee::PipelineStage.find_by(name: "Interview")
+      if lead_stage
+        applicant.update!(pipeline_stage: lead_stage, pipeline_owner: facilitator)
+      end
+      if interview_stage
+        offered_applicant.update!(pipeline_stage: interview_stage, pipeline_owner: director)
+      end
+
+      FactoryBot.create(:employee, :terminated, {
+        termination_reason: "Relocated out of area. Eligible for rehire.",
+        eligible_for_hire: true,
+      }).tap do |former|
+        FactoryBot.create(:pay_rate, employee: former, starts_at: 2.years.ago, ends_at: 1.month.ago)
+      end
+
+      FactoryBot.create(:employee, :terminated, :ineligible, {
+        termination_reason: "No-call no-show pattern.",
+        ineligibility_reason: "Do not rehire: repeated NCNS.",
+      })
 
       FactoryBot.create(
         :time_off_request,

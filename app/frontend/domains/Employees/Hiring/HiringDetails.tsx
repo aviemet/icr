@@ -2,10 +2,11 @@ import { useTranslation } from "react-i18next"
 
 import { DangerousHtml, Link } from "@/components"
 import { CurrencyFormatter } from "@/components/Formatters"
+import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 import { DefinitionItem, DefinitionList, FormBand } from "@/features"
 
 export interface HiringDetailsProps {
-	employee: Schema.EmployeesShow
+	employee: EmployeeShowRecord
 }
 
 export function HiringDetails({ employee }: HiringDetailsProps) {

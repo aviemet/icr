@@ -1,20 +1,10 @@
 class EmployeesController < ApplicationController
   include Searchable
+  include EmployeeStatusTransitions
 
-  WORKFORCE_STATUSES = %w[employed terminated].freeze
-  PIPELINE_STATUSES = %w[applicant offered declined withdrawn].freeze
+  WORKFORCE_STATUSES = Employee::WORKFORCE_STATUSES
+  PIPELINE_STATUSES = Employee::PIPELINE_STATUSES
   WORKFORCE_VIEWS = %w[employed terminated all].freeze
-
-  STATUS_EVENTS = %w[
-    make_offer
-    begin_employment
-    withdraw_application
-    decline_application
-    accept_offer
-    reject_offer
-    terminate
-    reconsider
-  ].freeze
 
   expose :employees, -> { workforce_employees }
   expose :employee,
@@ -53,7 +43,7 @@ class EmployeesController < ApplicationController
     :application_source, :desired_compensation, :desired_compensation_cents,
     :desired_compensation_currency, :desired_compensation_period,
     :desired_job_title_id, :hiring_notes, :resume, :cover_letter,
-    :overtime_policy,
+    :overtime_policy, :pipeline_stage_id, :pipeline_owner_id,
     person_attributes: [
       :id, :first_name, :middle_name, :last_name, :nick_name, :dob,
       contact_attributes: StrongParams::CONTACT_ATTRIBUTES,
@@ -86,6 +76,10 @@ class EmployeesController < ApplicationController
   # @route GET /employees/:slug (employee)
   def show
     authorize employee
+
+    if employee.pipeline?
+      redirect_to Employees::ShowPath.call(employee) and return
+    end
 
     requirement_fulfillments = Requirement::FulfillmentForEmployee.call(employee)
 
@@ -145,57 +139,18 @@ class EmployeesController < ApplicationController
   def status
     authorize employee, :update?
 
-    render inertia: "Employees/Status", props: {
-      employee: -> { employee.render(:show) },
-      can_update: -> { true },
-    }
+    if employee.pipeline?
+      redirect_to Employees::ShowPath.status_path(employee) and return
+    end
+
+    render_employee_status_desk(employee)
   end
 
   # @route PUT /employees/:slug/status (status_employee)
   def update_status
     authorize employee, :update?
 
-    event = employee_status_params[:event].to_s
-    unless STATUS_EVENTS.include?(event)
-      redirect_to status_employee_path(employee), alert: t("templates.controllers.notices.status_updated", model: "Employee")
-      return
-    end
-
-    if event == "terminate"
-      Employee::Offboard.call(
-        employee: employee,
-        attrs: employee_status_params.except(:event, :terminate_immediately),
-        terminate_immediately: employee_status_params[:terminate_immediately],
-      )
-      redirect_to employee_path(employee), notice: t("templates.controllers.notices.status_updated", model: "Employee")
-      return
-    end
-
-    unless employee.aasm.may_fire_event?(event.to_sym)
-      employment_errors = employment_gate_errors_for(employee, event)
-      redirect_to status_employee_path(employee), inertia: {
-        errors: employment_errors.presence || { event: ["cannot transition"] },
-      }
-      return
-    end
-
-    employee.assign_attributes(employee_status_params.except(:event, :terminate_immediately, :inactive_at_time))
-
-    if employee.public_send(:"#{event}!")
-      redirect_to employee_path(employee), notice: t("templates.controllers.notices.status_updated", model: "Employee")
-    else
-      render inertia: "Employees/Status", props: {
-        employee: employee.render(:show),
-        errors: employee.errors
-      }
-    end
-  rescue ArgumentError => e
-    redirect_to status_employee_path(employee), inertia: { errors: { base: [e.message] } }
-  rescue AASM::InvalidTransition
-    employment_errors = employment_gate_errors_for(employee, event)
-    redirect_to status_employee_path(employee), inertia: {
-      errors: employment_errors.presence || { event: ["cannot transition"] },
-    }
+    perform_employee_status_update(employee)
   end
 
   # @route DELETE /employees/:slug/pending_termination (pending_termination_employee)
@@ -223,7 +178,7 @@ class EmployeesController < ApplicationController
       assign_job_title_from_param(employee, job_title_id)
     end
     if created
-      redirect_to employee_path(employee), notice: t("templates.controllers.notices.created", model: "Employee")
+      redirect_to Employees::ShowPath.call(employee), notice: t("templates.controllers.notices.created", model: "Employee")
     else
       redirect_to new_employee_path, inertia: { errors: employee.errors }
     end
@@ -239,7 +194,7 @@ class EmployeesController < ApplicationController
 
     if employee.update(attrs)
       assign_job_title_from_param(employee, job_title_id)
-      redirect_to employee_path(employee, tab: params[:tab].presence || "profile"),
+      redirect_to Employees::ShowPath.call(employee, tab: params[:tab].presence || "profile"),
         notice: t("templates.controllers.notices.updated", model: "Employee")
     else
       redirect_back_or_to edit_employee_path(employee), inertia: { errors: employee.errors }
@@ -260,19 +215,6 @@ class EmployeesController < ApplicationController
     return Employee.includes_show if %w[show status].include?(action_name)
 
     Employee.includes_associated
-  end
-
-  def employee_status_params
-    params.expect(
-      employee: [:event,
-                 :active_at,
-                 :inactive_at,
-                 :inactive_at_time,
-                 :terminate_immediately,
-                 :termination_reason,
-                 :ineligibility_reason,
-                 :eligible_for_hire],
-    )
   end
 
   def assign_job_title_from_param(record, job_title_id)
@@ -308,21 +250,5 @@ class EmployeesController < ApplicationController
 
   def can_scope_employees?
     current_user&.admin?
-  end
-
-  def employment_gate_errors_for(record, event)
-    return unless %w[begin_employment accept_offer].include?(event.to_s)
-
-    gate = Requirement::EmploymentGate.call(record)
-    return if gate.allowed?
-
-    {
-      base: [
-        I18n.t(
-          "requirements.gates.employment_blocked",
-          names: gate.unmet_names.to_sentence,
-        ),
-      ],
-    }
   end
 end

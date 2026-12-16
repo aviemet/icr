@@ -1,7 +1,9 @@
+import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
+
 import { EmployeeProfileForm } from "./Form"
 
 interface EmployeeProfileProps {
-	employee: Schema.EmployeesShow
+	employee: EmployeeShowRecord
 }
 
 export function EmployeeProfile({ employee }: EmployeeProfileProps) {

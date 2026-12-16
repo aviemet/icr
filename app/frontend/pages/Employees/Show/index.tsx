@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { Avatar, Link, Presence, ScheduleButton, Text } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
+import { employeeStatusPath } from "@/domains/Employees/employeeRecordPaths"
 import { employeeStatusBadgeColors } from "@/domains/Employees/employeeStatusBadgeColor"
 import { type RequirementFulfillmentsPayload } from "@/domains/Employees/Requirements"
 import { RecordShowShell, StatusBadge } from "@/features"
@@ -78,21 +79,27 @@ const ShowEmployee = ({
 							{ t("views.employees.show.overview.job_title") }: { String(employee.job_title.name) }
 						</Text>
 					) }
-					{ employee.active_at && employeeStatus !== "applicant" && employeeStatus !== "offered" && (
+					{ employee.active_at && employeeStatus === "employed" && (
 						<Text size="sm" c="dimmed" component="span">
 							{ t("views.employees.show.overview.hire_date") }:{ " " }
 							<DateTimeFormatter>{ employee.active_at }</DateTimeFormatter>
+						</Text>
+					) }
+					{ employeeStatus === "terminated" && employee.inactive_at && (
+						<Text size="sm" c="dimmed" component="span">
+							{ t("views.employees.show.overview.end_date") }:{ " " }
+							<DateTimeFormatter>{ employee.inactive_at }</DateTimeFormatter>
 						</Text>
 					) }
 				</>
 			) }
 			actions={ (
 				<>
-					{ employeeStatus !== "applicant" && employeeStatus !== "offered" && (
+					{ employeeStatus === "employed" && (
 						<ScheduleButton href={ Routes.scheduleEmployee(employee.slug) } appearance="button" />
 					) }
 					{ can_update && (
-						<Link href={ Routes.statusEmployee(employee.slug) } as="button" buttonProps={ { variant: "light", size: "sm" } }>
+						<Link href={ employeeStatusPath(employee) } as="button" buttonProps={ { variant: "light", size: "sm" } }>
 							{ t("views.employees.show.change_status") }
 						</Link>
 					) }

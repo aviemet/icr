@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Grid, Title } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { Switch, Textarea } from "@/components/Inputs"
-import { Routes } from "@/lib"
+import { employeeStatusPath } from "@/domains/Employees/employeeRecordPaths"
 
 import {
 	OffboardingLastDayFields,
@@ -41,7 +41,7 @@ export function OffboardingForm({ employee, kind }: OffboardingFormProps) {
 
 	return (
 		<Form
-			action={ Routes.statusEmployee(employee.slug) }
+			action={ employeeStatusPath(employee) }
 			method="put"
 			initialData={ {
 				employee: {

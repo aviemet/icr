@@ -1,10 +1,11 @@
 import { useTranslation } from "react-i18next"
 
+import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 import { RecordDocumentsPanel } from "@/features"
 import { Routes } from "@/lib"
 
 interface EmployeeDocumentsProps {
-	employee: Schema.EmployeesShow
+	employee: EmployeeShowRecord
 }
 
 export function EmployeeDocuments({ employee }: EmployeeDocumentsProps) {

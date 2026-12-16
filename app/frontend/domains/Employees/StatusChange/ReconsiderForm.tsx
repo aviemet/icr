@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
-import { Routes } from "@/lib"
+import { employeeStatusPath } from "@/domains/Employees/employeeRecordPaths"
 
 export interface ReconsiderFormProps {
 	employee: Schema.EmployeesShow
@@ -13,7 +13,7 @@ export function ReconsiderForm({ employee }: ReconsiderFormProps) {
 
 	return (
 		<Form
-			action={ Routes.statusEmployee(employee.slug) }
+			action={ employeeStatusPath(employee) }
 			initialData={ {
 				employee: {
 					event: "reconsider",

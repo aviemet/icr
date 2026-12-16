@@ -5,3 +5,29 @@ en:
       index:
         title: Applicants
         new: New Applicant
+      table:
+        stage: Stage
+        owner: Owner
+        next_interview: Next Interview
+      show:
+        title: Applicant
+        desired_job_title: Desired Job Title
+        source: Source
+        pipeline:
+          title: Pipeline Progress
+          stage: Stage
+          owner: Owner
+          save: Save Pipeline
+        overview:
+          pipeline: Pipeline
+          stage: Stage
+          owner: Owner
+          open_offer: Open Offer
+          alerts: Alerts
+          interviews: Interviews
+          upcoming: Upcoming
+          past: Past
+          none: None
+          hints:
+            hiring: Application, offers, and interviews
+            documents: Resumes and supporting files

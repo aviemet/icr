@@ -3,6 +3,9 @@ import { useTranslation } from "react-i18next"
 import { Box, Link, Text } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { CalendarIcon, CheckIcon, UserGroupIcon, WarningTriangleIcon } from "@/components/Icons"
+import { employeeShowPath, employeeStatusPath } from "@/domains/Employees/employeeRecordPaths"
+import { FormerEmployeeBanner } from "@/domains/Employees/FormerEmployeeBanner"
+import { IneligibleForHireBanner } from "@/domains/Employees/IneligibleForHireBanner"
 import { PendingTerminationBanner } from "@/domains/Employees/PendingTermination"
 import { type RequirementFulfillmentsPayload } from "@/domains/Employees/Requirements"
 import {
@@ -39,8 +42,19 @@ export function EmployeeOverview({
 		+ unmetRequirementsCount
 	const alertTone = alertCount > 0 ? "alert" : "default"
 
+	const showPath = employeeShowPath(employee)
+
 	return (
 		<Box className={ boardPrimitives.board }>
+			<FormerEmployeeBanner
+				status={ employee.status }
+				inactiveAt={ employee.inactive_at }
+				terminationReason={ employee.termination_reason }
+			/>
+			<IneligibleForHireBanner
+				eligibleForHire={ employee.eligible_for_hire }
+				reason={ employee.ineligibility_reason }
+			/>
 			<PendingTerminationBanner employee={ employee } canCancel={ canUpdate } />
 
 			<Box className={ boardPrimitives.tileRow }>
@@ -120,22 +134,24 @@ export function EmployeeOverview({
 				>
 					<BoardActionGrid>
 						<BoardActionTile
-							href={ `${Routes.employee(employee.slug)}?tab=profile` }
+							href={ `${showPath}?tab=profile` }
 							title={ t("views.employees.show.tabs.profile") }
 							hint={ t("views.employees.show.overview.hints.profile") }
 						/>
 						<BoardActionTile
-							href={ `${Routes.employee(employee.slug)}?tab=credentials` }
+							href={ `${showPath}?tab=credentials` }
 							title={ t("views.employees.show.tabs.credentials") }
 							hint={ t("views.employees.show.overview.hints.credentials") }
 						/>
+						{ employee.status !== "terminated" && (
+							<BoardActionTile
+								href={ `${showPath}?tab=trainings` }
+								title={ t("views.employees.show.tabs.trainings") }
+								hint={ t("views.employees.show.overview.hints.trainings") }
+							/>
+						) }
 						<BoardActionTile
-							href={ `${Routes.employee(employee.slug)}?tab=trainings` }
-							title={ t("views.employees.show.tabs.trainings") }
-							hint={ t("views.employees.show.overview.hints.trainings") }
-						/>
-						<BoardActionTile
-							href={ `${Routes.employee(employee.slug)}?tab=requirements` }
+							href={ `${showPath}?tab=requirements` }
 							title={ t("views.employees.show.tabs.requirements") }
 							hint={ t("views.employees.show.overview.hints.requirements") }
 						/>
@@ -148,12 +164,12 @@ export function EmployeeOverview({
 						) }
 						{ canUpdate && (
 							<BoardActionTile
-								href={ Routes.statusEmployee(employee.slug) }
+								href={ employeeStatusPath(employee) }
 								title={ t("views.employees.show.change_status") }
 								hint={ t("views.employees.show.overview.hints.change_status") }
 							/>
 						) }
-						{ employee.status !== "applicant" && employee.status !== "offered" && (
+						{ employee.status === "employed" && (
 							<BoardActionTile
 								href={ Routes.scheduleEmployee(employee.slug) }
 								title={ t("views.employees.show.overview.schedule") }

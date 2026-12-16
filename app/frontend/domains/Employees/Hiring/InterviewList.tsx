@@ -2,11 +2,12 @@ import { useTranslation } from "react-i18next"
 
 import { Link } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
+import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 import { CollectionPanel, RecordRow } from "@/features"
 import { Routes } from "@/lib"
 
 export interface InterviewListProps {
-	employee: Schema.EmployeesShow
+	employee: EmployeeShowRecord
 }
 
 export function InterviewList({ employee }: InterviewListProps) {

@@ -4,12 +4,13 @@ import { Stack } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { CurrencyInput, DateInput, Select, Textarea, TextInput } from "@/components/Inputs"
 import { JobTitlesDropdown } from "@/components/Inputs/Dropdowns"
+import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 import { Routes } from "@/lib"
 
 import { OFFER_OPEN_STATUS_VALUES, OFFER_PERIOD_VALUES } from "./offerOptions"
 
 export interface OfferFormProps {
-	employee: Schema.EmployeesShow
+	employee: EmployeeShowRecord
 }
 
 export function OfferForm({ employee }: OfferFormProps) {

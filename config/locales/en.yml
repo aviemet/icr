@@ -85,6 +85,9 @@ en:
       system_protected: System service types cannot be deleted.
       notes_required: Notes are required for this service type.
       not_assignable: That service type cannot be assigned to a shift.
+  pipeline_stages:
+    notices:
+      archived: "%{name} was archived because applicants still reference it."
   pay_periods:
     already_finalized: This pay period is already finalized.
     ihss_assignments_updated: IHSS period assignments saved.

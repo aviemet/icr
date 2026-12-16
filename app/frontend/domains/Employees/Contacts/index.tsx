@@ -1,4 +1,5 @@
 import { Stack } from "@/components"
+import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 import {
 	AddressPanel,
 	EmailPanel,
@@ -11,10 +12,10 @@ import { Routes } from "@/lib"
 const RELATIONSHIP_VALUES = ["emergency", "family", "other"] as const
 
 interface EmployeeContactsProps {
-	employee: Schema.EmployeesShow
+	employee: EmployeeShowRecord
 }
 
-function personContactTarget(employee: Schema.EmployeesShow): PersonContactTarget {
+function personContactTarget(employee: EmployeeShowRecord): PersonContactTarget {
 	const contact = employee.person.contact
 
 	return {

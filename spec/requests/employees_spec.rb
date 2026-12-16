@@ -298,11 +298,19 @@ RSpec.describe "/employees" do
     login_user(:admin)
 
     it "renders a successful response" do
-      employee = create(:employee)
+      employee = create(:employee, :employed)
       get employee_url(employee)
       expect(response).to have_http_status(:ok)
       expect_inertia.to render_component "Employees/Show"
       expect(inertia.props[:employee][:slug]).to eq(employee.slug)
+    end
+
+    it "redirects pipeline employees to the applicants show" do
+      employee = create(:employee)
+
+      get employee_url(employee)
+
+      expect(response).to redirect_to(applicant_url(employee))
     end
 
     it "ships overview props in lockstep for related collections" do
@@ -370,12 +378,18 @@ RSpec.describe "/employees" do
   describe "GET /status" do
     login_user(:admin)
 
-    it "renders the status page" do
-      employee = create(:employee)
+    it "renders the status page for workforce employees" do
+      employee = create(:employee, :employed)
       get status_employee_url(employee)
       expect(response).to have_http_status(:ok)
       expect_inertia.to render_component "Employees/Status"
       expect(inertia.props[:employee][:slug]).to eq(employee.slug)
+    end
+
+    it "redirects pipeline employees to the applicants status page" do
+      employee = create(:employee)
+      get status_employee_url(employee)
+      expect(response).to redirect_to(status_applicant_url(employee))
     end
   end
 
@@ -402,7 +416,7 @@ RSpec.describe "/employees" do
         employee: { event: "begin_employment", active_at: Date.current }
       }
 
-      expect(response).to redirect_to(status_employee_url(employee))
+      expect(response).to redirect_to(status_applicant_url(employee))
       expect(session[:inertia_errors][:base].join).to include("Driver License")
       expect(employee.reload).to be_applicant
     end
@@ -427,7 +441,7 @@ RSpec.describe "/employees" do
       put status_employee_url(employee), params: {
         employee: { event: "withdraw_application", ineligibility_reason: "Not a fit" }
       }
-      expect(response).to redirect_to(employee_url(employee))
+      expect(response).to redirect_to(applicant_url(employee))
       expect(employee.reload).to be_withdrawn
       expect(employee.ineligibility_reason).to eq("Not a fit")
     end
@@ -437,7 +451,7 @@ RSpec.describe "/employees" do
       put status_employee_url(employee), params: {
         employee: { event: "decline_application", ineligibility_reason: "Role filled" }
       }
-      expect(response).to redirect_to(employee_url(employee))
+      expect(response).to redirect_to(applicant_url(employee))
       expect(employee.reload).to be_declined
       expect(employee.ineligibility_reason).to eq("Role filled")
     end
@@ -505,7 +519,7 @@ RSpec.describe "/employees" do
       put status_employee_url(employee), params: {
         employee: { event: "reject_offer" }
       }
-      expect(response).to redirect_to(employee_url(employee))
+      expect(response).to redirect_to(applicant_url(employee))
       expect(employee.reload).to be_declined
     end
 
@@ -514,7 +528,7 @@ RSpec.describe "/employees" do
       put status_employee_url(employee), params: {
         employee: { event: "reconsider", eligible_for_hire: true }
       }
-      expect(response).to redirect_to(employee_url(employee))
+      expect(response).to redirect_to(applicant_url(employee))
       expect(employee.reload).to be_applicant
     end
   end
@@ -570,7 +584,7 @@ RSpec.describe "/employees" do
 
       it "redirects to the created employee" do
         post employees_url, params: valid_attributes
-        expect(response).to redirect_to(employee_url(Employee.last))
+        expect(response).to redirect_to(applicant_url(Employee.last))
       end
 
       it "provisions a pending login invitation and stores the login email on the person contact" do
@@ -677,7 +691,7 @@ RSpec.describe "/employees" do
         employee = create(:employee)
         patch employee_url(employee), params: { employee: { number: "CHANGED" } }
         employee.reload
-        expect(response).to redirect_to(employee_url(employee, tab: "profile"))
+        expect(response).to redirect_to(applicant_url(employee, tab: "profile"))
       end
 
       it "persists color and preferred language" do

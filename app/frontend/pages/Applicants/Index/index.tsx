@@ -11,9 +11,16 @@ interface ApplicantsIndexProps {
 	can_updates: Record<string, boolean>
 	pagination: Schema.Pagination
 	job_title_options: string[]
+	pipeline_stage_options?: Schema.EmployeePipelineStagesOptions[]
 }
 
-const ApplicantsIndex = ({ employees, can_updates, pagination, job_title_options }: ApplicantsIndexProps) => {
+const ApplicantsIndex = ({
+	employees,
+	can_updates,
+	pagination,
+	job_title_options,
+	pipeline_stage_options = [],
+}: ApplicantsIndexProps) => {
 	const { t } = useTranslation()
 	const { can } = usePermissions()
 	const canCreate = can("employees", "create")
@@ -36,6 +43,7 @@ const ApplicantsIndex = ({ employees, can_updates, pagination, job_title_options
 				canUpdates={ can_updates }
 				model="employees"
 				jobTitleOptions={ job_title_options }
+				pipelineStageOptions={ pipeline_stage_options }
 			/>
 		</IndexPageTemplate>
 	)

@@ -5,5 +5,9 @@ class Employees::SpotlightSerializer < SpotlightSerializer
 
   include PersonFields
 
-  attributes(:slug)
+  attributes(
+    :slug,
+    :status,
+    :eligible_for_hire,
+  )
 end

@@ -88,6 +88,7 @@ Rails.application.routes.draw do
     end
     resources :requirements
     resources :requirement_types
+    resources :pipeline_stages, param: :slug, only: [:index, :create, :update, :destroy]
     resources :compliance_form_templates, param: :slug, only: [:index, :show, :update]
     get "payroll", to: redirect("/settings/payroll/schedule")
     scope path: "payroll", as: "payroll" do
@@ -208,7 +209,12 @@ Rails.application.routes.draw do
     resources :interviews, path: "interviews" do
       resources :interview_notes, only: [:create, :update, :destroy]
     end
-    resources :applicants, only: [:index]
+    resources :applicants, only: [:index, :show], param: :slug do
+      member do
+        get :status
+        put :status, action: :update_status
+      end
+    end
   end
 
   resources :employees, param: :slug, concerns: :schedulable do

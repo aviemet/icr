@@ -3,12 +3,13 @@ import { useTranslation } from "react-i18next"
 import { Group } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { Select } from "@/components/Inputs"
+import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 import { Routes } from "@/lib"
 
 import { OFFER_STATUS_VALUES } from "./offerOptions"
 
 export interface OfferStatusFormProps {
-	employee: Schema.EmployeesShow
+	employee: EmployeeShowRecord
 	offer: Schema.EmployeeOffersPersisted
 }
 

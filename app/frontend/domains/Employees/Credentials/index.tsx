@@ -5,12 +5,13 @@ import { DeleteButton } from "@/components/Button"
 import { Form, Submit } from "@/components/Form"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { DateInput, Select, TextInput, Textarea } from "@/components/Inputs"
+import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 import { CollectionAddModal, CollectionPanel, DocumentLibrary, RecordRow } from "@/features"
 import { Routes } from "@/lib"
 import { useRecordCanUpdate } from "@/lib/hooks"
 
 interface EmployeeCredentialsProps {
-	employee: Schema.EmployeesShow
+	employee: EmployeeShowRecord
 }
 
 const CREDENTIAL_TYPE_VALUES = ["cpr", "first_aid", "drivers_license", "professional_license", "other"] as const

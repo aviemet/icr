@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_172858) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_170602) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -644,6 +644,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_172858) do
     t.index ["job_title_id"], name: "index_employee_offers_on_job_title_id"
   end
 
+  create_table "employee_pipeline_stages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.integer "position", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.boolean "system", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_employee_pipeline_stages_on_active"
+    t.index ["name"], name: "index_employee_pipeline_stages_on_name", unique: true
+    t.index ["position"], name: "index_employee_pipeline_stages_on_position"
+    t.index ["slug"], name: "index_employee_pipeline_stages_on_slug", unique: true
+  end
+
   create_table "employee_support_contacts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "employee_id", null: false
     t.uuid "person_id", null: false
@@ -679,8 +693,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_172858) do
     t.string "overtime_policy", default: "standard", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "pipeline_stage_id"
+    t.uuid "pipeline_owner_id"
     t.index ["desired_job_title_id"], name: "index_employees_on_desired_job_title_id"
     t.index ["person_id"], name: "index_employees_on_person_id"
+    t.index ["pipeline_owner_id"], name: "index_employees_on_pipeline_owner_id"
+    t.index ["pipeline_stage_id"], name: "index_employees_on_pipeline_stage_id"
     t.index ["slug"], name: "index_employees_on_slug", unique: true
   end
 
@@ -1658,6 +1676,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_172858) do
   add_foreign_key "employee_offers", "job_titles"
   add_foreign_key "employee_support_contacts", "employees"
   add_foreign_key "employee_support_contacts", "people"
+  add_foreign_key "employees", "employee_pipeline_stages", column: "pipeline_stage_id"
+  add_foreign_key "employees", "employees", column: "pipeline_owner_id"
   add_foreign_key "employees", "job_titles", column: "desired_job_title_id"
   add_foreign_key "employees", "people"
   add_foreign_key "employees_job_titles", "employees"

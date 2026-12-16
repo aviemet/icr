@@ -14,6 +14,7 @@ interface ApplicantTableProps {
 	canUpdates?: Record<string, boolean>
 	model?: string
 	jobTitleOptions?: string[]
+	pipelineStageOptions?: Schema.EmployeePipelineStagesOptions[]
 }
 
 export function ApplicantTable({
@@ -21,6 +22,7 @@ export function ApplicantTable({
 	canUpdates = {},
 	model,
 	jobTitleOptions = [],
+	pipelineStageOptions = [],
 }: ApplicantTableProps) {
 	const { values, setText, setMulti } = useServerTableFilters({
 		fields: applicantServerFilterFields,
@@ -31,6 +33,7 @@ export function ApplicantTable({
 		canUpdates,
 		filters,
 		jobTitleOptions,
+		pipelineStageOptions,
 		setText,
 		setMulti,
 	})

@@ -18,6 +18,8 @@ export type ApplicantColumnFilters = {
 	jobTitle: string
 	jobTitles: string[]
 	statuses: ApplicantStatus[]
+	pipelineStageIds: string[]
+	eligibleForHire: string
 }
 
 export const defaultApplicantColumnFilters: ApplicantColumnFilters = {
@@ -26,6 +28,8 @@ export const defaultApplicantColumnFilters: ApplicantColumnFilters = {
 	jobTitle: "",
 	jobTitles: [],
 	statuses: DEFAULT_APPLICANT_STATUSES,
+	pipelineStageIds: [],
+	eligibleForHire: "",
 }
 
 export function applicantJobTitleName(employee: Schema.EmployeesIndex) {

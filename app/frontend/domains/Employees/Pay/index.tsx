@@ -50,13 +50,14 @@ export function EmployeePay({ employee }: EmployeePayProps) {
 		label: t(`views.employees.periods.${value}`),
 	}))
 
-	const showPayLinks = Boolean(employee.current_pay_period_slug) || canManageTimeOff || canUpdate
+	const showCurrentPeriodLink = employee.status === "employed" && Boolean(employee.current_pay_period_slug)
+	const showPayLinks = showCurrentPeriodLink || canManageTimeOff || canUpdate
 
 	return (
 		<Stack gap="lg">
 			{ showPayLinks && (
 				<MetricTile title={ t("views.employees.show.pay.payroll") }>
-					{ employee.current_pay_period_slug && (
+					{ showCurrentPeriodLink && employee.current_pay_period_slug && (
 						<MetricLine
 							label={ t("views.employees.show.pay.payroll") }
 							value={ (
@@ -66,7 +67,7 @@ export function EmployeePay({ employee }: EmployeePayProps) {
 							) }
 						/>
 					) }
-					{ canManageTimeOff && (
+					{ canManageTimeOff && employee.status === "employed" && (
 						<MetricLine
 							label={ t("views.employees.show.pay.time_off") }
 							value={ (

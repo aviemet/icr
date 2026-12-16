@@ -2,8 +2,8 @@ import { useTranslation } from "react-i18next"
 
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
-import { Textarea } from "@/components/Inputs"
-import { Routes } from "@/lib"
+import { Switch, Textarea } from "@/components/Inputs"
+import { employeeStatusPath } from "@/domains/Employees/employeeRecordPaths"
 
 export interface WithdrawApplicationFormProps {
 	employee: Schema.EmployeesShow
@@ -14,10 +14,11 @@ export function WithdrawApplicationForm({ employee }: WithdrawApplicationFormPro
 
 	return (
 		<Form
-			action={ Routes.statusEmployee(employee.slug) }
+			action={ employeeStatusPath(employee) }
 			initialData={ {
 				employee: {
 					event: "withdraw_application",
+					eligible_for_hire: false,
 				},
 			} }
 			method="put"
@@ -29,6 +30,13 @@ export function WithdrawApplicationForm({ employee }: WithdrawApplicationFormPro
 						label={ t("views.employees.status.reason") }
 						placeholder={ t("views.employees.status.withdraw_placeholder") }
 						required
+					/>
+				</Grid.Col>
+
+				<Grid.Col span={ { xxs: 12, xs: 4 } }>
+					<Switch
+						name="employee.eligible_for_hire"
+						label={ t("views.employees.status.offboarding.eligible_for_rehire") }
 					/>
 				</Grid.Col>
 

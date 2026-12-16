@@ -16,6 +16,7 @@ import type EmployeeOffersPersisted from '../Employee/Offers/Persisted'
 import type EmployeePayRatesPersisted from '../Employee/PayRates/Persisted'
 import type PeopleShow from '../People/Show'
 import type EmployeesPersisted from './Persisted'
+import type EmployeePipelineStagesPersisted from '../Employee/PipelineStages/Persisted'
 import type EmployeeSupportContactsPersisted from '../Employee/SupportContacts/Persisted'
 
 declare global {
@@ -70,6 +71,10 @@ declare global {
       pending_termination_at?: Date
       person: PeopleShow
       person_id: string
+      pipeline_owner?: EmployeesPersisted
+      pipeline_owner_id?: string
+      pipeline_stage?: EmployeePipelineStagesPersisted
+      pipeline_stage_id?: string
       preferred_language?: string
       primary_manager: EmployeesPersisted
       resume?: AttachmentsFile

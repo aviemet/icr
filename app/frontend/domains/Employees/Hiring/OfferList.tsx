@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { Badge } from "@/components"
 import { CurrencyFormatter, DateTimeFormatter } from "@/components/Formatters"
+import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 import { CollectionAddModal, CollectionPanel, RecordRow } from "@/features"
 import { useRecordCanUpdate } from "@/lib/hooks"
 
@@ -9,7 +10,7 @@ import { OfferForm } from "./OfferForm"
 import { OfferStatusForm } from "./OfferStatusForm"
 
 export interface OfferListProps {
-	employee: Schema.EmployeesShow
+	employee: EmployeeShowRecord
 }
 
 export function OfferList({ employee }: OfferListProps) {

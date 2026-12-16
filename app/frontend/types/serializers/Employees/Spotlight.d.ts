@@ -6,11 +6,13 @@ declare global {
     interface EmployeesSpotlight {
       id: string
       created_at: Date
+      eligible_for_hire: boolean
       first_name: string
       full_name: string
       last_name: string
       name: string
       slug: string
+      status: "applicant" | "offered" | "employed" | "declined" | "terminated" | "withdrawn"
       type: unknown
       updated_at: Date
     }

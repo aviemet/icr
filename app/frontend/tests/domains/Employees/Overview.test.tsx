@@ -126,17 +126,38 @@ describe("EmployeeOverview", () => {
 				<ModalsProvider>
 					<EmployeeOverview
 						employee={ buildEmployee({
-							status: "applicant",
+							status: "terminated",
 							current_pay_period_id: "period-1",
 							current_pay_period_slug: "2024-03-16",
+							inactive_at: new Date("2024-06-01"),
+							termination_reason: "Resigned",
 						}) }
 					/>
 				</ModalsProvider>
 			</MantineProvider>,
 		)
 
+		expect(screen.getByText("views.employees.former_employee.title")).toBeInTheDocument()
 		expect(screen.queryByRole("link", { name: /views.employees.show.overview.payroll_review/ })).not.toBeInTheDocument()
 		expect(screen.queryByRole("link", { name: /views.employees.show.overview.schedule/ })).not.toBeInTheDocument()
+		expect(screen.queryByRole("link", { name: /views.employees.show.tabs.trainings/ })).not.toBeInTheDocument()
+	})
+
+	it("shows the ineligible-for-hire banner when marked", () => {
+		render(
+			<MantineProvider theme={ theme }>
+				<ModalsProvider>
+					<EmployeeOverview
+						employee={ buildEmployee({
+							eligible_for_hire: false,
+							ineligibility_reason: "NCNS",
+						}) }
+					/>
+				</ModalsProvider>
+			</MantineProvider>,
+		)
+
+		expect(screen.getByText("views.employees.ineligible_for_hire.title")).toBeInTheDocument()
 	})
 
 	it("shows a pending termination cancel action", () => {

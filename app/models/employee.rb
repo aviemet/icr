@@ -24,17 +24,23 @@
 #  updated_at                    :datetime         not null
 #  desired_job_title_id          :uuid
 #  person_id                     :uuid             not null
+#  pipeline_owner_id             :uuid
+#  pipeline_stage_id             :uuid
 #
 # Indexes
 #
 #  index_employees_on_desired_job_title_id  (desired_job_title_id)
 #  index_employees_on_person_id             (person_id)
+#  index_employees_on_pipeline_owner_id     (pipeline_owner_id)
+#  index_employees_on_pipeline_stage_id     (pipeline_stage_id)
 #  index_employees_on_slug                  (slug) UNIQUE
 #
 # Foreign Keys
 #
 #  fk_rails_...  (desired_job_title_id => job_titles.id)
 #  fk_rails_...  (person_id => people.id)
+#  fk_rails_...  (pipeline_owner_id => employees.id)
+#  fk_rails_...  (pipeline_stage_id => employee_pipeline_stages.id)
 #
 class Employee < ApplicationRecord
   self.table_name = "employees"
@@ -95,6 +101,14 @@ class Employee < ApplicationRecord
 
   scope :workforce, -> { where(status: WORKFORCE_STATUSES) }
   scope :pipeline, -> { where(status: PIPELINE_STATUSES) }
+
+  def pipeline?
+    PIPELINE_STATUSES.include?(status)
+  end
+
+  def workforce?
+    WORKFORCE_STATUSES.include?(status)
+  end
 
   resourcify
 
@@ -253,6 +267,8 @@ class Employee < ApplicationRecord
   has_many :interviews, class_name: "Employee::Interview", dependent: :destroy, inverse_of: :employee
   has_many :offers, class_name: "Employee::Offer", dependent: :destroy, inverse_of: :employee
   belongs_to :desired_job_title, class_name: "Employee::JobTitle", optional: true
+  belongs_to :pipeline_stage, class_name: "Employee::PipelineStage", optional: true
+  belongs_to :pipeline_owner, class_name: "Employee", optional: true
 
   ####################
   # Interview Notes  #
@@ -278,6 +294,8 @@ class Employee < ApplicationRecord
     includes(
       :current_pay_rate,
       :desired_job_title,
+      :pipeline_stage,
+      pipeline_owner: :person,
       job_title: :department,
       primary_manager: :person,
       person: [
@@ -292,6 +310,8 @@ class Employee < ApplicationRecord
       :pay_rates,
       :credentials,
       :clearances,
+      :pipeline_stage,
+      pipeline_owner: :person,
       attended_clients: :person,
       managed_clients: :person,
       clients_managers: { client: { person: :contact } },
@@ -299,6 +319,22 @@ class Employee < ApplicationRecord
       managers_employees_managers: { manager: { person: :contact } },
       primary_manager: { person: :contact },
       employees_trainings: :training,
+      support_contacts: { person: { contact: [:phones, :emails, :addresses] } },
+      interviews: [:interview_notes, :interviewers],
+      offers: :job_title,
+      desired_job_title: [],
+      person: { contact: { addresses: :category, emails: :category, phones: :category } },
+      identifications: { documents: [:category, { document_versions: { file_attachment: :blob } }] },
+      documents: [:category, { document_versions: { file_attachment: :blob } }],
+    )
+  }
+
+  scope :includes_applicant_show, -> {
+    with_attached_resume.with_attached_cover_letter.with_attached_images.includes_associated.includes(
+      :credentials,
+      :clearances,
+      :pipeline_stage,
+      pipeline_owner: :person,
       support_contacts: { person: { contact: [:phones, :emails, :addresses] } },
       interviews: [:interview_notes, :interviewers],
       offers: :job_title,

@@ -7,6 +7,7 @@ import { DateTimeFormatter } from "@/components/Formatters"
 import { RandomizeIcon } from "@/components/Icons"
 import { FullColorInput, DateInput, LanguageInput, Textarea, TextInput } from "@/components/Inputs"
 import { JobTitlesDropdown } from "@/components/Inputs/Dropdowns"
+import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 import {
 	DefinitionItem,
 	DefinitionList,
@@ -23,8 +24,9 @@ type ProfilePanelId =
 	"employment" |
 	"communication"
 
+
 interface EmployeeProfileFormProps {
-	employee: Schema.EmployeesShow
+	employee: EmployeeShowRecord
 }
 
 export function EmployeeProfileForm({ employee }: EmployeeProfileFormProps) {

@@ -44,6 +44,7 @@ function buildSettingsLinks(complianceFormsEnabled: boolean): SettingsNavLinkIte
 		"/settings/departments",
 		"/settings/requirements",
 		"/settings/requirement_types",
+		"/settings/pipeline_stages",
 		"/settings/on_call",
 	]
 	const companyChildren: SettingsNavChild[] = [
@@ -52,6 +53,7 @@ function buildSettingsLinks(complianceFormsEnabled: boolean): SettingsNavLinkIte
 		{ label: "Job Titles", href: Routes.settingsJobTitles() },
 		{ label: "Departments", href: Routes.settingsDepartments() },
 		{ label: "Requirements", href: Routes.settingsRequirements() },
+		{ label: "Hiring Pipeline", href: Routes.settingsPipelineStages() },
 		{ label: "On-Call", href: Routes.settingsOnCall() },
 	]
 

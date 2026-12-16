@@ -1,6 +1,8 @@
 class Employees::ShowSerializer < Employees::PersistedSerializer
   has_one :person, serializer: People::ShowSerializer
   has_one :primary_manager, serializer: Employees::PersistedSerializer
+  has_one :pipeline_stage, serializer: Employee::PipelineStages::PersistedSerializer, optional: true
+  has_one :pipeline_owner, serializer: Employees::PersistedSerializer, optional: true
 
   has_many :support_contacts, serializer: Employee::SupportContacts::PersistedSerializer
   has_many :credentials, serializer: Employee::Credentials::PersistedSerializer

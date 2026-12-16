@@ -5,8 +5,10 @@ import React, { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { SearchIcon, DashboardIcon, ClientIcon, DoctorIcon, EmployeeIcon, SettingsIcon, ClockIcon, HelpingIcon, PeopleIcon, ReportIcon, WarningTriangleIcon, CalendarIcon, UserSettingsIcon } from "@/components/Icons"
+import { employeeShowPath } from "@/domains/Employees/employeeRecordPaths"
 import { Routes } from "@/lib"
 import { useDebouncedValue, useFeatures, usePermissions } from "@/lib/hooks"
+import { i18n } from "@/lib/i18n"
 import { useGetSpotlights } from "@/queries"
 
 export function SpotlightComponent() {
@@ -183,10 +185,20 @@ export function SpotlightComponent() {
 					|| "Unknown"
 
 				const itemType = typeof item.type === "string" ? item.type : ""
-				const description = itemType.charAt(0).toUpperCase() + itemType.slice(1)
+				let description = itemType.charAt(0).toUpperCase() + itemType.slice(1)
+				if(
+					item.type === "employee"
+					&& "eligible_for_hire" in item
+					&& item.eligible_for_hire === false
+				) {
+					description = i18n.t("views.employees.ineligible_for_hire.spotlight")
+				}
 
 				const visit = () => {
-					if("slug" in item && item.type === "employee") router.visit(Routes.employee(item.slug))
+					if("slug" in item && item.type === "employee") {
+						const status = "status" in item && typeof item.status === "string" ? item.status : "employed"
+						router.visit(employeeShowPath({ slug: item.slug, status }))
+					}
 					if("slug" in item && item.type === "client") router.visit(Routes.client(item.slug))
 					if("slug" in item && item.type === "doctor") router.visit(Routes.doctor(item.slug))
 				}

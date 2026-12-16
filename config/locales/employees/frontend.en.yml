@@ -37,6 +37,15 @@ en:
         list_title: Pending terminations
         scheduled: Scheduled for %{datetime}.
         title: Pending termination
+      former_employee:
+        title: Former employee
+        ended_on: Employment ended on
+        reason: "Reason: %{reason}"
+      ineligible_for_hire:
+        title: Not eligible for hire
+        body: This person is marked ineligible for hire.
+        with_reason: "Not eligible for hire: %{reason}"
+        spotlight: Not eligible for hire
       periods:
         hourly: Hourly
         salary: Salary
@@ -147,6 +156,7 @@ en:
           expiring_clearances: Expiring Clearances
           expiring_credentials: Expiring Credentials
           hire_date: Hire Date
+          end_date: End Date
           hints:
             credentials: IDs and clearances
             change_status: Employment transitions

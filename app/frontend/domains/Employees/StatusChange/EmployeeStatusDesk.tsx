@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 
 import { Text } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
+import { employeeShowPath, isPipelineStatus } from "@/domains/Employees/employeeRecordPaths"
 import { StatusDesk } from "@/features"
 import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
@@ -122,8 +123,10 @@ export function EmployeeStatusDesk({ employee }: EmployeeStatusDeskProps) {
 		<StatusDesk
 			title={ t("views.employees.status.title") }
 			breadcrumbs={ [
-				{ title: t("views.employees.index.title"), href: Routes.employees() },
-				{ title: employee.person.name, href: Routes.employee(employee.slug) },
+				isPipelineStatus(employee.status)
+					? { title: t("views.applicants.index.title"), href: Routes.applicants() }
+					: { title: t("views.employees.index.title"), href: Routes.employees() },
+				{ title: employee.person.name, href: employeeShowPath(employee) },
 				{ title: t("views.employees.show.change_status") },
 			] }
 			heading={ t("views.employees.status.change_for", { name: employee.person.name }) }

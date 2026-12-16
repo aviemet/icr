@@ -559,6 +559,11 @@
         }
       }
     },
+    "pipeline_stages": {
+      "notices": {
+        "archived": "%{name} was archived because applicants still reference it."
+      }
+    },
     "pundit": {
       "not_authorized": "You are not authorized to access this page."
     },
@@ -707,6 +712,37 @@
         "index": {
           "new": "New Applicant",
           "title": "Applicants"
+        },
+        "show": {
+          "desired_job_title": "Desired Job Title",
+          "overview": {
+            "alerts": "Alerts",
+            "hints": {
+              "documents": "Resumes and supporting files",
+              "hiring": "Application, offers, and interviews"
+            },
+            "interviews": "Interviews",
+            "none": "None",
+            "open_offer": "Open Offer",
+            "owner": "Owner",
+            "past": "Past",
+            "pipeline": "Pipeline",
+            "stage": "Stage",
+            "upcoming": "Upcoming"
+          },
+          "pipeline": {
+            "owner": "Owner",
+            "save": "Save Pipeline",
+            "stage": "Stage",
+            "title": "Pipeline Progress"
+          },
+          "source": "Source",
+          "title": "Applicant"
+        },
+        "table": {
+          "next_interview": "Next Interview",
+          "owner": "Owner",
+          "stage": "Stage"
         }
       },
       "authentication": {
@@ -1831,6 +1867,11 @@
           },
           "update": "Update Employee"
         },
+        "former_employee": {
+          "ended_on": "Employment ended on",
+          "reason": "Reason: %{reason}",
+          "title": "Former employee"
+        },
         "index": {
           "employed": "Employed",
           "new": "New Employee",
@@ -1839,6 +1880,12 @@
           "show_terminated": "Show terminated employees",
           "terminated": "Terminated",
           "title": "Employees"
+        },
+        "ineligible_for_hire": {
+          "body": "This person is marked ineligible for hire.",
+          "spotlight": "Not eligible for hire",
+          "title": "Not eligible for hire",
+          "with_reason": "Not eligible for hire: %{reason}"
         },
         "new": {
           "description": "Add personal details to start employee onboarding.",
@@ -1992,6 +2039,7 @@
             "assignments": "Assignments",
             "emergency_contacts": "Emergency Contacts",
             "employee_number": "Employee #",
+            "end_date": "End Date",
             "expiring_clearances": "Expiring Clearances",
             "expiring_credentials": "Expiring Credentials",
             "hints": {
@@ -3430,6 +3478,26 @@
           "show_description": "Person record in settings.",
           "title": "People",
           "update": "Update Person"
+        },
+        "pipeline_stages": {
+          "active_aria": "Toggle active for %{name}",
+          "add": "Add Stage",
+          "cancel": "Cancel",
+          "column_actions": "Actions",
+          "column_active": "Active",
+          "column_name": "Name",
+          "column_position": "Position",
+          "create": "Create Stage",
+          "description": "Stages appear on the applicants index and applicant show page. Rename freely.",
+          "form_title_create": "New Pipeline Stage",
+          "form_title_edit": "Edit Pipeline Stage",
+          "inactive_badge": "Inactive",
+          "page_description": "Renameable stages for tracking applicants through hiring.",
+          "page_title": "Hiring Pipeline",
+          "restore": "Restore",
+          "save": "Save Stage",
+          "system_badge": "System",
+          "title": "Pipeline Stages"
         },
         "save": "Update settings",
         "saving": "Saving...",

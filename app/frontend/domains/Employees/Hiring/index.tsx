@@ -1,11 +1,12 @@
 import { Stack } from "@/components"
+import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 
 import { HiringDetails } from "./HiringDetails"
 import { InterviewList } from "./InterviewList"
 import { OfferList } from "./OfferList"
 
 interface EmployeeHiringProps {
-	employee: Schema.EmployeesShow
+	employee: EmployeeShowRecord
 }
 
 export function EmployeeHiring({ employee }: EmployeeHiringProps) {
