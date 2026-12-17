@@ -40,7 +40,7 @@ en:
       team:
         add_new: Add New Employee
         add_new_hint: Start onboarding
-        hiring_pipeline: In hiring pipeline
+        hiring_pipeline: Applicants in hiring
         member_count: Team members
         my_profile_hint: Open your employee record
         title: Team Overview

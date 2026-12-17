@@ -9,7 +9,7 @@ RSpec.describe "Employees::Offers" do
   describe "POST /create for applicants" do
     let(:employee) { create(:employee) }
 
-    it "creates an extended offer and moves the applicant to offered" do
+    it "creates an extended offer and keeps the applicant status" do
       expect {
         post employee_offers_url(employee), params: {
           offer: {
@@ -25,7 +25,9 @@ RSpec.describe "Employees::Offers" do
       }.to change(Employee::Offer, :count).by(1)
 
       expect(response).to redirect_to(employee_url(employee, tab: "hiring"))
-      expect(employee.reload).to be_offered
+      employee.reload
+      expect(employee).to be_applicant
+      expect(employee.hiring_state).to eq("offered")
       expect(Employee::Offer.last).to be_extended
     end
 
@@ -55,6 +57,7 @@ RSpec.describe "Employees::Offers" do
     let(:new_title) { create(:job_title, name: "Senior Attendant") }
 
     it "creates an open offer without changing status when commit is offer" do
+      employee
       expect {
         post employee_offers_url(employee), params: {
           return_to: "status",
@@ -78,7 +81,7 @@ RSpec.describe "Employees::Offers" do
         return_to: "status",
         offer: {
           job_title_id: new_title.id,
-          proposed_start_on: Date.new(2026, 7, 1),
+          proposed_start_on: Date.current,
           rate: "32.00",
           period: "hourly",
           commit: "apply",
@@ -107,8 +110,6 @@ RSpec.describe "Employees::Offers" do
         rate_cents: 2800,
         employee_number: "EMP-280",
       )
-      employee.make_offer! if employee.may_make_offer?
-
       patch employee_offer_url(employee, offer), params: {
         offer: { status: "accepted" },
       }
@@ -132,7 +133,7 @@ RSpec.describe "Employees::Offers" do
         :extended,
         employee: employee,
         job_title: new_title,
-        proposed_start_on: Date.new(2026, 8, 1),
+        proposed_start_on: Date.current,
         rate_cents: 5000,
       )
 

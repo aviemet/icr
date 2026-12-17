@@ -6,14 +6,13 @@ RSpec.describe "Employees nested resources" do
 
   let(:employee) { create(:employee, :employed) }
 
-  describe "support contacts" do
-    it "creates a support contact" do
+  describe "emergency contacts" do
+    it "creates an emergency contact" do
       expect {
-        post employee_support_contacts_url(employee), params: {
-          support_contact: {
-            relationship: "family",
+        post employee_emergency_contacts_url(employee), params: {
+          emergency_contact: {
+            relationship: "Spouse",
             priority: 1,
-            is_emergency: true,
             person_attributes: {
               first_name: "Pat",
               last_name: "Lee",
@@ -23,30 +22,29 @@ RSpec.describe "Employees nested resources" do
             }
           }
         }
-      }.to change(Employee::SupportContact, :count).by(1)
+      }.to change(Employee::EmergencyContact, :count).by(1)
 
       expect(response).to redirect_to(employee_url(employee, tab: "contacts"))
     end
 
-    it "destroys a support contact" do
-      support_contact = create(:employee_support_contact, employee: employee)
+    it "destroys an emergency contact" do
+      emergency_contact = create(:employee_emergency_contact, employee: employee)
       expect {
-        delete employee_support_contact_url(employee, support_contact)
-      }.to change(Employee::SupportContact, :count).by(-1)
+        delete employee_emergency_contact_url(employee, emergency_contact)
+      }.to change(Employee::EmergencyContact, :count).by(-1)
       expect(response).to redirect_to(employee_url(employee, tab: "contacts"))
     end
 
-    it "updates a support contact" do
-      support_contact = create(:employee_support_contact, employee: employee, relationship: :emergency, notes: "Before")
+    it "updates an emergency contact" do
+      emergency_contact = create(:employee_emergency_contact, employee: employee, relationship: "Parent", notes: "Before")
 
-      put employee_support_contact_url(employee, support_contact), params: {
-        support_contact: {
-          relationship: "family",
+      put employee_emergency_contact_url(employee, emergency_contact), params: {
+        emergency_contact: {
+          relationship: "Spouse",
           priority: 2,
-          is_emergency: false,
           notes: "After",
           person_attributes: {
-            id: support_contact.person.id,
+            id: emergency_contact.person.id,
             first_name: "Pat",
             last_name: "Lee",
           },
@@ -54,13 +52,12 @@ RSpec.describe "Employees nested resources" do
       }
 
       expect(response).to redirect_to(employee_url(employee, tab: "contacts"))
-      support_contact.reload
-      expect(support_contact.relationship).to eq("family")
-      expect(support_contact.priority).to eq(2)
-      expect(support_contact.is_emergency).to be(false)
-      expect(support_contact.notes).to eq("After")
-      expect(support_contact.person.first_name).to eq("Pat")
-      expect(support_contact.person.last_name).to eq("Lee")
+      emergency_contact.reload
+      expect(emergency_contact.relationship).to eq("Spouse")
+      expect(emergency_contact.priority).to eq(2)
+      expect(emergency_contact.notes).to eq("After")
+      expect(emergency_contact.person.first_name).to eq("Pat")
+      expect(emergency_contact.person.last_name).to eq("Lee")
     end
   end
 
@@ -194,6 +191,7 @@ RSpec.describe "Employees nested resources" do
 
   describe "pay rates" do
     it "creates a pay rate" do
+      employee
       expect {
         post employee_pay_rates_url(employee), params: {
           pay_rate: {

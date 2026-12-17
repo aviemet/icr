@@ -15,7 +15,11 @@ class Employees::BaseController < ApplicationController
     authorize employee, :update?
   end
 
-  def redirect_to_employee_tab(tab)
-    redirect_to employee_path(employee, tab: tab)
+  def redirect_to_employee_tab(tab, errors: nil)
+    if errors.present?
+      redirect_to employee_path(employee, tab: tab), inertia: { errors: errors }
+    else
+      redirect_to employee_path(employee, tab: tab)
+    end
   end
 end

@@ -2,12 +2,13 @@ import { useTranslation } from "react-i18next"
 
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
+import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 import { Routes } from "@/lib"
 
 import { OfferTermsFields } from "./OfferTermsFields"
 
 export interface MakeOfferFormProps {
-	employee: Schema.EmployeesShow
+	employee: EmployeeShowRecord
 }
 
 export function MakeOfferForm({ employee }: MakeOfferFormProps) {
@@ -18,7 +19,6 @@ export function MakeOfferForm({ employee }: MakeOfferFormProps) {
 			action={ Routes.employeeOffers(employee.slug) }
 			method="post"
 			initialData={ {
-				return_to: "status",
 				offer: {
 					job_title_id: employee.desired_job_title_id ?? employee.job_title?.id ?? "",
 					rate: employee.desired_compensation ?? "",

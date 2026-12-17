@@ -13,9 +13,13 @@ module OnCallSpecHelpers
 
   def create_on_call_employee(last_name:, job_title:, first_name: "Pat")
     person = create(:person, first_name: first_name, last_name: last_name)
-    employee = create(:employee, :employed, person: person)
-    create(:employees_job_title, employee: employee, job_title: job_title, starts_at: 1.year.ago, ends_at: nil)
-    employee.reload
+    create(
+      :employee,
+      :employed,
+      person: person,
+      employment_job_title: job_title,
+      active_at: 1.year.ago.to_date,
+    )
   end
 
   def set_rotation_members!(employees)

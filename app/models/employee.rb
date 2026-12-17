@@ -24,24 +24,19 @@
 #  updated_at                    :datetime         not null
 #  desired_job_title_id          :uuid
 #  person_id                     :uuid             not null
-#  pipeline_owner_id             :uuid
-#  pipeline_stage_id             :uuid
 #
 # Indexes
 #
 #  index_employees_on_desired_job_title_id  (desired_job_title_id)
 #  index_employees_on_person_id             (person_id)
-#  index_employees_on_pipeline_owner_id     (pipeline_owner_id)
-#  index_employees_on_pipeline_stage_id     (pipeline_stage_id)
 #  index_employees_on_slug                  (slug) UNIQUE
 #
 # Foreign Keys
 #
 #  fk_rails_...  (desired_job_title_id => job_titles.id)
 #  fk_rails_...  (person_id => people.id)
-#  fk_rails_...  (pipeline_owner_id => employees.id)
-#  fk_rails_...  (pipeline_stage_id => employee_pipeline_stages.id)
 #
+
 class Employee < ApplicationRecord
   self.table_name = "employees"
 
@@ -82,11 +77,8 @@ class Employee < ApplicationRecord
 
   enum :status, {
     applicant: 0,
-    offered: 1,
     employed: 2,
-    declined: 3,
     terminated: 4,
-    withdrawn: 5
   }
 
   OVERTIME_POLICIES = {
@@ -97,17 +89,76 @@ class Employee < ApplicationRecord
   enum :overtime_policy, OVERTIME_POLICIES, default: :standard, validate: true
 
   WORKFORCE_STATUSES = %w[employed terminated].freeze
-  PIPELINE_STATUSES = %w[applicant offered declined withdrawn].freeze
+  HIRING_STATES = %w[open offered declined withdrawn].freeze
 
   scope :workforce, -> { where(status: WORKFORCE_STATUSES) }
-  scope :pipeline, -> { where(status: PIPELINE_STATUSES) }
+  scope :pipeline, -> { applicants }
+  scope :open_hiring, -> {
+    applicants.where.missing(:current_application_outcome)
+  }
+  scope :with_hiring_states, ->(states) {
+    states = Array(states).map(&:to_s) & HIRING_STATES
+    return pipeline.none if states.empty?
+    return pipeline if states.sort == HIRING_STATES.sort
+
+    open_offer_ids = Employee::Offer.open.select(:employee_id)
+    relations = []
+    if states.include?("open")
+      relations << open_hiring.where.not(id: open_offer_ids)
+    end
+    if states.include?("offered")
+      relations << open_hiring.where(id: open_offer_ids)
+    end
+    if states.include?("declined")
+      relations << pipeline.joins(:current_application_outcome)
+        .where(employee_application_outcomes: { kind: Employee::ApplicationOutcome.kinds[:declined] })
+    end
+    if states.include?("withdrawn")
+      relations << pipeline.joins(:current_application_outcome)
+        .where(employee_application_outcomes: { kind: Employee::ApplicationOutcome.kinds[:withdrawn] })
+    end
+
+    relations.reduce { |combined, relation| combined.or(relation) }
+  }
 
   def pipeline?
-    PIPELINE_STATUSES.include?(status)
+    applicant?
   end
 
   def workforce?
     WORKFORCE_STATUSES.include?(status)
+  end
+
+  def open_offer?
+    offers.any?(&:open?)
+  end
+
+  def in_open_hiring?
+    applicant? && current_outcome_record.blank?
+  end
+
+  def application_declined?
+    current_outcome_record&.declined?
+  end
+
+  def application_withdrawn?
+    current_outcome_record&.withdrawn?
+  end
+
+  def hiring_state
+    return "withdrawn" if application_withdrawn?
+    return "declined" if application_declined?
+    return "offered" if open_offer?
+
+    "open"
+  end
+
+  def current_outcome_record
+    if association(:current_application_outcome).loaded?
+      current_application_outcome
+    else
+      application_outcomes.current.first
+    end
   end
 
   resourcify
@@ -261,14 +312,19 @@ class Employee < ApplicationRecord
   #################
   # HR records    #
   #################
-  has_many :support_contacts, class_name: "Employee::SupportContact", dependent: :destroy, inverse_of: :employee
+  has_many :emergency_contacts, class_name: "Employee::EmergencyContact", dependent: :destroy, inverse_of: :employee
+  has_many :references, class_name: "Employee::Reference", dependent: :destroy, inverse_of: :employee
   has_many :credentials, class_name: "Employee::Credential", dependent: :destroy, inverse_of: :employee
   has_many :clearances, class_name: "Employee::Clearance", dependent: :destroy, inverse_of: :employee
   has_many :interviews, class_name: "Employee::Interview", dependent: :destroy, inverse_of: :employee
   has_many :offers, class_name: "Employee::Offer", dependent: :destroy, inverse_of: :employee
+  has_many :application_outcomes, class_name: "Employee::ApplicationOutcome", dependent: :destroy, inverse_of: :employee
+  has_one :current_application_outcome,
+    -> { where(superseded_at: nil) },
+    class_name: "Employee::ApplicationOutcome",
+    dependent: nil,
+    inverse_of: :employee
   belongs_to :desired_job_title, class_name: "Employee::JobTitle", optional: true
-  belongs_to :pipeline_stage, class_name: "Employee::PipelineStage", optional: true
-  belongs_to :pipeline_owner, class_name: "Employee", optional: true
 
   ####################
   # Interview Notes  #
@@ -279,7 +335,8 @@ class Employee < ApplicationRecord
   has_many :reported_incident_reports, class_name: "IncidentReport", foreign_key: :reported_by_id, dependent: :destroy, inverse_of: :reported_by
   has_many :received_incident_reports, class_name: "IncidentReport", foreign_key: :reported_to_id, dependent: :destroy, inverse_of: :reported_to
 
-  accepts_nested_attributes_for :support_contacts, allow_destroy: true
+  accepts_nested_attributes_for :emergency_contacts, allow_destroy: true
+  accepts_nested_attributes_for :references, allow_destroy: true
 
   scope :applicants, -> { where(status: :applicant) }
   scope :actively_employed, -> { where(status: :employed) }
@@ -294,8 +351,8 @@ class Employee < ApplicationRecord
     includes(
       :current_pay_rate,
       :desired_job_title,
-      :pipeline_stage,
-      pipeline_owner: :person,
+      :current_application_outcome,
+      :offers,
       job_title: :department,
       primary_manager: :person,
       person: [
@@ -310,8 +367,7 @@ class Employee < ApplicationRecord
       :pay_rates,
       :credentials,
       :clearances,
-      :pipeline_stage,
-      pipeline_owner: :person,
+      :current_application_outcome,
       attended_clients: :person,
       managed_clients: :person,
       clients_managers: { client: { person: :contact } },
@@ -319,7 +375,7 @@ class Employee < ApplicationRecord
       managers_employees_managers: { manager: { person: :contact } },
       primary_manager: { person: :contact },
       employees_trainings: :training,
-      support_contacts: { person: { contact: [:phones, :emails, :addresses] } },
+      emergency_contacts: { person: { contact: [:phones, :emails, :addresses] } },
       interviews: [:interview_notes, :interviewers],
       offers: :job_title,
       desired_job_title: [],
@@ -333,9 +389,8 @@ class Employee < ApplicationRecord
     with_attached_resume.with_attached_cover_letter.with_attached_images.includes_associated.includes(
       :credentials,
       :clearances,
-      :pipeline_stage,
-      pipeline_owner: :person,
-      support_contacts: { person: { contact: [:phones, :emails, :addresses] } },
+      :current_application_outcome,
+      references: { person: { contact: [:phones, :emails, :addresses] } },
       interviews: [:interview_notes, :interviewers],
       offers: :job_title,
       desired_job_title: [],
@@ -371,7 +426,7 @@ class Employee < ApplicationRecord
   validates :active_at, presence: true, if: -> { employed? }
   validates :inactive_at, presence: true, if: -> { terminated? }
   validates :termination_reason, presence: true, if: -> { terminated? }
-  validates :ineligibility_reason, presence: true, if: -> { withdrawn? || declined? }
+  validates :ineligibility_reason, presence: true, if: -> { current_outcome_record.present? }
 
   private
 

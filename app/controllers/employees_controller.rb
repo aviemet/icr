@@ -3,7 +3,6 @@ class EmployeesController < ApplicationController
   include EmployeeStatusTransitions
 
   WORKFORCE_STATUSES = Employee::WORKFORCE_STATUSES
-  PIPELINE_STATUSES = Employee::PIPELINE_STATUSES
   WORKFORCE_VIEWS = %w[employed terminated all].freeze
 
   expose :employees, -> { workforce_employees }
@@ -43,7 +42,7 @@ class EmployeesController < ApplicationController
     :application_source, :desired_compensation, :desired_compensation_cents,
     :desired_compensation_currency, :desired_compensation_period,
     :desired_job_title_id, :hiring_notes, :resume, :cover_letter,
-    :overtime_policy, :pipeline_stage_id, :pipeline_owner_id,
+    :overtime_policy,
     person_attributes: [
       :id, :first_name, :middle_name, :last_name, :nick_name, :dob,
       contact_attributes: StrongParams::CONTACT_ATTRIBUTES,

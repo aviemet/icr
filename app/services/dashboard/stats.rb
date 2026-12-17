@@ -135,7 +135,7 @@ class Dashboard::Stats
   end
 
   def hiring_pipeline_count
-    employees_scope.where(status: [:applicant, :offered]).count
+    employees_scope.open_hiring.count
   end
 
   def staffing_visible?

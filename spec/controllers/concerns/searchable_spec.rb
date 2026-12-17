@@ -189,7 +189,7 @@ RSpec.describe Searchable do
     it "filters with joins and job_titles :in" do
       attendant = create(:job_title, name: "Attendant")
       manager = create(:job_title, name: "Manager")
-      create(:employees_job_title, employee: employed, job_title: attendant)
+      employed.assign_job_title(attendant)
       create(:employees_job_title, employee: applicant, job_title: manager)
 
       allow(filterable_controller).to receive(:params).and_return(

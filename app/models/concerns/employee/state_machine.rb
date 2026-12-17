@@ -6,47 +6,21 @@ module Employee::StateMachine
 
     aasm column: :status, enum: true do
       state :applicant, initial: true
-      state :offered
       state :employed
-      state :declined
       state :terminated
-      state :withdrawn
-
-      event :make_offer do
-        transitions from: :applicant,
-          to: :offered,
-          after: :make_offer,
-          guard: :eligible_for_hire?
-      end
 
       event :begin_employment do
         transitions from: :applicant,
           to: :employed,
           after: :activate_employment,
-          guard: [:eligible_for_hire?, :requirements_met_for_employment?]
-      end
-
-      event :withdraw_application do
-        transitions from: [:applicant, :offered],
-          to: :withdrawn
-      end
-
-      event :decline_application do
-        transitions from: [:applicant, :offered],
-          to: :declined
+          guard: [:eligible_for_hire?, :open_for_hiring?, :requirements_met_for_employment?]
       end
 
       event :accept_offer do
-        transitions from: :offered,
+        transitions from: :applicant,
           to: :employed,
           after: :activate_employment,
-          guard: :requirements_met_for_employment?
-      end
-
-      event :reject_offer do
-        transitions from: :offered,
-          to: :declined,
-          after: :offer_declined
+          guard: [:open_for_hiring?, :requirements_met_for_employment?]
       end
 
       event :terminate do
@@ -56,9 +30,8 @@ module Employee::StateMachine
       end
 
       event :reconsider do
-        transitions from: [:declined, :terminated, :withdrawn],
+        transitions from: :terminated,
           to: :applicant,
-          after: :make_offer,
           guard: :eligible_for_hire?
       end
     end
@@ -80,11 +53,11 @@ module Employee::StateMachine
       current_pay_rate&.update(ends_at: ends_at)
     end
 
-    def make_offer
-    end
+    def open_for_hiring?
+      return true if current_outcome_record.blank?
 
-    def offer_declined
-      self.ineligibility_reason = ineligibility_reason.presence || "Offer declined"
+      errors.add(:base, I18n.t("employees.hiring.application_closed"))
+      false
     end
 
     def requirements_met_for_employment?

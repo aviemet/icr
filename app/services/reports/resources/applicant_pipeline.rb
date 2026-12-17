@@ -10,10 +10,12 @@ module Reports
       def self.filters
         {
           "date_range" => { label: "Applied between", type: :date_range, default: :year_to_date },
-          "status" => {
-            label: "Status",
+          "hiring_state" => {
+            label: "Hiring State",
             type: :select,
-            options: -> { Employee::PIPELINE_STATUSES.map { |status| [status, status.humanize] } },
+            options: -> {
+              Employee::HIRING_STATES.map { |state| [state, state.humanize] }
+            },
           },
         }
       end
@@ -21,9 +23,7 @@ module Reports
       def self.columns
         {
           "applicant_name" => { label: "Applicant", extractor: ->(employee) { employee.name } },
-          "status" => { label: "Status", extractor: ->(employee) { employee.status&.humanize } },
-          "pipeline_stage" => { label: "Stage", extractor: ->(employee) { employee.pipeline_stage&.name } },
-          "pipeline_owner" => { label: "Owner", extractor: ->(employee) { employee.pipeline_owner&.name } },
+          "hiring_state" => { label: "Hiring State", extractor: ->(employee) { employee.hiring_state.humanize } },
           "desired_job_title" => { label: "Desired Job Title", extractor: ->(employee) { employee.desired_job_title&.name } },
           "application_source" => { label: "Source", extractor: ->(employee) { employee.application_source } },
           "applied_on" => { label: "Applied", type: :date, extractor: ->(employee) { local_date(employee.created_at) } },
@@ -47,8 +47,8 @@ module Reports
       def self.policy_scope(user)
         employee_scope(user).pipeline.includes(
           :desired_job_title,
-          :pipeline_stage,
-          { pipeline_owner: :person },
+          :current_application_outcome,
+          :offers,
           person: [:user, { contact: [:phones, :emails] }],
         )
       end
@@ -56,7 +56,9 @@ module Reports
       def self.apply_filters(relation, filters)
         range_start, range_end = ShiftOccurrenceWindow.bounds(filters.fetch("date_range"))
         relation = relation.where(created_at: range_start..range_end).order(created_at: :desc)
-        relation = relation.where(status: filters["status"]) if filters["status"]
+        if filters["hiring_state"].present?
+          relation = relation.with_hiring_states([filters["hiring_state"]])
+        end
         relation
       end
     end

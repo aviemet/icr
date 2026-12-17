@@ -12,6 +12,7 @@ RSpec.describe "Employee records and assignments" do
 
   describe "pay rates" do
     it "creates, updates and destroys a rate, returning to the pay tab" do
+      employee
       expect {
         post employee_pay_rates_url(employee), params: { pay_rate: { rate: "22.50", period: "hourly", starts_at: 1.day.ago } }
       }.to change { employee.pay_rates.count }.by(1)
@@ -28,6 +29,7 @@ RSpec.describe "Employee records and assignments" do
     end
 
     it "does not persist an invalid rate" do
+      employee
       expect {
         post employee_pay_rates_url(employee), params: { pay_rate: { rate: "0", period: "hourly" } }
       }.not_to change(Employee::PayRate, :count)

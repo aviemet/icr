@@ -1,5 +1,5 @@
 class Employees::ManagersController < Employees::BaseController
-  include NestedTabCrud
+  before_action :authorize_employee_update!
 
   expose :employees_manager, model: Employee::EmployeesManager, scope: -> { employee.managers_employees_managers }
 
@@ -7,35 +7,21 @@ class Employees::ManagersController < Employees::BaseController
 
   # @route POST /employees/:employee_slug/managers (employee_managers)
   def create
-    nested_tab_create
+    employees_manager.assign_attributes(employees_manager_params)
+    employees_manager.save
+    redirect_to_employee_tab("assignments")
   end
 
   # @route PATCH /employees/:employee_slug/managers/:id (employee_manager)
   # @route PUT /employees/:employee_slug/managers/:id (employee_manager)
   def update
-    nested_tab_update
+    employees_manager.update(employees_manager_params)
+    redirect_to_employee_tab("assignments")
   end
 
   # @route DELETE /employees/:employee_slug/managers/:id (employee_manager)
   def destroy
-    nested_tab_destroy
-  end
-
-  private
-
-  def nested_tab_record
-    employees_manager
-  end
-
-  def nested_tab_params
-    employees_manager_params
-  end
-
-  def nested_tab_path
-    employee_path(employee, tab: "assignments")
-  end
-
-  def authorize_nested_owner_update!
-    authorize_employee_update!
+    employees_manager.destroy!
+    redirect_to_employee_tab("assignments")
   end
 end

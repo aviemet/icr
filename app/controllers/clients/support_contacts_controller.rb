@@ -1,5 +1,5 @@
 class Clients::SupportContactsController < Clients::BaseController
-  include NestedTabCrud
+  before_action :authorize_client_update!
 
   expose :support_contact, model: Client::SupportContact, scope: -> { client.support_contacts }
 
@@ -13,35 +13,21 @@ class Clients::SupportContactsController < Clients::BaseController
 
   # @route POST /clients/:client_slug/support_contacts (client_support_contacts)
   def create
-    nested_tab_create
+    support_contact.assign_attributes(support_contact_params)
+    support_contact.save
+    redirect_to_client_tab("contacts")
   end
 
   # @route PATCH /clients/:client_slug/support_contacts/:id (client_support_contact)
   # @route PUT /clients/:client_slug/support_contacts/:id (client_support_contact)
   def update
-    nested_tab_update
+    support_contact.update(support_contact_params)
+    redirect_to_client_tab("contacts")
   end
 
   # @route DELETE /clients/:client_slug/support_contacts/:id (client_support_contact)
   def destroy
-    nested_tab_destroy
-  end
-
-  private
-
-  def nested_tab_record
-    support_contact
-  end
-
-  def nested_tab_params
-    support_contact_params
-  end
-
-  def nested_tab_path
-    client_path(client, tab: "contacts")
-  end
-
-  def authorize_nested_owner_update!
-    authorize_client_update!
+    support_contact.destroy!
+    redirect_to_client_tab("contacts")
   end
 end

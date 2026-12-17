@@ -30,6 +30,6 @@ export const hint = css`
 	min-width: 0;
 	font-weight: 400;
 	font-size: ${ vars.fontSizes.sm };
-	color: light-dark(${ vars.colors.gray[6] }, ${ vars.colors.dark[1] });
+	color: ${ vars.colors.dimmed };
 	text-align: right;
 `

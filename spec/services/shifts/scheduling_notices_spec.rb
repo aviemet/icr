@@ -104,8 +104,12 @@ RSpec.describe Shifts::SchedulingNotices do
     creator = create(:user)
     director_title = Employee::JobTitle.find_by(slug: "director") ||
       create(:job_title, name: "Director", slug: "director")
-    director = create(:employee, :employed)
-    director.assign_job_title(director_title, starts_at: 1.year.ago)
+    director = create(
+      :employee,
+      :employed,
+      employment_job_title: director_title,
+      active_at: 1.year.ago.to_date,
+    )
     director_user = create(:user, email: "director@example.com")
     director.person.update!(user: director_user)
 

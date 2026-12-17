@@ -83,7 +83,7 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 		managers_employees_managers: [],
 		offers: [],
 		pay_rates: [],
-		support_contacts: [],
+		emergency_contacts: [],
 		updated_at: new Date("2024-01-01"),
 		...overrides,
 		overtime_policy: overrides.overtime_policy ?? "standard",

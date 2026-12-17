@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
-import { Avatar, Link, Presence, Text } from "@/components"
-import { employeeStatusPath } from "@/domains/Employees/employeeRecordPaths"
+import { Avatar, Presence, Text } from "@/components"
+import { ApplicantStatusMenu } from "@/domains/Applicants/Show/ApplicantStatusMenu"
 import { employeeStatusBadgeColors } from "@/domains/Employees/employeeStatusBadgeColor"
 import { type RequirementFulfillmentsPayload } from "@/domains/Employees/Requirements"
 import { RecordShowShell, StatusBadge } from "@/features"
@@ -19,8 +19,6 @@ export interface ShowApplicantProps {
 	employee: Schema.EmployeesApplicantShow
 	can_update?: boolean
 	requirement_fulfillments?: RequirementFulfillmentsPayload
-	pipeline_stage_options?: Schema.EmployeePipelineStagesOptions[]
-	pipeline_owner_options?: Schema.EmployeesOptions[]
 }
 
 const emptyFulfillments: RequirementFulfillmentsPayload = {
@@ -34,14 +32,12 @@ const ShowApplicant = ({
 	employee,
 	can_update = false,
 	requirement_fulfillments = emptyFulfillments,
-	pipeline_stage_options = [],
-	pipeline_owner_options = [],
 }: ShowApplicantProps) => {
 	const { t } = useTranslation()
 	const title = employee?.person?.name || t("views.applicants.show.title")
-	const employeeStatus = employee?.status
-	const statusLabel = employeeStatus
-		? t(`views.employees.table.statuses.${employeeStatus}`, { defaultValue: employeeStatus })
+	const hiringState = employee?.hiring_state
+	const statusLabel = hiringState
+		? t(`views.applicants.table.hiring_states.${hiringState}`, { defaultValue: hiringState })
 		: ""
 	const desiredTitle = employee.desired_job_title?.name
 
@@ -57,15 +53,16 @@ const ShowApplicant = ({
 					{ initials(title) ?? "?" }
 				</Avatar>
 			) }
-			badge={ employeeStatus
+			badge={ hiringState
 				? (
 					<StatusBadge
-						status={ employeeStatus }
+						status={ hiringState }
 						colors={ employeeStatusBadgeColors }
 						label={ statusLabel }
 					/>
 				)
-				: undefined }
+				: undefined
+			}
 			meta={ (
 				<>
 					{ desiredTitle && (
@@ -80,19 +77,7 @@ const ShowApplicant = ({
 					) }
 				</>
 			) }
-			actions={ (
-				<>
-					{ can_update && (
-						<Link
-							href={ employeeStatusPath(employee) }
-							as="button"
-							buttonProps={ { variant: "light", size: "sm" } }
-						>
-							{ t("views.employees.show.change_status") }
-						</Link>
-					) }
-				</>
-			) }
+			actions={ can_update ? <ApplicantStatusMenu employee={ employee } /> : undefined }
 			tabs={ [
 				{
 					id: "overview",
@@ -101,8 +86,6 @@ const ShowApplicant = ({
 						<Overview
 							employee={ employee }
 							requirement_fulfillments={ requirement_fulfillments }
-							pipeline_stage_options={ pipeline_stage_options }
-							pipeline_owner_options={ pipeline_owner_options }
 						/>
 					),
 				},

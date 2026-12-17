@@ -1,5 +1,5 @@
 class Clients::AllergiesController < Clients::BaseController
-  include NestedTabCrud
+  before_action :authorize_client_update!
 
   expose :allergy, model: Client::Allergy, scope: -> { client.allergies }
 
@@ -7,35 +7,21 @@ class Clients::AllergiesController < Clients::BaseController
 
   # @route POST /clients/:client_slug/allergies (client_allergies)
   def create
-    nested_tab_create
+    allergy.assign_attributes(allergy_params)
+    allergy.save
+    redirect_to_client_tab("medical")
   end
 
   # @route PATCH /clients/:client_slug/allergies/:id (client_allergy)
   # @route PUT /clients/:client_slug/allergies/:id (client_allergy)
   def update
-    nested_tab_update
+    allergy.update(allergy_params)
+    redirect_to_client_tab("medical")
   end
 
   # @route DELETE /clients/:client_slug/allergies/:id (client_allergy)
   def destroy
-    nested_tab_destroy
-  end
-
-  private
-
-  def nested_tab_record
-    allergy
-  end
-
-  def nested_tab_params
-    allergy_params
-  end
-
-  def nested_tab_path
-    client_path(client, tab: "medical")
-  end
-
-  def authorize_nested_owner_update!
-    authorize_client_update!
+    allergy.destroy!
+    redirect_to_client_tab("medical")
   end
 end

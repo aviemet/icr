@@ -155,6 +155,6 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
 	},
 	dark: {
 		"--mantine-color-text": "var(--mantine-color-white)",
-		"--mantine-color-dimmed": "var(--mantine-color-dark-1)",
+		"--mantine-color-dimmed": "var(--mantine-color-dark-0)",
 	},
 })

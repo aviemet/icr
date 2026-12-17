@@ -1,14 +1,14 @@
-export type ApplicantStatus = Schema.EmployeesIndex["status"]
+export type ApplicantHiringState = "open" | "offered" | "declined" | "withdrawn"
 
-export const APPLICANT_STATUSES: ApplicantStatus[] = [
-	"applicant",
+export const APPLICANT_HIRING_STATES: ApplicantHiringState[] = [
+	"open",
 	"offered",
 	"declined",
 	"withdrawn",
 ]
 
-export const DEFAULT_APPLICANT_STATUSES: ApplicantStatus[] = [
-	"applicant",
+export const DEFAULT_APPLICANT_HIRING_STATES: ApplicantHiringState[] = [
+	"open",
 	"offered",
 ]
 
@@ -17,8 +17,7 @@ export type ApplicantColumnFilters = {
 	lastName: string
 	jobTitle: string
 	jobTitles: string[]
-	statuses: ApplicantStatus[]
-	pipelineStageIds: string[]
+	hiringStates: ApplicantHiringState[]
 	eligibleForHire: string
 }
 
@@ -27,8 +26,7 @@ export const defaultApplicantColumnFilters: ApplicantColumnFilters = {
 	lastName: "",
 	jobTitle: "",
 	jobTitles: [],
-	statuses: DEFAULT_APPLICANT_STATUSES,
-	pipelineStageIds: [],
+	hiringStates: DEFAULT_APPLICANT_HIRING_STATES,
 	eligibleForHire: "",
 }
 

@@ -10,10 +10,11 @@ RSpec.describe OnCall::AutoAddTrigger do
   end
 
   it "enqueues auto-add when a job title is assigned" do
-    employee
+    applicant = create(:employee)
 
-    expect { create(:employees_job_title, employee: employee, job_title: job_title, starts_at: 1.day.ago, ends_at: nil) }
-      .to have_enqueued_job(OnCall::AutoAddMembersJob)
+    expect {
+      create(:employees_job_title, employee: applicant, job_title: job_title, starts_at: 1.day.ago, ends_at: nil)
+    }.to have_enqueued_job(OnCall::AutoAddMembersJob)
   end
 
   it "enqueues auto-add when a credential is added" do

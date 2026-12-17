@@ -22,7 +22,7 @@ export const meta = css`
 	align-items: center;
 	gap: ${ vars.spacing.xs };
 	margin-top: ${ vars.spacing.xs };
-	color: light-dark(${ vars.colors.gray[6] }, ${ vars.colors.dark[1] });
+	color: ${ vars.colors.dimmed };
 	font-size: ${ vars.fontSizes.sm };
 `
 

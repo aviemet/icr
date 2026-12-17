@@ -12,7 +12,7 @@ declare global {
       last_name: string
       name: string
       slug: string
-      status: "applicant" | "offered" | "employed" | "declined" | "terminated" | "withdrawn"
+      status: "applicant" | "employed" | "terminated"
       type: unknown
       updated_at: Date
     }

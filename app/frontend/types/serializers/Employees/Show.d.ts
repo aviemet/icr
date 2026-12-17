@@ -6,8 +6,10 @@ import type ClientsAttendantsPersisted from '../ClientsAttendants/Persisted'
 import type ClientsManagersPersisted from '../ClientsManagers/Persisted'
 import type AttachmentsFile from '../Attachments/File'
 import type EmployeeCredentialsPersisted from '../Employee/Credentials/Persisted'
+import type EmployeeApplicationOutcomesPersisted from '../Employee/ApplicationOutcomes/Persisted'
 import type EmployeeJobTitle from '../Employee/JobTitle'
 import type Document from '../Document'
+import type EmployeeEmergencyContactsPersisted from '../Employee/EmergencyContacts/Persisted'
 import type EmployeeEmployeesTrainingsPersisted from '../Employee/EmployeesTrainings/Persisted'
 import type IdentificationsShow from '../Identifications/Show'
 import type EmployeeInterviewsPersisted from '../Employee/Interviews/Persisted'
@@ -16,8 +18,6 @@ import type EmployeeOffersPersisted from '../Employee/Offers/Persisted'
 import type EmployeePayRatesPersisted from '../Employee/PayRates/Persisted'
 import type PeopleShow from '../People/Show'
 import type EmployeesPersisted from './Persisted'
-import type EmployeePipelineStagesPersisted from '../Employee/PipelineStages/Persisted'
-import type EmployeeSupportContactsPersisted from '../Employee/SupportContacts/Persisted'
 
 declare global {
   namespace Schema {
@@ -36,6 +36,7 @@ declare global {
       cover_letter?: AttachmentsFile
       created_at: Date
       credentials: EmployeeCredentialsPersisted[]
+      current_application_outcome?: EmployeeApplicationOutcomesPersisted
       current_pay_period_id?: string
       current_pay_period_slug?: string
       desired_compensation?: Money
@@ -46,6 +47,7 @@ declare global {
       desired_job_title_id?: string
       documents: Document[]
       eligible_for_hire: boolean
+      emergency_contacts: EmployeeEmergencyContactsPersisted[]
       emergency_contacts_count: number
       employees_trainings: EmployeeEmployeesTrainingsPersisted[]
       expiring_clearances_count: number
@@ -53,6 +55,7 @@ declare global {
       first_name: string
       full_name: string
       hiring_notes?: string
+      hiring_state?: string
       identifications: IdentificationsShow[]
       images: AttachmentsFile[]
       inactive_at?: Date
@@ -71,16 +74,11 @@ declare global {
       pending_termination_at?: Date
       person: PeopleShow
       person_id: string
-      pipeline_owner?: EmployeesPersisted
-      pipeline_owner_id?: string
-      pipeline_stage?: EmployeePipelineStagesPersisted
-      pipeline_stage_id?: string
       preferred_language?: string
       primary_manager: EmployeesPersisted
       resume?: AttachmentsFile
       slug: string
-      status: "applicant" | "offered" | "employed" | "declined" | "terminated" | "withdrawn"
-      support_contacts: EmployeeSupportContactsPersisted[]
+      status: "applicant" | "employed" | "terminated"
       termination_reason?: string
       updated_at: Date
     }

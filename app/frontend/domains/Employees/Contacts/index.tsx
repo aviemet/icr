@@ -1,21 +1,18 @@
 import { Stack } from "@/components"
-import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
+import { EmergencyContactsPanel } from "@/domains/Employees/EmergencyContacts/EmergencyContactsPanel"
 import {
 	AddressPanel,
 	EmailPanel,
 	PhonePanel,
-	SupportNetworkPanel,
 	type PersonContactTarget,
 } from "@/features/PersonContact"
 import { Routes } from "@/lib"
 
-const RELATIONSHIP_VALUES = ["emergency", "family", "other"] as const
-
 interface EmployeeContactsProps {
-	employee: EmployeeShowRecord
+	employee: Schema.EmployeesShow
 }
 
-function personContactTarget(employee: EmployeeShowRecord): PersonContactTarget {
+function personContactTarget(employee: Schema.EmployeesShow): PersonContactTarget {
 	const contact = employee.person.contact
 
 	return {
@@ -37,11 +34,9 @@ export function EmployeeContacts({ employee }: EmployeeContactsProps) {
 			<PhonePanel target={ target } />
 			<EmailPanel target={ target } />
 			<AddressPanel target={ target } />
-			<SupportNetworkPanel
-				supportContacts={ employee.support_contacts }
-				relationshipValues={ RELATIONSHIP_VALUES }
-				createPath={ Routes.employeeSupportContacts(employee.slug) }
-				contactPath={ id => Routes.employeeSupportContact(employee.slug, id) }
+			<EmergencyContactsPanel
+				employeeSlug={ employee.slug }
+				emergencyContacts={ employee.emergency_contacts }
 			/>
 		</Stack>
 	)

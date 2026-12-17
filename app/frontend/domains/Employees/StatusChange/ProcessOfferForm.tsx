@@ -3,10 +3,11 @@ import { useTranslation } from "react-i18next"
 import { Grid, Group, Text } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { DateTimeFormatter } from "@/components/Formatters"
+import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 import { formatter, Routes } from "@/lib"
 
 export interface ProcessOfferFormProps {
-	employee: Schema.EmployeesShow
+	employee: EmployeeShowRecord
 	offer: Schema.EmployeeOffersPersisted
 }
 
@@ -38,7 +39,6 @@ export function ProcessOfferForm({ employee, offer }: ProcessOfferFormProps) {
 						action={ Routes.employeeOffer(employee.slug, offer.id) }
 						method="put"
 						initialData={ {
-							return_to: "status",
 							offer: { status: "accepted" },
 						} }
 					>
@@ -49,7 +49,6 @@ export function ProcessOfferForm({ employee, offer }: ProcessOfferFormProps) {
 						action={ Routes.employeeOffer(employee.slug, offer.id) }
 						method="put"
 						initialData={ {
-							return_to: "status",
 							offer: { status: "withdrawn" },
 						} }
 					>

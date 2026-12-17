@@ -6,28 +6,35 @@ en:
         title: Applicants
         new: New Applicant
       table:
-        stage: Stage
-        owner: Owner
         next_interview: Next Interview
+        hiring_state: Status
+        hiring_states:
+          open: Applicant
+          offered: Offer Extended
+          declined: Not Hired
+          withdrawn: Withdrawn
+      references:
+        title: Professional References
+        add: Add Reference
+        add_submit: Add Reference
+        empty: No professional references.
+        relationship: Relationship
+        relationship_placeholder: e.g. Former supervisor
       show:
         title: Applicant
         desired_job_title: Desired Job Title
         source: Source
-        pipeline:
-          title: Pipeline Progress
-          stage: Stage
-          owner: Owner
-          save: Save Pipeline
         overview:
-          pipeline: Pipeline
-          stage: Stage
-          owner: Owner
-          open_offer: Open Offer
-          alerts: Alerts
+          needs_attention: Needs Attention
           interviews: Interviews
-          upcoming: Upcoming
-          past: Past
+          documents: Documents
+          open_offer: Open Offer
+          proposed_start: Proposed Start
+          application_closed: Application Closed
           none: None
+          empty_interviews: No interviews scheduled
+          empty_documents: No documents on file
+          view_all_documents: All Documents
           hints:
             hiring: Application, offers, and interviews
             documents: Resumes and supporting files

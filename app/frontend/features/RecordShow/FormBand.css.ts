@@ -45,7 +45,7 @@ export const title = css`
 
 export const description = css`
 	font-size: ${ vars.fontSizes.sm };
-	color: light-dark(${ vars.colors.gray[6] }, ${ vars.colors.dark[1] });
+	color: ${ vars.colors.dimmed };
 `
 
 export const descriptionIndented = css`

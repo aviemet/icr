@@ -49,26 +49,28 @@ export function EmployeeStatusDesk({ employee }: EmployeeStatusDeskProps) {
 	const page = usePageProps()
 	const [selectedTransition, setSelectedTransition] = useState("")
 	const openOffer = openOfferFor(employee)
+	const currentOutcome = employee.current_application_outcome
 	const gateErrors = errorMessages(page.errors)
 
 	const availableTransitions = useMemo(() => {
 		switch(employee.status) {
 			case "applicant":
+				if(currentOutcome) {
+					return [
+						{ value: "reconsider", label: t("views.employees.status.transitions.reconsider") },
+					]
+				}
 				return [
 					{ value: "begin_onboarding", label: t("views.employees.status.transitions.begin_onboarding") },
-					{ value: "make_offer", label: t("views.employees.status.transitions.make_offer") },
-					{ value: "decline_application", label: t("views.employees.status.transitions.decline_application") },
-					{ value: "withdraw_application", label: t("views.employees.status.transitions.withdraw_application") },
-				]
-			case "offered":
-				return [
-					{ value: "accept_offer", label: t("views.employees.status.transitions.accept_offer") },
-					{ value: "reject_offer", label: t("views.employees.status.transitions.reject_offer") },
-					{ value: "decline_application", label: t("views.employees.status.transitions.decline_application") },
-					{ value: "withdraw_application", label: t("views.employees.status.transitions.withdraw_application") },
 					...(openOffer
-						? [{ value: "process_offer", label: t("views.employees.status.transitions.process_offer") }]
-						: []),
+						? [
+							{ value: "accept_offer", label: t("views.employees.status.transitions.accept_offer") },
+							{ value: "reject_offer", label: t("views.employees.status.transitions.reject_offer") },
+							{ value: "process_offer", label: t("views.employees.status.transitions.process_offer") },
+						]
+						: [{ value: "make_offer", label: t("views.employees.status.transitions.make_offer") }]),
+					{ value: "decline_application", label: t("views.employees.status.transitions.decline_application") },
+					{ value: "withdraw_application", label: t("views.employees.status.transitions.withdraw_application") },
 				]
 			case "employed":
 				return [
@@ -79,20 +81,22 @@ export function EmployeeStatusDesk({ employee }: EmployeeStatusDeskProps) {
 					{ value: "record_resignation", label: t("views.employees.status.transitions.record_resignation") },
 					{ value: "process_termination", label: t("views.employees.status.transitions.process_termination") },
 				]
-			case "declined":
 			case "terminated":
-			case "withdrawn":
 				return [
 					{ value: "reconsider", label: t("views.employees.status.transitions.reconsider") },
 				]
 			default:
 				return []
 		}
-	}, [employee.status, openOffer, t])
+	}, [employee.status, openOffer, currentOutcome, t])
 
-	const statusLabel = employee.status
-		? t(`views.employees.table.statuses.${employee.status}`, { defaultValue: employee.status })
-		: "-"
+	const statusLabel = employee.status === "applicant" && employee.hiring_state
+		? t(`views.applicants.table.hiring_states.${employee.hiring_state}`, {
+			defaultValue: employee.hiring_state,
+		})
+		: employee.status
+			? t(`views.employees.table.statuses.${employee.status}`, { defaultValue: employee.status })
+			: "-"
 
 	let form: React.ReactNode = null
 	if(selectedTransition === "begin_onboarding") {
@@ -137,7 +141,7 @@ export function EmployeeStatusDesk({ employee }: EmployeeStatusDeskProps) {
 							{ t("views.employees.show.overview.job_title") }: { String(employee.job_title.name) }
 						</Text>
 					) }
-					{ employee.active_at && employee.status !== "applicant" && employee.status !== "offered" && (
+					{ employee.active_at && employee.status !== "applicant" && (
 						<Text size="sm" c="dimmed" component="span">
 							{ t("views.employees.show.overview.hire_date") }:{ " " }
 							<DateTimeFormatter>{ employee.active_at }</DateTimeFormatter>

@@ -73,15 +73,15 @@ class Employees::OffersController < Employees::BaseController
         redirect_to status_employee_path(employee)
       end
     else
-      redirect_to_employee_tab("hiring")
+      redirect_to_employee_tab("hiring", errors: errors)
     end
   end
 
   def extend_offer_and_employee_status!(record)
     return unless record.extended? || record.negotiating?
     return unless employee.applicant?
-    return unless employee.may_make_offer?
+    return if employee.current_application_outcome.present?
 
-    employee.make_offer!
+    true
   end
 end

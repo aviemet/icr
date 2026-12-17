@@ -104,7 +104,7 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 		managed_clients: [],
 		managers_employees_managers: [],
 		pay_rates: [],
-		support_contacts: [],
+		emergency_contacts: [],
 		updated_at: new Date("2024-01-01"),
 		...overrides,
 		overtime_policy: overrides.overtime_policy ?? "standard",
@@ -139,7 +139,8 @@ describe("EmployeeHiring", () => {
 		expect(screen.getByText("Referral")).toBeInTheDocument()
 		expect(screen.getByRole("link", { name: "ada.pdf" })).toHaveAttribute("href", "/files/ada.pdf")
 		expect(screen.getByRole("link", { name: "cover.pdf" })).toHaveAttribute("href", "/files/cover.pdf")
-		expect(screen.getByText("Caregiver - $22.00 (hourly)")).toBeInTheDocument()
+		expect(screen.getByText("Caregiver")).toBeInTheDocument()
+		expect(screen.getByText("views.employees.show.hiring.current_offer")).toBeInTheDocument()
 	})
 
 	it("hides edit controls when the record cannot be updated", () => {
@@ -149,7 +150,7 @@ describe("EmployeeHiring", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.queryByRole("button", { name: "views.employees.show.hiring.add_offer" })).not.toBeInTheDocument()
+		expect(screen.queryByRole("button", { name: "views.employees.show.hiring.make_offer" })).not.toBeInTheDocument()
 	})
 
 })

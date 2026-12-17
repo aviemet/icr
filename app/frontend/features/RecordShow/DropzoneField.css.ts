@@ -35,7 +35,7 @@ export const label = css`
 
 export const hint = css`
 	font-size: ${ vars.fontSizes.xs };
-	color: light-dark(${ vars.colors.gray[6] }, ${ vars.colors.dark[1] });
+	color: ${ vars.colors.dimmed };
 `
 
 export const input = css`

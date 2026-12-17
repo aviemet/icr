@@ -1,5 +1,5 @@
 class Clients::EnrollmentsController < Clients::BaseController
-  include NestedTabCrud
+  before_action :authorize_client_update!
 
   expose :enrollment, model: Client::Enrollment, scope: -> { client.enrollments }
 
@@ -7,35 +7,21 @@ class Clients::EnrollmentsController < Clients::BaseController
 
   # @route POST /clients/:client_slug/enrollments (client_enrollments)
   def create
-    nested_tab_create
+    enrollment.assign_attributes(enrollment_params)
+    enrollment.save
+    redirect_to_client_tab("care")
   end
 
   # @route PATCH /clients/:client_slug/enrollments/:id (client_enrollment)
   # @route PUT /clients/:client_slug/enrollments/:id (client_enrollment)
   def update
-    nested_tab_update
+    enrollment.update(enrollment_params)
+    redirect_to_client_tab("care")
   end
 
   # @route DELETE /clients/:client_slug/enrollments/:id (client_enrollment)
   def destroy
-    nested_tab_destroy
-  end
-
-  private
-
-  def nested_tab_record
-    enrollment
-  end
-
-  def nested_tab_params
-    enrollment_params
-  end
-
-  def nested_tab_path
-    client_path(client, tab: "care")
-  end
-
-  def authorize_nested_owner_update!
-    authorize_client_update!
+    enrollment.destroy!
+    redirect_to_client_tab("care")
   end
 end

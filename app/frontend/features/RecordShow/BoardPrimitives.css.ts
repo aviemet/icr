@@ -30,7 +30,7 @@ export const identity = css`
 
 export const subtitle = css`
 	font-size: ${ vars.fontSizes.sm };
-	color: light-dark(${ vars.colors.gray[6] }, ${ vars.colors.dark[1] });
+	color: ${ vars.colors.dimmed };
 `
 
 export const panel = css`
@@ -206,5 +206,5 @@ export const actionIcon = css`
 
 export const actionHint = css`
 	font-size: ${ vars.fontSizes.xs };
-	color: light-dark(${ vars.colors.gray[6] }, ${ vars.colors.dark[1] });
+	color: ${ vars.colors.dimmed };
 `

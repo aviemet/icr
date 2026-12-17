@@ -150,7 +150,7 @@ function buildEmployee(): Schema.EmployeesShow {
 		managers_employees_managers: [],
 		offers: [],
 		pay_rates: [],
-		support_contacts: [],
+		emergency_contacts: [],
 		updated_at: new Date("2024-01-01"),
 		overtime_policy: "standard",
 	}

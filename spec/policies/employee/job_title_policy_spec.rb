@@ -45,8 +45,10 @@ RSpec.describe Employee::JobTitlePolicy, type: :policy do
     end
 
     it "returns none for employee without permission and no job title" do
+      applicant = create(:employee)
+      applicant_user = create(:user, person: create(:person, employee: applicant))
       create_list(:job_title, 3)
-      scope = Pundit.policy_scope(@employee_user, Employee::JobTitle)
+      scope = Pundit.policy_scope(applicant_user, Employee::JobTitle)
       expect(scope.count).to eq(0)
     end
 

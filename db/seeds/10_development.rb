@@ -152,7 +152,7 @@ if Rails.env.development?
       FactoryBot.create(:pay_rate, :active, employee: attendant)
       FactoryBot.create(:employee_credential, employee: attendant, expires_on: 20.days.from_now)
       FactoryBot.create(:employee_clearance, employee: attendant)
-      FactoryBot.create(:employee_support_contact, employee: attendant)
+      FactoryBot.create(:employee_emergency_contact, employee: attendant)
 
       if Client.any?
         FactoryBot.create(:clients_attendant, attendant: attendant, client: Client.first)
@@ -216,17 +216,6 @@ if Rails.env.development?
         employee_number: "EMP-SEED01",
         notes: "Extended after strong interview. Includes weekend differential discussion.",
       })
-      offered_applicant.make_offer! if offered_applicant.may_make_offer!
-
-      lead_stage = Employee::PipelineStage.find_by(name: "Lead")
-      interview_stage = Employee::PipelineStage.find_by(name: "Interview")
-      if lead_stage
-        applicant.update!(pipeline_stage: lead_stage, pipeline_owner: facilitator)
-      end
-      if interview_stage
-        offered_applicant.update!(pipeline_stage: interview_stage, pipeline_owner: director)
-      end
-
       FactoryBot.create(:employee, :terminated, {
         termination_reason: "Relocated out of area. Eligible for rehire.",
         eligible_for_hire: true,

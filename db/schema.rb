@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_170602) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -381,13 +381,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_170602) do
   create_table "companies", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
     t.uuid "regional_center_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "vendor_number"
     t.string "vendor_type"
     t.boolean "vendor_licensed", default: false, null: false
     t.string "sir_template_override_code"
     t.string "sir_template_override_revision"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
     t.index ["regional_center_id"], name: "index_companies_on_regional_center_id"
   end
 
@@ -602,6 +602,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_170602) do
     t.index ["contact_id"], name: "index_emails_on_contact_id"
   end
 
+  create_table "employee_application_outcomes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "employee_id", null: false
+    t.integer "kind", null: false
+    t.text "reason", null: false
+    t.boolean "eligible_for_hire", default: false, null: false
+    t.datetime "recorded_at", null: false
+    t.datetime "superseded_at"
+    t.uuid "recorded_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_id"], name: "index_employee_application_outcomes_current_per_employee", unique: true, where: "(superseded_at IS NULL)"
+    t.index ["employee_id"], name: "index_employee_application_outcomes_on_employee_id"
+    t.index ["recorded_by_id"], name: "index_employee_application_outcomes_on_recorded_by_id"
+  end
+
   create_table "employee_clearances", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "employee_id", null: false
     t.integer "clearance_type", default: 0, null: false
@@ -627,6 +642,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_170602) do
     t.index ["employee_id"], name: "index_employee_credentials_on_employee_id"
   end
 
+  create_table "employee_emergency_contacts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "employee_id", null: false
+    t.uuid "person_id", null: false
+    t.integer "priority", default: 1, null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "relationship"
+    t.index ["employee_id"], name: "index_employee_emergency_contacts_on_employee_id"
+    t.index ["person_id"], name: "index_employee_emergency_contacts_on_person_id"
+  end
+
   create_table "employee_offers", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "employee_id", null: false
     t.uuid "job_title_id", null: false
@@ -644,31 +671,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_170602) do
     t.index ["job_title_id"], name: "index_employee_offers_on_job_title_id"
   end
 
-  create_table "employee_pipeline_stages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "name", null: false
-    t.string "slug", null: false
-    t.integer "position", default: 0, null: false
-    t.boolean "active", default: true, null: false
-    t.boolean "system", default: false, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["active"], name: "index_employee_pipeline_stages_on_active"
-    t.index ["name"], name: "index_employee_pipeline_stages_on_name", unique: true
-    t.index ["position"], name: "index_employee_pipeline_stages_on_position"
-    t.index ["slug"], name: "index_employee_pipeline_stages_on_slug", unique: true
-  end
-
-  create_table "employee_support_contacts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "employee_references", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "employee_id", null: false
     t.uuid "person_id", null: false
-    t.integer "relationship", default: 0, null: false
-    t.integer "priority", default: 1, null: false
-    t.boolean "is_emergency", default: false, null: false
+    t.string "relationship"
     t.text "notes"
+    t.integer "priority", default: 1, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["employee_id"], name: "index_employee_support_contacts_on_employee_id"
-    t.index ["person_id"], name: "index_employee_support_contacts_on_person_id"
+    t.index ["employee_id"], name: "index_employee_references_on_employee_id"
+    t.index ["person_id"], name: "index_employee_references_on_person_id"
   end
 
   create_table "employees", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -693,12 +705,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_170602) do
     t.string "overtime_policy", default: "standard", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "pipeline_stage_id"
-    t.uuid "pipeline_owner_id"
     t.index ["desired_job_title_id"], name: "index_employees_on_desired_job_title_id"
     t.index ["person_id"], name: "index_employees_on_person_id"
-    t.index ["pipeline_owner_id"], name: "index_employees_on_pipeline_owner_id"
-    t.index ["pipeline_stage_id"], name: "index_employees_on_pipeline_stage_id"
     t.index ["slug"], name: "index_employees_on_slug", unique: true
   end
 
@@ -955,14 +963,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_170602) do
     t.uuid "reported_to_id", null: false
     t.uuid "reported_by_id", null: false
     t.uuid "category_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.uuid "regional_center_id"
     t.string "incident_types", default: [], null: false, array: true
     t.string "sir_form_code"
     t.string "sir_form_revision"
     t.text "sir_answers"
     t.text "sir_form_snapshot"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
     t.index ["category_id"], name: "index_incident_reports_on_category_id"
     t.index ["client_id"], name: "index_incident_reports_on_client_id"
     t.index ["doctor_id"], name: "index_incident_reports_on_doctor_id"
@@ -1408,9 +1416,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_170602) do
   create_table "shift_templates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name"
     t.uuid "client_id"
-    t.uuid "household_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "household_id"
     t.index ["client_id"], name: "index_shift_templates_on_client_id"
     t.index ["household_id"], name: "index_shift_templates_on_household_id"
     t.check_constraint "client_id IS NOT NULL AND household_id IS NULL OR client_id IS NULL AND household_id IS NOT NULL", name: "shift_templates_owner_present"
@@ -1670,14 +1678,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_170602) do
   add_foreign_key "documents", "categories"
   add_foreign_key "emails", "categories"
   add_foreign_key "emails", "contacts"
+  add_foreign_key "employee_application_outcomes", "employees"
+  add_foreign_key "employee_application_outcomes", "users", column: "recorded_by_id"
   add_foreign_key "employee_clearances", "employees"
   add_foreign_key "employee_credentials", "employees"
+  add_foreign_key "employee_emergency_contacts", "employees"
+  add_foreign_key "employee_emergency_contacts", "people"
   add_foreign_key "employee_offers", "employees"
   add_foreign_key "employee_offers", "job_titles"
-  add_foreign_key "employee_support_contacts", "employees"
-  add_foreign_key "employee_support_contacts", "people"
-  add_foreign_key "employees", "employee_pipeline_stages", column: "pipeline_stage_id"
-  add_foreign_key "employees", "employees", column: "pipeline_owner_id"
+  add_foreign_key "employee_references", "employees"
+  add_foreign_key "employee_references", "people"
   add_foreign_key "employees", "job_titles", column: "desired_job_title_id"
   add_foreign_key "employees", "people"
   add_foreign_key "employees_job_titles", "employees"

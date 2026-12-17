@@ -2,8 +2,7 @@ class ApplicantsController < ApplicationController
   include Searchable
   include EmployeeStatusTransitions
 
-  PIPELINE_STATUSES = Employee::PIPELINE_STATUSES
-  DEFAULT_STATUSES = %w[applicant offered].freeze
+  DEFAULT_HIRING_STATES = %w[open offered].freeze
 
   expose :employees, -> { pipeline_employees }
   expose :employee,
@@ -19,14 +18,7 @@ class ApplicantsController < ApplicationController
     last_name: { column: "people.last_name" },
     job_title: { column: "job_titles.name", joins: :job_title },
     job_titles: { column: "job_titles.name", joins: :job_title, type: :in },
-    eligible_for_hire: { type: :exact },
-    pipeline_stage_ids: { column: :pipeline_stage_id, type: :in },
-    statuses: {
-      column: :status,
-      type: :in,
-      values: -> { PIPELINE_STATUSES },
-      default: DEFAULT_STATUSES,
-    }
+    eligible_for_hire: { type: :exact }
 
   # @route GET /employees/applicants (applicants)
   def index
@@ -45,7 +37,6 @@ class ApplicantsController < ApplicationController
         **pagination_data(paginated_employees)
       } },
       job_title_options: -> { Employee::JobTitle.order(:name).distinct.pluck(:name) },
-      pipeline_stage_options: -> { Employee::PipelineStage.ordered.active.render(:options) },
     }
   end
 
@@ -64,14 +55,6 @@ class ApplicantsController < ApplicationController
       can_update: -> { policy(employee).update? },
       requirement_fulfillments: -> { requirement_fulfillments.to_h },
       document_categories: -> { Category.type("Document").order(:name).render(:options) },
-      pipeline_stage_options: -> {
-        Employee::PipelineStage.ordered.active.render(:options)
-      },
-      pipeline_owner_options: -> {
-        policy_scope(Employee.actively_employed.includes(:person).joins(:person))
-          .order("people.last_name")
-          .render(:options)
-      },
     }
   end
 
@@ -83,7 +66,7 @@ class ApplicantsController < ApplicationController
       redirect_to Employees::ShowPath.status_path(employee) and return
     end
 
-    render_employee_status_desk(employee)
+    redirect_to Employees::ShowPath.call(employee, tab: "hiring")
   end
 
   # @route PUT /employees/applicants/:slug/status (status_applicant)
@@ -110,9 +93,8 @@ class ApplicantsController < ApplicationController
     relation = policy_scope(
       Employee.includes_roster.includes(:interviews).left_joins(:person),
     ).pipeline
-    unless params.key?(:statuses) || params.key?("statuses")
-      relation = relation.where(status: DEFAULT_STATUSES)
-    end
+    hiring_states = Array(params[:hiring_states].presence || params["hiring_states"]).presence
+    relation = relation.with_hiring_states(hiring_states || DEFAULT_HIRING_STATES)
     search(relation)
   end
 end

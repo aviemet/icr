@@ -293,6 +293,11 @@
     "documents": {
       "invalid": "The document could not be saved."
     },
+    "employees": {
+      "hiring": {
+        "application_closed": "This application is closed. Reconsider it before starting employment."
+      }
+    },
     "ends_at": "Ends At",
     "flash": {
       "actions": {
@@ -559,11 +564,6 @@
         }
       }
     },
-    "pipeline_stages": {
-      "notices": {
-        "archived": "%{name} was archived because applicants still reference it."
-      }
-    },
     "pundit": {
       "not_authorized": "You are not authorized to access this page."
     },
@@ -713,36 +713,44 @@
           "new": "New Applicant",
           "title": "Applicants"
         },
+        "references": {
+          "add": "Add Reference",
+          "add_submit": "Add Reference",
+          "empty": "No professional references.",
+          "relationship": "Relationship",
+          "relationship_placeholder": "e.g. Former supervisor",
+          "title": "Professional References"
+        },
         "show": {
           "desired_job_title": "Desired Job Title",
           "overview": {
-            "alerts": "Alerts",
+            "application_closed": "Application Closed",
+            "documents": "Documents",
+            "empty_documents": "No documents on file",
+            "empty_interviews": "No interviews scheduled",
             "hints": {
               "documents": "Resumes and supporting files",
               "hiring": "Application, offers, and interviews"
             },
             "interviews": "Interviews",
+            "needs_attention": "Needs Attention",
             "none": "None",
             "open_offer": "Open Offer",
-            "owner": "Owner",
-            "past": "Past",
-            "pipeline": "Pipeline",
-            "stage": "Stage",
-            "upcoming": "Upcoming"
-          },
-          "pipeline": {
-            "owner": "Owner",
-            "save": "Save Pipeline",
-            "stage": "Stage",
-            "title": "Pipeline Progress"
+            "proposed_start": "Proposed Start",
+            "view_all_documents": "All Documents"
           },
           "source": "Source",
           "title": "Applicant"
         },
         "table": {
-          "next_interview": "Next Interview",
-          "owner": "Owner",
-          "stage": "Stage"
+          "hiring_state": "Status",
+          "hiring_states": {
+            "declined": "Not Hired",
+            "offered": "Offer Extended",
+            "open": "Applicant",
+            "withdrawn": "Withdrawn"
+          },
+          "next_interview": "Next Interview"
         }
       },
       "authentication": {
@@ -1533,6 +1541,7 @@
           "edit_email": "Edit Email",
           "edit_phone": "Edit Phone Number",
           "edit_support_contact": "Edit Support Contact",
+          "email": "Email",
           "emails": "Emails",
           "emergency": "Emergency",
           "emergency_contact": "Emergency contact",
@@ -1705,7 +1714,7 @@
         "team": {
           "add_new": "Add New Employee",
           "add_new_hint": "Start onboarding",
-          "hiring_pipeline": "In hiring pipeline",
+          "hiring_pipeline": "Applicants in hiring",
           "member_count": "Team members",
           "my_profile_hint": "Open your employee record",
           "title": "Team Overview",
@@ -1928,22 +1937,17 @@
           },
           "change_status": "Change Status",
           "contacts": {
-            "add_support_contact": "Add Support Contact",
+            "add_emergency_contact": "Add Emergency Contact",
+            "add_emergency_contact_submit": "Add Emergency Contact",
             "addresses": "Addresses",
             "emails": "Emails",
-            "emergency": "Emergency",
-            "emergency_contact": "Emergency contact",
+            "emergency_contacts": "Emergency Contacts",
             "employee_contact": "Employee Contact",
-            "empty_support": "No support contacts.",
+            "empty_emergency_contacts": "No emergency contacts.",
             "phones": "Phone Numbers",
-            "priority_meta": "%{relationship} - priority %{priority}",
-            "relationships": {
-              "emergency": "Emergency",
-              "family": "Family",
-              "other": "Other"
-            },
-            "save": "Save Contact Details",
-            "support_network": "Support Network"
+            "relationship": "Relationship",
+            "relationship_placeholder": "e.g. Spouse, Parent",
+            "save": "Save Contact Details"
           },
           "credentials": {
             "add_clearance": "Add Clearance",
@@ -2003,21 +2007,24 @@
           },
           "edit": "Edit Employee",
           "hiring": {
-            "add_offer": "Add Offer",
             "cover_letter": "Cover Letter",
+            "current_offer": "Current Offer",
             "desired_compensation": "Desired Compensation",
             "desired_job_title": "Desired Job Title",
             "details": "Application",
             "empty_interviews": "No interviews.",
-            "empty_offers": "No offers.",
+            "empty_offers": "No open offer.",
+            "empty_past_offers": "No past offers.",
             "fields": {
               "employee_number": "Employee Number",
+              "job_title": "Job Title",
               "notes": "Notes",
               "period": "Period",
               "rate": "Rate",
               "status": "Status"
             },
             "interviews": "Interviews",
+            "make_offer": "Make Offer",
             "notes": "Hiring Notes",
             "offer_statuses": {
               "accepted": "Accepted",
@@ -2027,7 +2034,7 @@
               "negotiating": "Negotiating",
               "withdrawn": "Withdrawn"
             },
-            "offers": "Offers",
+            "past_offers": "Past Offers",
             "proposed_start": "Proposed Start",
             "resume": "Resume",
             "source": "Application Source",
@@ -2241,11 +2248,8 @@
           "status_select_all": "Select All",
           "statuses": {
             "applicant": "Applicant",
-            "declined": "Not Hired",
             "employed": "Employed",
-            "offered": "Offered",
-            "terminated": "Terminated",
-            "withdrawn": "Withdrawn"
+            "terminated": "Terminated"
           },
           "termination_reason": "Termination Reason"
         }
@@ -3478,26 +3482,6 @@
           "show_description": "Person record in settings.",
           "title": "People",
           "update": "Update Person"
-        },
-        "pipeline_stages": {
-          "active_aria": "Toggle active for %{name}",
-          "add": "Add Stage",
-          "cancel": "Cancel",
-          "column_actions": "Actions",
-          "column_active": "Active",
-          "column_name": "Name",
-          "column_position": "Position",
-          "create": "Create Stage",
-          "description": "Stages appear on the applicants index and applicant show page. Rename freely.",
-          "form_title_create": "New Pipeline Stage",
-          "form_title_edit": "Edit Pipeline Stage",
-          "inactive_badge": "Inactive",
-          "page_description": "Renameable stages for tracking applicants through hiring.",
-          "page_title": "Hiring Pipeline",
-          "restore": "Restore",
-          "save": "Save Stage",
-          "system_badge": "System",
-          "title": "Pipeline Stages"
         },
         "save": "Update settings",
         "saving": "Saving...",

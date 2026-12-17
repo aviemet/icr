@@ -13,6 +13,6 @@ describe("cssVariablesResolver", () => {
 	it("lightens dimmed text in dark mode", () => {
 		const resolved = cssVariablesResolver(theme)
 
-		expect(resolved.dark["--mantine-color-dimmed"]).toBe("var(--mantine-color-dark-1)")
+		expect(resolved.dark["--mantine-color-dimmed"]).toBe("var(--mantine-color-dark-0)")
 	})
 })

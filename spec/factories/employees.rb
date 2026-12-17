@@ -24,23 +24,17 @@
 #  updated_at                    :datetime         not null
 #  desired_job_title_id          :uuid
 #  person_id                     :uuid             not null
-#  pipeline_owner_id             :uuid
-#  pipeline_stage_id             :uuid
 #
 # Indexes
 #
 #  index_employees_on_desired_job_title_id  (desired_job_title_id)
 #  index_employees_on_person_id             (person_id)
-#  index_employees_on_pipeline_owner_id     (pipeline_owner_id)
-#  index_employees_on_pipeline_stage_id     (pipeline_stage_id)
 #  index_employees_on_slug                  (slug) UNIQUE
 #
 # Foreign Keys
 #
 #  fk_rails_...  (desired_job_title_id => job_titles.id)
 #  fk_rails_...  (person_id => people.id)
-#  fk_rails_...  (pipeline_owner_id => employees.id)
-#  fk_rails_...  (pipeline_stage_id => employee_pipeline_stages.id)
 #
 FactoryBot.define do
   factory :employee do
@@ -51,33 +45,39 @@ FactoryBot.define do
 
     person factory: %i[person_with_contacts]
 
-    # Traits Example Usage:
-    # build(:employee) -> applicant
-    # build(:employee, :offered) -> offered employee (in memory)
-    # create(:employee, :employed) -> employed employee (persisted)
-    # create(:employee, :terminated, inactive_at: Date.new(2024, 1, 1)) -> terminated on specific date
-    # build_stubbed(:employee, :employed) -> stubbed employed employee
-
-    # You can still combine traits with overrides:
-    # build(:employee, :employed, active_at: Date.new(2022, 6, 1))
+    transient do
+      employment_job_title { nil }
+    end
 
     trait :offered do
       after(:create) do |employee|
-        employee.make_offer! if employee.may_make_offer?
+        create(:employee_offer, :extended, employee: employee)
       end
     end
 
     trait :employed do
-      after(:create) do |employee|
-        employee.make_offer! if employee.may_make_offer?
-        employee.accept_offer! if employee.may_accept_offer?
+      after(:create) do |employee, evaluator|
+        start_on = employee.active_at.presence || 30.days.ago.to_date
+        offer = create(
+          :employee_offer,
+          :extended,
+          employee: employee,
+          job_title: evaluator.employment_job_title || create(:job_title),
+          proposed_start_on: start_on,
+          employee_number: employee.number,
+        )
+        Employee::Offers::Accept.call(offer: offer)
       end
     end
 
     trait :declined do
       after(:create) do |employee|
-        employee.make_offer! if employee.may_make_offer?
-        employee.reject_offer! if employee.may_reject_offer?
+        Employee::ApplicationOutcomes::Record.call(
+          employee: employee,
+          kind: :declined,
+          reason: "Factory decline",
+          eligible_for_hire: false,
+        )
       end
     end
 
@@ -87,8 +87,16 @@ FactoryBot.define do
       end
 
       after(:create) do |employee, evaluator|
-        employee.make_offer! if employee.may_make_offer?
-        employee.accept_offer! if employee.may_accept_offer?
+        start_on = employee.active_at.presence || 30.days.ago.to_date
+        offer = create(
+          :employee_offer,
+          :extended,
+          employee: employee,
+          job_title: evaluator.employment_job_title || create(:job_title),
+          proposed_start_on: start_on,
+          employee_number: employee.number,
+        )
+        Employee::Offers::Accept.call(offer: offer)
         employee.assign_attributes(
           termination_reason: "Factory termination",
           inactive_at: evaluator.termination_date,
@@ -99,8 +107,12 @@ FactoryBot.define do
 
     trait :withdrawn do
       after(:create) do |employee|
-        employee.assign_attributes(ineligibility_reason: "Factory withdrawal")
-        employee.withdraw_application! if employee.may_withdraw_application?
+        Employee::ApplicationOutcomes::Record.call(
+          employee: employee,
+          kind: :withdrawn,
+          reason: "Factory withdrawal",
+          eligible_for_hire: false,
+        )
       end
     end
 

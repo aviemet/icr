@@ -4,7 +4,7 @@ import { vars } from "@/lib/theme"
 
 export const manageLink = css`
 	font-size: ${ vars.fontSizes.xs };
-	color: light-dark(${ vars.colors.gray[6] }, ${ vars.colors.dark[1] });
+	color: ${ vars.colors.dimmed };
 	text-decoration: underline;
 	text-underline-offset: 2px;
 

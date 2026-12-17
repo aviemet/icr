@@ -88,7 +88,6 @@ Rails.application.routes.draw do
     end
     resources :requirements
     resources :requirement_types
-    resources :pipeline_stages, param: :slug, only: [:index, :create, :update, :destroy]
     resources :compliance_form_templates, param: :slug, only: [:index, :show, :update]
     get "payroll", to: redirect("/settings/payroll/schedule")
     scope path: "payroll", as: "payroll" do
@@ -223,7 +222,8 @@ Rails.application.routes.draw do
       put :status, action: :update_status
       delete :pending_termination, action: :destroy_pending_termination
     end
-    resources :support_contacts, controller: "employees/support_contacts", only: [:create, :update, :destroy]
+    resources :emergency_contacts, controller: "employees/emergency_contacts", only: [:create, :update, :destroy]
+    resources :references, controller: "employees/references", only: [:create, :update, :destroy]
     resources :credentials, controller: "employees/credentials", only: [:create, :update, :destroy]
     resources :clearances, controller: "employees/clearances", only: [:create, :update, :destroy]
     resources :identifications, controller: "employees/identifications", only: [:create, :update, :destroy] do

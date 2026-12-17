@@ -54,21 +54,17 @@ en:
       show:
         change_status: Change Status
         contacts:
-          add_support_contact: Add Support Contact
+          add_emergency_contact: Add Emergency Contact
+          add_emergency_contact_submit: Add Emergency Contact
           addresses: Addresses
           emails: Emails
-          emergency: Emergency
-          emergency_contact: Emergency contact
+          emergency_contacts: Emergency Contacts
           employee_contact: Employee Contact
-          empty_support: No support contacts.
+          empty_emergency_contacts: No emergency contacts.
           phones: Phone Numbers
-          priority_meta: "%{relationship} - priority %{priority}"
-          relationships:
-            emergency: Emergency
-            family: Family
-            other: Other
+          relationship: Relationship
+          relationship_placeholder: e.g. Spouse, Parent
           save: Save Contact Details
-          support_network: Support Network
         credentials:
           add_clearance: Add Clearance
           add_credential: Add Credential
@@ -120,20 +116,23 @@ en:
           upload_image: Upload Image
         edit: Edit Employee
         hiring:
-          add_offer: Add Offer
           cover_letter: Cover Letter
+          current_offer: Current Offer
           desired_compensation: Desired Compensation
           desired_job_title: Desired Job Title
           details: Application
           empty_interviews: No interviews.
-          empty_offers: No offers.
+          empty_offers: No open offer.
+          empty_past_offers: No past offers.
           fields:
             employee_number: Employee Number
+            job_title: Job Title
             notes: Notes
             period: Period
             rate: Rate
             status: Status
           interviews: Interviews
+          make_offer: Make Offer
           notes: Hiring Notes
           offer_statuses:
             accepted: Accepted
@@ -142,7 +141,7 @@ en:
             extended: Extended
             negotiating: Negotiating
             withdrawn: Withdrawn
-          offers: Offers
+          past_offers: Past Offers
           proposed_start: Proposed Start
           resume: Resume
           source: Application Source
@@ -288,11 +287,8 @@ en:
         termination_reason: Termination Reason
         statuses:
           applicant: Applicant
-          declined: Not Hired
           employed: Employed
-          offered: Offered
           terminated: Terminated
-          withdrawn: Withdrawn
       status:
         begin_employment: Begin Employment
         change_for: Change Status for %{name}

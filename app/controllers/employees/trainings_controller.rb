@@ -1,5 +1,5 @@
 class Employees::TrainingsController < Employees::BaseController
-  include NestedTabCrud
+  before_action :authorize_employee_update!
 
   expose :employees_training, model: Employee::EmployeesTraining, scope: -> { employee.employees_trainings }
 
@@ -7,41 +7,27 @@ class Employees::TrainingsController < Employees::BaseController
 
   # @route POST /employees/:employee_slug/trainings (employee_trainings)
   def create
-    nested_tab_create
+    if employees_training_params[:completed_at].present?
+      authorize Employee::Training, :complete?, policy_class: Employee::TrainingPolicy
+    end
+    employees_training.assign_attributes(employees_training_params)
+    employees_training.save
+    redirect_to_employee_tab("trainings")
   end
 
   # @route PATCH /employees/:employee_slug/trainings/:id (employee_training)
   # @route PUT /employees/:employee_slug/trainings/:id (employee_training)
   def update
-    nested_tab_update
+    if employees_training_params[:completed_at].present?
+      authorize Employee::Training, :complete?, policy_class: Employee::TrainingPolicy
+    end
+    employees_training.update(employees_training_params)
+    redirect_to_employee_tab("trainings")
   end
 
   # @route DELETE /employees/:employee_slug/trainings/:id (employee_training)
   def destroy
-    nested_tab_destroy
-  end
-
-  private
-
-  def nested_tab_record
-    employees_training
-  end
-
-  def nested_tab_params
-    employees_training_params
-  end
-
-  def nested_tab_path
-    employee_path(employee, tab: "trainings")
-  end
-
-  def authorize_nested_owner_update!
-    authorize_employee_update!
-  end
-
-  def before_nested_tab_persist
-    return if employees_training_params[:completed_at].blank?
-
-    authorize Employee::Training, :complete?, policy_class: Employee::TrainingPolicy
+    employees_training.destroy!
+    redirect_to_employee_tab("trainings")
   end
 end

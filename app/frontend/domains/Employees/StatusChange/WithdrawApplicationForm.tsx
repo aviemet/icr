@@ -1,12 +1,14 @@
 import { useTranslation } from "react-i18next"
 
+
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { Switch, Textarea } from "@/components/Inputs"
 import { employeeStatusPath } from "@/domains/Employees/employeeRecordPaths"
+import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 
 export interface WithdrawApplicationFormProps {
-	employee: Schema.EmployeesShow
+	employee: EmployeeShowRecord
 }
 
 export function WithdrawApplicationForm({ employee }: WithdrawApplicationFormProps) {

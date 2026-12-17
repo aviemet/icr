@@ -77,7 +77,7 @@ RSpec.describe Employee::Offers::Accept do
         :extended,
         employee: employee,
         job_title: new_title,
-        proposed_start_on: Date.new(2026, 5, 1),
+        proposed_start_on: Date.current,
         rate_cents: 4500,
         period: :hourly,
       )

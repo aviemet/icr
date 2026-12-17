@@ -7,16 +7,16 @@ import {
 } from "@/domains/Employees/employeeRecordPaths"
 
 describe("employeeRecordPaths", () => {
-	it("routes pipeline statuses to applicants paths", () => {
+	it("routes applicants to applicants paths", () => {
 		expect(isPipelineStatus("applicant")).toBe(true)
-		expect(isPipelineStatus("offered")).toBe(true)
+		expect(isPipelineStatus("offered")).toBe(false)
 		expect(isPipelineStatus("employed")).toBe(false)
 
 		expect(employeeShowPath({ slug: "ada", status: "applicant" })).toBe("/employees/applicants/ada")
-		expect(employeeShowPath({ slug: "ada", status: "offered" }, "hiring")).toBe(
+		expect(employeeShowPath({ slug: "ada", status: "applicant" }, "hiring")).toBe(
 			"/employees/applicants/ada?tab=hiring",
 		)
-		expect(employeeStatusPath({ slug: "ada", status: "declined" })).toBe(
+		expect(employeeStatusPath({ slug: "ada", status: "applicant" })).toBe(
 			"/employees/applicants/ada/status",
 		)
 	})

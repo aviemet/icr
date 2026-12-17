@@ -1,11 +1,13 @@
 import { useTranslation } from "react-i18next"
 
+
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { employeeStatusPath } from "@/domains/Employees/employeeRecordPaths"
+import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 
 export interface RejectOfferFormProps {
-	employee: Schema.EmployeesShow
+	employee: EmployeeShowRecord
 }
 
 export function RejectOfferForm({ employee }: RejectOfferFormProps) {

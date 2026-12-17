@@ -37,7 +37,7 @@ export function OfferForm({ employee }: OfferFormProps) {
 					period: employee.desired_compensation_period ?? "hourly",
 					proposed_start_on: "",
 					employee_number: "",
-					status: "draft",
+					status: "extended",
 					notes: "",
 				},
 			} }
@@ -50,7 +50,7 @@ export function OfferForm({ employee }: OfferFormProps) {
 				<TextInput name="offer.employee_number" label={ t("views.employees.show.hiring.fields.employee_number") } />
 				<Select name="offer.status" label={ t("views.employees.show.hiring.fields.status") } options={ statusOptions } />
 				<Textarea name="offer.notes" label={ t("views.employees.show.hiring.fields.notes") } minRows={ 2 } />
-				<Submit>{ t("views.employees.show.hiring.add_offer") }</Submit>
+				<Submit>{ t("views.employees.show.hiring.make_offer") }</Submit>
 			</Stack>
 		</Form>
 	)

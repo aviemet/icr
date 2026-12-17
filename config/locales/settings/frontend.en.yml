@@ -267,22 +267,3 @@ en:
         role: Role
         update: Update Person
         person: Person
-      pipeline_stages:
-        page_title: Hiring Pipeline
-        page_description: Renameable stages for tracking applicants through hiring.
-        title: Pipeline Stages
-        description: Stages appear on the applicants index and applicant show page. Rename freely.
-        add: Add Stage
-        create: Create Stage
-        save: Save Stage
-        cancel: Cancel
-        restore: Restore
-        form_title_create: New Pipeline Stage
-        form_title_edit: Edit Pipeline Stage
-        column_name: Name
-        column_position: Position
-        column_active: Active
-        column_actions: Actions
-        system_badge: System
-        inactive_badge: Inactive
-        active_aria: Toggle active for %{name}

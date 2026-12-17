@@ -45,11 +45,7 @@ class Employee::Offers::Accept
       inactive_at: nil,
     )
 
-    if employee.applicant? && employee.may_make_offer?
-      employee.make_offer!
-    end
-
-    if employee.offered?
+    if employee.applicant? && employee.may_accept_offer?
       employee.accept_offer!
     elsif employee.applicant? && employee.may_begin_employment?
       employee.begin_employment!

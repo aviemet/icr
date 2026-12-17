@@ -34,12 +34,10 @@ declare global {
       overtime_policy: "standard" | "personal_attendant"
       person: PeoplePersisted
       person_id: string
-      pipeline_owner_id?: string
-      pipeline_stage_id?: string
       preferred_language?: string
       resume?: AttachmentsFile
       slug: string
-      status: "applicant" | "offered" | "employed" | "declined" | "terminated" | "withdrawn"
+      status: "applicant" | "employed" | "terminated"
       termination_reason?: string
       updated_at: Date
     }

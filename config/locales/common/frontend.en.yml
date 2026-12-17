@@ -50,6 +50,7 @@ en:
         priority: Priority
         emergency_contact: Emergency contact
         phone: Phone
+        email: Email
         notes: Notes
         empty_support: No support contacts.
         priority_meta: "%{relationship} - priority %{priority}"

@@ -109,13 +109,11 @@ RSpec.describe "/on_call/log" do
     it "refuses escalation when reported_to is not on-call eligible" do
       job_title.add_role(:create, IncidentReport)
       entry = OnCall::LogEntry.create!(occurred_at: pacific_time(2026, 12, 2, 9, 0), caller_name: "A", summary: "B")
-      attendant = create(:employee, :employed)
-      create(
-        :employees_job_title,
-        employee: attendant,
-        job_title: create(:job_title, name: "Attendant Staff"),
-        starts_at: 1.year.ago,
-        ends_at: nil,
+      attendant = create(
+        :employee,
+        :employed,
+        employment_job_title: create(:job_title, name: "Attendant Staff"),
+        active_at: 1.year.ago.to_date,
       )
 
       post escalate_on_call_log_entry_url(entry), params: {

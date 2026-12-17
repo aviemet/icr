@@ -23,7 +23,7 @@ export const identity = css`
 
 export const subtitle = css`
 	font-size: ${ vars.fontSizes.sm };
-	color: light-dark(${ vars.colors.gray[6] }, ${ vars.colors.dark[1] });
+	color: ${ vars.colors.dimmed };
 `
 
 export const list = css`
@@ -42,6 +42,6 @@ export const listItem = css`
 
 export const listMeta = css`
 	flex: 0 0 auto;
-	color: light-dark(${ vars.colors.gray[6] }, ${ vars.colors.dark[1] });
+	color: ${ vars.colors.dimmed };
 	font-size: ${ vars.fontSizes.xs };
 `

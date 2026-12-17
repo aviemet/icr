@@ -28,7 +28,7 @@ module Employees
 
     def status_path
       if @employee.pipeline?
-        Rails.application.routes.url_helpers.status_applicant_path(@employee)
+        self.class.call(@employee, tab: "hiring")
       else
         Rails.application.routes.url_helpers.status_employee_path(@employee)
       end

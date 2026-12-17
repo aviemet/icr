@@ -126,10 +126,8 @@ RSpec.describe "/employees" do
     it "filters by job_title text and job_titles[]" do
       attendant = create(:job_title, name: "Attendant")
       manager = create(:job_title, name: "Manager")
-      matching = create(:employee, :employed)
-      other = create(:employee, :employed)
-      create(:employees_job_title, employee: matching, job_title: attendant)
-      create(:employees_job_title, employee: other, job_title: manager)
+      matching = create(:employee, :employed, employment_job_title: attendant)
+      create(:employee, :employed, employment_job_title: manager)
 
       get employees_url, params: { adv: "true", job_title: "Att", job_titles: ["Attendant"] }
 
@@ -155,15 +153,15 @@ RSpec.describe "/employees" do
       bare = create(:employee, :employed)
       person = create(:person_with_contacts, first_name: "Ada", last_name: "Lovelace")
       create(:user, email: "ada.roster@example.com", person: person)
-      employee = create(:employee, :employed, person: person)
+      department = create(:department, name: "Care Department")
+      attendant = create(:job_title, name: "Attendant", department: department)
+      employee = create(:employee, :employed, person: person, employment_job_title: attendant)
       manager = create(
         :employee,
         :employed,
         person: create(:person_with_contacts, first_name: "Grace", last_name: "Hopper"),
       )
       create(:employees_manager, employee: employee, manager: manager, primary: true, starts_at: 1.day.ago)
-      department = create(:department, name: "Care Department")
-      create(:employees_job_title, employee: employee, job_title: create(:job_title, name: "Attendant", department: department))
       contact = person.contact
       create(:phone, contact: contact, number: "1111111111")
       mobile = create(:phone, contact: contact, number: "2222222222")
@@ -174,6 +172,7 @@ RSpec.describe "/employees" do
       create(:address, contact: contact, city: "Berkeley", region: "CA")
       create(:address, contact: contact, city: "Oakland", region: "CA")
       contact.update!(primary_address: contact.addresses.find_by!(city: "Oakland"))
+      employee.pay_rates.find_each { |pay_rate| pay_rate.update!(ends_at: Time.current) }
       create(:pay_rate, :historical, employee: employee, rate_cents: 1800)
       create(:pay_rate, :active, employee: employee, rate_cents: 2500, period: :hourly)
 
@@ -188,7 +187,7 @@ RSpec.describe "/employees" do
       expect(bare_row[:city]).to be_nil
       expect(bare_row[:manager_name]).to be_nil
       expect(bare_row[:login_email]).to be_nil
-      expect(bare_row[:current_pay_rate]).to be_nil
+      expect(bare_row[:current_pay_rate][:rate_cents]).to eq(2500)
       expect(row[:phone_number]).to eq("2222222222")
       expect(row[:email_address]).to eq("work@example.com")
       expect(row[:city]).to eq("Oakland, CA")
@@ -210,10 +209,8 @@ RSpec.describe "/employees" do
       zeta_title = create(:job_title, name: "Zeta Role", department: zeta_department)
       alpha_person = create(:user, email: "alpha.sort@example.com").person
       zeta_person = create(:user, email: "zeta.sort@example.com").person
-      alpha = create(:employee, :employed, person: alpha_person)
-      zeta = create(:employee, :employed, person: zeta_person)
-      create(:employees_job_title, employee: alpha, job_title: alpha_title)
-      create(:employees_job_title, employee: zeta, job_title: zeta_title)
+      alpha = create(:employee, :employed, person: alpha_person, employment_job_title: alpha_title)
+      zeta = create(:employee, :employed, person: zeta_person, employment_job_title: zeta_title)
 
       get employees_url, params: { sort: "job_titles.name", direction: "asc" }
       expect(inertia.props[:employees].pluck(:slug)).to eq([alpha.slug, zeta.slug])
@@ -315,7 +312,7 @@ RSpec.describe "/employees" do
 
     it "ships overview props in lockstep for related collections" do
       employee = create(:employee, :employed)
-      support_contact = create(:employee_support_contact, employee: employee, is_emergency: true)
+      emergency_contact = create(:employee_emergency_contact, employee: employee)
       credential = create(:employee_credential, employee: employee, expires_on: 10.days.from_now)
       clearance = create(:employee_clearance, employee: employee, expires_on: 10.days.from_now)
       manager = create(:employee, :employed)
@@ -325,13 +322,12 @@ RSpec.describe "/employees" do
       training = create(:training)
       available_training = create(:training, name: "Available Course")
       create(:employees_training, employee: employee, training: training, completed_at: nil, started_at: Time.current)
-      create(:pay_rate, :active, employee: employee)
 
       get employee_url(employee)
 
       expect(response).to have_http_status(:ok)
       props = inertia.props[:employee]
-      expect(props[:support_contacts].pluck(:id)).to eq([support_contact.id])
+      expect(props[:emergency_contacts].pluck(:id)).to eq([emergency_contact.id])
       expect(props[:credentials].pluck(:id)).to eq([credential.id])
       expect(props[:clearances].pluck(:id)).to eq([clearance.id])
       expect(props[:attended_clients].pluck(:id)).to eq([client.id])
@@ -386,73 +382,85 @@ RSpec.describe "/employees" do
       expect(inertia.props[:employee][:slug]).to eq(employee.slug)
     end
 
-    it "redirects pipeline employees to the applicants status page" do
+    it "redirects pipeline employees to the applicants hiring tab" do
       employee = create(:employee)
       get status_employee_url(employee)
-      expect(response).to redirect_to(status_applicant_url(employee))
+      expect(response).to redirect_to(applicant_url(employee, tab: "hiring"))
     end
   end
 
   describe "PUT /status" do
     login_user(:admin)
 
-    it "begins employment via AASM" do
+    it "employs an applicant by accepting an open offer" do
       employee = create(:employee)
-      put status_employee_url(employee), params: {
-        employee: { event: "begin_employment", active_at: Date.current }
+      offer = create(:employee_offer, :extended, employee: employee, proposed_start_on: Date.current)
+
+      put employee_offer_url(employee, offer), params: {
+        offer: { status: "accepted" },
       }
-      expect(response).to redirect_to(employee_url(employee))
+
+      expect(response).to redirect_to(employee_url(employee, tab: "hiring"))
       expect(employee.reload).to be_employed
       expect(employee.active_at).to eq(Date.current)
+      expect(offer.reload).to be_accepted
     end
 
-    it "blocks begin_employment when employment requirements are unmet" do
+    it "blocks offer acceptance when employment requirements are unmet" do
       job_title = create(:job_title)
       employee = create(:employee, desired_job_title: job_title)
+      offer = create(:employee_offer, :extended, employee: employee, job_title: job_title)
       requirement = create(:requirement, :employment, :for_job_title, scope: job_title, name: "Driver License")
       create(:requirement_item, :credential, requirement: requirement, credential_type: :drivers_license)
 
-      put status_employee_url(employee), params: {
-        employee: { event: "begin_employment", active_at: Date.current }
+      put employee_offer_url(employee, offer), params: {
+        offer: { status: "accepted" },
       }
 
-      expect(response).to redirect_to(status_applicant_url(employee))
+      expect(response).to redirect_to(employee_url(employee, tab: "hiring"))
       expect(session[:inertia_errors][:base].join).to include("Driver License")
       expect(employee.reload).to be_applicant
+      expect(offer.reload).to be_extended
     end
 
-    it "begins employment when employment requirements are met" do
+    it "accepts an offer when employment requirements are met" do
       job_title = create(:job_title)
       employee = create(:employee, desired_job_title: job_title)
+      offer = create(:employee_offer, :extended, employee: employee, job_title: job_title)
       requirement = create(:requirement, :employment, :for_job_title, scope: job_title, name: "Driver License")
       create(:requirement_item, :credential, requirement: requirement, credential_type: :drivers_license)
       create(:employee_credential, employee: employee, credential_type: :drivers_license, expires_on: 1.year.from_now)
 
-      put status_employee_url(employee), params: {
-        employee: { event: "begin_employment", active_at: Date.current }
+      put employee_offer_url(employee, offer), params: {
+        offer: { status: "accepted" },
       }
 
-      expect(response).to redirect_to(employee_url(employee))
+      expect(response).to redirect_to(employee_url(employee, tab: "hiring"))
       expect(employee.reload).to be_employed
+      expect(offer.reload).to be_accepted
     end
 
-    it "withdraws an application via AASM" do
+    it "records a withdrawn application outcome" do
       employee = create(:employee)
       put status_employee_url(employee), params: {
         employee: { event: "withdraw_application", ineligibility_reason: "Not a fit" }
       }
       expect(response).to redirect_to(applicant_url(employee))
-      expect(employee.reload).to be_withdrawn
+      employee.reload
+      expect(employee).to be_applicant
+      expect(employee.application_withdrawn?).to be(true)
       expect(employee.ineligibility_reason).to eq("Not a fit")
     end
 
-    it "marks an applicant not hired via AASM" do
+    it "records a not-hired application outcome" do
       employee = create(:employee)
       put status_employee_url(employee), params: {
         employee: { event: "decline_application", ineligibility_reason: "Role filled" }
       }
       expect(response).to redirect_to(applicant_url(employee))
-      expect(employee.reload).to be_declined
+      employee.reload
+      expect(employee).to be_applicant
+      expect(employee.application_declined?).to be(true)
       expect(employee.ineligibility_reason).to eq("Role filled")
     end
 
@@ -514,16 +522,19 @@ RSpec.describe "/employees" do
       expect(employee.reload).to be_employed
     end
 
-    it "rejects an offer via AASM" do
+    it "rejects an offer and records a declined outcome" do
       employee = create(:employee, :offered)
       put status_employee_url(employee), params: {
         employee: { event: "reject_offer" }
       }
       expect(response).to redirect_to(applicant_url(employee))
-      expect(employee.reload).to be_declined
+      employee.reload
+      expect(employee).to be_applicant
+      expect(employee.application_declined?).to be(true)
+      expect(employee.offers.open).to be_empty
     end
 
-    it "reconsiders a withdrawn application via AASM" do
+    it "reconsiders a withdrawn application" do
       employee = create(:employee, :withdrawn)
       put status_employee_url(employee), params: {
         employee: { event: "reconsider", eligible_for_hire: true }

@@ -26,7 +26,7 @@ export const titleGroup = css`
 
 export const count = css`
 	font-size: ${ vars.fontSizes.sm };
-	color: light-dark(${ vars.colors.gray[6] }, ${ vars.colors.dark[1] });
+	color: ${ vars.colors.dimmed };
 `
 
 export const list = css`
@@ -39,5 +39,5 @@ export const empty = css`
 	padding: ${ vars.spacing.sm } 0;
 	text-align: center;
 	font-size: ${ vars.fontSizes.sm };
-	color: light-dark(${ vars.colors.gray[6] }, ${ vars.colors.dark[1] });
+	color: ${ vars.colors.dimmed };
 `

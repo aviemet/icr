@@ -24,23 +24,17 @@
 #  updated_at                    :datetime         not null
 #  desired_job_title_id          :uuid
 #  person_id                     :uuid             not null
-#  pipeline_owner_id             :uuid
-#  pipeline_stage_id             :uuid
 #
 # Indexes
 #
 #  index_employees_on_desired_job_title_id  (desired_job_title_id)
 #  index_employees_on_person_id             (person_id)
-#  index_employees_on_pipeline_owner_id     (pipeline_owner_id)
-#  index_employees_on_pipeline_stage_id     (pipeline_stage_id)
 #  index_employees_on_slug                  (slug) UNIQUE
 #
 # Foreign Keys
 #
 #  fk_rails_...  (desired_job_title_id => job_titles.id)
 #  fk_rails_...  (person_id => people.id)
-#  fk_rails_...  (pipeline_owner_id => employees.id)
-#  fk_rails_...  (pipeline_stage_id => employee_pipeline_stages.id)
 #
 require "rails_helper"
 require "models/shared/participantable"

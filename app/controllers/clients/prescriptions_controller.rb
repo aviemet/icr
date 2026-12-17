@@ -1,5 +1,5 @@
 class Clients::PrescriptionsController < Clients::BaseController
-  include NestedTabCrud
+  before_action :authorize_client_update!
 
   expose :prescription, scope: -> { client.prescriptions }
 
@@ -11,31 +11,27 @@ class Clients::PrescriptionsController < Clients::BaseController
 
   # @route POST /clients/:client_slug/prescriptions (client_prescriptions)
   def create
-    nested_tab_create
+    prescription.assign_attributes(prescription_create_params)
+    prescription.save
+    redirect_to_client_tab("medical", section: "medications")
   end
 
   # @route PATCH /clients/:client_slug/prescriptions/:id (client_prescription)
   # @route PUT /clients/:client_slug/prescriptions/:id (client_prescription)
   def update
-    nested_tab_update
+    prescription.update(prescription_params)
+    redirect_to_client_tab("medical", section: "medications")
   end
 
   # @route DELETE /clients/:client_slug/prescriptions/:id (client_prescription)
   def destroy
-    nested_tab_destroy
+    prescription.destroy!
+    redirect_to_client_tab("medical", section: "medications")
   end
 
   private
 
-  def nested_tab_record
-    prescription
-  end
-
-  def nested_tab_params
-    prescription_params
-  end
-
-  def nested_create_params
+  def prescription_create_params
     attrs = prescription_params.to_h
     if attrs[:medication_id].blank? && attrs[:medication_attributes].present?
       medication = Medication.find_or_create_by!(name: attrs[:medication_attributes][:name]) do |record|
@@ -46,13 +42,5 @@ class Clients::PrescriptionsController < Clients::BaseController
     end
     attrs.delete(:medication_attributes)
     attrs
-  end
-
-  def nested_tab_path
-    client_path(client, tab: "medical", section: "medications")
-  end
-
-  def authorize_nested_owner_update!
-    authorize_client_update!
   end
 end

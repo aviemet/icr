@@ -1,6 +1,6 @@
 import { Routes } from "@/lib"
 
-export const PIPELINE_STATUSES = ["applicant", "offered", "declined", "withdrawn"] as const
+export const PIPELINE_STATUSES = ["applicant"] as const
 
 type PipelineStatus = (typeof PIPELINE_STATUSES)[number]
 

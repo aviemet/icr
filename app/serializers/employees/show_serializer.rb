@@ -1,10 +1,16 @@
 class Employees::ShowSerializer < Employees::PersistedSerializer
   has_one :person, serializer: People::ShowSerializer
   has_one :primary_manager, serializer: Employees::PersistedSerializer
-  has_one :pipeline_stage, serializer: Employee::PipelineStages::PersistedSerializer, optional: true
-  has_one :pipeline_owner, serializer: Employees::PersistedSerializer, optional: true
+  has_one :current_application_outcome, serializer: Employee::ApplicationOutcomes::PersistedSerializer, optional: true
 
-  has_many :support_contacts, serializer: Employee::SupportContacts::PersistedSerializer
+  type :string, optional: true
+  def hiring_state
+    return unless @object.applicant?
+
+    @object.hiring_state
+  end
+
+  has_many :emergency_contacts, serializer: Employee::EmergencyContacts::PersistedSerializer
   has_many :credentials, serializer: Employee::Credentials::PersistedSerializer
   has_many :clearances, serializer: Employee::Clearances::PersistedSerializer
   has_many :identifications, serializer: Identifications::ShowSerializer
@@ -42,7 +48,7 @@ class Employees::ShowSerializer < Employees::PersistedSerializer
 
   type :number, optional: false
   def emergency_contacts_count
-    @object.support_contacts.count(&:is_emergency)
+    @object.emergency_contacts.size
   end
 
   type :string, optional: true
