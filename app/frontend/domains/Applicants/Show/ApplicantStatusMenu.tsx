@@ -4,22 +4,18 @@ import { useTranslation } from "react-i18next"
 
 import { Button, Menu } from "@/components"
 import { DownArrowIcon } from "@/components/Icons"
-import { DeclineApplicationForm } from "@/domains/Employees/StatusChange/DeclineApplicationForm"
+import { CloseApplicationForm } from "@/domains/Employees/StatusChange/CloseApplicationForm"
 import { MakeOfferForm } from "@/domains/Employees/StatusChange/MakeOfferForm"
 import { ProcessOfferForm } from "@/domains/Employees/StatusChange/ProcessOfferForm"
 import { ReconsiderForm } from "@/domains/Employees/StatusChange/ReconsiderForm"
-import { RejectOfferForm } from "@/domains/Employees/StatusChange/RejectOfferForm"
-import { WithdrawApplicationForm } from "@/domains/Employees/StatusChange/WithdrawApplicationForm"
 
 const OPEN_OFFER_STATUSES = new Set(["draft", "extended", "negotiating"])
 
 type StatusAction =
 	| "make_offer"
 	| "accept_offer"
-	| "reject_offer"
 	| "process_offer"
-	| "decline_application"
-	| "withdraw_application"
+	| "close_application"
 	| "reconsider"
 
 interface ApplicantStatusMenuProps {
@@ -47,12 +43,10 @@ export function ApplicantStatusMenu({ employee }: ApplicantStatusMenuProps) {
 			...(openOffer
 				? [
 					{ value: "accept_offer" as const, label: t("views.employees.status.transitions.accept_offer") },
-					{ value: "reject_offer" as const, label: t("views.employees.status.transitions.reject_offer") },
 					{ value: "process_offer" as const, label: t("views.employees.status.transitions.process_offer") },
 				]
 				: [{ value: "make_offer" as const, label: t("views.employees.status.transitions.make_offer") }]),
-			{ value: "decline_application" as const, label: t("views.employees.status.transitions.decline_application") },
-			{ value: "withdraw_application" as const, label: t("views.employees.status.transitions.withdraw_application") },
+			{ value: "close_application" as const, label: t("views.employees.status.transitions.close_application") },
 		]
 	}, [currentOutcome, openOffer, t])
 
@@ -60,14 +54,10 @@ export function ApplicantStatusMenu({ employee }: ApplicantStatusMenuProps) {
 		let form: React.ReactNode = null
 		if(action === "make_offer") {
 			form = <MakeOfferForm employee={ employee } />
-		} else if(action === "decline_application") {
-			form = <DeclineApplicationForm employee={ employee } />
-		} else if(action === "withdraw_application") {
-			form = <WithdrawApplicationForm employee={ employee } />
+		} else if(action === "close_application") {
+			form = <CloseApplicationForm employee={ employee } />
 		} else if((action === "accept_offer" || action === "process_offer") && openOffer) {
 			form = <ProcessOfferForm employee={ employee } offer={ openOffer } />
-		} else if(action === "reject_offer") {
-			form = <RejectOfferForm employee={ employee } />
 		} else if(action === "reconsider") {
 			form = <ReconsiderForm employee={ employee } />
 		}

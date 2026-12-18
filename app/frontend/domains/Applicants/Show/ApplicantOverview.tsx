@@ -3,6 +3,7 @@ import { IneligibleForHireBanner } from "@/domains/Employees/IneligibleForHireBa
 import { type RequirementFulfillmentsPayload } from "@/domains/Employees/Requirements"
 import * as boardPrimitives from "@/features/RecordShow/BoardPrimitives.css"
 
+import { ContactPanel } from "./ContactPanel"
 import { DocumentsPanel } from "./DocumentsPanel"
 import { InterviewsPanel } from "./InterviewsPanel"
 import { NeedsAttentionPanel } from "./NeedsAttentionPanel"
@@ -28,6 +29,8 @@ export function ApplicantOverview({
 					employee={ employee }
 					requirementFulfillments={ requirementFulfillments }
 				/>
+
+				<ContactPanel employee={ employee } />
 
 				<DocumentsPanel employee={ employee } />
 			</Box>

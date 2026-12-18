@@ -19,7 +19,6 @@ export function ReconsiderForm({ employee }: ReconsiderFormProps) {
 			initialData={ {
 				employee: {
 					event: "reconsider",
-					eligible_for_hire: true,
 				},
 			} }
 			method="put"

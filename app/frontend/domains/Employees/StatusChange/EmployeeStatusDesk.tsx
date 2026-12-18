@@ -9,15 +9,13 @@ import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
 
 import { AcceptOfferForm } from "./AcceptOfferForm"
-import { DeclineApplicationForm } from "./DeclineApplicationForm"
+import { CloseApplicationForm } from "./CloseApplicationForm"
 import { MakeOfferForm } from "./MakeOfferForm"
 import { OffboardingForm } from "./OffboardingForm"
 import { OnboardingForm } from "./OnboardingForm"
 import { ProcessOfferForm } from "./ProcessOfferForm"
 import { PromoteForm } from "./PromoteForm"
 import { ReconsiderForm } from "./ReconsiderForm"
-import { RejectOfferForm } from "./RejectOfferForm"
-import { WithdrawApplicationForm } from "./WithdrawApplicationForm"
 
 interface EmployeeStatusDeskProps {
 	employee: Schema.EmployeesShow
@@ -65,12 +63,10 @@ export function EmployeeStatusDesk({ employee }: EmployeeStatusDeskProps) {
 					...(openOffer
 						? [
 							{ value: "accept_offer", label: t("views.employees.status.transitions.accept_offer") },
-							{ value: "reject_offer", label: t("views.employees.status.transitions.reject_offer") },
 							{ value: "process_offer", label: t("views.employees.status.transitions.process_offer") },
 						]
 						: [{ value: "make_offer", label: t("views.employees.status.transitions.make_offer") }]),
-					{ value: "decline_application", label: t("views.employees.status.transitions.decline_application") },
-					{ value: "withdraw_application", label: t("views.employees.status.transitions.withdraw_application") },
+					{ value: "close_application", label: t("views.employees.status.transitions.close_application") },
 				]
 			case "employed":
 				return [
@@ -103,14 +99,10 @@ export function EmployeeStatusDesk({ employee }: EmployeeStatusDeskProps) {
 		form = <OnboardingForm employee={ employee } />
 	} else if(selectedTransition === "make_offer") {
 		form = <MakeOfferForm employee={ employee } />
-	} else if(selectedTransition === "decline_application") {
-		form = <DeclineApplicationForm employee={ employee } />
-	} else if(selectedTransition === "withdraw_application") {
-		form = <WithdrawApplicationForm employee={ employee } />
+	} else if(selectedTransition === "close_application") {
+		form = <CloseApplicationForm employee={ employee } />
 	} else if(selectedTransition === "accept_offer") {
 		form = <AcceptOfferForm employee={ employee } />
-	} else if(selectedTransition === "reject_offer") {
-		form = <RejectOfferForm employee={ employee } />
 	} else if(selectedTransition === "promote") {
 		form = <PromoteForm employee={ employee } />
 	} else if(selectedTransition === "process_offer" && openOffer) {

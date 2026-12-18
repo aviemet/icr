@@ -17,7 +17,6 @@ class Employee::ApplicationOutcomes::Reconsider
 
     ActiveRecord::Base.transaction do
       outcome.supersede!
-      employee.update!(eligible_for_hire: true, ineligibility_reason: nil)
       employee.association(:current_application_outcome).reset
       employee
     end

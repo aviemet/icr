@@ -440,28 +440,26 @@ RSpec.describe "/employees" do
       expect(offer.reload).to be_accepted
     end
 
-    it "records a withdrawn application outcome" do
+    it "closes an application with a reason" do
       employee = create(:employee)
       put status_employee_url(employee), params: {
-        employee: { event: "withdraw_application", ineligibility_reason: "Not a fit" }
+        employee: { event: "close_application", close_reason: "Role filled" }
       }
       expect(response).to redirect_to(applicant_url(employee))
       employee.reload
       expect(employee).to be_applicant
-      expect(employee.application_withdrawn?).to be(true)
-      expect(employee.ineligibility_reason).to eq("Not a fit")
+      expect(employee.application_closed?).to be(true)
+      expect(employee.current_application_outcome.reason).to eq("Role filled")
+      expect(employee.eligible_for_hire).to be(true)
     end
 
-    it "records a not-hired application outcome" do
+    it "rejects closing an application without a reason" do
       employee = create(:employee)
       put status_employee_url(employee), params: {
-        employee: { event: "decline_application", ineligibility_reason: "Role filled" }
+        employee: { event: "close_application", close_reason: "" }
       }
-      expect(response).to redirect_to(applicant_url(employee))
-      employee.reload
-      expect(employee).to be_applicant
-      expect(employee.application_declined?).to be(true)
-      expect(employee.ineligibility_reason).to eq("Role filled")
+      expect(response).to redirect_to(applicant_url(employee, tab: "hiring"))
+      expect(employee.reload.application_closed?).to be(false)
     end
 
     it "terminates employment via AASM" do
@@ -522,25 +520,39 @@ RSpec.describe "/employees" do
       expect(employee.reload).to be_employed
     end
 
-    it "rejects an offer and records a declined outcome" do
+    it "closes an offered application and withdraws the open offer" do
       employee = create(:employee, :offered)
       put status_employee_url(employee), params: {
-        employee: { event: "reject_offer" }
+        employee: { event: "close_application", close_reason: "Took another job" }
       }
       expect(response).to redirect_to(applicant_url(employee))
       employee.reload
       expect(employee).to be_applicant
-      expect(employee.application_declined?).to be(true)
+      expect(employee.application_closed?).to be(true)
       expect(employee.offers.open).to be_empty
     end
 
-    it "reconsiders a withdrawn application" do
-      employee = create(:employee, :withdrawn)
+    it "reconsiders a closed application" do
+      employee = create(:employee, :application_closed)
       put status_employee_url(employee), params: {
-        employee: { event: "reconsider", eligible_for_hire: true }
+        employee: { event: "reconsider" }
       }
       expect(response).to redirect_to(applicant_url(employee))
-      expect(employee.reload).to be_applicant
+      employee.reload
+      expect(employee).to be_applicant
+      expect(employee.application_closed?).to be(false)
+    end
+
+    it "keeps a do-not-hire former employee from being reconsidered" do
+      employee = create(:employee, :terminated)
+      employee.update!(eligible_for_hire: false, ineligibility_reason: "NCNS")
+      put status_employee_url(employee), params: {
+        employee: { event: "reconsider" }
+      }
+      expect(response).to redirect_to(status_employee_url(employee))
+      employee.reload
+      expect(employee).to be_terminated
+      expect(employee.eligible_for_hire).to be(false)
     end
   end
 

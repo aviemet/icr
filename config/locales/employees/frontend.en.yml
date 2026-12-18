@@ -292,7 +292,7 @@ en:
       status:
         begin_employment: Begin Employment
         change_for: Change Status for %{name}
-        decline_placeholder: Enter reason for not hiring
+        close_placeholder: Enter reason for closing the application
         label: Status Change
         make_offer: Make Offer
         offer_terms:
@@ -337,20 +337,16 @@ en:
           submit_offer: Create Position Change Offer
         reason: Reason
         reconsider_application: Reconsider Application
-        reject_offer: Reject Offer
         select_action: Select an action
         start_date: Start Date
         title: Change Employee Status
         transitions:
           accept_offer: Accept Offer
           begin_onboarding: Begin Onboarding
-          decline_application: Not Hired
+          close_application: Close Application
           make_offer: Make Offer
           process_offer: Process Open Offer
           process_termination: Process Termination
           promote: Offer or Apply Position Change
           reconsider: Reconsider
           record_resignation: Record Resignation
-          reject_offer: Decline Offer
-          withdraw_application: Withdraw Application
-        withdraw_placeholder: Enter reason for withdrawing application

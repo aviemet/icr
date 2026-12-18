@@ -1,10 +1,9 @@
-export type ApplicantHiringState = "open" | "offered" | "declined" | "withdrawn"
+export type ApplicantHiringState = "open" | "offered" | "closed"
 
 export const APPLICANT_HIRING_STATES: ApplicantHiringState[] = [
 	"open",
 	"offered",
-	"declined",
-	"withdrawn",
+	"closed",
 ]
 
 export const DEFAULT_APPLICANT_HIRING_STATES: ApplicantHiringState[] = [

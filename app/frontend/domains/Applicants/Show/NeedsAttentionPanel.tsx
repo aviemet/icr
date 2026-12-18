@@ -52,7 +52,7 @@ export function NeedsAttentionPanel({
 				<>
 					<MetricLine
 						label={ t("views.applicants.show.overview.application_closed") }
-						value={ t(`views.applicants.table.hiring_states.${outcome.kind}`) }
+						value={ <DateTimeFormatter>{ outcome.recorded_at }</DateTimeFormatter> }
 					/>
 					<RecordRow title={ outcome.reason } />
 				</>

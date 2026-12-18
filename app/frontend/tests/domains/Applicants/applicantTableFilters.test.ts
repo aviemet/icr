@@ -16,17 +16,17 @@ describe("applicantServerFilterFields", () => {
 
 	it("keeps only known hiring states", () => {
 		const params = new URLSearchParams(
-			"hiring_states[]=declined&hiring_states[]=employed&hiring_states[]=withdrawn",
+			"hiring_states[]=closed&hiring_states[]=employed&hiring_states[]=offered",
 		)
 		const filters = applicantFiltersFromServerValues(
 			readServerTableFilters(params, applicantServerFilterFields),
 		)
 
-		expect(filters.hiringStates).toEqual(["declined", "withdrawn"])
+		expect(filters.hiringStates).toEqual(["closed", "offered"])
 	})
 
 	it("omits hiring_states from the url when they match the default", () => {
-		const url = new URL("http://example.test/employees/applicants?hiring_states[]=declined")
+		const url = new URL("http://example.test/employees/applicants?hiring_states[]=closed")
 
 		writeServerTableFilters(url, applicantServerFilterFields, {
 			first_name: "",

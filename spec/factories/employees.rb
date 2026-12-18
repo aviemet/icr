@@ -70,13 +70,11 @@ FactoryBot.define do
       end
     end
 
-    trait :declined do
+    trait :application_closed do
       after(:create) do |employee|
         Employee::ApplicationOutcomes::Record.call(
           employee: employee,
-          kind: :declined,
-          reason: "Factory decline",
-          eligible_for_hire: false,
+          reason: "Factory close",
         )
       end
     end
@@ -102,17 +100,6 @@ FactoryBot.define do
           inactive_at: evaluator.termination_date,
         )
         employee.terminate! if employee.may_terminate?
-      end
-    end
-
-    trait :withdrawn do
-      after(:create) do |employee|
-        Employee::ApplicationOutcomes::Record.call(
-          employee: employee,
-          kind: :withdrawn,
-          reason: "Factory withdrawal",
-          eligible_for_hire: false,
-        )
       end
     end
 

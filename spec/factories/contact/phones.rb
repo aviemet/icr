@@ -25,7 +25,11 @@
 FactoryBot.define do
   factory :phone, class: "Contact::Phone" do
     name { Faker::Lorem.word.capitalize }
-    number { Faker::PhoneNumber.phone_number }
+    number do
+      Faker::Base.with_locale("en-US") do
+        "#{Faker::PhoneNumber.area_code}-#{Faker::PhoneNumber.exchange_code}-#{Faker::PhoneNumber.subscriber_number}"
+      end
+    end
 
     contact
 

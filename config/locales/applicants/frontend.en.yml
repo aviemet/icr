@@ -11,8 +11,7 @@ en:
         hiring_states:
           open: Applicant
           offered: Offer Extended
-          declined: Not Hired
-          withdrawn: Withdrawn
+          closed: Closed
       references:
         title: Professional References
         add: Add Reference
@@ -35,6 +34,9 @@ en:
           empty_interviews: No interviews scheduled
           empty_documents: No documents on file
           view_all_documents: All Documents
+          contact: Contact
+          empty_contact: No contact details on file
+          view_all_contact_details: View Contact Details
           hints:
             hiring: Application, offers, and interviews
             documents: Resumes and supporting files

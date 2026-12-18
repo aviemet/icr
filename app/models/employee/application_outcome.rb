@@ -4,16 +4,14 @@
 #
 # Table name: employee_application_outcomes
 #
-#  id                :uuid             not null, primary key
-#  eligible_for_hire :boolean          default(FALSE), not null
-#  kind              :integer          not null
-#  reason            :text             not null
-#  recorded_at       :datetime         not null
-#  superseded_at     :datetime
-#  created_at        :datetime         not null
-#  updated_at        :datetime         not null
-#  employee_id       :uuid             not null
-#  recorded_by_id    :uuid
+#  id             :uuid             not null, primary key
+#  reason         :text             not null
+#  recorded_at    :datetime         not null
+#  superseded_at  :datetime
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  employee_id    :uuid             not null
+#  recorded_by_id :uuid
 #
 # Indexes
 #
@@ -32,12 +30,6 @@ class Employee::ApplicationOutcome < ApplicationRecord
   belongs_to :employee
   belongs_to :recorded_by, class_name: "User", optional: true
 
-  enum :kind, {
-    declined: 0,
-    withdrawn: 1,
-  }
-
-  validates :kind, presence: true
   validates :reason, presence: true
   validates :recorded_at, presence: true
   validate :only_one_current_outcome_per_employee, on: :create

@@ -4,6 +4,5 @@ export const employeeStatusBadgeColors = {
 	applicant: "blue",
 	open: "blue",
 	offered: "cyan",
-	declined: "orange",
-	withdrawn: "gray",
+	closed: "gray",
 } as const

@@ -89,7 +89,7 @@ class Employee < ApplicationRecord
   enum :overtime_policy, OVERTIME_POLICIES, default: :standard, validate: true
 
   WORKFORCE_STATUSES = %w[employed terminated].freeze
-  HIRING_STATES = %w[open offered declined withdrawn].freeze
+  HIRING_STATES = %w[open offered closed].freeze
 
   scope :workforce, -> { where(status: WORKFORCE_STATUSES) }
   scope :pipeline, -> { applicants }
@@ -102,20 +102,16 @@ class Employee < ApplicationRecord
     return pipeline if states.sort == HIRING_STATES.sort
 
     open_offer_ids = Employee::Offer.open.select(:employee_id)
+    closed_ids = Employee::ApplicationOutcome.current.select(:employee_id)
     relations = []
     if states.include?("open")
-      relations << open_hiring.where.not(id: open_offer_ids)
+      relations << pipeline.where.not(id: closed_ids).where.not(id: open_offer_ids)
     end
     if states.include?("offered")
-      relations << open_hiring.where(id: open_offer_ids)
+      relations << pipeline.where.not(id: closed_ids).where(id: open_offer_ids)
     end
-    if states.include?("declined")
-      relations << pipeline.joins(:current_application_outcome)
-        .where(employee_application_outcomes: { kind: Employee::ApplicationOutcome.kinds[:declined] })
-    end
-    if states.include?("withdrawn")
-      relations << pipeline.joins(:current_application_outcome)
-        .where(employee_application_outcomes: { kind: Employee::ApplicationOutcome.kinds[:withdrawn] })
+    if states.include?("closed")
+      relations << pipeline.where(id: closed_ids)
     end
 
     relations.reduce { |combined, relation| combined.or(relation) }
@@ -137,17 +133,12 @@ class Employee < ApplicationRecord
     applicant? && current_outcome_record.blank?
   end
 
-  def application_declined?
-    current_outcome_record&.declined?
-  end
-
-  def application_withdrawn?
-    current_outcome_record&.withdrawn?
+  def application_closed?
+    applicant? && current_outcome_record.present?
   end
 
   def hiring_state
-    return "withdrawn" if application_withdrawn?
-    return "declined" if application_declined?
+    return "closed" if application_closed?
     return "offered" if open_offer?
 
     "open"
@@ -426,8 +417,6 @@ class Employee < ApplicationRecord
   validates :active_at, presence: true, if: -> { employed? }
   validates :inactive_at, presence: true, if: -> { terminated? }
   validates :termination_reason, presence: true, if: -> { terminated? }
-  validates :ineligibility_reason, presence: true, if: -> { current_outcome_record.present? }
-
   private
 
   def slug_candidates

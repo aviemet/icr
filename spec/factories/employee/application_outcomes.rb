@@ -2,16 +2,14 @@
 #
 # Table name: employee_application_outcomes
 #
-#  id                :uuid             not null, primary key
-#  eligible_for_hire :boolean          default(FALSE), not null
-#  kind              :integer          not null
-#  reason            :text             not null
-#  recorded_at       :datetime         not null
-#  superseded_at     :datetime
-#  created_at        :datetime         not null
-#  updated_at        :datetime         not null
-#  employee_id       :uuid             not null
-#  recorded_by_id    :uuid
+#  id             :uuid             not null, primary key
+#  reason         :text             not null
+#  recorded_at    :datetime         not null
+#  superseded_at  :datetime
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  employee_id    :uuid             not null
+#  recorded_by_id :uuid
 #
 # Indexes
 #
@@ -27,9 +25,7 @@
 FactoryBot.define do
   factory :employee_application_outcome, class: "Employee::ApplicationOutcome" do
     employee
-    kind { :declined }
     reason { "Factory outcome" }
-    eligible_for_hire { false }
     recorded_at { Time.current }
   end
 end

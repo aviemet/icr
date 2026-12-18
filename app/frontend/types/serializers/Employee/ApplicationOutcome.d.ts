@@ -5,8 +5,6 @@ declare global {
   namespace Schema {
     interface EmployeeApplicationOutcome {
       id?: string
-      eligible_for_hire: boolean
-      kind: "declined" | "withdrawn"
       reason: string
       recorded_at: Date
       superseded_at?: Date

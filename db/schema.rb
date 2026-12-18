@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_161045) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -604,9 +604,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_161045) do
 
   create_table "employee_application_outcomes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "employee_id", null: false
-    t.integer "kind", null: false
     t.text "reason", null: false
-    t.boolean "eligible_for_hire", default: false, null: false
     t.datetime "recorded_at", null: false
     t.datetime "superseded_at"
     t.uuid "recorded_by_id"

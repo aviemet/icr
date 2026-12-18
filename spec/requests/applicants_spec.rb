@@ -20,27 +20,29 @@ RSpec.describe "/employees/applicants" do
       expect(inertia.props[:pagination][:count]).to eq(2)
     end
 
-    it "filters by declined hiring state" do
-      declined = create(:employee, :declined)
+    it "filters by closed hiring state" do
+      closed = create(:employee, :application_closed)
       create(:employee)
 
-      get applicants_url, params: { adv: "true", hiring_states: ["declined"] }
+      get applicants_url, params: { adv: "true", hiring_states: ["closed"] }
 
       expect(response).to have_http_status(:ok)
       slugs = inertia.props[:employees].pluck(:slug)
-      expect(slugs).to eq([declined.slug])
-      expect(inertia.props[:employees].first[:hiring_state]).to eq("declined")
+      expect(slugs).to eq([closed.slug])
+      expect(inertia.props[:employees].first[:hiring_state]).to eq("closed")
     end
 
-    it "includes withdrawn when filtered" do
-      withdrawn = create(:employee, :withdrawn)
-      create(:employee)
+    it "combines open and closed hiring states" do
+      open = create(:employee)
+      closed = create(:employee, :application_closed)
+      create(:employee, :offered)
 
-      get applicants_url, params: { adv: "true", hiring_states: ["withdrawn"] }
+      get applicants_url, params: { adv: "true", hiring_states: ["open", "closed"] }
 
       expect(response).to have_http_status(:ok)
       slugs = inertia.props[:employees].pluck(:slug)
-      expect(slugs).to eq([withdrawn.slug])
+      expect(slugs).to contain_exactly(open.slug, closed.slug)
+      expect(inertia.props[:pagination][:count]).to eq(2)
     end
   end
 
@@ -81,24 +83,23 @@ RSpec.describe "/employees/applicants" do
   describe "PUT /status" do
     login_user(:admin)
 
-    it "records a declined application outcome" do
+    it "closes the application with a reason and leaves hire eligibility alone" do
       employee = create(:employee)
 
       put status_applicant_url(employee), params: {
         employee: {
-          event: "decline_application",
-          ineligibility_reason: "Failed references",
-          eligible_for_hire: false,
+          event: "close_application",
+          close_reason: "Failed references",
         },
       }
 
       expect(response).to redirect_to(applicant_url(employee))
       employee.reload
       expect(employee).to be_applicant
-      expect(employee.application_declined?).to be(true)
-      expect(employee.eligible_for_hire).to be(false)
-      expect(employee.ineligibility_reason).to eq("Failed references")
-      expect(employee.current_application_outcome.kind).to eq("declined")
+      expect(employee.application_closed?).to be(true)
+      expect(employee.current_application_outcome.reason).to eq("Failed references")
+      expect(employee.eligible_for_hire).to be(true)
+      expect(employee.ineligibility_reason).to be_nil
     end
   end
 end

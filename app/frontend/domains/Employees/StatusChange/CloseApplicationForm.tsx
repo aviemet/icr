@@ -3,15 +3,15 @@ import { useTranslation } from "react-i18next"
 
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
-import { Switch, Textarea } from "@/components/Inputs"
+import { Textarea } from "@/components/Inputs"
 import { employeeStatusPath } from "@/domains/Employees/employeeRecordPaths"
 import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 
-export interface DeclineApplicationFormProps {
+export interface CloseApplicationFormProps {
 	employee: EmployeeShowRecord
 }
 
-export function DeclineApplicationForm({ employee }: DeclineApplicationFormProps) {
+export function CloseApplicationForm({ employee }: CloseApplicationFormProps) {
 	const { t } = useTranslation()
 
 	return (
@@ -19,8 +19,8 @@ export function DeclineApplicationForm({ employee }: DeclineApplicationFormProps
 			action={ employeeStatusPath(employee) }
 			initialData={ {
 				employee: {
-					event: "decline_application",
-					eligible_for_hire: false,
+					event: "close_application",
+					close_reason: "",
 				},
 			} }
 			method="put"
@@ -28,22 +28,15 @@ export function DeclineApplicationForm({ employee }: DeclineApplicationFormProps
 			<Grid>
 				<Grid.Col span={ { xxs: 12 } }>
 					<Textarea
-						name="employee.ineligibility_reason"
+						name="employee.close_reason"
 						label={ t("views.employees.status.reason") }
-						placeholder={ t("views.employees.status.decline_placeholder") }
+						placeholder={ t("views.employees.status.close_placeholder") }
 						required
 					/>
 				</Grid.Col>
 
-				<Grid.Col span={ { xxs: 12, xs: 4 } }>
-					<Switch
-						name="employee.eligible_for_hire"
-						label={ t("views.employees.status.offboarding.eligible_for_rehire") }
-					/>
-				</Grid.Col>
-
 				<Grid.Col>
-					<Submit>{ t("views.employees.status.transitions.decline_application") }</Submit>
+					<Submit>{ t("views.employees.status.transitions.close_application") }</Submit>
 				</Grid.Col>
 			</Grid>
 		</Form>

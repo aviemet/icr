@@ -10,9 +10,7 @@ module EmployeeStatusTransitions
   ].freeze
 
   HIRING_EVENTS = %w[
-    decline_application
-    withdraw_application
-    reject_offer
+    close_application
     reconsider
   ].freeze
 
@@ -42,7 +40,7 @@ module EmployeeStatusTransitions
     if event == "terminate"
       Employee::Offboard.call(
         employee: record,
-        attrs: employee_status_params.except(:event, :terminate_immediately),
+        attrs: employee_status_params.except(:event, :terminate_immediately, :close_reason),
         terminate_immediately: employee_status_params[:terminate_immediately],
       )
       redirect_to Employees::ShowPath.call(record),
@@ -58,7 +56,7 @@ module EmployeeStatusTransitions
       return
     end
 
-    record.assign_attributes(employee_status_params.except(:event, :terminate_immediately, :inactive_at_time))
+    record.assign_attributes(employee_status_params.except(:event, :terminate_immediately, :inactive_at_time, :close_reason))
 
     if record.public_send(:"#{event}!")
       redirect_to Employees::ShowPath.call(record),
@@ -79,37 +77,15 @@ module EmployeeStatusTransitions
   end
 
   def perform_hiring_event(record, event)
-    attrs = employee_status_params
     case event
-    when "decline_application"
+    when "close_application"
       Employee::ApplicationOutcomes::Record.call(
         employee: record,
-        kind: :declined,
-        reason: attrs[:ineligibility_reason],
-        eligible_for_hire: attrs.key?(:eligible_for_hire) ? ActiveModel::Type::Boolean.new.cast(attrs[:eligible_for_hire]) : false,
-        recorded_by: current_user,
-      )
-    when "withdraw_application"
-      Employee::ApplicationOutcomes::Record.call(
-        employee: record,
-        kind: :withdrawn,
-        reason: attrs[:ineligibility_reason],
-        eligible_for_hire: attrs.key?(:eligible_for_hire) ? ActiveModel::Type::Boolean.new.cast(attrs[:eligible_for_hire]) : false,
-        recorded_by: current_user,
-      )
-    when "reject_offer"
-      Employee::Offers::Reject.call(
-        employee: record,
-        reason: attrs[:ineligibility_reason],
-        eligible_for_hire: attrs.key?(:eligible_for_hire) ? ActiveModel::Type::Boolean.new.cast(attrs[:eligible_for_hire]) : false,
+        reason: employee_status_params[:close_reason],
         recorded_by: current_user,
       )
     when "reconsider"
       if record.terminated?
-        record.assign_attributes(
-          eligible_for_hire: true,
-          ineligibility_reason: nil,
-        )
         record.reconsider!
       else
         Employee::ApplicationOutcomes::Reconsider.call(employee: record)
@@ -122,6 +98,8 @@ module EmployeeStatusTransitions
     redirect_to Employees::ShowPath.status_path(record), inertia: { errors: { base: [e.message] } }
   rescue ActiveRecord::RecordInvalid => e
     redirect_to Employees::ShowPath.status_path(record), inertia: { errors: e.record.errors }
+  rescue AASM::InvalidTransition
+    redirect_to Employees::ShowPath.status_path(record), inertia: { errors: { event: ["cannot transition"] } }
   end
 
   def employee_status_params
@@ -133,7 +111,8 @@ module EmployeeStatusTransitions
                  :terminate_immediately,
                  :termination_reason,
                  :ineligibility_reason,
-                 :eligible_for_hire],
+                 :eligible_for_hire,
+                 :close_reason],
     )
   end
 

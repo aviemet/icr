@@ -32,7 +32,35 @@ function buildApplicant(overrides: Partial<Schema.EmployeesApplicantShow> = {}):
 		first_name: "Ada",
 		last_name: "Lovelace",
 		person_id: "person-1",
-		person: { id: "person-1", name: "Ada Lovelace" } as Schema.PeopleShow,
+		person: {
+			id: "person-1",
+			name: "Ada Lovelace",
+			contact: {
+				id: "contact-1",
+				phones: [
+					{ id: "phone-1", number: "5551234567", category: { id: "cat-phone", name: "Mobile" } },
+				],
+				emails: [
+					{ id: "email-1", email: "ada@example.test", category: { id: "cat-email", name: "Personal" } },
+				],
+				addresses: [
+					{
+						id: "address-1",
+						name: "Home",
+						address: "123 Main St",
+						city: "Springfield",
+						region: "IL",
+						postal: "62701",
+						country: "US",
+						category: { id: "cat-address", name: "Home" },
+						category_id: "cat-address",
+					},
+				],
+				primary_phone_id: "phone-1",
+				primary_email_id: "email-1",
+				primary_address_id: "address-1",
+			},
+		} as Schema.PeopleShow,
 		status: "applicant",
 		hiring_state: "open",
 		expiring_credentials_count: 0,
@@ -118,6 +146,9 @@ describe("ApplicantOverview", () => {
 		)
 
 		expect(screen.getByText("Phone - Zoom")).toBeInTheDocument()
+		expect(screen.getByRole("link", { name: /123-4567/ })).toBeInTheDocument()
+		expect(screen.getByRole("link", { name: "ada@example.test" })).toBeInTheDocument()
+		expect(screen.getByText("123 Main St")).toBeInTheDocument()
 		expect(screen.getByRole("link", { name: "ada-resume.pdf" })).toHaveAttribute("href", "/files/ada-resume.pdf")
 		expect(screen.getByRole("link", { name: "Background Check" })).toHaveAttribute("href", "/documents/doc-1")
 		expect(screen.getByText("CPR Certification")).toBeInTheDocument()
