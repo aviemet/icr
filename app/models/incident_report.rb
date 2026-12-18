@@ -5,6 +5,7 @@
 #  id                 :uuid             not null, primary key
 #  agency_notified_at :datetime
 #  description        :text
+#  finalized_at       :datetime
 #  incident_types     :string           default([]), not null, is an Array
 #  location           :text
 #  occurred_at        :datetime
@@ -73,6 +74,8 @@ class IncidentReport < ApplicationRecord
   before_validation :normalize_sir_answers
   before_validation :assign_sir_defaults
   before_validation :assign_category_from_incident_types
+  before_update :prevent_changes_when_finalized
+  before_destroy :prevent_destroy_when_finalized
 
   scope :includes_associated, -> {
     includes([
@@ -103,7 +106,36 @@ class IncidentReport < ApplicationRecord
     (sir_answers.presence || {}).deep_stringify_keys
   end
 
+  def finalized?
+    finalized_at.present?
+  end
+
+  def finalize!(user)
+    if finalized?
+      errors.add(:base, I18n.t("incident_reports.already_finalized"))
+      raise ActiveRecord::RecordInvalid, self
+    end
+
+    PaperTrail.request(whodunnit: user.id) do
+      update!(finalized_at: Time.current)
+    end
+  end
+
   private
+
+  def prevent_changes_when_finalized
+    return if finalized_at_in_database.blank?
+
+    errors.add(:base, I18n.t("incident_reports.finalized_locked"))
+    throw(:abort)
+  end
+
+  def prevent_destroy_when_finalized
+    return unless finalized?
+
+    errors.add(:base, I18n.t("incident_reports.finalized_locked"))
+    throw(:abort)
+  end
 
   def read_sir_answer(key, kind)
     value = sir_answers_hash[key]

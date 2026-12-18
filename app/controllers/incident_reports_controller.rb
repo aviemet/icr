@@ -32,7 +32,8 @@ class IncidentReportsController < ApplicationController
   def show
     authorize incident_report
     render inertia: "IncidentReports/Show", props: {
-      incident_report: -> { incident_report.render(:show) }
+      incident_report: -> { incident_report.render(:show) },
+      can_finalize: -> { policy(incident_report).finalize? },
     }
   end
 
@@ -73,6 +74,16 @@ class IncidentReportsController < ApplicationController
     else
       redirect_to edit_incident_report_path, inertia: { errors: incident_report.errors }
     end
+  end
+
+  # @route POST /incident_reports/:id/finalize (finalize_incident_report)
+  def finalize
+    authorize incident_report, :finalize?
+
+    incident_report.finalize!(current_user)
+    redirect_to incident_report, notice: t("incident_reports.finalized")
+  rescue ActiveRecord::RecordInvalid
+    redirect_to incident_report, alert: incident_report.errors.full_messages.to_sentence
   end
 
   # @route DELETE /incident_reports/:id (incident_report)

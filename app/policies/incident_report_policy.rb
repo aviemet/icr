@@ -18,4 +18,28 @@ class IncidentReportPolicy < ApplicationPolicy
       end
     end
   end
+
+  def update?
+    return false if record_finalized?
+
+    standard_auth(:update)
+  end
+
+  def destroy?
+    return false if record_finalized?
+
+    standard_auth(:destroy)
+  end
+
+  def finalize?
+    return false if record_finalized?
+
+    standard_auth(:update)
+  end
+
+  private
+
+  def record_finalized?
+    record.respond_to?(:finalized?) && record.finalized?
+  end
 end

@@ -34,6 +34,7 @@ declare global {
       dhs_contacted_on?: Date
       doctor: DoctorsPersisted
       doctor_id?: string
+      finalized_at?: Date
       hospital_name?: string
       hospital_type_other?: string
       immediate_action?: string

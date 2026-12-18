@@ -7,6 +7,7 @@ class IncidentReports::IndexSerializer < ApplicationSerializer
     :occurred_at,
     :reported_at,
     :agency_notified_at,
+    :finalized_at,
     :location,
   )
 end

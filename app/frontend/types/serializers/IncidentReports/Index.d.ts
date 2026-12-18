@@ -7,6 +7,7 @@ declare global {
       id: string
       agency_notified_at?: Date
       created_at: Date
+      finalized_at?: Date
       location?: string
       occurred_at?: Date
       reported_at?: Date

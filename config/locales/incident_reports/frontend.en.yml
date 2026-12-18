@@ -10,7 +10,9 @@ en:
           reported_at: Reported At
           agency_notified_at: Agency Notified At
           location: Location
+          status: Status
           actions: Actions
+        finalized: Finalized
       new:
         title: New Incident Report
       edit:
@@ -28,6 +30,13 @@ en:
         hospital_visits_empty: No linked hospital visits.
         ongoing: Ongoing
         export_sir: Export SIR
+        finalized: Finalized
+        finalize: Finalize
+        finalize_confirm_title: Finalize incident report?
+        finalize_confirm_body: Finalizing locks this report. It cannot be edited or deleted afterward.
+        finalize_confirm: Finalize
+        finalize_cancel: Cancel
+
       form:
         category: Category
         reported_by: Reported By

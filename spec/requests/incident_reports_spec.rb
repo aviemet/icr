@@ -50,6 +50,22 @@ RSpec.describe "/incident_reports" do
       expect_inertia.to render_component "IncidentReports/Show"
     end
 
+    it "ships can_finalize for an open report" do
+      incident_report = create(:incident_report)
+      get incident_report_url(incident_report)
+
+      expect(inertia.props[:can_finalize] || inertia.props["can_finalize"]).to be(true)
+    end
+
+    it "ships can_finalize false after finalize" do
+      incident_report = create(:incident_report, finalized_at: Time.current)
+      get incident_report_url(incident_report)
+
+      shown = inertia.props[:incident_report] || inertia.props["incident_report"]
+      expect(shown[:finalized_at] || shown["finalized_at"]).to be_present
+      expect(inertia.props[:can_finalize] || inertia.props["can_finalize"]).to be(false)
+    end
+
     it "keeps show answers, catalog snapshot, and export payload on the same keys" do
       incident_report = create(
         :incident_report,
@@ -108,6 +124,12 @@ RSpec.describe "/incident_reports" do
       get edit_incident_report_url(incident_report)
       expect(response).to be_successful
       expect_inertia.to render_component "IncidentReports/Edit"
+    end
+
+    it "forbids edit when finalized" do
+      incident_report = create(:incident_report, finalized_at: Time.current)
+      get edit_incident_report_url(incident_report)
+      expect(response).to have_http_status(:redirect).or have_http_status(:forbidden)
     end
   end
 
@@ -179,6 +201,53 @@ RSpec.describe "/incident_reports" do
       incident_report = create(:incident_report)
       delete incident_report_url(incident_report)
       expect(response).to redirect_to(incident_reports_url)
+    end
+
+    it "forbids destroy when finalized" do
+      incident_report = create(:incident_report, finalized_at: Time.current)
+      expect {
+        delete incident_report_url(incident_report)
+      }.not_to change(IncidentReport, :count)
+      expect(response).to have_http_status(:redirect).or have_http_status(:forbidden)
+    end
+  end
+
+  describe "POST /finalize" do
+    it "stamps finalized_at and redirects to show" do
+      incident_report = create(:incident_report)
+
+      post finalize_incident_report_url(incident_report)
+
+      expect(incident_report.reload).to be_finalized
+      expect(response).to redirect_to(incident_report_url(incident_report))
+    end
+
+    it "rejects a second finalize" do
+      incident_report = create(:incident_report, finalized_at: Time.current)
+
+      post finalize_incident_report_url(incident_report)
+
+      expect(response).to have_http_status(:redirect).or have_http_status(:forbidden)
+    end
+
+    it "blocks update after finalize" do
+      incident_report = create(:incident_report)
+      post finalize_incident_report_url(incident_report)
+
+      patch incident_report_url(incident_report), params: { incident_report: new_attributes }
+
+      expect(response).to have_http_status(:redirect).or have_http_status(:forbidden)
+      expect(incident_report.reload.location).not_to eq(new_attributes[:location])
+    end
+
+    it "keeps show available after finalize" do
+      incident_report = create(:incident_report)
+      post finalize_incident_report_url(incident_report)
+
+      get incident_report_url(incident_report)
+
+      expect(response).to be_successful
+      expect_inertia.to render_component "IncidentReports/Show"
     end
   end
 end

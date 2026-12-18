@@ -5,6 +5,7 @@
 #  id                 :uuid             not null, primary key
 #  agency_notified_at :datetime
 #  description        :text
+#  finalized_at       :datetime
 #  incident_types     :string           default([]), not null, is an Array
 #  location           :text
 #  occurred_at        :datetime
@@ -103,5 +104,41 @@ RSpec.describe IncidentReport do
     expect(report.reload.sir_form.revision).to eq("3.19.26")
     expect(report.sir_form.type_label("abuse_physical")).to eq(original_label)
     expect(IncidentReports::SirExportPayload.call(report)[:client_sex]).to eq("female")
+  end
+
+  describe "#finalize!" do
+    it "stamps finalized_at" do
+      report = create(:incident_report)
+      user = create(:user, :admin)
+
+      expect { report.finalize!(user) }.to change { report.reload.finalized_at }.from(nil)
+      expect(report).to be_finalized
+    end
+
+    it "raises when already finalized" do
+      report = create(:incident_report, finalized_at: Time.current)
+      user = create(:user, :admin)
+
+      expect { report.finalize!(user) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(report.errors[:base]).to include(I18n.t("incident_reports.already_finalized"))
+    end
+
+    it "blocks attribute updates after finalize" do
+      report = create(:incident_report)
+      report.finalize!(create(:user, :admin))
+
+      expect(report.update(location: "Somewhere else")).to be(false)
+      expect(report.errors[:base]).to include(I18n.t("incident_reports.finalized_locked"))
+      expect(report.reload.location).not_to eq("Somewhere else")
+    end
+
+    it "blocks destroy after finalize" do
+      report = create(:incident_report)
+      report.finalize!(create(:user, :admin))
+
+      expect(report.destroy).to be(false)
+      expect(report.errors[:base]).to include(I18n.t("incident_reports.finalized_locked"))
+      expect(described_class.exists?(report.id)).to be(true)
+    end
   end
 end

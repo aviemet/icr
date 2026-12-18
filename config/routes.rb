@@ -319,6 +319,7 @@ Rails.application.routes.draw do
 
   resources :incident_reports do
     member do
+      post :finalize
       get :sir_export, to: "incident_reports/sir_exports#show"
     end
   end

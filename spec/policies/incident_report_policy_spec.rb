@@ -66,4 +66,20 @@ RSpec.describe IncidentReportPolicy, type: :policy do
       expect(described_class.new(stub_admin_user, IncidentReport.new)).to authorize(:show)
     end
   end
+
+  permissions :update?, :destroy?, :finalize? do
+    it "allows admin on an open report" do
+      report = build_stubbed(:incident_report, finalized_at: nil)
+      expect(described_class.new(stub_admin_user, report)).to authorize(:update)
+      expect(described_class.new(stub_admin_user, report)).to authorize(:destroy)
+      expect(described_class.new(stub_admin_user, report)).to authorize(:finalize)
+    end
+
+    it "denies update destroy and finalize on a finalized report" do
+      report = build_stubbed(:incident_report, finalized_at: Time.current)
+      expect(described_class.new(stub_admin_user, report)).not_to authorize(:update)
+      expect(described_class.new(stub_admin_user, report)).not_to authorize(:destroy)
+      expect(described_class.new(stub_admin_user, report)).not_to authorize(:finalize)
+    end
+  end
 end

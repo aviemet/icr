@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 
-import { DataTable, Link, type TableColumn } from "@/components"
+import { Badge, DataTable, Link, type TableColumn } from "@/components"
 import { EditButton } from "@/components/Button"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { Routes } from "@/lib"
@@ -55,12 +55,30 @@ export function IncidentReportTable({ records, model }: IncidentReportTableProps
 			),
 		},
 		{
+			accessor: "finalized_at",
+			title: t("views.incident_reports.index.columns.status"),
+			sortable: false,
+			render: (incidentReport) => (
+				incidentReport.finalized_at
+					? (
+						<Badge variant="light" color="gray" size="sm">
+							{ t("views.incident_reports.index.finalized") }
+						</Badge>
+					)
+					: null
+			),
+		},
+		{
 			accessor: "actions",
 			title: t("views.incident_reports.index.columns.actions"),
 			titleClassName: "actionsCell",
 			cellsClassName: "actionsCell",
 			sortable: false,
-			render: (incidentReport) => <EditButton href={ Routes.editIncidentReport(incidentReport.id) } />,
+			render: (incidentReport) => (
+				incidentReport.finalized_at
+					? null
+					: <EditButton href={ Routes.editIncidentReport(incidentReport.id) } />
+			),
 		},
 	]
 

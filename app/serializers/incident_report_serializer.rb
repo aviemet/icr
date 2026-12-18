@@ -5,6 +5,7 @@
 #  id                 :uuid             not null, primary key
 #  agency_notified_at :datetime
 #  description        :text
+#  finalized_at       :datetime
 #  incident_types     :string           default([]), not null, is an Array
 #  location           :text
 #  occurred_at        :datetime
@@ -47,6 +48,7 @@ class IncidentReportSerializer < ApplicationSerializer
     :occurred_at,
     :reported_at,
     :agency_notified_at,
+    :finalized_at,
     :location,
     :description,
     :client_id,

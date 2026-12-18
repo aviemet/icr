@@ -81,6 +81,12 @@ export function IncidentReportShow({ incident_report }: IncidentReportShowProps)
 							? <DateTimeFormatter>{ incident_report.reported_at }</DateTimeFormatter>
 							: null }
 					/>
+					{ incident_report.finalized_at && (
+						<DefinitionItem
+							label={ t("views.incident_reports.show.finalized") }
+							value={ <DateTimeFormatter>{ incident_report.finalized_at }</DateTimeFormatter> }
+						/>
+					) }
 					<DefinitionItem
 						label={ t("views.incident_reports.show.location") }
 						value={ incident_report.location }

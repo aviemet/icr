@@ -29,6 +29,7 @@ declare global {
       dhs_contacted: boolean
       dhs_contacted_on?: Date
       doctor_id?: string
+      finalized_at?: Date
       hospital_name?: string
       hospital_type_other?: string
       immediate_action?: string

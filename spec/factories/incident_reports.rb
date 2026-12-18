@@ -5,6 +5,7 @@
 #  id                 :uuid             not null, primary key
 #  agency_notified_at :datetime
 #  description        :text
+#  finalized_at       :datetime
 #  incident_types     :string           default([]), not null, is an Array
 #  location           :text
 #  occurred_at        :datetime
