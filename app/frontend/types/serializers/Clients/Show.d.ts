@@ -11,12 +11,13 @@ import type DoctorsClientsPersisted from '../DoctorsClients/Persisted'
 import type Document from '../Document'
 import type ClientEmergencyPlansPersisted from '../Client/EmergencyPlans/Persisted'
 import type ClientEnrollmentsPersisted from '../Client/Enrollments/Persisted'
+import type ClientHealthPassportsPersisted from '../Client/HealthPassports/Persisted'
 import type ClientHospitalVisitsPersisted from '../Client/HospitalVisits/Persisted'
 import type HouseholdsPersisted from '../Households/Persisted'
 import type AttachmentsFile from '../Attachments/File'
 import type IncidentReportsPersisted from '../IncidentReports/Persisted'
-import type ClientLifeDetailsPersisted from '../Client/LifeDetails/Persisted'
 import type ClientLinksPersisted from '../Client/Links/Persisted'
+import type MatchingTagsOptions from '../MatchingTags/Options'
 import type PeopleShow from '../People/Show'
 import type PrescriptionsPersisted from '../Prescriptions/Persisted'
 import type RegionalCentersOptions from '../RegionalCenters/Options'
@@ -51,6 +52,7 @@ declare global {
       enrollments: ClientEnrollmentsPersisted[]
       first_name: string
       full_name: string
+      health_passport?: ClientHealthPassportsPersisted
       hospital_visits: ClientHospitalVisitsPersisted[]
       household: HouseholdsPersisted
       ihss_authorized_hours?: string | number
@@ -64,8 +66,8 @@ declare global {
       ipp_review_on?: Date
       ipp_starts_on?: Date
       last_name: string
-      life_detail: ClientLifeDetailsPersisted
       links: ClientLinksPersisted[]
+      matching_tags: MatchingTagsOptions[]
       medi_cal_number?: string
       name: string
       number?: string

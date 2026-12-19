@@ -44,7 +44,7 @@ if Rails.env.development?
       FactoryBot.create(:address, contact: client.contact, category: Category.type("Contact::Address").find_by(name: "Personal"))
       FactoryBot.create(:email, contact: client.contact, category: Category.type("Contact::Email").find_by(name: "Personal"))
       FactoryBot.create(:phone, contact: client.contact, category: Category.type("Contact::Phone").find_by(name: "Home"))
-      FactoryBot.create(:client_life_detail, client: client)
+      FactoryBot.create(:client_health_passport, client: client)
       FactoryBot.create(:client_allergy, client: client)
       FactoryBot.create(:client_diagnosis, client: client)
       FactoryBot.create(:client_support_contact, client: client)
@@ -100,7 +100,6 @@ if Rails.env.development?
         })
 
         facilitator.assign_job_title(facilitator_job)
-        FactoryBot.create(:pay_rate, :active, employee: facilitator)
         FactoryBot.create(:address, contact: facilitator.person.contact, category: Category.type("Contact::Address").sample)
         FactoryBot.create(:phone, contact: facilitator.person.contact, category: Category.type("Contact::Phone").sample)
         facilitator
@@ -120,7 +119,6 @@ if Rails.env.development?
       })
 
       director.assign_job_title(Employee::JobTitle.find_by(slug: "director"))
-      FactoryBot.create(:pay_rate, :active, employee: director)
 
       FactoryBot.create(:address, contact: director.person.contact, category: Category.type("Contact::Address").sample)
       FactoryBot.create(:phone, contact: director.person.contact, category: Category.type("Contact::Phone").sample)
@@ -149,7 +147,6 @@ if Rails.env.development?
           primary: true,
         )
       end
-      FactoryBot.create(:pay_rate, :active, employee: attendant)
       FactoryBot.create(:employee_credential, employee: attendant, expires_on: 20.days.from_now)
       FactoryBot.create(:employee_clearance, employee: attendant)
       FactoryBot.create(:employee_emergency_contact, employee: attendant)
@@ -174,9 +171,6 @@ if Rails.env.development?
       applicant = FactoryBot.create(:employee, {
         status: :applicant,
         application_source: "Indeed",
-        desired_compensation_cents: 2200,
-        desired_compensation_currency: "USD",
-        desired_compensation_period: :hourly,
         desired_job_title: attendant_job,
         hiring_notes: "Referred by current attendant. Available evenings and weekends.",
       })
@@ -201,9 +195,6 @@ if Rails.env.development?
       offered_applicant = FactoryBot.create(:employee, {
         status: :applicant,
         application_source: "Referral",
-        desired_compensation_cents: 2400,
-        desired_compensation_currency: "USD",
-        desired_compensation_period: :hourly,
         desired_job_title: attendant_job,
         hiring_notes: "Former SLS staff. Ready to start within two weeks.",
       })
@@ -211,19 +202,17 @@ if Rails.env.development?
         employee: offered_applicant,
         job_title: attendant_job,
         proposed_start_on: 2.weeks.from_now.to_date,
-        rate_cents: 2400,
-        period: :hourly,
         employee_number: "EMP-SEED01",
-        notes: "Extended after strong interview. Includes weekend differential discussion.",
+        notes: "Extended after strong interview.",
       })
       FactoryBot.create(:employee, :terminated, {
+        employment_job_title: attendant_job,
         termination_reason: "Relocated out of area. Eligible for rehire.",
         eligible_for_hire: true,
-      }).tap do |former|
-        FactoryBot.create(:pay_rate, employee: former, starts_at: 2.years.ago, ends_at: 1.month.ago)
-      end
+      })
 
       FactoryBot.create(:employee, :terminated, :ineligible, {
+        employment_job_title: attendant_job,
         termination_reason: "No-call no-show pattern.",
         ineligibility_reason: "Do not rehire: repeated NCNS.",
       })

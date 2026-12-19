@@ -111,7 +111,6 @@ describe("EventPopoverContent", () => {
 			{ wrapper: TestWrapper }
 		)
 
-		expect(screen.getByText("All Day Event #1")).toBeInTheDocument()
 		expect(screen.getByText("views.clients.schedule.popover.all_day")).toBeInTheDocument()
 		expect(screen.queryByText("views.clients.schedule.popover.open_shift")).not.toBeInTheDocument()
 		expect(screen.getByRole("button", { name: "Edit views.clients.schedule.popover.event" })).toBeInTheDocument()

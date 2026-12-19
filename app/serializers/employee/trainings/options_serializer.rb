@@ -7,4 +7,6 @@ class Employee::Trainings::OptionsSerializer < ApplicationSerializer
     :id,
     :name,
   )
+
+  has_many :clients, serializer: Clients::MemberSerializer
 end

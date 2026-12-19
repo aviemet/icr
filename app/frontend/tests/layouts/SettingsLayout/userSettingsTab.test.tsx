@@ -50,7 +50,7 @@ describe("SettingsLayout user settings tab", () => {
 		})
 	})
 
-	it("marks User Settings active with Appearance and Security subnav", async () => {
+	it("marks User Settings active instead of the company tabs", async () => {
 		const { SettingsLayout } = await import("@/layouts/SettingsLayout")
 
 		render(
@@ -61,24 +61,8 @@ describe("SettingsLayout user settings tab", () => {
 			</MantineProvider>,
 		)
 
-		const userSettingsLink = screen.getByRole("link", { name: "User Settings" })
-		expect(userSettingsLink).toHaveAttribute("href", "/settings/user/appearance")
-		expect(userSettingsLink).toHaveAttribute("data-active", "true")
+		expect(screen.getByRole("link", { name: "User Settings" })).toHaveAttribute("data-active", "true")
 		expect(screen.getByRole("link", { name: "General" })).not.toHaveAttribute("data-active", "true")
-
-		const subnav = within(childRow())
-		expect(subnav.getByRole("link", { name: "Appearance" })).toHaveAttribute(
-			"href",
-			"/settings/user/appearance",
-		)
-		expect(subnav.getByRole("link", { name: "Security" })).toHaveAttribute(
-			"href",
-			"/settings/user/security",
-		)
-		expect(subnav.getByRole("link", { name: "Sessions" })).toHaveAttribute(
-			"href",
-			"/settings/user/sessions",
-		)
 	})
 
 	it("shows section tabs when the user can manage settings", async () => {

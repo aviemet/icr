@@ -1,13 +1,15 @@
 import addressFormatter from "@fragaria/address-formatter"
 import { useMemo } from "react"
 
-import { Box } from "@/components"
+import { Anchor, Box, ConditionalWrapper } from "@/components"
+import { mapsSearchUrl } from "@/lib"
 
 export interface AddressFormatterProps {
 	address: Schema.Address
+	link?: boolean
 }
 
-export function AddressFormatter({ address }: AddressFormatterProps) {
+export function AddressFormatter({ address, link = false }: AddressFormatterProps) {
 	const formatAddressLines = useMemo(() => {
 		const toStr = (v: unknown): string | undefined =>
 			v !== null && v !== undefined && v !== "" ? String(v) : undefined
@@ -33,12 +35,21 @@ export function AddressFormatter({ address }: AddressFormatterProps) {
 	}, [address])
 
 	return (
-		<address>
-			{ formatAddressLines.map((line, index) => (
-				<Box key={ index }>
-					{ line }
-				</Box>
-			)) }
-		</address>
+		<ConditionalWrapper
+			condition={ link }
+			wrapper={ content => (
+				<Anchor href={ mapsSearchUrl(address) } target="_blank" rel="noreferrer">
+					{ content }
+				</Anchor>
+			) }
+		>
+			<address>
+				{ formatAddressLines.map((line, index) => (
+					<Box key={ index }>
+						{ line }
+					</Box>
+				)) }
+			</address>
+		</ConditionalWrapper>
 	)
 }

@@ -71,6 +71,7 @@ export const emptyJobTitle: JobTitleFormData = {
 		department: {
 			name: "",
 			description: "",
+			position: 0,
 		},
 	},
 	...emptyPermissions,

@@ -69,8 +69,6 @@ function buildApplicant(overrides: Partial<Schema.EmployeesApplicantShow> = {}):
 		color_mappings: {},
 		created_at: new Date("2024-01-01"),
 		credentials: [],
-		desired_compensation_currency: "USD",
-		desired_compensation_period: "hourly",
 		documents: [
 			{
 				id: "doc-1",
@@ -152,7 +150,5 @@ describe("ApplicantOverview", () => {
 		expect(screen.getByRole("link", { name: "ada-resume.pdf" })).toHaveAttribute("href", "/files/ada-resume.pdf")
 		expect(screen.getByRole("link", { name: "Background Check" })).toHaveAttribute("href", "/documents/doc-1")
 		expect(screen.getByText("CPR Certification")).toBeInTheDocument()
-		expect(screen.queryByText(/pipeline/i)).not.toBeInTheDocument()
-		expect(screen.queryByText(/quick_links/i)).not.toBeInTheDocument()
 	})
 })

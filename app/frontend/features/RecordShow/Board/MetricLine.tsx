@@ -20,7 +20,7 @@ export function MetricLine({ label, value, href }: MetricLineProps) {
 
 	if(href) {
 		return (
-			<Link href={ href } className={ clsx(board.metricLine, board.metricLink) }>
+			<Link href={ href } underline="never" className={ clsx(board.metricLine, board.metricLink) }>
 				{ content }
 			</Link>
 		)

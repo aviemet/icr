@@ -65,7 +65,6 @@ describe("LanguageInput", () => {
 		)
 
 		const languageInput = screen.getByLabelText("Default Language")
-		expect(languageInput).toBeInTheDocument()
 
 		await user.click(languageInput)
 		const englishOption = await screen.findByRole("option", { name: /English/i, hidden: true })

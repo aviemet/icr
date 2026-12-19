@@ -64,7 +64,7 @@ RSpec.describe "/trainings", type: :request do
       client = create(:client)
       clients_training = create(:clients_training, client: client, training: training, required: true)
       employee = create(:employee, :employed)
-      assignment = create(:employees_training, employee: employee, training: training, started_at: Time.current)
+      assignment = create(:employees_training, employee: employee, training: training, due_on: 3.days.from_now.to_date)
 
       get training_url(training)
 

@@ -4,10 +4,12 @@ import { Group, Stack } from "@/components"
 import { DeleteButton } from "@/components/Button"
 import { Form, Submit } from "@/components/Form"
 import { DateTimeFormatter } from "@/components/Formatters"
-import { DateInput, Select } from "@/components/Inputs"
+import { DateInput } from "@/components/Inputs"
 import { CollectionAddModal, CollectionPanel, RecordRow } from "@/features"
 import { Routes } from "@/lib"
 import { useRecordCanUpdate } from "@/lib/hooks"
+
+import { AssignTrainingForm } from "./AssignTrainingForm"
 
 interface EmployeeTrainingsProps {
 	employee: Schema.EmployeesShow
@@ -23,11 +25,6 @@ export function EmployeeTrainings({
 	const { t } = useTranslation()
 	const canUpdate = useRecordCanUpdate()
 
-	const options = trainingOptions.map(training => ({
-		value: training.id,
-		label: training.name ?? training.id,
-	}))
-
 	return (
 		<CollectionPanel
 			title={ t("views.employees.show.trainings.title") }
@@ -38,37 +35,10 @@ export function EmployeeTrainings({
 					canUpdate={ canUpdate }
 					label={ t("views.employees.show.trainings.assign") }
 				>
-					<Form
-						action={ Routes.employeeTrainings(employee.slug) }
-						method="post"
-						initialData={ {
-							employees_training: {
-								training_id: "",
-								started_at: new Date().toISOString(),
-								completed_at: "",
-							},
-						} }
-					>
-						<Stack gap="sm">
-							<Select
-								name="employees_training.training_id"
-								label={ t("views.employees.show.trainings.fields.training") }
-								options={ options }
-								required
-							/>
-							<DateInput
-								name="employees_training.started_at"
-								label={ t("views.employees.show.trainings.fields.started") }
-							/>
-							{ canCompleteTrainings && (
-								<DateInput
-									name="employees_training.completed_at"
-									label={ t("views.employees.show.trainings.fields.completed") }
-								/>
-							) }
-							<Submit>{ t("views.employees.show.trainings.assign") }</Submit>
-						</Stack>
-					</Form>
+					<AssignTrainingForm
+						employee={ employee }
+						trainingOptions={ trainingOptions }
+					/>
 				</CollectionAddModal>
 			) }
 		>
@@ -82,10 +52,10 @@ export function EmployeeTrainings({
 							<span>
 								{ t(`views.trainings.status.${row.status}`, { defaultValue: row.status }) }
 							</span>
-							{ row.started_at && (
+							{ row.due_on && (
 								<span>
-									{ t("views.employees.show.trainings.fields.started") }:{ " " }
-									<DateTimeFormatter>{ row.started_at }</DateTimeFormatter>
+									{ t("views.employees.show.trainings.fields.due_on") }:{ " " }
+									<DateTimeFormatter>{ row.due_on }</DateTimeFormatter>
 								</span>
 							) }
 							{ row.completed_at && (
@@ -124,18 +94,18 @@ export function EmployeeTrainings({
 										initialData={ {
 											employees_training: canCompleteTrainings
 												? {
-													started_at: row.started_at ?? "",
+													due_on: row.due_on ?? "",
 													completed_at: row.completed_at ?? "",
 												}
 												: {
-													started_at: row.started_at ?? "",
+													due_on: row.due_on ?? "",
 												},
 										} }
 									>
 										<Stack gap="sm">
 											<DateInput
-												name="employees_training.started_at"
-												label={ t("views.employees.show.trainings.fields.started") }
+												name="employees_training.due_on"
+												label={ t("views.employees.show.trainings.fields.due_on") }
 											/>
 											{ canCompleteTrainings && (
 												<DateInput

@@ -8,6 +8,7 @@ class Employee::JobTitles::IndexSerializer < ApplicationSerializer
     :name,
     :description,
     :department_id,
+    :position,
   )
 
   belongs_to :department, serializer: Employee::DepartmentSerializer, optional: true

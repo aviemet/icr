@@ -4,7 +4,7 @@
 #
 #  id           :uuid             not null, primary key
 #  completed_at :datetime
-#  started_at   :datetime
+#  due_on       :date
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #  employee_id  :uuid             not null
@@ -23,7 +23,7 @@
 #
 FactoryBot.define do
   factory :employees_training, class: "Employee::EmployeesTraining" do
-    started_at { Time.current }
+    due_on { nil }
     completed_at { nil }
 
     employee
@@ -31,6 +31,14 @@ FactoryBot.define do
 
     trait :completed do
       completed_at { Time.current }
+    end
+
+    trait :overdue do
+      due_on { 2.days.ago.to_date }
+    end
+
+    trait :due_soon do
+      due_on { 3.days.from_now.to_date }
     end
   end
 end

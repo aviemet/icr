@@ -7,6 +7,7 @@ declare global {
       id: string
       created_at: Date
       name: string
+      position: number
       slug: string
       updated_at: Date
     }

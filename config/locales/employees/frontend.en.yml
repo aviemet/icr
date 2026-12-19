@@ -16,6 +16,9 @@ en:
         frequency: Frequency
         personal_information: Personal Information
         status: Status
+        status_option_descriptions:
+          applicant: Creates an Applicant for tracking interviews and hiring decisions
+          employed: Creates a hired employee right away
         status_options:
           applicant: Applicant
           employed: Employee
@@ -159,12 +162,14 @@ en:
           hints:
             credentials: IDs and clearances
             change_status: Employment transitions
+            invite_login: Grant portal access
             payroll_review: Current period
             profile: Basic info and employment
             requirements: Fulfillment status
             schedule: Open calendar
             trainings: Completion status
           incomplete_trainings: Incomplete Trainings
+          invite_login: Invite to Log In
           job_title: Job Title
           manager: Manager
           none: None
@@ -220,6 +225,8 @@ en:
           communication: Communication
           basic_info: Basic Info
           employment: Employment
+          matching_tags: Matching Tags
+          no_matching_tags: No matching tags.
           fields:
             calendar_color: Default Calendar Color
             employee_number: "Employee #"
@@ -237,6 +244,7 @@ en:
           pay: Pay
           profile: Profile
           requirements: Requirements
+          time_off: Time Off
           trainings: Trainings
         title: Employee
         trainings:
@@ -244,12 +252,24 @@ en:
           edit_dates: Edit Dates
           empty: No trainings assigned.
           fields:
+            client: Client
+            client_placeholder: All clients
             completed: Completed
-            started: Started
+            due_on: Due By
+            scope: Filter
             training: Training
+            training_placeholder: Search trainings
           mark_complete: Mark Complete
           save_dates: Save Dates
+          scope:
+            all: All
+            client: By Client
+            employee_clients: Employee's Clients
+            general: General
           title: Trainings
+        time_off:
+          empty: No time off requests.
+          title: Time Off
       table:
         actions: Actions
         city: City

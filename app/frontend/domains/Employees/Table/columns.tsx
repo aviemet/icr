@@ -1,9 +1,8 @@
 import { useTranslation } from "react-i18next"
 
-import { Group, Link, Presence, Text, type TableColumn } from "@/components"
+import { Group, Link, Presence, type TableColumn } from "@/components"
 import { EditButton, ScheduleButton } from "@/components/Button"
 import {
-	CurrencyFormatter,
 	EmailFormatter,
 	SafePhoneFormatter,
 } from "@/components/Formatters"
@@ -297,23 +296,6 @@ export function useEmployeeTableColumns({
 				}
 				: {}),
 			render: (employee) => t(`views.employees.table.overtime_policies.${employee.overtime_policy}`),
-		},
-		{
-			accessor: "current_pay_rate",
-			title: t("views.employees.table.pay_rate"),
-			sortable: false,
-			defaultHidden: true,
-			render: (employee) => {
-				const payRate = employee.current_pay_rate
-				if(!payRate) return <Presence>{ null }</Presence>
-
-				return (
-					<Group gap="xs" wrap="nowrap">
-						<CurrencyFormatter>{ payRate.rate }</CurrencyFormatter>
-						<Text size="sm">{ t(`views.employees.periods.${payRate.period}`) }</Text>
-					</Group>
-				)
-			},
 		},
 		{
 			accessor: "login",

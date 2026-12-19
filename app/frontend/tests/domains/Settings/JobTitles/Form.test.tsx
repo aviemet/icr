@@ -66,7 +66,7 @@ describe("JobTitleForm", () => {
 							name: "Attendant",
 							description: "Frontline hourly employee",
 							department_id: "dept-1",
-							department: { id: "dept-1", slug: "hourly", name: "Hourly", description: "" },
+							department: { id: "dept-1", slug: "hourly", name: "Hourly", description: "", position: 0 },
 							created_at: null,
 							updated_at: null,
 						} }

@@ -1,6 +1,6 @@
 class Settings::JobTitlesController < ApplicationController
   include SettingsAccess
-  expose :job_titles, -> { Employee::JobTitle.includes_index.order(:name) }
+  expose :job_titles, -> { Employee::JobTitle.includes_index.ordered_by_department }
   expose :job_title,
     model: Employee::JobTitle,
     id: -> { params[:slug] },
@@ -78,6 +78,27 @@ class Settings::JobTitlesController < ApplicationController
         permissions: permissions_params.presence || job_title.permissions_hash
       }
     end
+  end
+
+  # @route PATCH /settings/job_titles/reorder (reorder_settings_job_titles)
+  def reorder
+    authorize Employee::JobTitle, :update?
+
+    ids = Array(params[:ids]).map(&:to_s)
+    records = Employee::JobTitle.where(id: ids).index_by { |record| record.id.to_s }
+
+    if ids.blank? || records.size != ids.uniq.size
+      redirect_back_or_to settings_job_titles_path, alert: t("settings.errors.update_failed")
+      return
+    end
+
+    ActiveRecord::Base.transaction do
+      ids.each_with_index do |id, index|
+        records.fetch(id).update!(position: index)
+      end
+    end
+
+    redirect_back_or_to settings_job_titles_path
   end
 
   # @route DELETE /settings/job_titles/:slug (settings_job_title)

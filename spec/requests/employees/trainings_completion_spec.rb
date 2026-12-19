@@ -9,7 +9,7 @@ RSpec.describe "Employee training completion gating" do
       :employees_training,
       employee: target_employee,
       training: training,
-      started_at: 1.day.ago,
+      due_on: 3.days.from_now.to_date,
       completed_at: nil,
     )
   end
@@ -51,16 +51,30 @@ RSpec.describe "Employee training completion gating" do
     expect(assignment.reload.completed_at).to be_nil
   end
 
-  it "allows an Attendant with employee update to edit started_at only" do
+  it "allows an Attendant with employee update to edit due_on only" do
     sign_in_with_title(name: "Attendant")
-    started = 2.days.ago.iso8601
+    next_due_on = 5.days.from_now.to_date
 
     put employee_training_url(target_employee, assignment), params: {
-      employees_training: { started_at: started },
+      employees_training: { due_on: next_due_on.iso8601 },
     }
 
     expect(response).to redirect_to(employee_url(target_employee, tab: "trainings"))
-    expect(assignment.reload.started_at).to be_within(1.second).of(Time.zone.parse(started))
+    expect(assignment.reload.due_on).to eq(next_due_on)
     expect(assignment.completed_at).to be_nil
+  end
+
+  it "includes linked clients in training_options on employee show" do
+    sign_in_with_title(name: "Facilitator", complete: true)
+    client = create(:client)
+    unassigned_training = create(:training, name: "Client Specific Care")
+    create(:clients_training, client: client, training: unassigned_training)
+
+    get employee_url(target_employee)
+
+    expect(response).to have_http_status(:ok)
+    training_options = inertia.props[:training_options]
+    option = training_options.find { |item| item[:id] == unassigned_training.id }
+    expect(option[:clients].pluck(:id)).to eq([client.id])
   end
 end

@@ -40,6 +40,66 @@ RSpec.describe TimeOff::RequestPolicy do
     expect(described_class.new(user, TimeOff::Request).approve?).to be(false)
   end
 
+  describe "#show_for_employee?" do
+    it "allows employees to view their own time off" do
+      employee = instance_double(Employee, id: 7, job_title: stub_job_title(roles: []))
+      user = stub_employee_user(employee: employee)
+
+      expect(described_class.new(user, TimeOff::Request).show_for_employee?(employee)).to be(true)
+    end
+
+    it "allows a manager to view a managed employee's time off" do
+      manager = create(:employee, :employed)
+      employee = create(:employee, :employed)
+      create(:employees_manager, employee: employee, manager: manager, primary: true)
+      user = stub_employee_user(employee: manager)
+
+      expect(described_class.new(user, TimeOff::Request).show_for_employee?(employee)).to be(true)
+    end
+
+    it "allows an index holder to view any employee's time off" do
+      viewer = instance_double(Employee, id: 9, job_title: stub_job_title(roles: [[:index, TimeOff::Request]]))
+      user = stub_employee_user(employee: viewer)
+      employee = instance_double(Employee, id: 2, job_title: stub_job_title(roles: []))
+
+      expect(described_class.new(user, TimeOff::Request).show_for_employee?(employee)).to be(true)
+    end
+
+    it "denies an unrelated employee" do
+      viewer = create(:employee, :employed)
+      employee = create(:employee, :employed)
+      user = stub_employee_user(employee: viewer)
+
+      expect(described_class.new(user, TimeOff::Request).show_for_employee?(employee)).to be(false)
+    end
+
+    it "allows an admin" do
+      employee = instance_double(Employee, id: 2, job_title: stub_job_title(roles: []))
+
+      expect(described_class.new(stub_admin_user, TimeOff::Request).show_for_employee?(employee)).to be(true)
+    end
+  end
+
+  describe "#approve_for_employee?" do
+    it "allows the primary manager with the approve grant" do
+      manager = instance_double(Employee, id: 1, job_title: stub_job_title(roles: [[:approve, TimeOff::Request]]))
+      employee = build_stubbed(:employee)
+      allow(employee).to receive(:primary_manager_assignment).and_return(double(manager_id: manager.id))
+      user = stub_employee_user(employee: manager)
+
+      expect(described_class.new(user, TimeOff::Request).approve_for_employee?(employee)).to be(true)
+    end
+
+    it "denies an approve holder who is not the primary manager and lacks index" do
+      viewer = instance_double(Employee, id: 3, job_title: stub_job_title(roles: [[:approve, TimeOff::Request]]))
+      employee = build_stubbed(:employee)
+      allow(employee).to receive(:primary_manager_assignment).and_return(double(manager_id: 1))
+      user = stub_employee_user(employee: viewer)
+
+      expect(described_class.new(user, TimeOff::Request).approve_for_employee?(employee)).to be(false)
+    end
+  end
+
   describe "#cancel?" do
     let(:roles) { [[:update, TimeOff::Request]] }
     let(:requester) { instance_double(Employee, id: 7, job_title: stub_job_title(roles: roles)) }

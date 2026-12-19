@@ -4,6 +4,7 @@ en:
     settings:
       save: Update settings
       saving: Saving...
+      reorder_drag: Drag to reorder
       weekdays:
         monday: Monday
         tuesday: Tuesday
@@ -208,6 +209,29 @@ en:
         service_types_save_create: Create service type
         service_types_save_update: Update service type
         service_types_cancel: Cancel
+      matching_tags:
+        title: Matching Tags
+        description: Shared vocabulary for client needs and attendant attributes. A client and an attendant match on a tag when both carry it.
+        existing_title: Tags
+        existing_description: Tags in use on clients or employees are archived on delete so existing records keep them.
+        add: Add Tag
+        form_title_create: New Matching Tag
+        form_title_edit: Edit Matching Tag
+        name: Name
+        description_label: Description
+        active: Active
+        active_description: Archived tags stay on records that carry them and leave the assign lists.
+        archived_badge: Archived
+        column_name: Name
+        column_clients: Clients
+        column_employees: Employees
+        column_actions: Actions
+        empty: No matching tags yet.
+        save_create: Create Tag
+        save_update: Save Tag
+        cancel: Cancel
+        remove_confirm_archive: "%{name} is in use and will be archived."
+        remove_confirm_delete: "Delete %{name}?"
       departments:
         title: Departments
         description: Groups for organizing job titles and employees.

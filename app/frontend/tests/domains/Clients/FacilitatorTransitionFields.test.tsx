@@ -58,7 +58,6 @@ describe("FacilitatorTransitionFields", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByRole("combobox", { name: "Facilitator" })).toBeTruthy()
 		expect(screen.queryByText("Last day with Ada Facilitator")).toBeNull()
 		expect(screen.queryByText(/First day with/)).toBeNull()
 

@@ -71,7 +71,6 @@ describe("MenuLink", () => {
 	it("shows children under the parent when the sidebar is open", () => {
 		renderMenu(true)
 
-		expect(screen.getByRole("link", { name: "Clients" })).toBeInTheDocument()
 		expect(screen.getByRole("link", { name: "Households" })).toBeInTheDocument()
 		expect(screen.getByRole("button", { name: "Collapse Clients" })).toHaveAttribute("aria-expanded", "true")
 	})

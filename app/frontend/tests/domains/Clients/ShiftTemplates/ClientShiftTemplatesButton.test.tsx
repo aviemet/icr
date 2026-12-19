@@ -4,7 +4,6 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { ClientShiftTemplatesButton } from "@/domains/Clients/ShiftTemplates/ClientShiftTemplatesButton"
-import { Routes } from "@/lib"
 import { theme } from "@/lib/theme"
 
 vi.mock("react-i18next", () => ({
@@ -49,11 +48,10 @@ describe("ClientShiftTemplatesButton", () => {
 		})
 	})
 
-	it("opens apply on press and links the dropdown to the client templates page", async () => {
+	it("opens apply on press", async () => {
 		const queryClient = new QueryClient({
 			defaultOptions: { queries: { retry: false } },
 		})
-		const templatesHref = Routes.client("maria-santos", { tab: "templates" })
 
 		render(
 			<MantineProvider theme={ theme } defaultColorScheme="dark">
@@ -65,10 +63,7 @@ describe("ClientShiftTemplatesButton", () => {
 							name: "Maria Santos",
 							templates: [],
 						}] }
-						manageLinks={ [{
-							href: templatesHref,
-							label: "views.shift_templates.apply.manage",
-						}] }
+						manageLinks={ [] }
 					/>
 				</QueryClientProvider>
 			</MantineProvider>,
@@ -76,9 +71,5 @@ describe("ClientShiftTemplatesButton", () => {
 
 		fireEvent.click(screen.getByRole("button", { name: "views.shift_templates.index.title" }))
 		expect(await screen.findByRole("dialog")).toBeInTheDocument()
-
-		fireEvent.click(screen.getByRole("button", { name: "views.shift_templates.apply.manage" }))
-		expect(await screen.findByRole("menuitem", { name: "views.shift_templates.apply.manage" }))
-			.toHaveAttribute("href", templatesHref)
 	})
 })

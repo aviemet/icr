@@ -58,8 +58,6 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 		color_mappings: {},
 		created_at: new Date("2024-01-01"),
 		credentials: [],
-		desired_compensation_currency: "USD",
-		desired_compensation_period: "hourly",
 		documents: [],
 		eligible_for_hire: true,
 		employees_trainings: [],
@@ -69,9 +67,9 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 		managed_clients: [],
 		managers_employees_managers: [],
 		offers: [],
-		pay_rates: [],
 		emergency_contacts: [],
 		updated_at: new Date("2024-01-01"),
+		matching_tags: [],
 		...overrides,
 		overtime_policy: overrides.overtime_policy ?? "standard",
 	}
@@ -105,18 +103,17 @@ describe("EmployeeOverview", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("Lead Manager")).toBeInTheDocument()
-		expect(screen.getByRole("link", { name: /views.employees.show.tabs.profile/ })).toHaveAttribute(
+		expect(screen.getByRole("link", { name: /Lead Manager/ })).toHaveAttribute(
 			"href",
-			"/employees/ada-lovelace?tab=profile",
+			"/employees/lead-mgr",
+		)
+		expect(screen.getByRole("link", { name: /views.employees.show.overview.assigned_clients/ })).toHaveAttribute(
+			"href",
+			"/employees/ada-lovelace?tab=assignments",
 		)
 		expect(screen.getByRole("link", { name: /views.employees.show.overview.payroll_review/ })).toHaveAttribute(
 			"href",
 			"/payroll/periods/2024-03-16/employees/ada-lovelace",
-		)
-		expect(screen.getByRole("link", { name: /views.employees.show.overview.schedule/ })).toHaveAttribute(
-			"href",
-			"/employees/ada-lovelace/schedule",
 		)
 	})
 
@@ -139,8 +136,6 @@ describe("EmployeeOverview", () => {
 
 		expect(screen.getByText("views.employees.former_employee.title")).toBeInTheDocument()
 		expect(screen.queryByRole("link", { name: /views.employees.show.overview.payroll_review/ })).not.toBeInTheDocument()
-		expect(screen.queryByRole("link", { name: /views.employees.show.overview.schedule/ })).not.toBeInTheDocument()
-		expect(screen.queryByRole("link", { name: /views.employees.show.tabs.trainings/ })).not.toBeInTheDocument()
 	})
 
 	it("shows the ineligible-for-hire banner when marked", () => {
@@ -176,5 +171,27 @@ describe("EmployeeOverview", () => {
 		)
 
 		expect(screen.getByRole("button", { name: "views.employees.pending_termination.cancel" })).toBeInTheDocument()
+	})
+
+	it("shows invite to log in link only when viewer can invite and employee has no user", () => {
+		const employeeWithoutUser = buildEmployee()
+		employeeWithoutUser.person = {
+			...employeeWithoutUser.person,
+			slug: "ada-lovelace",
+			user_id: undefined,
+		}
+
+		render(
+			<MantineProvider theme={ theme }>
+				<ModalsProvider>
+					<EmployeeOverview employee={ employeeWithoutUser } canInviteLogin />
+				</ModalsProvider>
+			</MantineProvider>,
+		)
+
+		expect(screen.getByRole("link", { name: /views.employees.show.overview.invite_login/ })).toHaveAttribute(
+			"href",
+			"/settings/people/ada-lovelace",
+		)
 	})
 })

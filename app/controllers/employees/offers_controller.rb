@@ -2,8 +2,8 @@ class Employees::OffersController < Employees::BaseController
   expose :offer, model: Employee::Offer, scope: -> { employee.offers }
 
   strong_params :offer, permit: [
-    :job_title_id, :proposed_start_on, :rate, :rate_cents, :rate_currency,
-    :period, :employee_number, :status, :notes,
+    :job_title_id, :proposed_start_on,
+    :employee_number, :status, :notes,
   ]
 
   # @route POST /employees/:employee_slug/offers (employee_offers)
@@ -16,7 +16,7 @@ class Employees::OffersController < Employees::BaseController
 
     if offer.save
       if commit == "apply"
-        Employee::Offers::Accept.call(offer: offer)
+        Employee::Offers::Accept.call(offer: offer, login_email: login_email_param, invited_by: current_user)
       else
         extend_offer_and_employee_status!(offer)
       end
@@ -37,7 +37,7 @@ class Employees::OffersController < Employees::BaseController
     if next_status == "accepted"
       offer.assign_attributes(attrs.except(:status))
       offer.save!
-      Employee::Offers::Accept.call(offer: offer)
+      Employee::Offers::Accept.call(offer: offer, login_email: login_email_param, invited_by: current_user)
     else
       offer.update!(attrs)
       extend_offer_and_employee_status!(offer) if offer.extended? || offer.negotiating?
@@ -56,6 +56,10 @@ class Employees::OffersController < Employees::BaseController
   end
 
   private
+
+  def login_email_param
+    params.dig(:login, :login_email).presence || params.dig(:offer, :login_email).presence
+  end
 
   def offer_commit
     params.dig(:offer, :commit).presence || params[:commit].presence || "offer"

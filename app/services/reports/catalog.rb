@@ -10,7 +10,6 @@ module Reports
       Reports::Resources::OpenShifts,
       Reports::Resources::MileageLog,
       Reports::Resources::TimeOffRequests,
-      Reports::Resources::CurrentPayRates,
       Reports::Resources::IhssMonthlyUtilization,
       Reports::Resources::IhssHoursByProvider,
       Reports::Resources::ServiceHoursByClient,

@@ -45,14 +45,16 @@ function buildSettingsLinks(complianceFormsEnabled: boolean): SettingsNavLinkIte
 		"/settings/requirements",
 		"/settings/requirement_types",
 		"/settings/on_call",
+		"/settings/matching_tags",
 	]
 	const companyChildren: SettingsNavChild[] = [
 		{ label: "Details", href: Routes.settingsCompany() },
 		{ label: "Incident Reports", href: Routes.settingsCompanyIncidentReports() },
-		{ label: "Job Titles", href: Routes.settingsJobTitles() },
 		{ label: "Departments", href: Routes.settingsDepartments() },
+		{ label: "Job Titles", href: Routes.settingsJobTitles() },
 		{ label: "Requirements", href: Routes.settingsRequirements() },
 		{ label: "On-Call", href: Routes.settingsOnCall() },
+		{ label: "Matching Tags", href: Routes.settingsMatchingTags() },
 	]
 
 	if(complianceFormsEnabled) {

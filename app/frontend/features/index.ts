@@ -53,6 +53,7 @@ export {
 	SummaryReadoutRow,
 	SummaryReadoutHero,
 } from "./RecordShow"
+export { MatchingTagBadges, MatchingTagsInput, MatchingTagsPanel, matchingTagSelectOptions } from "./MatchingTags"
 export { ComplianceHistoryPanel } from "./Compliance/ComplianceHistoryPanel"
 export { DocumentLibrary } from "./Documents/DocumentLibrary"
 export type { DocumentLibraryRecord } from "./Documents/DocumentLibrary"

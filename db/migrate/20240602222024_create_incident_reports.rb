@@ -19,6 +19,7 @@ class CreateIncidentReports < ActiveRecord::Migration[8.0]
       t.string :sir_form_revision
       t.text :sir_answers
       t.text :sir_form_snapshot
+      t.datetime :finalized_at
 
       t.timestamps
     end

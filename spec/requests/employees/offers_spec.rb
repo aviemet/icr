@@ -107,7 +107,6 @@ RSpec.describe "Employees::Offers" do
         employee: employee,
         job_title: job_title,
         proposed_start_on: Date.new(2026, 4, 1),
-        rate_cents: 2800,
         employee_number: "EMP-280",
       )
       patch employee_offer_url(employee, offer), params: {
@@ -134,7 +133,6 @@ RSpec.describe "Employees::Offers" do
         employee: employee,
         job_title: new_title,
         proposed_start_on: Date.current,
-        rate_cents: 5000,
       )
 
       patch employee_offer_url(employee, offer), params: {

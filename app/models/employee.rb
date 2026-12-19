@@ -2,28 +2,25 @@
 #
 # Table name: employees
 #
-#  id                            :uuid             not null, primary key
-#  active_at                     :date
-#  application_source            :string
-#  color                         :string
-#  communication_notes           :text
-#  desired_compensation_cents    :integer
-#  desired_compensation_currency :string           default("USD"), not null
-#  desired_compensation_period   :integer
-#  eligible_for_hire             :boolean          default(TRUE), not null
-#  hiring_notes                  :text
-#  inactive_at                   :datetime
-#  ineligibility_reason          :text
-#  number                        :string
-#  overtime_policy               :string           default("standard"), not null
-#  preferred_language            :string
-#  slug                          :string           not null
-#  status                        :integer
-#  termination_reason            :text
-#  created_at                    :datetime         not null
-#  updated_at                    :datetime         not null
-#  desired_job_title_id          :uuid
-#  person_id                     :uuid             not null
+#  id                   :uuid             not null, primary key
+#  active_at            :date
+#  application_source   :string
+#  color                :string
+#  communication_notes  :text
+#  eligible_for_hire    :boolean          default(TRUE), not null
+#  hiring_notes         :text
+#  inactive_at          :datetime
+#  ineligibility_reason :text
+#  number               :string
+#  overtime_policy      :string           default("standard"), not null
+#  preferred_language   :string
+#  slug                 :string           not null
+#  status               :integer
+#  termination_reason   :text
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  desired_job_title_id :uuid
+#  person_id            :uuid             not null
 #
 # Indexes
 #
@@ -52,12 +49,6 @@ class Employee < ApplicationRecord
 
   has_one_attached :resume
   has_one_attached :cover_letter
-
-  monetize :desired_compensation_cents,
-    allow_nil: true,
-    numericality: { greater_than: 0, allow_nil: true }
-
-  enum :desired_compensation_period, { hourly: 0, salary: 1 }, prefix: :desired
 
   extend FriendlyId
 
@@ -207,16 +198,6 @@ class Employee < ApplicationRecord
     Calendar::Event.where(id: ids).with_schedule_association_preloads
   end
 
-  #############
-  # Pay Rates #
-  #############
-  has_many :pay_rates, class_name: "Employee::PayRate", dependent: :destroy, inverse_of: :employee
-  has_one :current_pay_rate, -> {
-    where("pay_rates.starts_at IS NULL OR pay_rates.starts_at <= ?", Time.current)
-      .where("pay_rates.ends_at IS NULL OR pay_rates.ends_at >= ?", Time.current)
-      .order(starts_at: :desc)
-  }, class_name: "Employee::PayRate", inverse_of: :employee, dependent: nil
-
   ############
   # Managers #
   ############
@@ -306,6 +287,8 @@ class Employee < ApplicationRecord
   has_many :emergency_contacts, class_name: "Employee::EmergencyContact", dependent: :destroy, inverse_of: :employee
   has_many :references, class_name: "Employee::Reference", dependent: :destroy, inverse_of: :employee
   has_many :credentials, class_name: "Employee::Credential", dependent: :destroy, inverse_of: :employee
+  has_many :matching_taggings, class_name: "Employee::MatchingTagging", dependent: :destroy, inverse_of: :employee
+  has_many :matching_tags, class_name: "MatchingTag", through: :matching_taggings
   has_many :clearances, class_name: "Employee::Clearance", dependent: :destroy, inverse_of: :employee
   has_many :interviews, class_name: "Employee::Interview", dependent: :destroy, inverse_of: :employee
   has_many :offers, class_name: "Employee::Offer", dependent: :destroy, inverse_of: :employee
@@ -340,7 +323,6 @@ class Employee < ApplicationRecord
 
   scope :includes_roster, -> {
     includes(
-      :current_pay_rate,
       :desired_job_title,
       :current_application_outcome,
       :offers,
@@ -355,7 +337,6 @@ class Employee < ApplicationRecord
 
   scope :includes_show, -> {
     with_attached_resume.with_attached_cover_letter.with_attached_images.includes_associated.includes(
-      :pay_rates,
       :credentials,
       :clearances,
       :current_application_outcome,

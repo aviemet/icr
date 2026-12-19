@@ -89,7 +89,7 @@ function buildClient(overrides: Partial<Schema.ClientsShow> = {}): Schema.Client
 		images: [],
 		incident_reports: [],
 		incident_reports_count: 0,
-		life_detail: null as unknown as Schema.ClientLifeDetailsPersisted,
+		matching_tags: [],
 		links: [],
 		prescriptions: [],
 		support_contacts: [],

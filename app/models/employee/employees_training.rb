@@ -4,7 +4,7 @@
 #
 #  id           :uuid             not null, primary key
 #  completed_at :datetime
-#  started_at   :datetime
+#  due_on       :date
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #  employee_id  :uuid             not null
@@ -40,26 +40,19 @@ class Employee::EmployeesTraining < ApplicationRecord
   belongs_to :training
 
   validates :training_id, uniqueness: { scope: :employee_id }
-  validate :completed_at_after_started_at
+
+  scope :includes_associated, -> { includes([:employee, :training]) }
+  scope :incomplete, -> { where(completed_at: nil) }
+  scope :overdue, -> { incomplete.where(due_on: ...Date.current) }
+  scope :due_soon, ->(days = 7) { incomplete.where(due_on: Date.current..(Date.current + days)) }
 
   def status
     if completed_at.present?
       :completed
-    elsif started_at.present?
-      :in_progress
+    elsif due_on.present? && due_on < Date.current
+      :overdue
     else
-      :not_started
+      :assigned
     end
-  end
-
-  scope :includes_associated, -> { includes([:employee, :training]) }
-
-  private
-
-  def completed_at_after_started_at
-    return if started_at.blank? || completed_at.blank?
-    return if completed_at.to_i >= started_at.to_i
-
-    errors.add(:completed_at, "must be after started_at")
   end
 end

@@ -20,8 +20,6 @@ vi.mock("react-i18next", () => ({
 			const labels: Record<string, string> = {
 				"views.timesheets.employee_review.ihss": "IHSS",
 				"views.timesheets.employee_review.miles": "Miles",
-				"views.timesheets.employee_review.mark_ihss": "Mark IHSS",
-				"views.timesheets.employee_review.clear_ihss": "Clear IHSS",
 				"views.timesheets.employee_review.client_calendar": "Client calendar",
 				"views.timesheets.employee_review.employee_calendar": "Employee calendar",
 				"views.timesheets.employee_review.times": "times",
@@ -157,14 +155,12 @@ describe("ReviewRow IHSS column", () => {
 		renderRow(reviewShift({ ihss: true }))
 
 		expect(screen.getByRole("checkbox", { name: "IHSS" })).toBeChecked()
-		expect(screen.queryByRole("button", { name: "Clear IHSS" })).not.toBeInTheDocument()
 	})
 
 	it("renders an unchecked checkbox for non-IHSS shifts", () => {
 		renderRow(reviewShift({ ihss: false }))
 
 		expect(screen.getByRole("checkbox", { name: "IHSS" })).not.toBeChecked()
-		expect(screen.queryByRole("button", { name: "Mark IHSS" })).not.toBeInTheDocument()
 	})
 
 	it("toggles IHSS from the column checkbox", async () => {

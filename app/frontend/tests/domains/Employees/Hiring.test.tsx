@@ -34,9 +34,6 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 		person: { id: "person-1", name: "Ada Lovelace" } as Schema.PeopleShow,
 		status: "applicant",
 		application_source: "Referral",
-		desired_compensation: { amount: 22, cents: 2200, currency_iso: "USD" },
-		desired_compensation_currency: "USD",
-		desired_compensation_period: "hourly",
 		desired_job_title: { id: "jt-1", name: "Caregiver" } as Schema.EmployeeJobTitle,
 		hiring_notes: "<p>Strong references</p>",
 		resume: {
@@ -79,10 +76,6 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 				employee_id: "employee-1",
 				job_title: { id: "jt-1", name: "Caregiver" } as Schema.EmployeeJobTitle,
 				job_title_id: "jt-1",
-				period: "hourly",
-				rate: { amount: 22, cents: 2200, currency_iso: "USD" },
-				rate_cents: 2200,
-				rate_currency: "USD",
 				status: "extended",
 				created_at: new Date("2024-01-02"),
 				updated_at: new Date("2024-01-02"),
@@ -103,9 +96,9 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 		job_title: { id: "jt-1", name: "Caregiver" } as Schema.EmployeeJobTitle,
 		managed_clients: [],
 		managers_employees_managers: [],
-		pay_rates: [],
 		emergency_contacts: [],
 		updated_at: new Date("2024-01-01"),
+		matching_tags: [],
 		...overrides,
 		overtime_policy: overrides.overtime_policy ?? "standard",
 	}
@@ -140,7 +133,6 @@ describe("EmployeeHiring", () => {
 		expect(screen.getByRole("link", { name: "ada.pdf" })).toHaveAttribute("href", "/files/ada.pdf")
 		expect(screen.getByRole("link", { name: "cover.pdf" })).toHaveAttribute("href", "/files/cover.pdf")
 		expect(screen.getByText("Caregiver")).toBeInTheDocument()
-		expect(screen.getByText("views.employees.show.hiring.current_offer")).toBeInTheDocument()
 	})
 
 	it("hides edit controls when the record cannot be updated", () => {

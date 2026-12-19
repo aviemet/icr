@@ -13,6 +13,7 @@ const eligible = {
 	met_requirement_ids: ["req-1"],
 	met_training_ids: ["training-1"],
 	met_credential_types: [],
+	met_matching_tag_ids: ["tag-1"],
 	unmet_names: [],
 }
 
@@ -22,6 +23,7 @@ const unmet = {
 	met_requirement_ids: [],
 	met_training_ids: [],
 	met_credential_types: [],
+	met_matching_tag_ids: [],
 	unmet_names: ["Protocol"],
 }
 
@@ -57,6 +59,7 @@ vi.mock("@/queries", () => ({
 					{ id: "training-2", name: "Optional Training", required: false },
 				],
 				credentials: [],
+				matching_tags: [],
 			},
 			employees: [eligible, unmet],
 			assigned: [],

@@ -39,8 +39,7 @@ class EmployeesController < ApplicationController
     :person_id, :active_at, :inactive_at, :number, :status, :color,
     :preferred_language, :communication_notes, :eligible_for_hire,
     :ineligibility_reason, :termination_reason, :job_title_id,
-    :application_source, :desired_compensation, :desired_compensation_cents,
-    :desired_compensation_currency, :desired_compensation_period,
+    :application_source,
     :desired_job_title_id, :hiring_notes, :resume, :cover_letter,
     :overtime_policy,
     person_attributes: [
@@ -81,17 +80,34 @@ class EmployeesController < ApplicationController
     end
 
     requirement_fulfillments = Requirement::FulfillmentForEmployee.call(employee)
+    time_off_policy = TimeOff::RequestPolicy.new(current_user, TimeOff::Request)
+    current_employee = current_user.person&.employee
 
     render inertia: "Employees/Show", props: {
       employee: -> { employee.render(:show) },
       can_update: -> { policy(employee).update? },
+      can_invite_login: -> { policy(:admin_security).update? },
+      can_view_time_off: -> { time_off_policy.show_for_employee?(employee) },
+      time_off_requests: -> {
+        policy_scope(TimeOff::Request)
+          .where(employee_id: employee.id)
+          .includes_index
+          .order(created_at: :desc)
+          .limit(100)
+          .render(:index)
+      },
+      can_approve_time_off: -> { time_off_policy.approve_for_employee?(employee) },
+      can_create_time_off: -> { current_employee&.id == employee.id && policy(TimeOff::Request).create? },
+      can_record_time_off: -> { current_employee&.id != employee.id && time_off_policy.create_for_employee?(employee) },
+      current_employee_id: -> { current_employee&.id&.to_s },
       training_options: -> {
         assigned_ids = employee.employees_trainings.map(&:training_id)
-        Employee::Training.active.where.not(id: assigned_ids).order(:name).render(:options)
+        Employee::Training.active.where.not(id: assigned_ids).includes_index.order(:name).render(:options)
       },
       can_complete_trainings: -> { Employee::TrainingPolicy.new(current_user, Employee::Training).complete? },
       requirement_fulfillments: -> { requirement_fulfillments.to_h },
       document_categories: -> { Category.type("Document").order(:name).render(:options) },
+      matching_tag_options: -> { MatchingTag.active.ordered.render(:options) },
     }
   end
 
@@ -99,8 +115,10 @@ class EmployeesController < ApplicationController
   def new
     authorize Employee.new
 
+    initial_status = %w[applicant employed].include?(params[:status]) ? params[:status] : "employed"
+
     render inertia: "Employees/New", props: {
-      employee: Employee.new.render(:form_data)
+      employee: Employee.new(status: initial_status).render(:form_data),
     }
   end
 
@@ -168,18 +186,22 @@ class EmployeesController < ApplicationController
     attrs = employee_params
     job_title_id = attrs.delete(:job_title_id)
     employee.assign_attributes(attrs)
-    login = params.key?(:login) ? login_params : {}
-    created = People::CreateWithLogin.call(
-      record: employee,
-      login_email: login[:login_email],
-      invited_by: current_user,
-    ) do
-      assign_job_title_from_param(employee, job_title_id)
-    end
+    login_email = params.key?(:login) ? login_params[:login_email].to_s.strip.presence : nil
+    created = if employee.applicant? || login_email.blank?
+                create_without_login(employee, job_title_id)
+              else
+                People::CreateWithLogin.call(
+                  record: employee,
+                  login_email: login_email,
+                  invited_by: current_user,
+                ) do
+                  assign_job_title_from_param(employee, job_title_id)
+                end
+              end
     if created
       redirect_to Employees::ShowPath.call(employee), notice: t("templates.controllers.notices.created", model: "Employee")
     else
-      redirect_to new_employee_path, inertia: { errors: employee.errors }
+      redirect_to new_employee_path(status: employee.status), inertia: { errors: employee.errors }
     end
   end
 
@@ -214,6 +236,15 @@ class EmployeesController < ApplicationController
     return Employee.includes_show if %w[show status].include?(action_name)
 
     Employee.includes_associated
+  end
+
+  def create_without_login(record, job_title_id)
+    ActiveRecord::Base.transaction do
+      next false unless record.save
+
+      assign_job_title_from_param(record, job_title_id)
+      true
+    end
   end
 
   def assign_job_title_from_param(record, job_title_id)

@@ -53,8 +53,6 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 		color_mappings: {},
 		created_at: new Date("2024-01-01"),
 		credentials: [],
-		desired_compensation_currency: "USD",
-		desired_compensation_period: "hourly",
 		documents: [],
 		eligible_for_hire: true,
 		employees_trainings: [
@@ -62,9 +60,9 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 				id: "et-1",
 				employee_id: "employee-1",
 				training_id: "tr-1",
-				started_at: new Date("2024-02-01"),
+				due_on: new Date("2026-03-01"),
 				completed_at: null as unknown as Date,
-				status: "in_progress",
+				status: "assigned",
 				training: {
 					id: "tr-1",
 					name: "Orientation",
@@ -82,9 +80,9 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 		managed_clients: [],
 		managers_employees_managers: [],
 		offers: [],
-		pay_rates: [],
 		emergency_contacts: [],
 		updated_at: new Date("2024-01-01"),
+		matching_tags: [],
 		...overrides,
 		overtime_policy: overrides.overtime_policy ?? "standard",
 	}
@@ -156,32 +154,100 @@ describe("EmployeeTrainings", () => {
 		expect(screen.queryByRole("button", { name: "views.employees.show.trainings.mark_complete" })).toBeNull()
 	})
 
-	it("lists an unassigned training from the show page training_options prop", async () => {
+	it("narrows trainings by scope and client, searches by name or client, and clears excluded selection", async () => {
 		const user = userEvent.setup()
+
+		const clientJane = {
+			id: "client-jane",
+			slug: "jane-doe",
+			name: "Jane Doe",
+			first_name: "Jane",
+			last_name: "Doe",
+			full_name: "Jane Doe",
+			created_at: new Date("2024-01-01"),
+			updated_at: new Date("2024-01-01"),
+		}
+		const clientBob = {
+			id: "client-bob",
+			slug: "bob-smith",
+			name: "Bob Smith",
+			first_name: "Bob",
+			last_name: "Smith",
+			full_name: "Bob Smith",
+			created_at: new Date("2024-01-01"),
+			updated_at: new Date("2024-01-01"),
+		}
+
+		const trainingOptions: Schema.EmployeeTrainingsOptions[] = [
+			{
+				id: "tr-general",
+				name: "CPR",
+				clients: [],
+				created_at: new Date("2024-01-01"),
+				updated_at: new Date("2024-01-01"),
+			},
+			{
+				id: "tr-jane",
+				name: "Medication Plan",
+				clients: [clientJane],
+				created_at: new Date("2024-01-01"),
+				updated_at: new Date("2024-01-01"),
+			},
+			{
+				id: "tr-bob",
+				name: "Mobility Support",
+				clients: [clientBob],
+				created_at: new Date("2024-01-01"),
+				updated_at: new Date("2024-01-01"),
+			},
+		]
 
 		render(
 			<MantineProvider theme={ theme }>
 				<ModalsProvider>
 					<EmployeeShowTrainings
-						employee={ buildEmployee() }
-						training_options={ [{
-							id: "tr-open",
-							name: "CPR",
-							created_at: new Date("2024-01-01"),
-							updated_at: new Date("2024-01-01"),
-						}] }
+						employee={ buildEmployee({
+							attended_clients: [clientJane as unknown as Schema.ClientsPersisted],
+						}) }
+						training_options={ trainingOptions }
 					/>
 				</ModalsProvider>
 			</MantineProvider>,
 		)
 
 		await user.click(screen.getByRole("button", { name: "views.employees.show.trainings.assign" }))
+
 		const trainingField = await screen.findByRole("combobox", {
 			name: "views.employees.show.trainings.fields.training",
 			hidden: true,
 		})
 		await user.click(trainingField)
-
 		expect(await screen.findByRole("option", { name: "CPR", hidden: true })).toBeTruthy()
+		expect(await screen.findByRole("option", { name: "Medication Plan (Jane Doe)", hidden: true })).toBeTruthy()
+
+		await user.click(screen.getByRole("option", { name: "Medication Plan (Jane Doe)", hidden: true }))
+		expect((trainingField as HTMLInputElement).value).toBe("Medication Plan (Jane Doe)")
+
+		await user.click(screen.getByText("views.employees.show.trainings.scope.general"))
+		expect((trainingField as HTMLInputElement).value).toBe("")
+		await user.click(trainingField)
+		expect(await screen.findByRole("option", { name: "CPR", hidden: true })).toBeTruthy()
+		expect(screen.queryByRole("option", { name: "Medication Plan (Jane Doe)", hidden: true })).toBeNull()
+
+		await user.click(screen.getByText("views.employees.show.trainings.scope.employee_clients"))
+		await user.click(trainingField)
+		expect(await screen.findByRole("option", { name: "Medication Plan (Jane Doe)", hidden: true })).toBeTruthy()
+		expect(screen.queryByRole("option", { name: "Mobility Support (Bob Smith)", hidden: true })).toBeNull()
+
+		await user.click(screen.getByText("views.employees.show.trainings.scope.client"))
+		const clientField = await screen.findByRole("combobox", {
+			name: "views.employees.show.trainings.fields.client",
+			hidden: true,
+		})
+		await user.click(clientField)
+		await user.click(await screen.findByRole("option", { name: "Bob Smith", hidden: true }))
+		await user.click(trainingField)
+		expect(await screen.findByRole("option", { name: "Mobility Support (Bob Smith)", hidden: true })).toBeTruthy()
+		expect(screen.queryByRole("option", { name: "Medication Plan (Jane Doe)", hidden: true })).toBeNull()
 	})
 })

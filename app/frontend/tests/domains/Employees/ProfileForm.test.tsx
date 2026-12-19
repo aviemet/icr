@@ -39,6 +39,7 @@ vi.mock("@/components/Inputs/Dropdowns", () => ({
 
 function buildEmployee(): Schema.EmployeesShow {
 	return {
+		matching_tags: [],
 		id: "employee-1",
 		slug: "ada-lovelace",
 		name: "Ada Lovelace",
@@ -92,8 +93,6 @@ function buildEmployee(): Schema.EmployeesShow {
 		color_mappings: {},
 		created_at: new Date("2024-01-01"),
 		credentials: [],
-		desired_compensation_currency: "USD",
-		desired_compensation_period: "hourly",
 		documents: [],
 		eligible_for_hire: true,
 		employees_trainings: [],
@@ -107,6 +106,7 @@ function buildEmployee(): Schema.EmployeesShow {
 			department: {
 				id: "dept-1",
 				name: "Care",
+				position: 0,
 			},
 		},
 		primary_manager: {
@@ -130,8 +130,6 @@ function buildEmployee(): Schema.EmployeesShow {
 			status: "employed",
 			color_mappings: {},
 			created_at: new Date("2024-01-01"),
-			desired_compensation_currency: "USD",
-			desired_compensation_period: "hourly",
 			eligible_for_hire: true,
 			job_title: {
 				id: "title-1",
@@ -141,6 +139,7 @@ function buildEmployee(): Schema.EmployeesShow {
 				department: {
 					id: "dept-1",
 					name: "Care",
+					position: 0,
 				},
 			},
 			overtime_policy: "standard",
@@ -149,7 +148,6 @@ function buildEmployee(): Schema.EmployeesShow {
 		managed_clients: [],
 		managers_employees_managers: [],
 		offers: [],
-		pay_rates: [],
 		emergency_contacts: [],
 		updated_at: new Date("2024-01-01"),
 		overtime_policy: "standard",

@@ -10,6 +10,7 @@ declare global {
       department_id?: string
       description?: string
       name: string
+      position: number
       slug: string
       updated_at: Date
     }

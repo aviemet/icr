@@ -9,8 +9,6 @@ class CreateEmployeesJobTitles < ActiveRecord::Migration[8.0]
 
       t.date :proposed_start_date
       t.integer :proposed_salary_period # enum (hourly/annual)
-      t.belongs_to :proposed_pay_rate
-
       t.belongs_to :employee, type: :uuid, null: false, foreign_key: true
       t.belongs_to :job_title, type: :uuid, null: false, foreign_key: true
 

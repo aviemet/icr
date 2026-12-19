@@ -22,9 +22,6 @@ class ClientsController < ApplicationController
       :id, :first_name, :last_name, :middle_name, :nick_name, :dob, :characteristics,
       contact_attributes: StrongParams::CONTACT_ATTRIBUTES,
     ],
-    life_detail_attributes: [
-      :id, :adls, :adaptive_supports, :behavior_supports, :routines, :risk_flags,
-    ],
   ]
   strong_params :login, permit: [:login_email, :manager_id]
 
@@ -70,11 +67,12 @@ class ClientsController < ApplicationController
       open_shifts_count: -> { Shifts::OpenVisibility.future_open_count_for_client(current_user, client) },
       training_options: -> {
         linked_ids = client.clients_trainings.map(&:training_id)
-        Employee::Training.active.where.not(id: linked_ids).order(:name).render(:options)
+        Employee::Training.active.where.not(id: linked_ids).includes_index.order(:name).render(:options)
       },
       regional_center_options: -> { regional_center_options },
       facilitator_options: -> { facilitator_options },
       document_categories: -> { Category.type("Document").order(:name).render(:options) },
+      matching_tag_options: -> { MatchingTag.active.ordered.render(:options) },
     }
   end
 

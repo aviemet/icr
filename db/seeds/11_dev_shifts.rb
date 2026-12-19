@@ -32,9 +32,8 @@ if Rails.env.development?
   end
 
   create_shift_attendant = lambda do |clients:|
-    employee = FactoryBot.create(:employee, :employed)
+    employee = FactoryBot.create(:employee, status: :employed)
     employee.assign_job_title(attendant_job)
-    FactoryBot.create(:pay_rate, :active, employee: employee)
     clients.each do |client|
       fulfill_client_schedule_requirements.call(employee: employee, client: client)
       FactoryBot.create(:clients_attendant, attendant: employee, client: client)

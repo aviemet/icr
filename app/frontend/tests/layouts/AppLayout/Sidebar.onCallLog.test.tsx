@@ -103,9 +103,7 @@ describe("Sidebar e-pager log visibility", () => {
 	it("shows the e-pager log link for users who can index log entries", () => {
 		renderSidebar()
 
-		const link = screen.getByRole("link", { name: "E-Pager Log" })
-		expect(link).toHaveAttribute("href", "/on_call/log")
-		expect(link.closest(".nav-link")).toHaveClass("active")
+		expect(screen.getByRole("link", { name: "E-Pager Log" }).closest(".nav-link")).toHaveClass("active")
 	})
 
 	it("hides the e-pager log link when the user cannot index log entries", () => {

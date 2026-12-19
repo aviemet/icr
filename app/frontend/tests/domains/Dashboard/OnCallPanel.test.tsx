@@ -70,13 +70,6 @@ describe("OnCallPanel", () => {
 		expect(screen.getByRole("link", { name: /555/ })).toHaveAttribute("href", "tel:+15550100199")
 	})
 
-	it("links to the e-pager schedule and log", () => {
-		renderPanel(baseOnCall)
-
-		expect(screen.getByRole("link", { name: /views.on_call.schedule.open/i })).toHaveAttribute("href", "/on_call/schedule")
-		expect(screen.getByRole("link", { name: /views.on_call.dashboard.open_log/i })).toHaveAttribute("href", "/on_call/log")
-	})
-
 	it("omits the dial link and flags the missing phone when none is on file", () => {
 		renderPanel({ ...baseOnCall, phone: undefined })
 

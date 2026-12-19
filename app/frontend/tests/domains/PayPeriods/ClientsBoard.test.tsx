@@ -110,8 +110,6 @@ describe("ClientsBoard", () => {
 		expect(screen.getByText("5 shifts awaiting facilitator review")).toBeInTheDocument()
 		expect(screen.getByText("1 clients still need review")).toBeInTheDocument()
 		expect(screen.getByRole("tab", { name: "views.pay_periods.show.employees_tab" })).toBeInTheDocument()
-		expect(screen.getByRole("tab", { name: "views.pay_periods.show.clients_tab" })).toBeInTheDocument()
-		expect(screen.queryByText("views.pay_periods.index.workflow.pending")).not.toBeInTheDocument()
 	})
 
 	it("hides the employees tab for facilitators", () => {
@@ -135,6 +133,5 @@ describe("ClientsBoard", () => {
 		)
 
 		expect(screen.queryByRole("tab", { name: "views.pay_periods.show.employees_tab" })).not.toBeInTheDocument()
-		expect(screen.getByRole("tab", { name: "views.pay_periods.show.clients_tab" })).toBeInTheDocument()
 	})
 })

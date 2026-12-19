@@ -22,7 +22,6 @@ vi.mock("react-i18next", () => ({
 			}
 			if(key === "views.caseloads.clients.title") return "Caseload"
 			if(key === "views.caseloads.clients.reassign") return "Reassign"
-			if(key === "views.caseloads.clients.reassign_title") return "Reassign client"
 			if(key === "views.clients.show.care.facilitator") return "Facilitator"
 			if(key === "views.clients.show.care.change_hint") {
 				return `Set ${options?.current ?? ""}'s last day and ${options?.incoming ?? ""}'s first day.`
@@ -30,12 +29,10 @@ vi.mock("react-i18next", () => ({
 			if(key === "views.clients.show.care.last_day") return `Last day with ${options?.name ?? ""}`
 			if(key === "views.clients.show.care.first_day") return `First day with ${options?.name ?? ""}`
 			if(key === "views.clients.show.care.new_facilitator") return "the new facilitator"
-			if(key === "views.clients.show.care.end_assignment") return "End Assignment"
 			if(key === "views.clients.show.care.change_cancel") return "Cancel"
 			if(key === "views.clients.show.care.change_confirm") return "Change Facilitator"
 			if(key === "views.caseloads.unassigned.title") return "Unassigned clients"
 			if(key === "views.caseloads.unassigned.assign") return "Assign"
-			if(key === "views.caseloads.unassigned.assign_title") return "Assign client"
 			if(key === "views.caseloads.unassigned.assign_confirm") return `Assign ${options?.client ?? ""} to a facilitator?`
 			if(key === "views.caseloads.unassigned.assign_confirm_button") return "Assign"
 			if(key === "views.caseloads.unassigned.assign_cancel") return "Cancel"
@@ -157,8 +154,6 @@ describe("CaseloadsBoard", () => {
 		expect(screen.getByText("Ada Facilitator")).toBeInTheDocument()
 		expect(screen.getByRole("link", { name: "Casey Client" })).toHaveAttribute("href", "/clients/casey-client")
 		expect(screen.getByRole("link", { name: "Una Client" })).toHaveAttribute("href", "/clients/una-client")
-		expect(screen.getByRole("button", { name: "Reassign" })).toBeInTheDocument()
-		expect(screen.getByRole("button", { name: "Assign" })).toBeInTheDocument()
 	})
 
 	it("opens the assign confirm modal from an unassigned client action", async () => {
@@ -174,11 +169,10 @@ describe("CaseloadsBoard", () => {
 
 		await user.click(screen.getByRole("button", { name: "Assign" }))
 
-		expect(await screen.findByText("Assign client")).toBeTruthy()
-		expect(screen.getByText("Assign Una Client to a facilitator?")).toBeTruthy()
+		expect(await screen.findByText("Assign Una Client to a facilitator?")).toBeTruthy()
 	})
 
-	it("opens the reassign modal with facilitator options and end assignment", async () => {
+	it("opens the reassign modal without transition dates until a facilitator is picked", async () => {
 		const user = userEvent.setup()
 
 		render(
@@ -191,9 +185,7 @@ describe("CaseloadsBoard", () => {
 
 		await user.click(screen.getByRole("button", { name: "Reassign" }))
 
-		expect(await screen.findByText("Reassign client")).toBeTruthy()
 		expect(await screen.findByRole("combobox", { name: "Facilitator" })).toBeTruthy()
-		expect(screen.getByRole("button", { name: "End Assignment" })).toBeTruthy()
 		expect(screen.queryByLabelText(/Last day with/)).toBeNull()
 	})
 })

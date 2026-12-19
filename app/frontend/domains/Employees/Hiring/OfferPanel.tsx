@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
 import { Badge, Stack, Text } from "@/components"
-import { CurrencyFormatter, DateTimeFormatter } from "@/components/Formatters"
+import { DateTimeFormatter } from "@/components/Formatters"
 import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 import {
 	CollectionAddModal,
@@ -55,15 +55,6 @@ export function OfferPanel({ employee }: OfferPanelProps) {
 									value={ String(openOffer.job_title.name) }
 								/>
 								<DefinitionItem
-									label={ t("views.employees.show.hiring.fields.rate") }
-									value={ (
-										<>
-											<CurrencyFormatter>{ openOffer.rate }</CurrencyFormatter>
-											{ ` (${openOffer.period})` }
-										</>
-									) }
-								/>
-								<DefinitionItem
 									label={ t("views.employees.show.hiring.fields.status") }
 									value={ (
 										<Badge variant="light" size="sm">
@@ -107,13 +98,7 @@ export function OfferPanel({ employee }: OfferPanelProps) {
 					{ pastOffers.map(offer => (
 						<RecordRow
 							key={ offer.id }
-							title={ (
-								<>
-									{ `${String(offer.job_title.name)} - ` }
-									<CurrencyFormatter>{ offer.rate }</CurrencyFormatter>
-									{ ` (${offer.period})` }
-								</>
-							) }
+							title={ String(offer.job_title.name) }
 							meta={ (
 								<span>
 									<Badge variant="light" size="sm">

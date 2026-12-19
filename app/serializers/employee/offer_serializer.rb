@@ -5,10 +5,7 @@
 #  id                :uuid             not null, primary key
 #  employee_number   :string
 #  notes             :text
-#  period            :integer          default("hourly"), not null
 #  proposed_start_on :date
-#  rate_cents        :integer          default(0), not null
-#  rate_currency     :string           default("USD"), not null
 #  status            :integer          default("draft"), not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
@@ -33,15 +30,10 @@ class Employee::OfferSerializer < ApplicationSerializer
     :employee_id,
     :job_title_id,
     :proposed_start_on,
-    :rate_cents,
-    :rate_currency,
-    :period,
     :employee_number,
     :status,
     :notes,
   )
-
-  currency_for :rate
 
   belongs_to :job_title, serializer: Employee::JobTitleSerializer
 end

@@ -61,7 +61,6 @@ describe("StatusDesk", () => {
 		)
 
 		expect(screen.queryByText("Position change form")).not.toBeInTheDocument()
-		expect(screen.getByPlaceholderText("Select an action")).toBeInTheDocument()
 
 		rerender(
 			<MantineProvider theme={ theme }>

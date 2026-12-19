@@ -27,7 +27,7 @@ export function TeamMemberRow({ name, role, avatarColor, badges, href }: TeamMem
 
 	if(href) {
 		return (
-			<Link href={ href } className={ classes.teamRowLink }>
+			<Link href={ href } underline="never" className={ classes.teamRowLink }>
 				{ identity }
 			</Link>
 		)

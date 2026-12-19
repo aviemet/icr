@@ -4,28 +4,25 @@ require "rails_helper"
 #
 # Table name: employees
 #
-#  id                            :uuid             not null, primary key
-#  active_at                     :date
-#  application_source            :string
-#  color                         :string
-#  communication_notes           :text
-#  desired_compensation_cents    :integer
-#  desired_compensation_currency :string           default("USD"), not null
-#  desired_compensation_period   :integer
-#  eligible_for_hire             :boolean          default(TRUE), not null
-#  hiring_notes                  :text
-#  inactive_at                   :datetime
-#  ineligibility_reason          :text
-#  number                        :string
-#  overtime_policy               :string           default("standard"), not null
-#  preferred_language            :string
-#  slug                          :string           not null
-#  status                        :integer
-#  termination_reason            :text
-#  created_at                    :datetime         not null
-#  updated_at                    :datetime         not null
-#  desired_job_title_id          :uuid
-#  person_id                     :uuid             not null
+#  id                   :uuid             not null, primary key
+#  active_at            :date
+#  application_source   :string
+#  color                :string
+#  communication_notes  :text
+#  eligible_for_hire    :boolean          default(TRUE), not null
+#  hiring_notes         :text
+#  inactive_at          :datetime
+#  ineligibility_reason :text
+#  number               :string
+#  overtime_policy      :string           default("standard"), not null
+#  preferred_language   :string
+#  slug                 :string           not null
+#  status               :integer
+#  termination_reason   :text
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  desired_job_title_id :uuid
+#  person_id            :uuid             not null
 #
 # Indexes
 #
@@ -66,17 +63,5 @@ RSpec.describe EmployeeSerializer do
 
     expect(payload[:resume]).to be_nil
     expect(payload[:cover_letter]).to be_nil
-  end
-
-  it "serializes desired_compensation as Money" do
-    employee = create(:employee, desired_compensation: Money.new(2200, "USD"))
-
-    payload = described_class.render(employee)
-
-    expect(payload[:desired_compensation]).to eq(
-      amount: 22.0,
-      cents: 2200,
-      currency_iso: "USD",
-    )
   end
 end

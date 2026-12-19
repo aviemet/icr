@@ -5,7 +5,7 @@ class Employee::EmployeesTrainings::PersistedSerializer < ApplicationSerializer
   attributes(
     :employee_id,
     :training_id,
-    :started_at,
+    :due_on,
     :completed_at,
   )
 

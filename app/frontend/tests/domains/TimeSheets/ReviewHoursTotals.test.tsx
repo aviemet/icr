@@ -44,9 +44,7 @@ describe("ReviewHoursTotals", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("Regular")).toBeInTheDocument()
 		expect(screen.getByText("24.00 hrs")).toBeInTheDocument()
-		expect(screen.getByText("Overtime")).toBeInTheDocument()
 		expect(screen.getByText("2.50 hrs")).toBeInTheDocument()
 	})
 })

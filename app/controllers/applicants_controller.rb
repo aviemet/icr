@@ -58,6 +58,15 @@ class ApplicantsController < ApplicationController
     }
   end
 
+  # @route GET /employees/applicants/new (new_applicant)
+  def new
+    authorize Employee.new
+
+    render inertia: "Employees/New", props: {
+      employee: Employee.new(status: :applicant).render(:form_data),
+    }
+  end
+
   # @route GET /employees/applicants/:slug/status (status_applicant)
   def status
     authorize employee, :update?

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_200556) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -264,6 +264,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.index ["vendor_id"], name: "index_client_enrollments_on_vendor_id"
   end
 
+  create_table "client_health_passport_adls", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "health_passport_id", null: false
+    t.string "activity", null: false
+    t.string "assistance_level"
+    t.text "equipment"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["health_passport_id", "activity"], name: "index_client_health_passport_adls_on_passport_and_activity", unique: true
+    t.index ["health_passport_id"], name: "index_client_health_passport_adls_on_health_passport_id"
+  end
+
+  create_table "client_health_passports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "client_id", null: false
+    t.text "adls"
+    t.text "adaptive_supports"
+    t.text "behavior_supports"
+    t.text "routines"
+    t.text "risk_flags"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.text "distress_signs"
+    t.date "reviewed_on"
+    t.index ["client_id"], name: "index_client_health_passports_on_client_id", unique: true
+  end
+
   create_table "client_hospital_visits", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "client_id", null: false
     t.uuid "doctor_id"
@@ -280,18 +306,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.index ["incident_report_id"], name: "index_client_hospital_visits_on_incident_report_id"
   end
 
-  create_table "client_life_details", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "client_id", null: false
-    t.text "adls"
-    t.text "adaptive_supports"
-    t.text "behavior_supports"
-    t.text "routines"
-    t.text "risk_flags"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["client_id"], name: "index_client_life_details_on_client_id", unique: true
-  end
-
   create_table "client_links", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "client_id", null: false
     t.string "title", null: false
@@ -299,6 +313,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["client_id"], name: "index_client_links_on_client_id"
+  end
+
+  create_table "client_matching_taggings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "client_id", null: false
+    t.uuid "matching_tag_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id", "matching_tag_id"], name: "idx_on_client_id_matching_tag_id_9e12e303b9", unique: true
+    t.index ["client_id"], name: "index_client_matching_taggings_on_client_id"
+    t.index ["matching_tag_id"], name: "index_client_matching_taggings_on_matching_tag_id"
   end
 
   create_table "client_support_contacts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -507,6 +531,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.string "slug", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "position", default: 0, null: false
+    t.index ["position"], name: "index_departments_on_position"
     t.index ["slug"], name: "index_departments_on_slug", unique: true
   end
 
@@ -643,22 +669,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
   create_table "employee_emergency_contacts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "employee_id", null: false
     t.uuid "person_id", null: false
+    t.string "relationship"
     t.integer "priority", default: 1, null: false
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "relationship"
     t.index ["employee_id"], name: "index_employee_emergency_contacts_on_employee_id"
     t.index ["person_id"], name: "index_employee_emergency_contacts_on_person_id"
+  end
+
+  create_table "employee_matching_taggings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "employee_id", null: false
+    t.uuid "matching_tag_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_id", "matching_tag_id"], name: "idx_on_employee_id_matching_tag_id_6d43561a1d", unique: true
+    t.index ["employee_id"], name: "index_employee_matching_taggings_on_employee_id"
+    t.index ["matching_tag_id"], name: "index_employee_matching_taggings_on_matching_tag_id"
   end
 
   create_table "employee_offers", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "employee_id", null: false
     t.uuid "job_title_id", null: false
     t.date "proposed_start_on"
-    t.integer "rate_cents", default: 0, null: false
-    t.string "rate_currency", default: "USD", null: false
-    t.integer "period", default: 0, null: false
     t.string "employee_number"
     t.integer "status", default: 0, null: false
     t.text "notes"
@@ -667,6 +700,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.index ["employee_id", "status"], name: "index_employee_offers_on_employee_id_and_status"
     t.index ["employee_id"], name: "index_employee_offers_on_employee_id"
     t.index ["job_title_id"], name: "index_employee_offers_on_job_title_id"
+  end
+
+  create_table "employee_pipeline_stages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.integer "position", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.boolean "system", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_employee_pipeline_stages_on_active"
+    t.index ["name"], name: "index_employee_pipeline_stages_on_name", unique: true
+    t.index ["position"], name: "index_employee_pipeline_stages_on_position"
+    t.index ["slug"], name: "index_employee_pipeline_stages_on_slug", unique: true
   end
 
   create_table "employee_references", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -694,9 +741,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.string "preferred_language"
     t.text "communication_notes"
     t.string "application_source"
-    t.integer "desired_compensation_cents"
-    t.string "desired_compensation_currency", default: "USD", null: false
-    t.integer "desired_compensation_period"
     t.text "hiring_notes"
     t.uuid "desired_job_title_id"
     t.string "slug", null: false
@@ -715,14 +759,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.integer "offer_status"
     t.date "proposed_start_date"
     t.integer "proposed_salary_period"
-    t.bigint "proposed_pay_rate_id"
     t.uuid "employee_id", null: false
     t.uuid "job_title_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["employee_id"], name: "index_employees_job_titles_on_employee_id"
     t.index ["job_title_id"], name: "index_employees_job_titles_on_job_title_id"
-    t.index ["proposed_pay_rate_id"], name: "index_employees_job_titles_on_proposed_pay_rate_id"
     t.check_constraint "ends_at IS NULL OR ends_at > starts_at", name: "ensure_valid_job_title_dates"
   end
 
@@ -742,10 +784,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
   create_table "employees_trainings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "employee_id", null: false
     t.uuid "training_id", null: false
-    t.datetime "started_at"
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.date "due_on"
     t.index ["employee_id", "training_id"], name: "index_employees_trainings_on_employee_id_and_training_id", unique: true
     t.index ["employee_id"], name: "index_employees_trainings_on_employee_id"
     t.index ["training_id"], name: "index_employees_trainings_on_training_id"
@@ -967,9 +1009,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.string "sir_form_revision"
     t.text "sir_answers"
     t.text "sir_form_snapshot"
+    t.datetime "finalized_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.datetime "finalized_at"
     t.index ["category_id"], name: "index_incident_reports_on_category_id"
     t.index ["client_id"], name: "index_incident_reports_on_client_id"
     t.index ["doctor_id"], name: "index_incident_reports_on_doctor_id"
@@ -1017,7 +1059,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.string "slug", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "position", default: 0, null: false
     t.index ["department_id"], name: "index_job_titles_on_department_id"
+    t.index ["position"], name: "index_job_titles_on_position"
     t.index ["slug"], name: "index_job_titles_on_slug", unique: true
   end
 
@@ -1040,6 +1084,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.datetime "updated_at", null: false
     t.index ["token_digest"], name: "index_magic_link_tokens_on_token_digest", unique: true
     t.index ["user_id"], name: "index_magic_link_tokens_on_user_id"
+  end
+
+  create_table "matching_tags", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.text "description"
+    t.boolean "active", default: true, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_matching_tags_on_active"
+    t.index ["name"], name: "index_matching_tags_on_name", unique: true
+    t.index ["slug"], name: "index_matching_tags_on_slug", unique: true
   end
 
   create_table "medications", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1121,19 +1178,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.datetime "updated_at", null: false
     t.index ["slug"], name: "index_pay_periods_on_slug", unique: true
     t.index ["starts_at", "ends_at"], name: "index_pay_periods_on_starts_at_and_ends_at", unique: true
-  end
-
-  create_table "pay_rates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.integer "rate_cents", default: 0, null: false
-    t.string "rate_currency", default: "USD", null: false
-    t.integer "period", null: false
-    t.text "notes"
-    t.datetime "starts_at"
-    t.datetime "ends_at"
-    t.uuid "employee_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["employee_id"], name: "index_pay_rates_on_employee_id"
   end
 
   create_table "payroll_adjustments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1448,13 +1492,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.datetime "starts_at", null: false
     t.datetime "ends_at", null: false
     t.decimal "hours", precision: 8, scale: 2, null: false
+    t.decimal "hours_per_day", precision: 8, scale: 2, null: false
     t.integer "status", default: 0, null: false
     t.datetime "reviewed_at"
     t.text "review_note"
     t.uuid "shift_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.decimal "hours_per_day", precision: 8, scale: 2, null: false
     t.index ["employee_id", "status"], name: "index_time_off_requests_on_employee_id_and_status"
     t.index ["employee_id"], name: "index_time_off_requests_on_employee_id"
     t.index ["shift_id"], name: "index_time_off_requests_on_shift_id"
@@ -1640,11 +1684,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
   add_foreign_key "client_emergency_plans", "employees", column: "agency_contact_employee_id", on_delete: :nullify
   add_foreign_key "client_enrollments", "clients"
   add_foreign_key "client_enrollments", "vendors"
+  add_foreign_key "client_health_passport_adls", "client_health_passports", column: "health_passport_id", on_delete: :cascade
+  add_foreign_key "client_health_passports", "clients"
   add_foreign_key "client_hospital_visits", "clients"
   add_foreign_key "client_hospital_visits", "doctors"
   add_foreign_key "client_hospital_visits", "incident_reports"
-  add_foreign_key "client_life_details", "clients"
   add_foreign_key "client_links", "clients"
+  add_foreign_key "client_matching_taggings", "clients", on_delete: :cascade
+  add_foreign_key "client_matching_taggings", "matching_tags"
   add_foreign_key "client_support_contacts", "clients"
   add_foreign_key "client_support_contacts", "people"
   add_foreign_key "clients", "people"
@@ -1683,6 +1730,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
   add_foreign_key "employee_credentials", "employees"
   add_foreign_key "employee_emergency_contacts", "employees"
   add_foreign_key "employee_emergency_contacts", "people"
+  add_foreign_key "employee_matching_taggings", "employees", on_delete: :cascade
+  add_foreign_key "employee_matching_taggings", "matching_tags"
   add_foreign_key "employee_offers", "employees"
   add_foreign_key "employee_offers", "job_titles"
   add_foreign_key "employee_references", "employees"
@@ -1727,7 +1776,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
   add_foreign_key "on_call_periods", "employees"
   add_foreign_key "on_call_periods", "on_call_overrides", column: "override_id", on_delete: :cascade
   add_foreign_key "on_call_rotation_members", "employees", on_delete: :cascade
-  add_foreign_key "pay_rates", "employees"
   add_foreign_key "payroll_adjustments", "employees"
   add_foreign_key "payroll_adjustments", "pay_periods"
   add_foreign_key "payroll_adjustments", "timesheets"

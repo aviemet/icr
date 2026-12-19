@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+
+failed=()
+
+for step in "$@"; do
+  printf '\n==> yarn %s\n' "$step"
+  if yarn "$step"; then
+    printf '==> %s passed\n' "$step"
+  else
+    printf '==> %s FAILED\n' "$step"
+    failed+=("$step")
+  fi
+done
+
+printf '\n'
+if ((${#failed[@]} > 0)); then
+  printf 'Failed: %s\n' "${failed[*]}"
+  exit 1
+fi
+
+printf 'All checks passed: %s\n' "$*"

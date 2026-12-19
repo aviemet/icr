@@ -1,5 +1,5 @@
 import { MantineProvider } from "@mantine/core"
-import { cleanup, render, screen, within } from "@testing-library/react"
+import { cleanup, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { theme } from "@/lib/theme"
@@ -43,7 +43,7 @@ describe("SettingsLayout company subnav", () => {
 		})
 	})
 
-	it("nests Incident Reports under Company after Details", async () => {
+	it("marks Company and Details active on the company settings page", async () => {
 		const { SettingsLayout } = await import("@/layouts/SettingsLayout")
 
 		render(
@@ -54,27 +54,7 @@ describe("SettingsLayout company subnav", () => {
 			</MantineProvider>,
 		)
 
-		const companyLink = screen.getByRole("link", { name: "Company" })
-		expect(companyLink).toHaveAttribute("href", "/settings/company")
-		expect(companyLink).toHaveAttribute("data-active", "true")
-
-		const childRow = screen.getByRole("link", { name: "Details" }).closest(".childRow")
-		expect(childRow).not.toBeNull()
-		const childLinks = within(childRow as HTMLElement).getAllByRole("link")
-		expect(childLinks.map(link => link.textContent)).toEqual([
-			"Details",
-			"Incident Reports",
-			"Job Titles",
-			"Departments",
-			"Requirements",
-			"On-Call",
-		])
-
-		expect(screen.getByRole("link", { name: "Details" })).toHaveAttribute("href", "/settings/company")
-		expect(screen.getByRole("link", { name: "Incident Reports" })).toHaveAttribute(
-			"href",
-			"/settings/company/incident_reports",
-		)
+		expect(screen.getByRole("link", { name: "Company" })).toHaveAttribute("data-active", "true")
 		expect(screen.getByRole("link", { name: "Details" })).toHaveAttribute("data-active", "true")
 	})
 

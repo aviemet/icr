@@ -99,7 +99,5 @@ describe("IhssOverviewBoard", () => {
 			"href",
 			"/payroll/periods/2024-03-16/ihss/clients/roscoe-morgan",
 		)
-		expect(screen.getByRole("tab", { name: "IHSS" })).toBeInTheDocument()
-		expect(screen.queryByText("Pending")).not.toBeInTheDocument()
 	})
 })

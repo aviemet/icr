@@ -13,9 +13,6 @@ class CreateEmployees < ActiveRecord::Migration[8.0]
       t.string :preferred_language
       t.text :communication_notes
       t.string :application_source
-      t.integer :desired_compensation_cents
-      t.string :desired_compensation_currency, default: "USD", null: false
-      t.integer :desired_compensation_period
       t.text :hiring_notes
       t.references :desired_job_title, type: :uuid, foreign_key: { to_table: :job_titles }
 

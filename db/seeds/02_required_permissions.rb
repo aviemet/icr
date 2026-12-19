@@ -2,17 +2,17 @@
   "Executive",
   "Administrative",
   "Hourly",
-  "Legal",
   "Human Resources",
-].each do |name|
-  Employee::Department.find_or_create_by!(name: name)
+].each_with_index do |name, index|
+  department = Employee::Department.find_or_initialize_by(name: name)
+  department.position = index + 1 if department.new_record?
+  department.save!
 end
 
 departments = Employee::Department.where(name: [
   "Executive",
   "Administrative",
   "Hourly",
-  "Legal",
   "Human Resources",
 ]).index_by(&:name)
 
@@ -91,8 +91,9 @@ job_title_defaults = [
   },
 ]
 
-job_title_defaults.each do |attributes|
+job_title_defaults.each_with_index do |attributes, index|
   job_title = Employee::JobTitle.find_or_initialize_by(name: attributes[:name])
+  job_title.position = index + 1 if job_title.new_record?
   job_title.description = attributes[:description]
   job_title.department = departments.fetch(attributes[:department])
   job_title.save!

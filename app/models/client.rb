@@ -146,10 +146,17 @@ class Client < ApplicationRecord
     class_name: "Client::HospitalVisit",
     dependent: :destroy,
     inverse_of: :client
-  has_one :life_detail,
-    class_name: "Client::LifeDetail",
+  has_one :health_passport,
+    class_name: "Client::HealthPassport",
     dependent: :destroy,
     inverse_of: :client
+  has_many :matching_taggings,
+    class_name: "Client::MatchingTagging",
+    dependent: :destroy,
+    inverse_of: :client
+  has_many :matching_tags,
+    class_name: "MatchingTag",
+    through: :matching_taggings
   has_one :emergency_plan,
     class_name: "Client::EmergencyPlan",
     dependent: :destroy,
@@ -173,7 +180,6 @@ class Client < ApplicationRecord
     through: :clients_trainings
   has_many :shift_templates, dependent: :destroy
 
-  accepts_nested_attributes_for :life_detail
   accepts_nested_attributes_for :support_contacts, allow_destroy: true
   accepts_nested_attributes_for :allergies, allow_destroy: true
   accepts_nested_attributes_for :diagnoses, allow_destroy: true
@@ -182,7 +188,8 @@ class Client < ApplicationRecord
     includes(
       :calendar_customization,
       :household,
-      :life_detail,
+      :matching_tags,
+      { health_passport: :adl_entries },
       current_manager: :person,
       regional_center: { contact: :addresses },
       person: { contact: { addresses: :category, emails: :category, phones: :category } },

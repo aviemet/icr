@@ -87,7 +87,6 @@ describe("ClosePeriodBoard", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("views.pay_periods.close.explain_title")).toBeInTheDocument()
 		expect(screen.getByText("views.pay_periods.close.gate_failed")).toBeInTheDocument()
 		expect(screen.getByText("36.00 hrs")).toBeInTheDocument()
 		expect(screen.getByText("12.00 hrs")).toBeInTheDocument()

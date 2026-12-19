@@ -11,6 +11,7 @@ export interface AttendantTableRow {
 	role: "attendant" | "backup"
 	starts_at?: string | Date | null
 	met_training_ids: string[]
+	met_matching_tag_ids: string[]
 	color?: string
 }
 
@@ -100,6 +101,13 @@ export function sortAssignedRows(
 			const trainingId = sort.slice("training_".length)
 			const leftMet = left.met_training_ids.includes(trainingId) ? 1 : 0
 			const rightMet = right.met_training_ids.includes(trainingId) ? 1 : 0
+			return leftMet - rightMet
+		}
+
+		if(sort.startsWith("tag_")) {
+			const tagId = sort.slice("tag_".length)
+			const leftMet = left.met_matching_tag_ids.includes(tagId) ? 1 : 0
+			const rightMet = right.met_matching_tag_ids.includes(tagId) ? 1 : 0
 			return leftMet - rightMet
 		}
 

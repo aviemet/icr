@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next"
 
 import { DangerousHtml, Link } from "@/components"
-import { CurrencyFormatter } from "@/components/Formatters"
 import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
 import { DefinitionItem, DefinitionList, FormBand } from "@/features"
 
@@ -11,14 +10,6 @@ export interface HiringDetailsProps {
 
 export function HiringDetails({ employee }: HiringDetailsProps) {
 	const { t } = useTranslation()
-	const compensation = employee.desired_compensation
-		? (
-			<>
-				<CurrencyFormatter>{ employee.desired_compensation }</CurrencyFormatter>
-				{ ` (${employee.desired_compensation_period})` }
-			</>
-		)
-		: null
 	const notes = employee.hiring_notes
 		? <DangerousHtml>{ employee.hiring_notes }</DangerousHtml>
 		: null
@@ -27,7 +18,6 @@ export function HiringDetails({ employee }: HiringDetailsProps) {
 		<FormBand title={ t("views.employees.show.hiring.details") }>
 			<DefinitionList>
 				<DefinitionItem label={ t("views.employees.show.hiring.source") } value={ employee.application_source } />
-				<DefinitionItem label={ t("views.employees.show.hiring.desired_compensation") } value={ compensation } />
 				<DefinitionItem
 					label={ t("views.employees.show.hiring.resume") }
 					value={ employee.resume

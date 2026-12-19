@@ -17,12 +17,14 @@ export interface RequestFormProps {
 	managedEmployees?: RequestFormEmployee[]
 	recordLeave?: boolean
 	canCreateForOthers?: boolean
+	selectedEmployeeId?: string
 }
 
 export function RequestForm({
 	managedEmployees = [],
 	recordLeave = false,
 	canCreateForOthers = false,
+	selectedEmployeeId,
 }: RequestFormProps) {
 	const { t } = useTranslation()
 	const showEmployeePicker = recordLeave && canCreateForOthers && managedEmployees.length > 0
@@ -35,6 +37,7 @@ export function RequestForm({
 		value: employee.id,
 		label: employee.full_name ?? employee.name ?? employee.id,
 	}))
+	const selectedEmployeeOption = employeeOptions.find(option => option.value === selectedEmployeeId)
 
 	return (
 		<Form
@@ -42,7 +45,7 @@ export function RequestForm({
 			method="post"
 			initialData={ {
 				time_off_request: {
-					employee_id: showEmployeePicker ? (employeeOptions[0]?.value ?? "") : "",
+					employee_id: showEmployeePicker ? (selectedEmployeeOption?.value ?? employeeOptions[0]?.value ?? "") : "",
 					kind: "pto",
 					starts_at: "",
 					ends_at: "",

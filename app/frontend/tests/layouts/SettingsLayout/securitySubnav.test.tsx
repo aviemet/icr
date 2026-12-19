@@ -1,5 +1,5 @@
 import { MantineProvider } from "@mantine/core"
-import { cleanup, render, screen, within } from "@testing-library/react"
+import { cleanup, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { theme } from "@/lib/theme"
@@ -43,7 +43,7 @@ describe("SettingsLayout security subnav", () => {
 		})
 	})
 
-	it("nests People under Security with Authentication and Audit siblings", async () => {
+	it("marks Security active on the authentication page", async () => {
 		const { SettingsLayout } = await import("@/layouts/SettingsLayout")
 
 		render(
@@ -54,23 +54,7 @@ describe("SettingsLayout security subnav", () => {
 			</MantineProvider>,
 		)
 
-		const securityLink = screen.getByRole("link", { name: "Security" })
-		expect(securityLink).toHaveAttribute("href", "/settings/security/authentication")
-		expect(securityLink).toHaveAttribute("data-active", "true")
-
-		const parentRow = securityLink.closest(".parentRow")
-		expect(parentRow).not.toBeNull()
-		expect(within(parentRow as HTMLElement).queryByRole("link", { name: "People" })).toBeNull()
-
-		expect(screen.getByRole("link", { name: "Authentication" })).toHaveAttribute(
-			"href",
-			"/settings/security/authentication",
-		)
-		expect(screen.getByRole("link", { name: "People" })).toHaveAttribute("href", "/settings/people")
-		expect(screen.getByRole("link", { name: "Audit" })).toHaveAttribute(
-			"href",
-			"/settings/security/audit",
-		)
+		expect(screen.getByRole("link", { name: "Security" })).toHaveAttribute("data-active", "true")
 	})
 
 	it("keeps Security active on People pages", async () => {

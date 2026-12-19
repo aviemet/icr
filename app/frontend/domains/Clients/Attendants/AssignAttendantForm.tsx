@@ -14,6 +14,7 @@ import {
 	defaultFacetSelection,
 	emptyFacetSelection,
 	filterCandidates,
+	unmetMatchingTagNames,
 	type AttendantFacetSelection,
 } from "./filterCandidates"
 
@@ -27,7 +28,7 @@ export function AssignAttendantForm({ clientSlug }: AssignAttendantFormProps) {
 	const defaultsAppliedRef = useRef(false)
 	const { data, isStale, refetch } = useGetClientAttendantOptions({ slug: clientSlug })
 	const candidates = data?.employees ?? []
-	const facets = data?.facets ?? { requirements: [], trainings: [], credentials: [] }
+	const facets = data?.facets ?? { requirements: [], trainings: [], credentials: [], matching_tags: [] }
 	const visibleCandidates = filterCandidates(candidates, selection)
 
 	useEffect(() => {
@@ -38,15 +39,19 @@ export function AssignAttendantForm({ clientSlug }: AssignAttendantFormProps) {
 	}, [data])
 
 	const options = visibleCandidates.map(candidate => {
-		const unmetLabel = candidate.unmet_names.length > 0
-			? t("views.clients.show.care.fields.unmet_suffix", {
-				names: candidate.unmet_names.join(", "),
-			})
-			: null
+		const unmetTagNames = unmetMatchingTagNames(candidate, facets.matching_tags)
+		const suffixes = [
+			candidate.unmet_names.length > 0
+				? t("views.clients.show.care.fields.unmet_suffix", { names: candidate.unmet_names.join(", ") })
+				: null,
+			unmetTagNames.length > 0
+				? t("views.clients.show.care.fields.unmet_tags_suffix", { names: unmetTagNames.join(", ") })
+				: null,
+		].filter(suffix => suffix !== null)
 
 		return {
 			value: candidate.id,
-			label: unmetLabel ? `${candidate.name} (${unmetLabel})` : candidate.name,
+			label: suffixes.length > 0 ? `${candidate.name} (${suffixes.join("; ")})` : candidate.name,
 		}
 	})
 
@@ -67,6 +72,7 @@ export function AssignAttendantForm({ clientSlug }: AssignAttendantFormProps) {
 					requirements={ facets.requirements }
 					trainings={ facets.trainings }
 					credentials={ facets.credentials }
+					matchingTags={ facets.matching_tags }
 					selection={ selection }
 					onChange={ setSelection }
 				/>

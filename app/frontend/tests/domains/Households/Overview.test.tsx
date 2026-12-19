@@ -64,7 +64,7 @@ describe("HouseholdOverview", () => {
 		})
 	})
 
-	it("links members and the schedule action", () => {
+	it("links current members", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<HouseholdOverview
@@ -100,9 +100,5 @@ describe("HouseholdOverview", () => {
 		)
 
 		expect(screen.getByRole("link", { name: "Maria Santos" })).toHaveAttribute("href", "/clients/maria-santos")
-		expect(screen.getByRole("link", { name: /views.households.show.overview.schedule/ })).toHaveAttribute(
-			"href",
-			"/households/santos-home/schedule",
-		)
 	})
 })

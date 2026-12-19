@@ -15,7 +15,7 @@ import { CollectionAddModal, CollectionPanel } from "@/features"
 import { attendantColor } from "@/features/CalendarSchedule"
 import { Routes } from "@/lib"
 import { useLocation, useRecordCanUpdate } from "@/lib/hooks"
-import { useGetClientAttendantOptions } from "@/queries"
+import { useGetClientAttendantOptions, type AttendantCandidate } from "@/queries"
 
 import { AssignAttendantForm } from "./AssignAttendantForm"
 import { AttendantColorSwatch } from "./AttendantColorSwatch"
@@ -39,10 +39,11 @@ export function ClientAttendants({ client }: ClientAttendantsProps) {
 	const [filters, setFilters] = useState<AttendantTableFilters>(emptyAttendantTableFilters)
 	const { data } = useGetClientAttendantOptions({ slug: client.slug })
 	const trainingFacets = useMemo(() => data?.facets.trainings ?? [], [data?.facets.trainings])
+	const matchingTagFacets = useMemo(() => data?.facets.matching_tags ?? [], [data?.facets.matching_tags])
 	const assignedById = useMemo(() => {
-		const map = new Map<string, string[]>()
+		const map = new Map<string, AttendantCandidate>()
 		for(const row of data?.assigned ?? []) {
-			map.set(row.id, row.met_training_ids)
+			map.set(row.id, row)
 		}
 		return map
 	}, [data?.assigned])
@@ -55,7 +56,8 @@ export function ClientAttendants({ client }: ClientAttendantsProps) {
 			slug: assignment.attendant.slug,
 			role: assignment.role,
 			starts_at: assignment.starts_at,
-			met_training_ids: assignedById.get(assignment.attendant_id) ?? [],
+			met_training_ids: assignedById.get(assignment.attendant_id)?.met_training_ids ?? [],
+			met_matching_tag_ids: assignedById.get(assignment.attendant_id)?.met_matching_tag_ids ?? [],
 			color: attendantColor(client, assignment.attendant),
 		}))
 	), [assignedById, client])
@@ -104,6 +106,17 @@ export function ClientAttendants({ client }: ClientAttendantsProps) {
 			),
 			render: (row) => (
 				row.met_training_ids.includes(training.id)
+					? <CheckIcon color="green" size={ 16 } />
+					: <CrossIcon color="red" size={ 16 } />
+			),
+		}))
+
+		const matchingTagColumns: TableColumn<AttendantTableRow>[] = matchingTagFacets.map(tag => ({
+			accessor: `tag_${tag.id}`,
+			title: tag.name,
+			sortable: true,
+			render: (row) => (
+				row.met_matching_tag_ids.includes(tag.id)
 					? <CheckIcon color="green" size={ 16 } />
 					: <CrossIcon color="red" size={ 16 } />
 			),
@@ -170,6 +183,7 @@ export function ClientAttendants({ client }: ClientAttendantsProps) {
 				),
 			},
 			...trainingColumns,
+			...matchingTagColumns,
 			...(canUpdate
 				? [{
 					accessor: "actions",
@@ -193,6 +207,7 @@ export function ClientAttendants({ client }: ClientAttendantsProps) {
 		filters.metOnlyTrainingIds,
 		filters.name,
 		filters.startsAt,
+		matchingTagFacets,
 		setNameFilter,
 		setStartsAtFilter,
 		t,

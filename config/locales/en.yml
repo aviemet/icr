@@ -78,6 +78,9 @@ en:
     ihss_no_authorization: This shift has no client with monthly IHSS authorized hours.
     category_updated: Shift type updated.
     service_type_updated: Service type updated.
+  matching_tags:
+    notices:
+      archived: "%{name} was archived. Clients and employees that already carry it keep it."
   service_types:
     notices:
       archived: "%{name} was removed. Shifts that already use it keep it."

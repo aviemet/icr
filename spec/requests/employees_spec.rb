@@ -172,9 +172,6 @@ RSpec.describe "/employees" do
       create(:address, contact: contact, city: "Berkeley", region: "CA")
       create(:address, contact: contact, city: "Oakland", region: "CA")
       contact.update!(primary_address: contact.addresses.find_by!(city: "Oakland"))
-      employee.pay_rates.find_each { |pay_rate| pay_rate.update!(ends_at: Time.current) }
-      create(:pay_rate, :historical, employee: employee, rate_cents: 1800)
-      create(:pay_rate, :active, employee: employee, rate_cents: 2500, period: :hourly)
 
       get employees_url
 
@@ -187,15 +184,12 @@ RSpec.describe "/employees" do
       expect(bare_row[:city]).to be_nil
       expect(bare_row[:manager_name]).to be_nil
       expect(bare_row[:login_email]).to be_nil
-      expect(bare_row[:current_pay_rate][:rate_cents]).to eq(2500)
       expect(row[:phone_number]).to eq("2222222222")
       expect(row[:email_address]).to eq("work@example.com")
       expect(row[:city]).to eq("Oakland, CA")
       expect(row[:manager_name]).to eq("Grace Hopper")
       expect(row[:login_email]).to eq("ada.roster@example.com")
       expect(row[:job_title][:department][:name]).to eq("Care Department")
-      expect(row[:current_pay_rate][:rate_cents]).to eq(2500)
-      expect(row[:current_pay_rate][:period]).to eq("hourly")
       expect(row).not_to have_key(:color_mappings)
       expect(row).not_to have_key(:resume)
       expect(row[:person]).to include(:login_enabled, :invitation_pending)
@@ -300,6 +294,18 @@ RSpec.describe "/employees" do
       expect(response).to have_http_status(:ok)
       expect_inertia.to render_component "Employees/Show"
       expect(inertia.props[:employee][:slug]).to eq(employee.slug)
+      expect(inertia.props[:can_invite_login]).to be(true)
+    end
+
+    it "sets can_invite_login to false for non-admin users" do
+      employee = create(:employee, :employed)
+      viewer = create(:user, person: employee.person)
+      sign_in viewer
+
+      get employee_url(employee)
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia.props[:can_invite_login]).to be(false)
     end
 
     it "redirects pipeline employees to the applicants show" do
@@ -321,7 +327,7 @@ RSpec.describe "/employees" do
       create(:clients_attendant, attendant: employee, client: client)
       training = create(:training)
       available_training = create(:training, name: "Available Course")
-      create(:employees_training, employee: employee, training: training, completed_at: nil, started_at: Time.current)
+      create(:employees_training, employee: employee, training: training, completed_at: nil, due_on: 3.days.from_now.to_date)
 
       get employee_url(employee)
 
@@ -339,10 +345,63 @@ RSpec.describe "/employees" do
       expect(props[:incomplete_trainings_count]).to eq(1)
       expect(props[:assigned_clients_count]).to eq(1)
       expect(props[:primary_manager][:id]).to eq(manager.id)
-      expect(props[:pay_rates].size).to eq(1)
       expect(inertia.props[:can_complete_trainings]).to be(true)
       expect(inertia.props[:training_options].pluck(:id)).to include(available_training.id)
       expect(inertia.props[:training_options].pluck(:id)).not_to include(training.id)
+    end
+
+    it "ships only the shown employee's time off requests with view and action flags for an admin" do
+      employee = create(:employee, :employed)
+      request = create(:time_off_request, employee: employee)
+      create(:time_off_request, employee: create(:employee, :employed))
+
+      get employee_url(employee)
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia.props[:can_view_time_off]).to be(true)
+      expect(inertia.props[:time_off_requests].pluck(:id)).to eq([request.id])
+      expect(inertia.props[:can_approve_time_off]).to be(true)
+      expect(inertia.props[:can_record_time_off]).to be(true)
+      expect(inertia.props[:can_create_time_off]).to be(false)
+    end
+
+    it "ships the primary manager the shown employee's time off with approve and record flags" do
+      job_title = create(:job_title)
+      job_title.add_role(:approve, TimeOff::Request)
+      job_title.add_role(:create, TimeOff::Request)
+      job_title.add_role(:show, TimeOff::Request)
+      manager = create(:employee, :employed)
+      manager.assign_job_title(job_title)
+      employee = create(:employee, :employed)
+      create(:employees_manager, employee: employee, manager: manager, primary: true)
+      request = create(:time_off_request, employee: employee)
+      sign_in create(:user, person: manager.person)
+
+      get employee_url(employee)
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia.props[:can_view_time_off]).to be(true)
+      expect(inertia.props[:time_off_requests].pluck(:id)).to eq([request.id])
+      expect(inertia.props[:can_approve_time_off]).to be(true)
+      expect(inertia.props[:can_record_time_off]).to be(true)
+      expect(inertia.props[:can_create_time_off]).to be(false)
+    end
+
+    it "hides time off from an unrelated employee viewer" do
+      job_title = create(:job_title)
+      job_title.add_role(:index, Employee)
+      job_title.add_role(:show, Employee)
+      viewer = create(:employee, :employed)
+      viewer.assign_job_title(job_title)
+      employee = create(:employee, :employed)
+      create(:time_off_request, employee: employee)
+      sign_in create(:user, person: viewer.person)
+
+      get employee_url(employee)
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia.props[:can_view_time_off]).to be(false)
+      expect(inertia.props[:time_off_requests]).to eq([])
     end
 
     it "ships requirement fulfillments in lockstep with applicable requirements" do
@@ -563,6 +622,17 @@ RSpec.describe "/employees" do
       get new_employee_url
       expect(response).to have_http_status(:ok)
       expect_inertia.to render_component "Employees/New"
+      expect(inertia.props[:employee][:status]).to eq("employed")
+    end
+
+    it "defaults status from the status query parameter" do
+      get new_employee_url(status: "applicant")
+      expect(response).to have_http_status(:ok)
+      expect(inertia.props[:employee][:status]).to eq("applicant")
+
+      get new_employee_url(status: "employed")
+      expect(response).to have_http_status(:ok)
+      expect(inertia.props[:employee][:status]).to eq("employed")
     end
   end
 
@@ -610,9 +680,12 @@ RSpec.describe "/employees" do
         expect(response).to redirect_to(applicant_url(Employee.last))
       end
 
-      it "provisions a pending login invitation and stores the login email on the person contact" do
+      it "provisions a pending login invitation and stores the login email on the person contact for employed hires" do
+        attrs = valid_attributes.deep_dup
+        attrs[:employee][:status] = "employed"
+
         expect {
-          post employees_url, params: valid_attributes
+          post employees_url, params: attrs
         }.to change(User, :count).by(1)
           .and change { ActionMailer::Base.deliveries.count }.by(1)
 
@@ -622,17 +695,23 @@ RSpec.describe "/employees" do
         expect(person.contact.emails.pluck(:email)).to eq(["new.hire@example.com"])
       end
 
-      it "creates an applicant without a start date" do
-        attrs = valid_attributes
+      it "creates an applicant without a start date or user login" do
+        attrs = valid_attributes.deep_dup
         attrs[:employee][:status] = "applicant"
         attrs[:employee].delete(:active_at)
+        attrs.delete(:login)
+
+        user_count = User.count
 
         expect {
           post employees_url, params: attrs
         }.to change(Employee, :count).by(1)
 
+        expect(User.count).to eq(user_count)
+
         expect(Employee.last).to be_applicant
         expect(Employee.last.active_at).to be_nil
+        expect(Employee.last.person.user).to be_nil
       end
 
       it "assigns a job title from job_title_id" do
@@ -681,20 +760,26 @@ RSpec.describe "/employees" do
 
       it "redirects back to the new employee page" do
         post employees_url, params: invalid_attributes
-        expect(response).to redirect_to(new_employee_url)
+        expect(response).to redirect_to(new_employee_url(status: "applicant"))
       end
     end
 
-    context "without a login email" do
-      it "rolls back the employee and person" do
-        attrs = valid_attributes
+    context "without a login email for an employed hire" do
+      it "creates the employee and person without creating a user" do
+        attrs = valid_attributes.deep_dup
+        attrs[:employee][:status] = "employed"
         attrs[:login] = { login_email: "" }
 
         expect {
           post employees_url, params: attrs
-        }.not_to(change { [Employee.count, Person.count, User.count] })
+        }.to change(Employee, :count).by(1)
+          .and change(Person, :count).by(1)
+          .and not_change(User, :count)
 
-        expect(response).to redirect_to(new_employee_url)
+        created = Employee.order(:created_at).last
+        expect(created).to be_employed
+        expect(created.person.user).to be_nil
+        expect(response).to redirect_to(employee_url(created))
       end
     end
   end

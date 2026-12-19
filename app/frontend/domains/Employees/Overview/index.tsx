@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Box, Link, Text } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { CalendarIcon, CheckIcon, UserGroupIcon, WarningTriangleIcon } from "@/components/Icons"
-import { employeeShowPath, employeeStatusPath } from "@/domains/Employees/employeeRecordPaths"
+import { employeeShowPath } from "@/domains/Employees/employeeRecordPaths"
 import { FormerEmployeeBanner } from "@/domains/Employees/FormerEmployeeBanner"
 import { IneligibleForHireBanner } from "@/domains/Employees/IneligibleForHireBanner"
 import { PendingTerminationBanner } from "@/domains/Employees/PendingTermination"
@@ -26,11 +26,13 @@ import * as classes from "./Overview.css"
 
 interface EmployeeOverviewProps {
 	employee: Schema.EmployeesShow
+	canInviteLogin?: boolean
 	requirementFulfillments?: RequirementFulfillmentsPayload
 }
 
 export function EmployeeOverview({
 	employee,
+	canInviteLogin = false,
 	requirementFulfillments,
 }: EmployeeOverviewProps) {
 	const { t } = useTranslation()
@@ -41,8 +43,7 @@ export function EmployeeOverview({
 		+ employee.expiring_clearances_count
 		+ unmetRequirementsCount
 	const alertTone = alertCount > 0 ? "alert" : "default"
-
-	const showPath = employeeShowPath(employee)
+	const assignmentsPath = `${employeeShowPath(employee)}?tab=assignments`
 
 	return (
 		<Box className={ boardPrimitives.board }>
@@ -69,14 +70,20 @@ export function EmployeeOverview({
 									name={ employee.primary_manager.person.name }
 									role={ t("views.employees.show.overview.manager") }
 									avatarColor="brand"
+									href={ Routes.employee(employee.primary_manager.slug) }
 								/>
 							)
 							: (
-								<Text size="sm" c="dimmed">{ t("views.employees.show.overview.none") }</Text>
+								<MetricLine
+									label={ t("views.employees.show.overview.manager") }
+									value={ <Text size="sm" c="dimmed" component="span">{ t("views.employees.show.overview.none") }</Text> }
+									href={ assignmentsPath }
+								/>
 							) }
 						<MetricLine
 							label={ t("views.employees.show.overview.assigned_clients") }
 							value={ <CountChip value={ employee.assigned_clients_count } /> }
+							href={ assignmentsPath }
 						/>
 					</TeamMemberList>
 				</MetricTile>
@@ -133,28 +140,6 @@ export function EmployeeOverview({
 					icon={ <CalendarIcon size={ 16 } /> }
 				>
 					<BoardActionGrid>
-						<BoardActionTile
-							href={ `${showPath}?tab=profile` }
-							title={ t("views.employees.show.tabs.profile") }
-							hint={ t("views.employees.show.overview.hints.profile") }
-						/>
-						<BoardActionTile
-							href={ `${showPath}?tab=credentials` }
-							title={ t("views.employees.show.tabs.credentials") }
-							hint={ t("views.employees.show.overview.hints.credentials") }
-						/>
-						{ employee.status !== "terminated" && (
-							<BoardActionTile
-								href={ `${showPath}?tab=trainings` }
-								title={ t("views.employees.show.tabs.trainings") }
-								hint={ t("views.employees.show.overview.hints.trainings") }
-							/>
-						) }
-						<BoardActionTile
-							href={ `${showPath}?tab=requirements` }
-							title={ t("views.employees.show.tabs.requirements") }
-							hint={ t("views.employees.show.overview.hints.requirements") }
-						/>
 						{ employee.status === "employed" && employee.current_pay_period_slug && (
 							<BoardActionTile
 								href={ Routes.periodEmployeeReview(employee.current_pay_period_slug, employee.slug) }
@@ -162,18 +147,11 @@ export function EmployeeOverview({
 								hint={ t("views.employees.show.overview.hints.payroll_review") }
 							/>
 						) }
-						{ canUpdate && (
+						{ canInviteLogin && !employee.person?.user_id && employee.person?.slug && (
 							<BoardActionTile
-								href={ employeeStatusPath(employee) }
-								title={ t("views.employees.show.change_status") }
-								hint={ t("views.employees.show.overview.hints.change_status") }
-							/>
-						) }
-						{ employee.status === "employed" && (
-							<BoardActionTile
-								href={ Routes.scheduleEmployee(employee.slug) }
-								title={ t("views.employees.show.overview.schedule") }
-								hint={ t("views.employees.show.overview.hints.schedule") }
+								href={ Routes.settingsPerson(employee.person.slug) }
+								title={ t("views.employees.show.overview.invite_login") }
+								hint={ t("views.employees.show.overview.hints.invite_login") }
 							/>
 						) }
 

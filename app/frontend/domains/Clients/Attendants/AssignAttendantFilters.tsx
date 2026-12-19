@@ -4,16 +4,18 @@ import { useTranslation } from "react-i18next"
 import { Button, Group, Stack, Text } from "@/components"
 import {
 	type AttendantCredentialFacet,
+	type AttendantMatchingTagFacet,
 	type AttendantRequirementFacet,
 	type AttendantTrainingFacet,
 } from "@/queries"
 
-import { type AttendantFacetSelection } from "./filterCandidates"
+import { emptyFacetSelection, type AttendantFacetSelection } from "./filterCandidates"
 
 interface AssignAttendantFiltersProps {
 	requirements: AttendantRequirementFacet[]
 	trainings: AttendantTrainingFacet[]
 	credentials: AttendantCredentialFacet[]
+	matchingTags: AttendantMatchingTagFacet[]
 	selection: AttendantFacetSelection
 	onChange: (selection: AttendantFacetSelection) => void
 }
@@ -22,11 +24,15 @@ export function AssignAttendantFilters({
 	requirements,
 	trainings,
 	credentials,
+	matchingTags,
 	selection,
 	onChange,
 }: AssignAttendantFiltersProps) {
 	const { t } = useTranslation()
-	const hasFacets = requirements.length > 0 || trainings.length > 0 || credentials.length > 0
+	const hasFacets = requirements.length > 0
+		|| trainings.length > 0
+		|| credentials.length > 0
+		|| matchingTags.length > 0
 	if(!hasFacets) return null
 
 	const allRequirementIds = requirements.map(requirement => requirement.id)
@@ -48,11 +54,7 @@ export function AssignAttendantFilters({
 				<Button
 					size="xs"
 					variant="subtle"
-					onClick={ () => onChange({
-						requirementIds: [],
-						trainingIds: [],
-						credentialTypes: [],
-					}) }
+					onClick={ () => onChange(emptyFacetSelection()) }
 				>
 					{ t("views.clients.show.care.filters.clear") }
 				</Button>
@@ -134,6 +136,31 @@ export function AssignAttendantFilters({
 									credentialTypes: toggleValue(
 										selection.credentialTypes,
 										credential.type,
+										event.currentTarget.checked,
+									),
+								})
+							} }
+						/>
+					)) }
+				</Stack>
+			) }
+
+			{ matchingTags.length > 0 && (
+				<Stack gap="xs">
+					<Text size="xs" c="dimmed">
+						{ t("views.clients.show.care.filters.matching_tags") }
+					</Text>
+					{ matchingTags.map(tag => (
+						<Checkbox
+							key={ tag.id }
+							label={ tag.name }
+							checked={ selection.matchingTagIds.includes(tag.id) }
+							onChange={ (event) => {
+								onChange({
+									...selection,
+									matchingTagIds: toggleValue(
+										selection.matchingTagIds,
+										tag.id,
 										event.currentTarget.checked,
 									),
 								})

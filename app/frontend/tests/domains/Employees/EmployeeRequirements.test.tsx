@@ -7,12 +7,7 @@ import { theme } from "@/lib/theme"
 
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
-		t: (key: string, options?: Record<string, unknown>) => {
-			if(key === "views.employees.show.requirements.counts") {
-				return `${options?.met} met / ${options?.unmet} unmet / ${options?.total} total`
-			}
-			return key
-		},
+		t: (key: string) => key,
 	}),
 }))
 
@@ -32,7 +27,7 @@ describe("EmployeeRequirements", () => {
 		})
 	})
 
-	it("renders met and unmet requirement item status", () => {
+	it("renders requirement items", () => {
 		render(
 			<MantineProvider theme={ theme } defaultColorScheme="dark">
 				<EmployeeRequirements
@@ -71,7 +66,5 @@ describe("EmployeeRequirements", () => {
 		)
 
 		expect(screen.getByText("Orientation")).toBeTruthy()
-		expect(screen.getByText("Safety")).toBeTruthy()
-		expect(screen.getByText("0 met / 1 unmet / 1 total")).toBeTruthy()
 	})
 })

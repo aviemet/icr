@@ -41,7 +41,7 @@ const EmployeesIndex = ({
 			dense
 			actions={ canCreate
 				? [
-					{ label: t("views.employees.index.new"), href: Routes.newEmployee(), icon: <NewIcon /> },
+					{ label: t("views.employees.index.new"), href: Routes.newEmployee({ status: "employed" }), icon: <NewIcon /> },
 				]
 				: [] }
 			searchLeading={ can_scope_employees

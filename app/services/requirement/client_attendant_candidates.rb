@@ -14,22 +14,28 @@ module Requirement
     def call
       requirements = load_requirements
       required_trainings = load_required_trainings
-      facets = build_facets(requirements, required_trainings)
+      facets = build_facets(requirements, required_trainings).merge(matching_tags: matching_tag_facets)
       completed_training_ids_by_employee = completed_training_ids_by_employee_id
       valid_credential_types_by_employee = valid_credential_types_by_employee_id
+      matching_tag_ids_by_employee = matching_tag_ids_by_employee_id
       facet_training_ids = facets[:trainings].pluck(:id)
       facet_credential_types = facets[:credentials].pluck(:type)
+      facet_matching_tag_ids = facets[:matching_tags].pluck(:id)
 
       {
         facets: facets,
         employees: @employees.map { |employee|
-          build_employee_row(
+          row = build_employee_row(
             employee,
             requirements,
             facet_training_ids,
             facet_credential_types,
             completed_training_ids_by_employee,
             valid_credential_types_by_employee,
+          )
+          employee_tag_ids = matching_tag_ids_by_employee[employee.id.to_s]
+          row.merge(
+            met_matching_tag_ids: facet_matching_tag_ids.select { |tag_id| employee_tag_ids.include?(tag_id) },
           )
         },
       }
@@ -92,6 +98,23 @@ module Requirement
         trainings: training_facets.values.sort_by { |facet| facet[:name].to_s },
         credentials: credential_facets.values.sort_by { |facet| facet[:name].to_s },
       }
+    end
+
+    def matching_tag_facets
+      @client.matching_tags
+        .sort_by { |tag| [tag.position, tag.name.to_s] }
+        .map { |tag| { id: tag.id.to_s, name: tag.name } }
+    end
+
+    def matching_tag_ids_by_employee_id
+      return Hash.new { |hash, key| hash[key] = Set.new } if @employees.empty?
+
+      Employee::MatchingTagging
+        .where(employee_id: @employees.map(&:id))
+        .pluck(:employee_id, :matching_tag_id)
+        .each_with_object(Hash.new { |hash, key| hash[key] = Set.new }) do |(employee_id, tag_id), hash|
+          hash[employee_id.to_s] << tag_id.to_s
+        end
     end
 
     def completed_training_ids_by_employee_id

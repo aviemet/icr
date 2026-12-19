@@ -27,15 +27,6 @@ module Reports
           "desired_job_title" => { label: "Desired Job Title", extractor: ->(employee) { employee.desired_job_title&.name } },
           "application_source" => { label: "Source", extractor: ->(employee) { employee.application_source } },
           "applied_on" => { label: "Applied", type: :date, extractor: ->(employee) { local_date(employee.created_at) } },
-          "desired_compensation" => {
-            label: "Desired Compensation",
-            type: :currency,
-            extractor: ->(employee) { employee.desired_compensation&.to_d },
-          },
-          "desired_compensation_period" => {
-            label: "Compensation Period",
-            extractor: ->(employee) { employee.desired_compensation_period&.humanize },
-          },
           "phone" => { label: "Phone", extractor: ->(employee) { contact_phone(employee.contact) } },
           "email" => {
             label: "Email",

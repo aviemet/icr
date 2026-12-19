@@ -32,7 +32,6 @@ describe("EditButton", () => {
 		)
 
 		const button = screen.getByLabelText("Edit Attendant")
-		expect(button).toBeInTheDocument()
 		expect(button.tagName).toBe("A")
 		expect(button).toHaveAttribute("href", "/settings/job_titles/attendant/edit")
 	})

@@ -7,5 +7,6 @@ class Employee::Departments::IndexSerializer < ApplicationSerializer
     :slug,
     :name,
     :description,
+    :position,
   )
 end

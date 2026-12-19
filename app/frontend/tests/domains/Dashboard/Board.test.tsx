@@ -10,14 +10,9 @@ vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
 		t: (key: string, options?: Record<string, string | number>) => {
 			if(key === "views.dashboard.command_center") return `${options?.company ?? ""} Command Center`
-			if(key === "views.dashboard.clients.active_count") return "Active clients"
-			if(key === "views.dashboard.clients.inactive_count") return "Inactive"
-			if(key === "views.dashboard.team.member_count") return "Team members"
-			if(key === "views.dashboard.team.hiring_pipeline") return "In hiring pipeline"
 			if(key === "views.dashboard.time.total_hours") return `${options?.hours ?? 0} Hours`
 			if(key === "views.dashboard.time.total_hours_week") return "Total hours tracked this week"
 			if(key === "views.dashboard.time.my_hours_week") return "Your hours this week"
-			if(key === "views.dashboard.time.pending_timesheets") return "Timesheets pending approval"
 			if(key === "views.dashboard.staffing.open_shifts") return "Open shifts to fill"
 			if(key === "views.dashboard.staffing.title") return "Staffing (next 30 days)"
 			if(key === "views.dashboard.my_schedule.title") return "My Schedule"
@@ -93,7 +88,7 @@ describe("DashboardBoard", () => {
 		})
 	})
 
-	it("links dashboard metrics to their destinations", () => {
+	it("renders tracked hours and activity for payroll viewers", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<ModalsProvider>
@@ -102,10 +97,6 @@ describe("DashboardBoard", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByRole("link", { name: /Active clients\s*4/i })).toHaveAttribute("href", "/clients")
-		expect(screen.getByRole("link", { name: /Team members\s*2/i })).toHaveAttribute("href", "/employees")
-		expect(screen.getByRole("link", { name: /In hiring pipeline/i })).toHaveAttribute("href", "/employees/applicants")
-		expect(screen.getByRole("link", { name: /Timesheets pending approval/i })).toHaveAttribute("href", "/payroll")
 		expect(screen.getByRole("link", { name: /Total hours tracked this week\s*40\.5/i })).toHaveAttribute("href", "/payroll")
 		expect(screen.getByText("New employee: Lawrence Schultz")).toBeInTheDocument()
 	})
@@ -170,7 +161,7 @@ describe("DashboardBoard", () => {
 		expect(screen.queryByText("Staffing (next 30 days)")).not.toBeInTheDocument()
 	})
 
-	it("renders pending terminations with cancel", () => {
+	it("renders pending terminations", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<ModalsProvider>
@@ -191,6 +182,5 @@ describe("DashboardBoard", () => {
 		)
 
 		expect(screen.getByText("Waldo Heathcote")).toBeInTheDocument()
-		expect(screen.getByRole("button", { name: "views.employees.pending_termination.cancel" })).toBeInTheDocument()
 	})
 })

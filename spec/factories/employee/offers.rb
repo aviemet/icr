@@ -5,10 +5,7 @@
 #  id                :uuid             not null, primary key
 #  employee_number   :string
 #  notes             :text
-#  period            :integer          default("hourly"), not null
 #  proposed_start_on :date
-#  rate_cents        :integer          default(0), not null
-#  rate_currency     :string           default("USD"), not null
 #  status            :integer          default("draft"), not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
@@ -31,9 +28,6 @@ FactoryBot.define do
     employee
     job_title
     proposed_start_on { Date.current + 14 }
-    rate_cents { 2500 }
-    rate_currency { "USD" }
-    period { :hourly }
     status { :draft }
     employee_number { "EMP-#{SecureRandom.hex(3).upcase}" }
     notes { "Factory offer" }

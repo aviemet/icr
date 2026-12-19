@@ -53,7 +53,7 @@ describe("LogCurrentPanel", () => {
 		cleanup()
 	})
 
-	it("shows the current holder and links to the schedule", () => {
+	it("links the current holder to their employee record", () => {
 		render(
 			<MantineProvider theme={ theme }>
 				<LogCurrentPanel current={ current } label="E-Pager" />
@@ -61,6 +61,5 @@ describe("LogCurrentPanel", () => {
 		)
 
 		expect(screen.getByRole("link", { name: /Alpha Holder/i })).toHaveAttribute("href", "/employees/alpha-holder")
-		expect(screen.getByRole("link", { name: /views.on_call.schedule.open/i })).toHaveAttribute("href", "/on_call/schedule")
 	})
 })

@@ -56,20 +56,6 @@ RSpec.describe "Client care records" do
     end
   end
 
-  describe "life detail" do
-    it "builds the record on first save and updates it afterwards" do
-      expect(client.life_detail).to be_nil
-
-      patch client_life_detail_url(client), params: { life_detail: { adls: "Meal prep" } }
-      expect(response).to redirect_to(client_url(client, tab: "profile"))
-      expect(client.reload.life_detail.adls).to eq("Meal prep")
-
-      patch client_life_detail_url(client), params: { life_detail: { routines: "Walk" } }
-      expect(Client::LifeDetail.where(client: client).count).to eq(1)
-      expect(client.reload.life_detail).to have_attributes(adls: "Meal prep", routines: "Walk")
-    end
-  end
-
   describe "images" do
     let(:upload) { fixture_file_upload(Rails.root.join("spec/fixtures/files/sample.png"), "image/png") }
 

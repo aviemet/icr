@@ -135,4 +135,35 @@ RSpec.describe "TimeOffRequests", type: :request do
     expect(props.fetch(:show_team_panel)).to be(true)
     expect(team_ids).to contain_exactly(report_request.id.to_s)
   end
+
+  it "preselects the requested employee when recording leave" do
+    job_title = create(:job_title)
+    job_title.add_role(:create, TimeOff::Request)
+    job_title.add_role(:index, TimeOff::Request)
+    manager = create(:employee, :employed)
+    manager.assign_job_title(job_title)
+    report = create(:employee, :employed)
+    sign_in create(:user, person: manager.person)
+
+    get new_time_off_request_path(record_leave: true, employee_id: report.id)
+
+    expect(response).to be_successful
+    expect(inertia.props.deep_symbolize_keys.fetch(:selected_employee_id)).to eq(report.id)
+  end
+
+  it "ignores an employee outside the managed set when recording leave" do
+    job_title = create(:job_title)
+    job_title.add_role(:create, TimeOff::Request)
+    manager = create(:employee, :employed)
+    manager.assign_job_title(job_title)
+    report = create(:employee, :employed)
+    create(:employees_manager, employee: report, manager: manager, primary: true)
+    other = create(:employee, :employed)
+    sign_in create(:user, person: manager.person)
+
+    get new_time_off_request_path(record_leave: true, employee_id: other.id)
+
+    expect(response).to be_successful
+    expect(inertia.props.deep_symbolize_keys.fetch(:selected_employee_id)).to be_nil
+  end
 end

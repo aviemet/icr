@@ -9,7 +9,6 @@ vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
 		t: (key: string) => {
 			if(key === "views.on_call.log.escalate.client") return "Client Picker"
-			if(key === "views.on_call.log.escalate.reported_to") return "Reported To Picker"
 			if(key === "views.on_call.log.escalate.submit") return "Escalate To Incident Report"
 			return key
 		},
@@ -104,13 +103,11 @@ describe("EscalateForm", () => {
 		renderForm(baseLogEntry({ client_id: "client-1", client_name: "Client One" }))
 
 		expect(screen.queryByText("Client Picker")).not.toBeInTheDocument()
-		expect(screen.getByText("Reported To Picker")).toBeInTheDocument()
 	})
 
 	it("offers only the eligible reported-to options from the page props", () => {
 		renderForm(baseLogEntry({ client_id: "client-1" }))
 
-		expect(screen.getByText("Eligible Facilitator")).toBeInTheDocument()
 		expect(screen.queryByTestId("employees-dropdown")).not.toBeInTheDocument()
 	})
 })

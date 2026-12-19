@@ -22,8 +22,7 @@ type ProfilePanelId =
 	"california" |
 	"ihss" |
 	"scheduling" |
-	"communication" |
-	"life_details"
+	"communication"
 
 interface ClientProfileFormProps {
 	client: Schema.ClientsShow
@@ -36,7 +35,6 @@ export function ClientProfileForm({
 }: ClientProfileFormProps) {
 	const { t } = useTranslation()
 	const canUpdate = useRecordCanUpdate()
-	const lifeDetail = client.life_detail
 	const [editingPanel, setEditingPanel] = useState<ProfilePanelId | null>(null)
 	const profilePath = Routes.client(client.slug)
 	const saveLabel = t("views.clients.show.profile.save")
@@ -366,104 +364,6 @@ export function ClientProfileForm({
 								<Textarea
 									name="client.communication_notes"
 									label={ t("views.common.language.communication_notes") }
-									minRows={ 2 }
-								/>
-							</Grid.Col>
-						</Grid>
-						<Group justify="flex-end" mt="md">
-							<Submit>{ saveLabel }</Submit>
-						</Group>
-					</Form>
-				) }
-			/>
-
-			<ShowEditPanel
-				title={ t("views.clients.show.profile.life_details") }
-				canUpdate={ canUpdate }
-				editing={ editingPanel === "life_details" }
-				onEdit={ () => setEditingPanel("life_details") }
-				onCancel={ closePanel }
-				view={ (
-					<DefinitionList>
-						<DefinitionItem
-							label={ t("views.clients.show.profile.fields.adls") }
-							value={ lifeDetail?.adls }
-							fullWidth
-						/>
-						<DefinitionItem
-							label={ t("views.clients.show.profile.fields.adaptive_supports") }
-							value={ lifeDetail?.adaptive_supports }
-							fullWidth
-						/>
-						<DefinitionItem
-							label={ t("views.clients.show.profile.fields.behavior_supports") }
-							value={ lifeDetail?.behavior_supports }
-							fullWidth
-						/>
-						<DefinitionItem
-							label={ t("views.clients.show.profile.fields.routines") }
-							value={ lifeDetail?.routines }
-							fullWidth
-						/>
-						<DefinitionItem
-							label={ t("views.clients.show.profile.fields.risk_flags") }
-							value={ lifeDetail?.risk_flags }
-							fullWidth
-						/>
-					</DefinitionList>
-				) }
-				edit={ (
-					<Form
-						action={ profilePath }
-						method="put"
-						onSuccess={ closePanel }
-						initialData={ {
-							tab: "profile",
-							client: {
-								life_detail: {
-									id: lifeDetail?.id,
-									adls: lifeDetail?.adls ?? "",
-									adaptive_supports: lifeDetail?.adaptive_supports ?? "",
-									behavior_supports: lifeDetail?.behavior_supports ?? "",
-									routines: lifeDetail?.routines ?? "",
-									risk_flags: lifeDetail?.risk_flags ?? "",
-								},
-							},
-						} }
-					>
-						<Grid>
-							<Grid.Col span={ 12 }>
-								<Textarea
-									name="client.life_detail.adls"
-									label={ t("views.clients.show.profile.fields.adls") }
-									minRows={ 2 }
-								/>
-							</Grid.Col>
-							<Grid.Col span={ 12 }>
-								<Textarea
-									name="client.life_detail.adaptive_supports"
-									label={ t("views.clients.show.profile.fields.adaptive_supports") }
-									minRows={ 2 }
-								/>
-							</Grid.Col>
-							<Grid.Col span={ 12 }>
-								<Textarea
-									name="client.life_detail.behavior_supports"
-									label={ t("views.clients.show.profile.fields.behavior_supports") }
-									minRows={ 2 }
-								/>
-							</Grid.Col>
-							<Grid.Col span={ 12 }>
-								<Textarea
-									name="client.life_detail.routines"
-									label={ t("views.clients.show.profile.fields.routines") }
-									minRows={ 2 }
-								/>
-							</Grid.Col>
-							<Grid.Col span={ 12 }>
-								<Textarea
-									name="client.life_detail.risk_flags"
-									label={ t("views.clients.show.profile.fields.risk_flags") }
 									minRows={ 2 }
 								/>
 							</Grid.Col>

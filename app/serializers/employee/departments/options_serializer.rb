@@ -6,5 +6,6 @@ class Employee::Departments::OptionsSerializer < ApplicationSerializer
   attributes(
     :slug,
     :name,
+    :position,
   )
 end

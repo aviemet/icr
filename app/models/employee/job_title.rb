@@ -5,6 +5,7 @@
 #  id            :uuid             not null, primary key
 #  description   :text
 #  name          :string           not null
+#  position      :integer          default(0), not null
 #  slug          :string           not null
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
@@ -13,6 +14,7 @@
 # Indexes
 #
 #  index_job_titles_on_department_id  (department_id)
+#  index_job_titles_on_position       (position)
 #  index_job_titles_on_slug           (slug) UNIQUE
 #
 # Foreign Keys
@@ -44,7 +46,16 @@ class Employee::JobTitle < ApplicationRecord
   has_many :active_employees, through: :active_employees_job_titles, source: :employee
 
   validates :name, presence: true
+  validates :position, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
+  before_validation :assign_default_position, on: :create
+
+  scope :ordered, -> { order(:position, :name) }
+  scope :ordered_by_department, -> {
+    left_joins(:department).order(
+      Arel.sql("CASE WHEN departments.id IS NULL THEN 1 ELSE 0 END, departments.position ASC, departments.name ASC, job_titles.position ASC, job_titles.name ASC"),
+    )
+  }
   scope :includes_associated, -> { includes(:department) }
 
   scope :includes_index, -> { includes_associated }
@@ -56,5 +67,13 @@ class Employee::JobTitle < ApplicationRecord
 
   def sync_permissions!(permissions)
     Employee::JobTitle::SyncPermissions.call(self, permissions)
+  end
+
+  private
+
+  def assign_default_position
+    return unless position.blank? || position.zero?
+
+    self.position = self.class.where(department_id: department_id).maximum(:position).to_i + 1
   end
 end

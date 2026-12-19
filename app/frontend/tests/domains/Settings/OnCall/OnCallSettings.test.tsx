@@ -70,24 +70,21 @@ afterEach(() => {
 })
 
 describe("OnCallSettings", () => {
-	it("shows the title card with its switch and nothing else while on-call is off", () => {
+	it("hides the schedule and settings form while on-call is off", () => {
 		renderSettings({ ...settings, on_call_enabled: false })
 
-		expect(screen.getByText("views.on_call.settings.title")).toBeInTheDocument()
 		expect(screen.getByRole("switch")).not.toBeChecked()
 		expect(screen.queryByText("views.on_call.settings.schedule.title")).not.toBeInTheDocument()
 		expect(screen.queryByText("views.on_call.settings.sections.name.title")).not.toBeInTheDocument()
 		expect(screen.queryByText("views.on_call.settings.save")).not.toBeInTheDocument()
 	})
 
-	it("shows the shifts calendar panel before the settings form panel while on-call is on", () => {
+	it("shows the shifts calendar and settings form panels while on-call is on", () => {
 		renderSettings(settings)
 
-		const calendarTitle = screen.getByText("views.on_call.settings.schedule.title")
-		const nameTitle = screen.getByText("views.on_call.settings.sections.name.title")
-
 		expect(screen.getAllByRole("switch")[0]).toBeChecked()
-		expect(calendarTitle.compareDocumentPosition(nameTitle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+		expect(screen.getByText("views.on_call.settings.schedule.title")).toBeInTheDocument()
+		expect(screen.getByText("views.on_call.settings.sections.name.title")).toBeInTheDocument()
 	})
 
 	it("lists the current holder beside the shifts calendar", () => {

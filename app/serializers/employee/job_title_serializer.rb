@@ -5,6 +5,7 @@
 #  id            :uuid             not null, primary key
 #  description   :text
 #  name          :string           not null
+#  position      :integer          default(0), not null
 #  slug          :string           not null
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
@@ -13,6 +14,7 @@
 # Indexes
 #
 #  index_job_titles_on_department_id  (department_id)
+#  index_job_titles_on_position       (position)
 #  index_job_titles_on_slug           (slug) UNIQUE
 #
 # Foreign Keys

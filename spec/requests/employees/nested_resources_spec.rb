@@ -189,22 +189,6 @@ RSpec.describe "Employees nested resources" do
     end
   end
 
-  describe "pay rates" do
-    it "creates a pay rate" do
-      employee
-      expect {
-        post employee_pay_rates_url(employee), params: {
-          pay_rate: {
-            rate: "25.50",
-            period: "hourly",
-            starts_at: Time.current
-          }
-        }
-      }.to change(Employee::PayRate, :count).by(1)
-      expect(response).to redirect_to(employee_url(employee, tab: "pay"))
-    end
-  end
-
   describe "managers" do
     it "assigns a manager" do
       manager = create(:employee, :employed)
@@ -251,7 +235,7 @@ RSpec.describe "Employees nested resources" do
     end
 
     it "marks a training complete" do
-      row = create(:employees_training, employee: employee, completed_at: nil, started_at: 1.day.ago)
+      row = create(:employees_training, employee: employee, completed_at: nil, due_on: 3.days.from_now.to_date)
 
       put employee_training_url(employee, row), params: {
         employees_training: { completed_at: Time.current.iso8601 }

@@ -8,12 +8,14 @@ export interface TimeOffNewBoardProps {
 	recordLeave: boolean
 	managedEmployees: RequestFormEmployee[]
 	canCreateForOthers: boolean
+	selectedEmployeeId?: string
 }
 
 export function TimeOffNewBoard({
 	recordLeave,
 	managedEmployees,
 	canCreateForOthers,
+	selectedEmployeeId,
 }: TimeOffNewBoardProps) {
 	const { t } = useTranslation()
 	const showRecord = recordLeave && canCreateForOthers
@@ -32,6 +34,7 @@ export function TimeOffNewBoard({
 					managedEmployees={ managedEmployees }
 					recordLeave={ showRecord }
 					canCreateForOthers={ canCreateForOthers }
+					selectedEmployeeId={ selectedEmployeeId }
 				/>
 			</FormBand>
 		</FormBandStack>

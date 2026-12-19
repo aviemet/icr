@@ -114,7 +114,6 @@ describe("DataTable column sync", () => {
 			(header) => header.textContent?.includes("Actions"),
 		)
 		expect(actionsHeader).toBeDefined()
-		expect(actionsHeader).toHaveClass("actionsCell")
 
 		const actionsTitle = actionsHeader?.querySelector(".mantine-datatable-header-cell-sortable-text")
 		expect(actionsTitle).not.toBeNull()

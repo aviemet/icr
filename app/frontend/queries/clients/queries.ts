@@ -22,12 +22,18 @@ export interface AttendantCredentialFacet {
 	name: string
 }
 
+export interface AttendantMatchingTagFacet {
+	id: string
+	name: string
+}
+
 export interface AttendantCandidate {
 	id: string
 	name: string
 	met_requirement_ids: string[]
 	met_training_ids: string[]
 	met_credential_types: string[]
+	met_matching_tag_ids: string[]
 	unmet_names: string[]
 }
 
@@ -36,6 +42,7 @@ export interface ClientAttendantOptionsPayload {
 		requirements: AttendantRequirementFacet[]
 		trainings: AttendantTrainingFacet[]
 		credentials: AttendantCredentialFacet[]
+		matching_tags: AttendantMatchingTagFacet[]
 	}
 	employees: AttendantCandidate[]
 	assigned: AttendantCandidate[]

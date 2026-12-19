@@ -18,6 +18,7 @@ import Compliance from "./Compliance"
 import Contacts from "./Contacts"
 import Documents from "./Documents"
 import Emergency from "./Emergency"
+import HealthPassport from "./HealthPassport"
 import Incidents from "./Incidents"
 import Overview from "./Overview"
 import Profile from "./Profile"
@@ -33,6 +34,7 @@ export interface ShowClientProps {
 	training_options?: Schema.EmployeeTrainingsOptions[]
 	regional_center_options?: Schema.RegionalCentersOptions[]
 	facilitator_options?: Schema.CaseloadsFacilitator[]
+	matching_tag_options?: Schema.MatchingTagsOptions[]
 }
 
 const ShowClient = ({
@@ -42,6 +44,7 @@ const ShowClient = ({
 	training_options = [],
 	regional_center_options = [],
 	facilitator_options = [],
+	matching_tag_options = [],
 }: ShowClientProps) => {
 	const { t } = useTranslation()
 	const { can } = usePermissions()
@@ -124,6 +127,11 @@ const ShowClient = ({
 							id: "attendants",
 							label: t("views.clients.show.care.sections.attendants"),
 							panel: <Attendants client={ client } />,
+						},
+						{
+							id: "health_passport",
+							label: t("views.clients.show.care.sections.health_passport"),
+							panel: <HealthPassport client={ client } matching_tag_options={ matching_tag_options } />,
 						},
 						{
 							id: "emergency",

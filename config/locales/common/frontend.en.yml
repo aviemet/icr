@@ -79,6 +79,8 @@ en:
         preferred: Preferred Language
         other: Other Language
         communication_notes: Communication Notes
+      matching_tags:
+        archived_option: "%{name} (archived)"
       dates:
         starts: Starts
         ends: Ends

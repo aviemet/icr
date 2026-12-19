@@ -261,7 +261,9 @@ RSpec.describe "/clients" do
       allergy = create(:client_allergy, client: client)
       diagnosis = create(:client_diagnosis, client: client)
       support_contact = create(:client_support_contact, client: client, is_emergency: true)
-      create(:client_life_detail, client: client)
+      create(:client_health_passport, client: client)
+      matching_tag = create(:matching_tag)
+      create(:client_matching_tagging, client: client, matching_tag: matching_tag)
       manager = create(:employee)
       create(:clients_manager, client: client, manager: manager)
       attendant = create(:employee)
@@ -302,7 +304,8 @@ RSpec.describe "/clients" do
       expect(props[:active_prescriptions_count]).to eq(1)
       expect(props[:emergency_contacts_count]).to eq(1)
       expect(props[:uci_number]).to eq(client.uci_number)
-      expect(props[:life_detail][:adls]).to be_present
+      expect(props[:health_passport][:adls]).to be_present
+      expect(props[:matching_tags].pluck(:id)).to eq([matching_tag.id])
     end
 
   end
@@ -491,10 +494,6 @@ RSpec.describe "/clients" do
             referred_by_other: "",
             ihss_authorized_hours: 40.5,
             ihss_share_of_cost: 12.0,
-            life_detail_attributes: {
-              adls: "Needs meal support",
-              risk_flags: "Elopement",
-            },
           },
         }
         client.reload
@@ -502,8 +501,6 @@ RSpec.describe "/clients" do
         expect(client.uci_number).to eq("1234567")
         expect(client.regional_center).to eq(regional_center)
         expect(client.ihss_authorized_hours).to eq(40.5)
-        expect(client.life_detail.adls).to eq("Needs meal support")
-        expect(client.life_detail.risk_flags).to eq("Elopement")
       end
 
       it "updates referred_by_other for privately funded clients" do

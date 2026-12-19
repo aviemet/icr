@@ -94,6 +94,13 @@ describe("Sidebar active nav", () => {
 		expect(navRow("Employees")).not.toHaveClass("active")
 	})
 
+	it("highlights only Time Off on the time off page", () => {
+		renderSidebar(["time_off"])
+
+		expect(navRow("Time Off")).toHaveClass("active")
+		expect(navRow("Employees")).not.toHaveClass("active")
+	})
+
 	it("highlights Employees on the employees index", () => {
 		renderSidebar(["employees"])
 

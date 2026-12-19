@@ -8,7 +8,7 @@ import {
 	Text,
 	Divider,
 } from "@/components"
-import { CalendarIcon, ClientIcon, ClockIcon, DashboardIcon, DoctorIcon, EmployeeIcon, HelpingIcon, PeopleIcon, PhoneIcon, ReportIcon, SettingsIcon, WarningTriangleIcon } from "@/components/Icons"
+import { ClientIcon, ClockIcon, DashboardIcon, DoctorIcon, EmployeeIcon, HelpingIcon, PeopleIcon, PhoneIcon, ReportIcon, SettingsIcon, WarningTriangleIcon } from "@/components/Icons"
 import { AlertsBell } from "@/features/Alerts"
 import { IconProvider } from "@/layouts/Providers/IconProvider"
 import { matchesAtPosition, Routes } from "@/lib"
@@ -102,8 +102,8 @@ export function Sidebar() {
 								menuKey="employees"
 								active={
 									matchesAtPosition(paths, [0, "employees"]) &&
-									!matchesAtPosition(paths, [1, "applicants"]) &&
-									!matchesAtPosition(paths, [1, "trainings"])
+								!matchesAtPosition(paths, [1, "applicants"]) &&
+								!matchesAtPosition(paths, [1, "trainings"])
 								}
 							>
 								<MenuLink
@@ -116,6 +116,13 @@ export function Sidebar() {
 										label={ t("views.common.sidebar.training") }
 										href={ Routes.trainings() }
 										active={ matchesAtPosition(paths, [1, "trainings"]) }
+									/>
+								) }
+								{ (can("time_off/requests", "create") || can("time_off/requests", "index") || can("time_off/requests", "show")) && (
+									<MenuLink
+										label={ t("views.time_off.index.title") }
+										href={ Routes.timeOffRequests() }
+										active={ matchesAtPosition(paths, [0, "time_off"]) }
 									/>
 								) }
 							</MenuLink>
@@ -134,14 +141,6 @@ export function Sidebar() {
 								href={ Routes.payrollPeriods() }
 								leftSection={ <ClockIcon /> }
 								active={ matchesAtPosition(paths, [0, "payroll"]) }
-							/>
-						) }
-						{ (can("time_off/requests", "create") || can("time_off/requests", "index") || can("time_off/requests", "show")) && (
-							<MenuLink
-								label={ t("views.time_off.index.title") }
-								href={ Routes.timeOffRequests() }
-								leftSection={ <CalendarIcon /> }
-								active={ matchesAtPosition(paths, [0, "time_off"]) }
 							/>
 						) }
 						{ can("report_definitions", "index") && (

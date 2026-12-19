@@ -1,10 +1,10 @@
 import React from "react"
 import { useTranslation } from "react-i18next"
 
-import { Button, Grid, Group, Tooltip } from "@/components"
+import { Button, Grid, Group, Stack, Text, Tooltip } from "@/components"
 import { useFormField, Submit } from "@/components/Form"
 import { RandomizeIcon } from "@/components/Icons"
-import { FullColorInput, CurrencyInput, DateInput, FileInput, RadioGroup, RichText, Select, TextInput } from "@/components/Inputs"
+import { FullColorInput, DateInput, FileInput, RichText, Select, TextInput } from "@/components/Inputs"
 import { JobTitlesDropdown } from "@/components/Inputs/Dropdowns"
 import { FormBand, FormBandStack, PersonNameFields } from "@/features"
 import { generateRandomColor } from "@/lib"
@@ -23,11 +23,10 @@ export function Inputs({ employee }: EmployeeInputProps) {
 		{ value: "applicant", label: t("views.employees.form.status_options.applicant") },
 		{ value: "employed", label: t("views.employees.form.status_options.employed") },
 	]
-
-	const compensationFrequencyOptions = [
-		{ value: "hourly", label: t("views.employees.periods.hourly") },
-		{ value: "salary", label: t("views.employees.periods.salary") },
-	]
+	const statusOptionDescriptions: Record<string, string> = {
+		applicant: t("views.employees.form.status_option_descriptions.applicant"),
+		employed: t("views.employees.form.status_option_descriptions.employed"),
+	}
 
 	const handleRandomizeColor = () => {
 		setColor(generateRandomColor())
@@ -36,12 +35,24 @@ export function Inputs({ employee }: EmployeeInputProps) {
 	return (
 		<FormBandStack>
 			<FormBand title={ t("views.employees.form.status") }>
-				<Grid gap="lg">
+				<Grid gap="lg" align="center">
 					<Grid.Col span={ { xxs: 12, sm: 6 } }>
 						<Select
 							name="employee.status"
 							label={ t("views.employees.form.employment_status") }
 							options={ statusOptions }
+							renderOption={ ({ option }) => {
+								const description = statusOptionDescriptions[option.value]
+
+								return (
+									<Stack gap={ 0 }>
+										<span>{ option.label }</span>
+										{ description && (
+											<Text size="xs" c="dimmed">{ description }</Text>
+										) }
+									</Stack>
+								)
+							} }
 						/>
 					</Grid.Col>
 				</Grid>
@@ -50,13 +61,12 @@ export function Inputs({ employee }: EmployeeInputProps) {
 			<FormBand title={ t("views.employees.form.personal_information") }>
 				<Grid gap="lg">
 					<PersonNameFields prefix="employee.person" span={ { xs: 12, sm: 6, md: 4 } } />
-					{ !employee.id && (
+					{ !employee.id && status === "employed" && (
 						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
 							<TextInput
 								name="login.login_email"
 								type="email"
 								label={ t("views.common.person.login_email") }
-								required
 							/>
 						</Grid.Col>
 					) }
@@ -94,20 +104,6 @@ export function Inputs({ employee }: EmployeeInputProps) {
 							</Tooltip>
 						</FullColorInput>
 					</Grid.Col>
-					{ status === "applicant" && (
-						<>
-							<Grid.Col span={ { xxs: 12, sm: 6 } }>
-								<CurrencyInput name="employee.desired_compensation" label={ t("views.employees.show.hiring.desired_compensation") } decimalScale={ 2 } />
-							</Grid.Col>
-							<Grid.Col span={ { xxs: 12, sm: 6 } }>
-								<RadioGroup
-									name="employee.desired_compensation_period"
-									label={ t("views.employees.form.frequency") }
-									options={ compensationFrequencyOptions }
-								/>
-							</Grid.Col>
-						</>
-					) }
 				</Grid>
 			</FormBand>
 

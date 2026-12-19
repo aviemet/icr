@@ -82,12 +82,16 @@ Rails.application.routes.draw do
     end
     get "company/incident_reports", to: "company/incident_reports#show", as: :company_incident_reports
     match "company/incident_reports", to: "company/incident_reports#update", via: [:patch, :put]
-    resources :job_titles, param: :slug
+    resources :job_titles, param: :slug do
+      patch :reorder, on: :collection
+    end
     resources :departments, param: :slug do
+      patch :reorder, on: :collection
       delete "", action: :destroy, on: :collection
     end
     resources :requirements
     resources :requirement_types
+    resources :matching_tags, param: :slug, only: [:index, :create, :update, :destroy]
     resources :compliance_form_templates, param: :slug, only: [:index, :show, :update]
     get "payroll", to: redirect("/settings/payroll/schedule")
     scope path: "payroll", as: "payroll" do
@@ -187,9 +191,10 @@ Rails.application.routes.draw do
     resource :portrait, controller: "clients/portraits", only: [:create, :destroy]
     resources :trainings, controller: "clients/trainings", only: [:create, :update, :destroy]
     resources :compliance_form_submissions, controller: "clients/compliance_form_submissions", only: [:create]
-    resource :life_detail, controller: "clients/life_details", only: [:update]
+    resource :health_passport, controller: "clients/health_passports", only: [:update]
     resource :emergency_plan, controller: "clients/emergency_plans", only: [:update]
     member do
+      get :health_passport, to: "clients/health_passports#show_pdf", as: :health_passport_pdf
       get :emergency_plan, to: "clients/emergency_plans#show_pdf", as: :emergency_plan_pdf
       get :emergency_plan_card, to: "clients/emergency_plans#card_pdf"
     end
@@ -208,7 +213,7 @@ Rails.application.routes.draw do
     resources :interviews, path: "interviews" do
       resources :interview_notes, only: [:create, :update, :destroy]
     end
-    resources :applicants, only: [:index, :show], param: :slug do
+    resources :applicants, only: [:index, :new, :show], param: :slug do
       member do
         get :status
         put :status, action: :update_status
@@ -225,6 +230,7 @@ Rails.application.routes.draw do
     resources :emergency_contacts, controller: "employees/emergency_contacts", only: [:create, :update, :destroy]
     resources :references, controller: "employees/references", only: [:create, :update, :destroy]
     resources :credentials, controller: "employees/credentials", only: [:create, :update, :destroy]
+    resource :matching_tags, controller: "employees/matching_tags", only: [:update]
     resources :clearances, controller: "employees/clearances", only: [:create, :update, :destroy]
     resources :identifications, controller: "employees/identifications", only: [:create, :update, :destroy] do
       resources :documents, controller: "employees/identification_documents", only: [:create, :destroy] do
@@ -233,7 +239,6 @@ Rails.application.routes.draw do
         end
       end
     end
-    resources :pay_rates, controller: "employees/pay_rates", only: [:create, :update, :destroy]
     resources :managers, controller: "employees/managers", only: [:create, :update, :destroy]
     resources :client_attendants, controller: "employees/client_attendants", only: [:create, :update, :destroy]
     resources :client_managers, controller: "employees/client_managers", only: [:create, :update, :destroy]

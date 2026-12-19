@@ -5,10 +5,7 @@
 #  id                :uuid             not null, primary key
 #  employee_number   :string
 #  notes             :text
-#  period            :integer          default("hourly"), not null
 #  proposed_start_on :date
-#  rate_cents        :integer          default(0), not null
-#  rate_currency     :string           default("USD"), not null
 #  status            :integer          default("draft"), not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
@@ -35,9 +32,6 @@ class Employee::Offer < ApplicationRecord
   belongs_to :employee
   belongs_to :job_title, class_name: "Employee::JobTitle"
 
-  monetize :rate_cents, numericality: { greater_than: 0 }
-
-  enum :period, { hourly: 0, salary: 1 }
   enum :status, {
     draft: 0,
     extended: 1,
@@ -48,7 +42,6 @@ class Employee::Offer < ApplicationRecord
   }
 
   validates :proposed_start_on, presence: true
-  validates :period, presence: true
   validates :status, presence: true
   validate :only_one_open_offer_per_employee, on: :create
 

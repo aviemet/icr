@@ -86,6 +86,24 @@ module TimeOff
       manages_employee?(target_employee)
     end
 
+    def show_for_employee?(target_employee)
+      return true if admin?
+      return false unless user.person&.employee?
+      return true if target_employee.id == current_employee&.id
+      return true if job_title_allows?(:index, TimeOff::Request)
+
+      manages_employee?(target_employee)
+    end
+
+    def approve_for_employee?(target_employee)
+      return true if admin?
+      return false unless user.person&.employee?
+      return false unless job_title_allows?(:approve, TimeOff::Request)
+      return true if job_title_allows?(:index, TimeOff::Request)
+
+      primary_manager_of?(target_employee)
+    end
+
     def org_wide_queue?
       admin? || job_title_allows?(:index, TimeOff::Request)
     end

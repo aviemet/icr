@@ -34,8 +34,6 @@ vi.mock("react-i18next", () => ({
 function buildEmployee(overrides: Partial<Schema.EmployeesFormData> = {}): Schema.EmployeesFormData {
 	return {
 		status: "applicant",
-		desired_compensation_currency: "USD",
-		desired_compensation_period: "hourly",
 		eligible_for_hire: true,
 		first_name: "",
 		full_name: "",
@@ -82,21 +80,23 @@ describe("Employee Form Inputs", () => {
 		})
 	})
 
-	it("shows compensation fields for applicants", async () => {
+	it("shows application fields and hides login email for applicants", async () => {
 		const { container } = renderInputs(buildEmployee({ status: "applicant" }))
 
 		await waitFor(() => {
-			expect(container.querySelector('[name="employee.desired_compensation"]')).toBeTruthy()
+			expect(container.querySelector('[name="employee.application_source"]')).toBeTruthy()
 		})
 		expect(container.querySelector('[name="employee.number"]')).toBeNull()
+		expect(container.querySelector('[name="login.login_email"]')).toBeNull()
 	})
 
-	it("shows employment start fields for employed status", async () => {
+	it("shows employment start fields and login email for employed status", async () => {
 		const { container } = renderInputs(buildEmployee({ status: "employed" }))
 
 		await waitFor(() => {
 			expect(container.querySelector('[name="employee.number"]')).toBeTruthy()
 		})
-		expect(container.querySelector('[name="employee.desired_compensation"]')).toBeNull()
+		expect(container.querySelector('[name="employee.application_source"]')).toBeNull()
+		expect(container.querySelector('[name="login.login_email"]')).toBeTruthy()
 	})
 })

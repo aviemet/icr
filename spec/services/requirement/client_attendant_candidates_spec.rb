@@ -38,4 +38,33 @@ RSpec.describe Requirement::ClientAttendantCandidates do
     expect(blocked_row[:met_training_ids]).to eq([])
     expect(blocked_row[:unmet_names]).to eq(["Protocol"])
   end
+
+  it "ships matching tag facets from the client and per-employee tag hits keyed to those facets" do
+    client = create(:client)
+    pets = create(:matching_tag, name: "Spec pets", position: 1)
+    spanish = create(:matching_tag, name: "Spec bilingual", position: 0)
+    employee_only = create(:matching_tag, name: "Spec overnight")
+    create(:client_matching_tagging, client: client, matching_tag: pets)
+    create(:client_matching_tagging, client: client, matching_tag: spanish)
+
+    matched = create(:employee, :employed)
+    create(:employee_matching_tagging, employee: matched, matching_tag: pets)
+    create(:employee_matching_tagging, employee: matched, matching_tag: spanish)
+    partial = create(:employee, :employed)
+    create(:employee_matching_tagging, employee: partial, matching_tag: pets)
+    create(:employee_matching_tagging, employee: partial, matching_tag: employee_only)
+    untagged = create(:employee, :employed)
+
+    payload = described_class.call(client: client, employees: [matched, partial, untagged])
+
+    facet_ids = payload[:facets][:matching_tags].pluck(:id)
+    expect(facet_ids).to eq([spanish.id.to_s, pets.id.to_s])
+
+    rows = payload[:employees].index_by { |row| row[:id] }
+    expect(rows.keys).to contain_exactly(matched.id.to_s, partial.id.to_s, untagged.id.to_s)
+    expect(rows[matched.id.to_s][:met_matching_tag_ids]).to eq(facet_ids)
+    expect(rows[partial.id.to_s][:met_matching_tag_ids]).to eq([pets.id.to_s])
+    expect(rows[untagged.id.to_s][:met_matching_tag_ids]).to eq([])
+    expect(payload[:employees].flat_map { |row| row[:met_matching_tag_ids] }).to all(be_in(facet_ids))
+  end
 end

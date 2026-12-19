@@ -65,10 +65,7 @@ describe("CompanyForm", () => {
 		)
 
 		await user.click(screen.getByRole("button", { name: "Add address" }))
-		const dialog = await screen.findByRole("dialog")
-		expect(dialog).toBeInTheDocument()
-		expect(dialog).toHaveTextContent("Address")
-		expect(dialog).toHaveTextContent("Add")
+		expect(await screen.findByRole("dialog")).toBeInTheDocument()
 	})
 
 	it("shows street and city next to regional center names", async () => {

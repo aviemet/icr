@@ -21,7 +21,6 @@ class Employees::IndexSerializer < ApplicationSerializer
   belongs_to :person, serializer: People::RosterSerializer
   has_one :job_title, serializer: Employee::JobTitleSerializer
   belongs_to :desired_job_title, serializer: Employee::JobTitleSerializer, optional: true
-  has_one :current_pay_rate, serializer: Employee::PayRates::PersistedSerializer, optional: true
   has_one :current_application_outcome, serializer: Employee::ApplicationOutcomes::PersistedSerializer, optional: true
 
   type :string, optional: false

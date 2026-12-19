@@ -5,6 +5,7 @@ module Reports
     class Registry
       GENERATORS = {
         "client_face_sheet" => Reports::Custom::ClientFaceSheet,
+        "client_health_passport" => Reports::Custom::ClientHealthPassport,
         "client_emergency_assistance_plan" => Reports::Custom::ClientEmergencyAssistancePlan,
         "client_emergency_assistance_card" => Reports::Custom::ClientEmergencyAssistanceCard,
       }.freeze

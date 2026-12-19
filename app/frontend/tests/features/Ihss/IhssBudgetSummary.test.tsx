@@ -43,7 +43,6 @@ describe("IhssBudgetSummary", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByText("Roscoe")).toBeInTheDocument()
 		expect(screen.getByText("40.00")).toBeInTheDocument()
 		expect(screen.getByText("12.00")).toBeInTheDocument()
 		expect(screen.getByText("6.00")).toBeInTheDocument()

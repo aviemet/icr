@@ -14,7 +14,6 @@ class Employees::ShowSerializer < Employees::PersistedSerializer
   has_many :credentials, serializer: Employee::Credentials::PersistedSerializer
   has_many :clearances, serializer: Employee::Clearances::PersistedSerializer
   has_many :identifications, serializer: Identifications::ShowSerializer
-  has_many :pay_rates, serializer: Employee::PayRates::PersistedSerializer
   has_many :managers_employees_managers, serializer: Employee::EmployeesManagers::PersistedSerializer
   has_many :clients_attendants, serializer: ClientsAttendants::PersistedSerializer
   has_many :clients_managers, serializer: ClientsManagers::PersistedSerializer
@@ -25,6 +24,9 @@ class Employees::ShowSerializer < Employees::PersistedSerializer
   has_many :managed_clients, serializer: Clients::PersistedSerializer
   has_many :documents, serializer: DocumentSerializer
   has_many :images, serializer: Attachments::FileSerializer
+  has_many :matching_tags, serializer: MatchingTags::OptionsSerializer do
+    @object.matching_tags.sort_by { |tag| [tag.position, tag.name] }
+  end
 
   type :number, optional: false
   def assigned_clients_count

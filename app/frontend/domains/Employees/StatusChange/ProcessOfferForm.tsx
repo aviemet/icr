@@ -1,10 +1,11 @@
 import { useTranslation } from "react-i18next"
 
-import { Grid, Group, Text } from "@/components"
+import { Grid, Group, Stack, Text } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { DateTimeFormatter } from "@/components/Formatters"
+import { TextInput } from "@/components/Inputs"
 import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
-import { formatter, Routes } from "@/lib"
+import { Routes } from "@/lib"
 
 export interface ProcessOfferFormProps {
 	employee: EmployeeShowRecord
@@ -13,17 +14,19 @@ export interface ProcessOfferFormProps {
 
 export function ProcessOfferForm({ employee, offer }: ProcessOfferFormProps) {
 	const { t } = useTranslation()
-	const jobTitleName = offer.job_title?.name ?? "-"
+	const jobTitleName = String(offer.job_title?.name ?? "-")
+	const needsLogin = !employee.person?.user_id
+	const contact = employee.person?.contact
+	const defaultLoginEmail =
+		contact?.emails?.find(email => email.id === contact.primary_email_id)?.email
+		?? contact?.emails?.[0]?.email
+		?? ""
 
 	return (
 		<Grid>
 			<Grid.Col span={ { xxs: 12 } }>
 				<Text size="sm">
-					{ t("views.employees.status.process_offer.summary", {
-						title: jobTitleName,
-						rate: formatter.currency(offer.rate),
-						period: offer.period,
-					}) }
+					{ jobTitleName }
 				</Text>
 				{ offer.proposed_start_on && (
 					<Text size="sm" c="dimmed" mt={ 4 }>
@@ -34,15 +37,31 @@ export function ProcessOfferForm({ employee, offer }: ProcessOfferFormProps) {
 			</Grid.Col>
 
 			<Grid.Col span={ { xxs: 12 } }>
-				<Group gap="sm">
+				<Stack gap="sm">
 					<Form
 						action={ Routes.employeeOffer(employee.slug, offer.id) }
 						method="put"
-						initialData={ {
-							offer: { status: "accepted" },
-						} }
+						initialData={ needsLogin
+							? {
+								offer: { status: "accepted" },
+								login: { login_email: defaultLoginEmail },
+							}
+							: {
+								offer: { status: "accepted" },
+							} }
 					>
-						<Submit>{ t("views.employees.status.process_offer.accept") }</Submit>
+						<Stack gap="sm">
+							{ needsLogin && (
+								<TextInput
+									name="login.login_email"
+									type="email"
+									label={ t("views.common.person.login_email") }
+								/>
+							) }
+							<Group gap="sm">
+								<Submit>{ t("views.employees.status.process_offer.accept") }</Submit>
+							</Group>
+						</Stack>
 					</Form>
 
 					<Form
@@ -54,7 +73,7 @@ export function ProcessOfferForm({ employee, offer }: ProcessOfferFormProps) {
 					>
 						<Submit color="gray">{ t("views.employees.status.process_offer.withdraw") }</Submit>
 					</Form>
-				</Group>
+				</Stack>
 			</Grid.Col>
 		</Grid>
 	)

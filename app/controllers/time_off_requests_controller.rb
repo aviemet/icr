@@ -70,6 +70,7 @@ class TimeOffRequestsController < ApplicationController
       managed_employees: -> { managed_employees_for(current).render(:member) },
       can_create_for_others: -> { can_record_leave?(current) },
       current_employee_id: -> { current.id.to_s },
+      selected_employee_id: -> { selected_employee_id_for(current, record_leave) },
     }
   end
 
@@ -237,6 +238,16 @@ class TimeOffRequestsController < ApplicationController
         .includes(:person)
         .order(:created_at)
     end
+  end
+
+  def selected_employee_id_for(current, record_leave)
+    return nil unless record_leave
+
+    requested_id = params[:employee_id].presence
+    return nil if requested_id.blank?
+    return nil unless managed_employees_for(current).exists?(id: requested_id)
+
+    requested_id
   end
 
   def resolve_employee_for_create(actor)

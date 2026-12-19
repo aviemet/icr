@@ -3,7 +3,7 @@
 module Reports
   module Resources
     class TrainingCompletion < PeopleBase
-      STATUSES = [["completed", "Completed"], ["in_progress", "In progress"], ["not_started", "Not started"]].freeze
+      STATUSES = [["completed", "Completed"], ["overdue", "Overdue"], ["assigned", "Assigned"]].freeze
 
       def self.key
         "training_completion"
@@ -26,10 +26,10 @@ module Reports
           "employee_number" => { label: "Employee Number", extractor: ->(assignment) { assignment.employee.number } },
           "training" => { label: "Training", extractor: ->(assignment) { assignment.training.name } },
           "status" => { label: "Status", extractor: ->(assignment) { assignment.status.to_s.humanize } },
-          "started_on" => {
-            label: "Started",
+          "due_on" => {
+            label: "Due",
             type: :date,
-            extractor: ->(assignment) { local_date(assignment.started_at) },
+            extractor: ->(assignment) { assignment.due_on },
           },
           "completed_on" => {
             label: "Completed",
@@ -48,8 +48,8 @@ module Reports
         relation = relation.where(training_id: filters["training_id"]) if filters["training_id"]
         relation = case filters["status"]
                    when "completed" then relation.where.not(completed_at: nil)
-                   when "in_progress" then relation.where(completed_at: nil).where.not(started_at: nil)
-                   when "not_started" then relation.where(completed_at: nil, started_at: nil)
+                   when "overdue" then relation.overdue
+                   when "assigned" then relation.incomplete.where("due_on IS NULL OR due_on >= ?", Date.current)
                    else relation
                    end
         relation.to_a.sort_by { |assignment| [assignment.employee.name.to_s.downcase, assignment.training.name.to_s] }

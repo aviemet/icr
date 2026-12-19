@@ -1,5 +1,6 @@
 import { MantineProvider } from "@mantine/core"
 import { ModalsProvider } from "@mantine/modals"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { cleanup, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -9,18 +10,10 @@ import { theme } from "@/lib/theme"
 vi.mock("@inertiajs/react", () => ({
 	router: {
 		get: vi.fn(),
+		patch: vi.fn(),
 		visit: vi.fn(),
 		reload: vi.fn(),
 	},
-}))
-
-vi.mock("@/lib/hooks/useLocation", () => ({
-	useLocation: () => ({
-		pathname: "/settings/job_titles",
-		path: "/settings/job_titles",
-		params: new URLSearchParams(),
-		paramsAsJson: {},
-	}),
 }))
 
 const records: Schema.EmployeeJobTitlesIndex[] = [
@@ -34,7 +27,9 @@ const records: Schema.EmployeeJobTitlesIndex[] = [
 			slug: "hourly",
 			name: "Hourly",
 			description: "",
+			position: 0,
 		},
+		position: 0,
 		created_at: new Date("2024-01-01"),
 		updated_at: new Date("2024-01-01"),
 	},
@@ -45,10 +40,25 @@ const records: Schema.EmployeeJobTitlesIndex[] = [
 		description: undefined,
 		department_id: undefined,
 		department: undefined,
+		position: 1,
 		created_at: new Date("2024-01-01"),
 		updated_at: new Date("2024-01-01"),
 	},
 ]
+
+function renderTable(tableRecords: Schema.EmployeeJobTitlesIndex[]) {
+	const queryClient = new QueryClient()
+
+	return render(
+		<MantineProvider theme={ theme } defaultColorScheme="dark">
+			<ModalsProvider>
+				<QueryClientProvider client={ queryClient }>
+					<JobTitleTable records={ tableRecords } />
+				</QueryClientProvider>
+			</ModalsProvider>
+		</MantineProvider>,
+	)
+}
 
 describe("JobTitleTable", () => {
 	beforeEach(() => {
@@ -68,28 +78,18 @@ describe("JobTitleTable", () => {
 		})
 	})
 
-	it("renders a data table without pagination chrome", () => {
-		const { container } = render(
-			<MantineProvider theme={ theme } defaultColorScheme="dark">
-				<ModalsProvider>
-					<JobTitleTable records={ records } />
-				</ModalsProvider>
-			</MantineProvider>,
-		)
+	it("renders job title rows grouped by department", () => {
+		renderTable(records)
 
-		expect(container.querySelector(".mantine-datatable")).toBeInTheDocument()
-		expect(screen.queryByText("rows per page")).not.toBeInTheDocument()
+		expect(screen.getByText("Hourly")).toBeInTheDocument()
+		expect(screen.getByText("Other")).toBeInTheDocument()
+		expect(screen.getByText("Attendant")).toBeInTheDocument()
+		expect(screen.getByText("Director")).toBeInTheDocument()
 	})
 
 	it("shows empty state when there are no job titles", () => {
-		const { container } = render(
-			<MantineProvider theme={ theme } defaultColorScheme="dark">
-				<ModalsProvider>
-					<JobTitleTable records={ [] } />
-				</ModalsProvider>
-			</MantineProvider>,
-		)
+		renderTable([])
 
-		expect(container.querySelector(".mantine-datatable-empty-state")).toBeInTheDocument()
+		expect(screen.getByText("No job titles yet. Create one to get started.")).toBeInTheDocument()
 	})
 })

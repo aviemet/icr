@@ -48,9 +48,6 @@ module Employee::StateMachine
 
       current_job_assignment = employees_job_titles.where("starts_at <= ? AND ends_at IS NULL", ends_at).first
       current_job_assignment&.update(ends_at: ends_at)
-
-      current_pay_rate = pay_rates.where("starts_at <= ? AND ends_at IS NULL", ends_at).first
-      current_pay_rate&.update(ends_at: ends_at)
     end
 
     def open_for_hiring?

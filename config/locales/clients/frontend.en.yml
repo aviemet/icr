@@ -181,7 +181,6 @@ en:
             authorized_rep: Authorized Rep
             other: Other
         overview:
-          schedule: Schedule
           identity: Identity
           contact: Contact
           care_team: Care Team
@@ -208,20 +207,18 @@ en:
           incidents: Incidents
           emergency_contacts: Emergency contacts
           open_shifts: Open shifts to fill
-          open_shifts_count: "%{count} open shifts to fill"
-          open_shifts_count_one: "%{count} open shift to fill"
-          open_shifts_count_other: "%{count} open shifts to fill"
           household: Household
           manager: Facilitator
           attendants: Attendant
           none: None assigned
           face_sheet: Face Sheet
           face_sheet_hint: Download PDF
+          health_passport: Health Passport
+          health_passport_hint: Download PDF
           emergency_plan: Emergency Plan
           emergency_plan_hint: Download PDF
           emergency_plan_card: Emergency Card
           emergency_plan_card_hint: Download PDF
-          schedule_hint: Open calendar
           custom_links: Custom links
           custom_links_empty: No custom links yet.
           add_link: Add link
@@ -239,7 +236,6 @@ en:
           basic_info: Basic Info
           california: Regional Center
           ihss: In-Home Supportive Services
-          life_details: Daily Living
           communication: Communication
           scheduling: Scheduling
           coverage_required: "Yes"
@@ -265,11 +261,6 @@ en:
             ihss_notes: Notes
             requires_24_hour_coverage: Requires 24-hour coverage
             preferred_hospital: Preferred Hospital
-            adls: Activities of Daily Living
-            adaptive_supports: Adaptive Supports
-            behavior_supports: Behavior Supports
-            routines: Routines
-            risk_flags: Safety Risks
         medical:
           sections:
             overview: Overview
@@ -343,10 +334,63 @@ en:
             inhaled: Inhaled
             rectal: Rectal
             other: Other
+        health_passport:
+          download: Download PDF
+          derived: From the client record
+          derived_hint: Edit these on the Profile and Medical tabs.
+          doctors: Doctors
+          diagnoses: Diagnoses
+          no_allergies: No known allergies
+          matching_tags: Matching Tags
+          matching_tags_hint: Attendants who carry the same tags rank as a match when assigning.
+          no_matching_tags: No matching tags.
+          adls: Activities of Daily Living
+          iadls: Instrumental Activities of Daily Living
+          levels_hint: Leave the level blank when the activity does not apply.
+          no_activities: No activities recorded.
+          not_applicable: Not applicable
+          support_notes: Support Notes
+          columns:
+            activity: Activity
+            assistance: Assistance
+            equipment: Equipment
+            notes: Notes
+          fields:
+            reviewed_on: Last Reviewed
+            distress_signs: Signs of Distress
+            adls: Daily Living Notes
+            adaptive_supports: Adaptive Supports
+            behavior_supports: Behavior Supports
+            routines: Routines
+            risk_flags: Safety Risks
+          levels:
+            independent: Independent
+            supervision: Supervision
+            some_assistance: Some Assistance
+            extensive_assistance: Extensive Assistance
+            total_assistance: Total Assistance
+          activities:
+            bathing: Bathing
+            grooming: Grooming
+            dressing: Dressing
+            toileting: Toileting
+            continence: Continence
+            transferring: Transferring
+            mobility: Mobility
+            eating: Eating
+            meal_preparation: Meal Preparation
+            housekeeping: Housekeeping
+            laundry: Laundry
+            shopping: Shopping
+            transportation: Transportation
+            medication_management: Medication Management
+            finances: Finances
+            telephone: Telephone
         care:
           sections:
             details: Details
             attendants: Attendants
+            health_passport: Health Passport
             emergency: Emergency Plan
           facilitator: Facilitator
           attendants: Attendants
@@ -389,6 +433,7 @@ en:
             requirements: Requirements
             trainings: Trainings
             credentials: Credentials
+            matching_tags: Matching Tags
             meets_all_requirements: Meets all schedule requirements
             met_only: Met
             clear: Clear filters
@@ -396,6 +441,7 @@ en:
             attendant: Attendant
             role: Role
             unmet_suffix: "Missing: %{names}"
+            unmet_tags_suffix: "Tags missing: %{names}"
           roles:
             attendant: Attendant
             backup: Backup

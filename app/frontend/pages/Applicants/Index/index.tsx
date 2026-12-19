@@ -32,7 +32,7 @@ const ApplicantsIndex = ({
 			dense
 			actions={ canCreate
 				? [
-					{ label: t("views.applicants.index.new"), href: Routes.newEmployee(), icon: <NewIcon /> },
+					{ label: t("views.applicants.index.new"), href: Routes.newApplicant(), icon: <NewIcon /> },
 				]
 				: [] }
 		>

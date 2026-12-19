@@ -10,33 +10,6 @@ RSpec.describe "Employee records and assignments" do
     employee_url(employee, tab: tab)
   end
 
-  describe "pay rates" do
-    it "creates, updates and destroys a rate, returning to the pay tab" do
-      employee
-      expect {
-        post employee_pay_rates_url(employee), params: { pay_rate: { rate: "22.50", period: "hourly", starts_at: 1.day.ago } }
-      }.to change { employee.pay_rates.count }.by(1)
-      expect(response).to redirect_to(tab_url("pay"))
-
-      pay_rate = employee.pay_rates.last
-      expect(pay_rate.rate_cents).to eq(2250)
-
-      put employee_pay_rate_url(employee, pay_rate), params: { pay_rate: { rate: "25.00" } }
-      expect(response).to redirect_to(tab_url("pay"))
-      expect(pay_rate.reload.rate_cents).to eq(2500)
-
-      expect { delete employee_pay_rate_url(employee, pay_rate) }.to change { employee.pay_rates.count }.by(-1)
-    end
-
-    it "does not persist an invalid rate" do
-      employee
-      expect {
-        post employee_pay_rates_url(employee), params: { pay_rate: { rate: "0", period: "hourly" } }
-      }.not_to change(Employee::PayRate, :count)
-      expect(response).to redirect_to(tab_url("pay"))
-    end
-  end
-
   describe "clearances" do
     it "creates, updates and destroys a clearance, returning to the credentials tab" do
       expect {

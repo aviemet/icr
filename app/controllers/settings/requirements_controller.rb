@@ -140,7 +140,7 @@ class Settings::RequirementsController < ApplicationController
   end
 
   def training_options
-    policy_scope(Employee::Training).active.order(:name).render(:options)
+    policy_scope(Employee::Training).active.includes_index.order(:name).render(:options)
   end
 
   def credential_type_options

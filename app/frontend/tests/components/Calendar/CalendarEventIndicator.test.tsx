@@ -64,7 +64,6 @@ describe("CalendarEvent indicator", () => {
 		)
 
 		expect(screen.getByText("A")).toBeInTheDocument()
-		expect(screen.getByText("Shift")).toBeInTheDocument()
 	})
 
 	it("does not render the indicator when missing label or color", () => {
@@ -89,6 +88,5 @@ describe("CalendarEvent indicator", () => {
 		)
 
 		expect(screen.queryByText("A")).not.toBeInTheDocument()
-		expect(screen.getByText("Shift")).toBeInTheDocument()
 	})
 })

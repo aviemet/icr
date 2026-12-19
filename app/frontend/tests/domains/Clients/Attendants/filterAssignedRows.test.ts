@@ -15,6 +15,7 @@ const met: AttendantTableRow = {
 	role: "attendant",
 	starts_at: "2026-01-15T12:00:00.000Z",
 	met_training_ids: ["training-1", "training-2"],
+	met_matching_tag_ids: [],
 }
 
 const partial: AttendantTableRow = {
@@ -25,6 +26,7 @@ const partial: AttendantTableRow = {
 	role: "backup",
 	starts_at: "2026-03-01T12:00:00.000Z",
 	met_training_ids: ["training-1"],
+	met_matching_tag_ids: ["tag-1"],
 }
 
 describe("filterAssignedRows", () => {
@@ -77,6 +79,13 @@ describe("sortAssignedRows", () => {
 		expect(sortAssignedRows([partial, met], "training_training-2", "asc").map(row => row.id)).toEqual([
 			"assignment-2",
 			"assignment-1",
+		])
+	})
+
+	it("sorts matching tag columns by met state", () => {
+		expect(sortAssignedRows([partial, met], "tag_tag-1", "asc").map(row => row.id)).toEqual([
+			"assignment-1",
+			"assignment-2",
 		])
 	})
 })

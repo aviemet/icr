@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next"
 
-import { Anchor, Box, Link, Presence, Section, Text, Title } from "@/components"
+import { Box, Link, Presence, Section, Text, Title } from "@/components"
 import { AddressFormatter, DateTimeFormatter, EmailFormatter, PhoneFormatter } from "@/components/Formatters"
-import { CalendarIcon, DownloadIcon } from "@/components/Icons"
+import { DownloadIcon } from "@/components/Icons"
 import { isPendingTermination } from "@/domains/Employees/PendingTermination/isPendingTermination"
 import {
 	BoardActionGrid,
@@ -35,18 +35,6 @@ function lastDayBadge(
 	return formatLastDay(formatter.datetime.dateEnglish(employee.inactive_at))
 }
 
-function mapsSearchUrl(address: Schema.AddressesPersisted) {
-	const query = [
-		address.address,
-		address.address_2,
-		address.city,
-		address.region,
-		address.postal,
-	].filter(Boolean).join(", ")
-
-	return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
-}
-
 interface ClientOverviewProps {
 	client: Schema.ClientsShow
 	canViewOpenShifts?: boolean
@@ -71,9 +59,6 @@ export function ClientOverview({
 		?? contact?.addresses?.[0]
 	const phones = contact?.phones ?? []
 	const emails = contact?.emails ?? []
-	const scheduleHint = canViewOpenShifts && openShiftsCount > 0
-		? t("views.clients.show.overview.open_shifts_count", { count: openShiftsCount })
-		: t("views.clients.show.overview.schedule_hint")
 	const authorizedHours = formatter.number.finite(client.ihss_authorized_hours)
 	const supportContacts = [...(client.support_contacts ?? [])].sort((left, right) => {
 		if(left.is_emergency !== right.is_emergency) {
@@ -148,11 +133,7 @@ export function ClientOverview({
 							<DefinitionItem
 								label={ t("views.common.contact.address") }
 								value={ primaryAddress
-									? (
-										<Anchor href={ mapsSearchUrl(primaryAddress) } target="_blank" rel="noreferrer">
-											<AddressFormatter address={ primaryAddress } />
-										</Anchor>
-									)
+									? <AddressFormatter address={ primaryAddress } link />
 									: null }
 								fullWidth
 							/>
@@ -367,17 +348,18 @@ export function ClientOverview({
 									external
 								/>
 								<BoardActionTile
+									href={ Routes.healthPassportPdfClient(client.slug) }
+									title={ t("views.clients.show.overview.health_passport") }
+									hint={ t("views.clients.show.overview.health_passport_hint") }
+									icon={ <DownloadIcon size={ 14 } /> }
+									external
+								/>
+								<BoardActionTile
 									href={ Routes.emergencyPlanCardClient(client.slug) }
 									title={ t("views.clients.show.overview.emergency_plan_card") }
 									hint={ t("views.clients.show.overview.emergency_plan_card_hint") }
 									icon={ <DownloadIcon size={ 14 } /> }
 									external
-								/>
-								<BoardActionTile
-									href={ scheduleHref }
-									title={ t("views.clients.show.overview.schedule") }
-									hint={ scheduleHint }
-									icon={ <CalendarIcon size={ 14 } /> }
 								/>
 							</BoardActionGrid>
 							<CustomLinks client={ client } />

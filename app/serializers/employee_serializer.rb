@@ -2,28 +2,25 @@
 #
 # Table name: employees
 #
-#  id                            :uuid             not null, primary key
-#  active_at                     :date
-#  application_source            :string
-#  color                         :string
-#  communication_notes           :text
-#  desired_compensation_cents    :integer
-#  desired_compensation_currency :string           default("USD"), not null
-#  desired_compensation_period   :integer
-#  eligible_for_hire             :boolean          default(TRUE), not null
-#  hiring_notes                  :text
-#  inactive_at                   :datetime
-#  ineligibility_reason          :text
-#  number                        :string
-#  overtime_policy               :string           default("standard"), not null
-#  preferred_language            :string
-#  slug                          :string           not null
-#  status                        :integer
-#  termination_reason            :text
-#  created_at                    :datetime         not null
-#  updated_at                    :datetime         not null
-#  desired_job_title_id          :uuid
-#  person_id                     :uuid             not null
+#  id                   :uuid             not null, primary key
+#  active_at            :date
+#  application_source   :string
+#  color                :string
+#  communication_notes  :text
+#  eligible_for_hire    :boolean          default(TRUE), not null
+#  hiring_notes         :text
+#  inactive_at          :datetime
+#  ineligibility_reason :text
+#  number               :string
+#  overtime_policy      :string           default("standard"), not null
+#  preferred_language   :string
+#  slug                 :string           not null
+#  status               :integer
+#  termination_reason   :text
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  desired_job_title_id :uuid
+#  person_id            :uuid             not null
 #
 # Indexes
 #
@@ -58,15 +55,10 @@ class EmployeeSerializer < ApplicationSerializer
     :termination_reason,
     :ineligibility_reason,
     :application_source,
-    :desired_compensation_cents,
-    :desired_compensation_currency,
-    :desired_compensation_period,
     :desired_job_title_id,
     :hiring_notes,
     :overtime_policy,
   )
-
-  currency_for :desired_compensation, optional: true
 
   has_one :resume, serializer: Attachments::FileSerializer, optional: true do
     @object.resume if @object.resume.attached?

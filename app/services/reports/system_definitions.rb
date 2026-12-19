@@ -38,11 +38,6 @@ module Reports
         description: "Time off requests by status and kind within a date range.",
         resource_key: "time_off_requests",
       },
-      "current-pay-rates" => {
-        name: "Current Pay Rates",
-        description: "Each employee's current pay rate with its effective date.",
-        resource_key: "current_pay_rates",
-      },
       "ihss-monthly-utilization" => {
         name: "IHSS Monthly Utilization",
         description: "Authorized, used, and remaining IHSS hours per client per month, with utilization percentage.",
@@ -127,6 +122,13 @@ module Reports
         name: "Client Face Sheet",
         description: "Printable one-page summary of a client's identity, allergies, diagnoses, medications, and staff.",
         resource_key: "client_face_sheet",
+        mode: "custom",
+        format: "pdf",
+      },
+      "client-health-passport" => {
+        name: "Client Health Passport",
+        description: "Printable health passport for one client: daily living support levels, home and attendant needs, and support notes.",
+        resource_key: "client_health_passport",
         mode: "custom",
         format: "pdf",
       },

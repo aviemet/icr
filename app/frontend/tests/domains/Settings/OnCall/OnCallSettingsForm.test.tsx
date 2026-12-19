@@ -90,13 +90,12 @@ describe("OnCallSettingsForm", () => {
 		expect(screen.getByRole("switch")).not.toBeChecked()
 	})
 
-	it("pre-fills the label and does not require it", async () => {
+	it("pre-fills the label", async () => {
 		renderForm({ ...baseSettings, on_call_label: "On-Call Emergency Contact" })
 
 		const labelInput = screen.getByRole("textbox", { name: "views.on_call.settings.label" })
 		await waitFor(() => {
 			expect(labelInput).toHaveValue("On-Call Emergency Contact")
 		})
-		expect(labelInput).not.toBeRequired()
 	})
 })

@@ -8,9 +8,9 @@ declare global {
       id: string
       completed_at?: Date
       created_at: Date
+      due_on?: Date
       employee: EmployeesPersisted
       employee_id: string
-      started_at?: Date
       status: string
       training: EmployeeTrainingsPersisted
       training_id: string

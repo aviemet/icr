@@ -7,6 +7,7 @@ module Alerts
       Alerts::Sources::SchedulingOvertime,
       Alerts::Sources::PendingTimeOff,
       Alerts::Sources::ApprovedTimeOff,
+      Alerts::Sources::DueTrainings,
     ].freeze
 
     def self.for(user)

@@ -53,6 +53,6 @@ en:
         description: Update the catalog entry and client links.
         breadcrumb: Edit
       status:
-        not_started: Not started
-        in_progress: In progress
+        assigned: Assigned
+        overdue: Overdue
         completed: Completed

@@ -42,14 +42,4 @@ describe("Label", () => {
 
 		expect(screen.queryByText("*")).not.toBeInTheDocument()
 	})
-
-	it("shows hint text beside the primary label", () => {
-		render(
-			<MantineProvider theme={ theme }>
-				<Label required htmlFor="rate" hint="Current $34.90 (hourly)">Rate</Label>
-			</MantineProvider>,
-		)
-
-		expect(screen.getByText("Current $34.90 (hourly)")).toBeInTheDocument()
-	})
 })

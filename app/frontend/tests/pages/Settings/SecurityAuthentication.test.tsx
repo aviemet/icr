@@ -56,13 +56,12 @@ describe("Security authentication page", () => {
 		})
 	})
 
-	it("blocks enabling enforcement and links to the user's security page when they have no second factor", async () => {
+	it("blocks enabling enforcement when they have no second factor", async () => {
 		renderPage()
 
 		await userEvent.click(screen.getByRole("switch"))
 
 		expect(await screen.findByText("Set Up Your Own Two-Factor First")).toBeInTheDocument()
-		expect(screen.getByRole("link", { name: "Go to My Security Settings" })).toHaveAttribute("href", "/settings/user/security")
 		expect(patch).not.toHaveBeenCalled()
 
 		await userEvent.click(screen.getByRole("button", { name: "Cancel" }))

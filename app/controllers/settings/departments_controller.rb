@@ -1,6 +1,6 @@
 class Settings::DepartmentsController < ApplicationController
   include SettingsAccess
-  expose :departments, -> { Employee::Department.includes_index.order(:name) }
+  expose :departments, -> { Employee::Department.includes_index.ordered }
   expose :department,
     model: Employee::Department,
     id: -> { params[:slug] },
@@ -24,7 +24,7 @@ class Settings::DepartmentsController < ApplicationController
 
     render inertia: "Settings/Departments/Show", props: {
       department: -> { department.render(:show) },
-      job_titles: -> { department.job_titles.render(:index) },
+      job_titles: -> { department.job_titles.ordered.render(:index) },
     }
   end
 
@@ -71,6 +71,27 @@ class Settings::DepartmentsController < ApplicationController
         department: department.render(:edit),
       }
     end
+  end
+
+  # @route PATCH /settings/departments/reorder (reorder_settings_departments)
+  def reorder
+    authorize Employee::Department, :update?
+
+    ids = Array(params[:ids]).map(&:to_s)
+    records = Employee::Department.where(id: ids).index_by { |record| record.id.to_s }
+
+    if ids.blank? || records.size != ids.uniq.size
+      redirect_back_or_to settings_departments_path, alert: t("settings.errors.update_failed")
+      return
+    end
+
+    ActiveRecord::Base.transaction do
+      ids.each_with_index do |id, index|
+        records.fetch(id).update!(position: index)
+      end
+    end
+
+    redirect_back_or_to settings_departments_path
   end
 
   # @route DELETE /settings/departments (settings_departments)

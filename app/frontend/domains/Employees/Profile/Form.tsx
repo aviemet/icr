@@ -12,6 +12,7 @@ import {
 	DefinitionItem,
 	DefinitionList,
 	FormBandStack,
+	MatchingTagsPanel,
 	PersonNameFields,
 	ShowEditPanel,
 } from "@/features"
@@ -22,14 +23,16 @@ import { languageLabel } from "@/lib/languages"
 type ProfilePanelId =
 	"basic_info" |
 	"employment" |
-	"communication"
+	"communication" |
+	"matching_tags"
 
 
 interface EmployeeProfileFormProps {
 	employee: EmployeeShowRecord
+	matchingTagOptions?: Schema.MatchingTagsOptions[]
 }
 
-export function EmployeeProfileForm({ employee }: EmployeeProfileFormProps) {
+export function EmployeeProfileForm({ employee, matchingTagOptions }: EmployeeProfileFormProps) {
 	const { t } = useTranslation()
 	const canUpdate = useRecordCanUpdate()
 	const [editingPanel, setEditingPanel] = useState<ProfilePanelId | null>(null)
@@ -202,6 +205,21 @@ export function EmployeeProfileForm({ employee }: EmployeeProfileFormProps) {
 					</Form>
 				) }
 			/>
+
+			{ "matching_tags" in employee && matchingTagOptions && (
+				<MatchingTagsPanel
+					title={ t("views.employees.show.profile.matching_tags") }
+					emptyLabel={ t("views.employees.show.profile.no_matching_tags") }
+					action={ Routes.employeeMatchingTags(employee.slug) }
+					paramKey="matching_tags"
+					tags={ employee.matching_tags }
+					options={ matchingTagOptions }
+					canUpdate={ canUpdate }
+					editing={ editingPanel === "matching_tags" }
+					onEdit={ () => setEditingPanel("matching_tags") }
+					onCancel={ closePanel }
+				/>
+			) }
 		</FormBandStack>
 	)
 }

@@ -3,7 +3,7 @@ class Employees::TrainingsController < Employees::BaseController
 
   expose :employees_training, model: Employee::EmployeesTraining, scope: -> { employee.employees_trainings }
 
-  strong_params :employees_training, permit: [:training_id, :started_at, :completed_at]
+  strong_params :employees_training, permit: [:training_id, :due_on, :completed_at]
 
   # @route POST /employees/:employee_slug/trainings (employee_trainings)
   def create

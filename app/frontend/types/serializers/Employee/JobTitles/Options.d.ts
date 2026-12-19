@@ -6,7 +6,10 @@ declare global {
     interface EmployeeJobTitlesOptions {
       id: string
       created_at: Date
+      department_name?: string
+      department_position?: integer
       name: string
+      position: number
       slug: string
       updated_at: Date
     }

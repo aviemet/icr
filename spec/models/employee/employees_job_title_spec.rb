@@ -13,13 +13,11 @@
 #  updated_at             :datetime         not null
 #  employee_id            :uuid             not null
 #  job_title_id           :uuid             not null
-#  proposed_pay_rate_id   :bigint
 #
 # Indexes
 #
-#  index_employees_job_titles_on_employee_id           (employee_id)
-#  index_employees_job_titles_on_job_title_id          (job_title_id)
-#  index_employees_job_titles_on_proposed_pay_rate_id  (proposed_pay_rate_id)
+#  index_employees_job_titles_on_employee_id   (employee_id)
+#  index_employees_job_titles_on_job_title_id  (job_title_id)
 #
 # Foreign Keys
 #

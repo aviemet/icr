@@ -2130,6 +2130,7 @@
             "pay": "Pay",
             "profile": "Profile",
             "requirements": "Requirements",
+            "time_off": "Time Off",
             "trainings": "Trainings"
           },
           "title": "Employee",
@@ -2145,6 +2146,10 @@
             "mark_complete": "Mark Complete",
             "save_dates": "Save Dates",
             "title": "Trainings"
+          },
+          "time_off": {
+            "empty": "No time off requests.",
+            "title": "Time Off"
           }
         },
         "status": {

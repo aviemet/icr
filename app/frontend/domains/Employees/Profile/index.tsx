@@ -4,8 +4,9 @@ import { EmployeeProfileForm } from "./Form"
 
 interface EmployeeProfileProps {
 	employee: EmployeeShowRecord
+	matchingTagOptions?: Schema.MatchingTagsOptions[]
 }
 
-export function EmployeeProfile({ employee }: EmployeeProfileProps) {
-	return <EmployeeProfileForm employee={ employee } />
+export function EmployeeProfile({ employee, matchingTagOptions }: EmployeeProfileProps) {
+	return <EmployeeProfileForm employee={ employee } matchingTagOptions={ matchingTagOptions } />
 }

@@ -74,8 +74,6 @@ describe("RecordShowShell", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByRole("tablist")).toBeInTheDocument()
-		expect(screen.getByRole("tab", { name: "Overview" })).toBeInTheDocument()
 		expect(screen.getByText("Overview board")).toBeInTheDocument()
 	})
 

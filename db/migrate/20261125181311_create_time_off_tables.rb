@@ -6,6 +6,7 @@ class CreateTimeOffTables < ActiveRecord::Migration[8.0]
       t.datetime :starts_at, null: false
       t.datetime :ends_at, null: false
       t.decimal :hours, precision: 8, scale: 2, null: false
+      t.decimal :hours_per_day, precision: 8, scale: 2, null: false
       t.integer :status, null: false, default: 0
       t.datetime :reviewed_at
       t.text :review_note

@@ -1,7 +1,7 @@
 class Clients::ShowSerializer < Clients::PersistedSerializer
   has_one :person, serializer: People::ShowSerializer
   has_one :household, serializer: Households::PersistedSerializer
-  has_one :life_detail, serializer: Client::LifeDetails::PersistedSerializer
+  has_one :health_passport, serializer: Client::HealthPassports::PersistedSerializer, optional: true
   has_one :emergency_plan, serializer: Client::EmergencyPlans::PersistedSerializer, optional: true
   has_one :current_manager, serializer: Employees::PersistedSerializer
 
@@ -23,6 +23,9 @@ class Clients::ShowSerializer < Clients::PersistedSerializer
   has_many :documents, serializer: DocumentSerializer
   has_many :images, serializer: Attachments::FileSerializer
   has_many :visible_shift_templates, as: :shift_templates, serializer: ShiftTemplates::IndexSerializer
+  has_many :matching_tags, serializer: MatchingTags::OptionsSerializer do
+    @object.matching_tags.sort_by { |tag| [tag.position, tag.name] }
+  end
 
   type :string, optional: true
   def portrait_url

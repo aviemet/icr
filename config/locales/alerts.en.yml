@@ -10,3 +10,8 @@ en:
     time_off:
       pending: "%{employee} requested time off starting %{starts_on}"
       approved: "Approved %{kind} leave starting %{starts_on}"
+    trainings:
+      self_overdue: "Training %{training} was due %{due_on}"
+      self_due_soon: "Training %{training} is due %{due_on}"
+      managed_overdue: "%{employee}'s training %{training} was due %{due_on}"
+      managed_due_soon: "%{employee}'s training %{training} is due %{due_on}"
