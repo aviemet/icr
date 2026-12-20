@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 
-import { Box, Link, Text } from "@/components"
+import { Box, Link, LinkListItem, Text } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { CalendarIcon, CheckIcon, UserGroupIcon, WarningTriangleIcon } from "@/components/Icons"
 import { employeeShowPath } from "@/domains/Employees/employeeRecordPaths"
@@ -74,17 +74,15 @@ export function EmployeeOverview({
 								/>
 							)
 							: (
-								<MetricLine
-									label={ t("views.employees.show.overview.manager") }
-									value={ <Text size="sm" c="dimmed" component="span">{ t("views.employees.show.overview.none") }</Text> }
-									href={ assignmentsPath }
-								/>
+								<LinkListItem href={ assignmentsPath } layout="split">
+									<Text>{ t("views.employees.show.overview.manager") }</Text>
+									<Text size="sm" c="dimmed" component="span">{ t("views.employees.show.overview.none") }</Text>
+								</LinkListItem>
 							) }
-						<MetricLine
-							label={ t("views.employees.show.overview.assigned_clients") }
-							value={ <CountChip value={ employee.assigned_clients_count } /> }
-							href={ assignmentsPath }
-						/>
+						<LinkListItem href={ assignmentsPath } layout="split">
+							<Text>{ t("views.employees.show.overview.assigned_clients") }</Text>
+							<CountChip value={ employee.assigned_clients_count } />
+						</LinkListItem>
 					</TeamMemberList>
 				</MetricTile>
 

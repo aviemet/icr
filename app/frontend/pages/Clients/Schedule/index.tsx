@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import {
@@ -10,7 +10,7 @@ import {
 	Title,
 } from "@/components"
 import { Breadcrumb } from "@/components/Breadcrumbs"
-import { BaseCalendarEvent } from "@/components/Calendar"
+import { BaseCalendarEvent, type CalendarClickTarget } from "@/components/Calendar"
 import { type PopoverContentMap } from "@/components/Calendar/components/CalendarPopover"
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { DateRange } from "@/components/Calendar/views"
@@ -20,14 +20,19 @@ import { CombineOfferPrompt } from "@/domains/Clients/schedule/CombineOfferPromp
 import { EventCalendarPopover } from "@/domains/Clients/schedule/NewEventCalendarPopover"
 import {
 	clientCoverageGapEvents,
+	findEventIdForShift,
 	isScheduleResources,
+	PasteShiftBanner,
 	processedClientScheduleEvents,
 	type ClientScheduleResources,
+	stripShiftIdParam,
 	useOpenShiftHighlight,
+	usePasteShift,
 	useSpecialEventAdornments,
 	scheduleEventTitle,
 	SchedulePage,
 } from "@/features/CalendarSchedule"
+import { ExplanationModal } from "@/features/ScheduleAlerts"
 import { Routes } from "@/lib"
 import { useCalendarScheduleQueryInitialData, useCalendarUrlState, usePageProps, usePermissions } from "@/lib/hooks"
 import { useEventTitleFormatter } from "@/lib/hooks/useEventTitleFormatter"
@@ -60,6 +65,34 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 	} = useCalendarUrlState()
 	const [highlightOpenShifts, setHighlightOpenShifts] = useState(false)
 	const [combineShiftId, setCombineShiftId] = useState<string | null>(null)
+	const [pasteFocusShiftId, setPasteFocusShiftId] = useState<string | undefined>(undefined)
+	const pendingPasteFocusShiftIdRef = useRef<string | null>(null)
+
+	const handleShiftPasted = useCallback((shiftId: string) => {
+		pendingPasteFocusShiftIdRef.current = shiftId
+		setCombineShiftId(shiftId)
+	}, [])
+
+	const handleCombineOfferConsumed = useCallback(() => {
+		setCombineShiftId(null)
+		const pendingShiftId = pendingPasteFocusShiftIdRef.current
+		pendingPasteFocusShiftIdRef.current = null
+		if(pendingShiftId) setPasteFocusShiftId(pendingShiftId)
+	}, [])
+
+	const pasteShift = usePasteShift({
+		slug: client.slug,
+		householdSlug: client.household?.slug,
+		onShiftPasted: handleShiftPasted,
+	})
+
+	const handleCalendarClick = useCallback((target: CalendarClickTarget) => {
+		if(pasteShift.copiedShift && target.type === "background") {
+			void pasteShift.pasteAt({ date: target.date, time: target.time })
+			return true
+		}
+		return undefined
+	}, [pasteShift])
 	const scheduleQueryInitialData = useCalendarScheduleQueryInitialData(
 		`clients/${client.slug}/schedule`,
 		location.params,
@@ -91,6 +124,9 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 		processedSchedules,
 		showOpenShifts && highlightOpenShifts,
 	)
+
+	const urlFocusEventId = findEventIdForShift(highlightedEvents, location.params.get("shift_id") ?? undefined)
+	const pasteFocusEventId = findEventIdForShift(highlightedEvents, pasteFocusShiftId)
 
 	const openShiftTitle = t("views.clients.schedule.popover.open_shift")
 
@@ -136,10 +172,22 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 					/>
 				</Group>
 
+				<PasteShiftBanner
+					copiedShift={ pasteShift.copiedShift }
+					pasting={ pasteShift.pasting }
+					onCancel={ pasteShift.cancelPaste }
+				/>
+
 				<Calendar
 					defaultDate={ calendarDate }
 					defaultView={ calendarView }
 					events={ highlightedEvents }
+					focusEventId={ pasteFocusEventId ?? urlFocusEventId }
+					onFocusEventHandled={ () => {
+						setPasteFocusShiftId(undefined)
+						stripShiftIdParam()
+					} }
+					onClick={ handleCalendarClick }
 					deriveRangeEvents={ deriveOpenShifts }
 					flagIncompleteDailyTotals={ coverage?.requires_24_hour_coverage === true }
 					onNavigate={ handleNavigate }
@@ -156,6 +204,8 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 								localizer={ localizer }
 								directors={ directors }
 								canClaimOpenShift={ canCreateShift }
+								canCopyShift={ canCreateShift }
+								onCopyShift={ pasteShift.startPaste }
 								onShiftSaved={ setCombineShiftId }
 							/>
 						),
@@ -177,7 +227,13 @@ const Schedule = ({ client, coverage: initialCoverage, directors, schedules: ini
 					clientSlug={ client.slug }
 					householdSlug={ client.household?.slug }
 					shiftId={ combineShiftId }
-					onShiftOfferConsumed={ () => setCombineShiftId(null) }
+					onShiftOfferConsumed={ handleCombineOfferConsumed }
+				/>
+				<ExplanationModal
+					opened={ pasteShift.explanationOpened }
+					alerts={ pasteShift.explanationAlerts }
+					onConfirm={ pasteShift.confirmExplanation }
+					onCancel={ pasteShift.cancelExplanation }
 				/>
 			</SchedulePage>
 		</Page>

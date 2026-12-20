@@ -88,6 +88,8 @@ function MonthViewComponent<TEventResources extends EventResources>({
 	const minRows = { value: maxEvents === Infinity ? 0 : maxEvents }
 
 	const animationContainerRef = useRef<HTMLDivElement>(null)
+	const today = new Date()
+	const startOfToday = localizer.startOf(today, "day")
 
 	return (
 		<div className={ clsx(classes.monthView, className) } style={ style } ref={ animationContainerRef }>
@@ -104,6 +106,9 @@ function MonthViewComponent<TEventResources extends EventResources>({
 						// Iterate over the days in the week for displaying events in date cells
 						const { backgroundCells, headingCells, contentCells, totalCells } = week.reduce((acc, day, weekDayIndex) => {
 							const dayMapKey = day.toISOString()
+							const isToday = localizer.isSame(day, today, "day")
+							const isPastDay = localizer.isBefore(day, startOfToday)
+							const isOutOfRange = !localizer.isSame(day, date, "month")
 							/**
 							 * BACKGROUND LAYER
 							 */
@@ -111,7 +116,9 @@ function MonthViewComponent<TEventResources extends EventResources>({
 								<div
 									key={ dayMapKey }
 									className={ clsx(classes.dateCellBackground, {
-										[classes.outOfRange]: !localizer.isSame(day, date, "month"),
+										[classes.dateTodayCell]: isToday,
+										[classes.datePast]: isPastDay,
+										[classes.outOfRange]: isOutOfRange,
 									}) }
 									data-date={ dayMapKey }
 								/>
@@ -123,8 +130,8 @@ function MonthViewComponent<TEventResources extends EventResources>({
 							acc.headingCells.push(
 								<div
 									className={ clsx(classes.dateCellHeading, {
-										[classes.dateToday]: localizer.isSame(day, new Date(), "day"),
-										[classes.outOfRange]: !localizer.isSame(day, date, "month"),
+										[classes.dateToday]: isToday,
+										[classes.outOfRange]: isOutOfRange,
 									}) }
 									key={ dayMapKey }
 								>
@@ -145,6 +152,7 @@ function MonthViewComponent<TEventResources extends EventResources>({
 									localizer,
 									setHoverId,
 									getEventTitle,
+									startOfToday,
 								})
 
 								if(minRows.value < highestRowIndex) {

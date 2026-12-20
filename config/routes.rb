@@ -167,6 +167,10 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :shifts, only: [:show] do
+    resource :note, only: [:show, :update], controller: "shift_notes"
+  end
+
   resources :clients, param: :slug, concerns: :schedulable do
     member do
       get :face_sheet, to: "clients/face_sheets#show"

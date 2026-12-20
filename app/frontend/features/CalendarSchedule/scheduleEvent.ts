@@ -18,15 +18,27 @@ export interface ScheduleEventSource {
 	category?: Schema.Category
 	notes?: string
 	shift?: {
+		id?: string
+		employee_id?: string
 		service_type: Schema.ServiceType
 		service_type_id: string
 		mileage?: string | number
+		shift_note_status?: string
+		shift_notes_allowed?: boolean
 	}
 }
 
 export type ScheduleEventResourceFields = {
 	recurrence: ReturnType<typeof recurrenceResources>
-	shift: { service_type_id: string, service_type_name: string, mileage?: string | number | null }
+	shift: {
+		id: string
+		employee_id: string
+		service_type_id: string
+		service_type_name: string
+		mileage?: string | number | null
+		shift_note_status: string
+		shift_notes_allowed: boolean
+	}
 	category: { slug: string, name: string }
 	event_notes: { text: string }
 }
@@ -50,9 +62,13 @@ export function scheduleEventResourceFields(event: ScheduleEventSource): Schedul
 	return {
 		recurrence: recurrenceResources(event),
 		shift: {
+			id: event.shift?.id ?? "",
+			employee_id: event.shift?.employee_id ?? "",
 			service_type_id: event.shift?.service_type?.slug ?? event.shift?.service_type_id ?? "",
 			service_type_name: event.shift?.service_type?.name ?? "",
 			mileage: event.shift?.mileage ?? null,
+			shift_note_status: event.shift?.shift_note_status ?? "missing",
+			shift_notes_allowed: event.shift?.shift_notes_allowed ?? false,
 		},
 		category: { slug: event.category?.slug ?? "", name: event.category?.name ?? "" },
 		event_notes: { text: event.notes ?? "" },

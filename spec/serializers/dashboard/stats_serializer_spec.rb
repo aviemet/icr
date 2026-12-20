@@ -14,7 +14,7 @@ RSpec.describe Dashboard::StatsSerializer do
       pending_timesheet_count: 2,
       open_shift_count: 1,
       staffing_visible: true,
-      my_upcoming_shifts: [],
+      my_shifts: [],
       open_shifts: [],
       activity_items: [],
       pending_terminations: [],

@@ -10,7 +10,7 @@ export const wrapper = css`
 	--icr-field-border: light-dark(${ vars.colors.gray[4] }, ${ vars.colors.dark[3] });
 
 	overflow: auto;
-	height: calc(100vh - ${ theme.other.footer.height }px);
+	height: calc(100dvh - var(--app-shell-header-offset, 0rem) - ${ theme.other.footer.height }px);
 	padding: ${ vars.spacing.sm };
 	background-color: light-dark(${ vars.colors.gray[1] }, ${ vars.colors.gray[9] });
 `

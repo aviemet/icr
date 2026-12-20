@@ -3,7 +3,7 @@ import { css } from "@linaria/core"
 import { theme, vars } from "@/lib/theme"
 
 export const viewport = css`
-	height: calc(100vh - ${ theme.other.footer.height }px - (${ vars.spacing.sm } * 2));
+	height: calc(100dvh - var(--app-shell-header-offset, 0rem) - ${ theme.other.footer.height }px - (${ vars.spacing.sm } * 2));
 	min-height: 0;
 `
 

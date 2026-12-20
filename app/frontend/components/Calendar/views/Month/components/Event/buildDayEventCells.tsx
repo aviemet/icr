@@ -7,6 +7,7 @@ import { type CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { FormattedTitle } from "@/components/FormattedTitle"
 import { type SortedArray } from "@/lib/Collections/SortedArray"
 
+import * as classes from "./Event.css"
 import { EventWrapper } from "./EventWrapper"
 import { MonthEvent } from "./MonthEvent"
 import { ShowMore } from "./ShowMore"
@@ -18,6 +19,7 @@ interface BuildDayEventCellsOptions<TEventResources extends EventResources> {
 	localizer: CalendarLocalizer
 	setHoverId: Dispatch<SetStateAction<string>>
 	getEventTitle: (event: BaseCalendarEvent<EventResources>, displayProperties: BaseDisplayProperties) => string
+	startOfToday?: Date
 }
 
 export function buildDayEventCells<TEventResources extends EventResources>({
@@ -27,6 +29,7 @@ export function buildDayEventCells<TEventResources extends EventResources>({
 	localizer,
 	setHoverId,
 	getEventTitle,
+	startOfToday,
 }: BuildDayEventCellsOptions<TEventResources>) {
 	const visibleEvents: ReactElement[] = []
 	const overflowEvents: ReactElement[] = []
@@ -40,6 +43,7 @@ export function buildDayEventCells<TEventResources extends EventResources>({
 		}
 
 		const eventKey = `${event.id}-${displayProperties.displayStart.toISOString()}-${dayEventsIndex}`
+		const isPast = Boolean(startOfToday && !localizer.isAfter(displayProperties.displayEnd, startOfToday))
 		const eventComponent = (
 			<EventWrapper
 				key={ eventKey }
@@ -52,7 +56,9 @@ export function buildDayEventCells<TEventResources extends EventResources>({
 					event={ event }
 					displayProperties={ displayProperties }
 					localizer={ localizer }
-					className={ clsx(displayProperties.className) }
+					className={ clsx(displayProperties.className, {
+						[classes.pastEvent]: isPast,
+					}) }
 				>
 					<FormattedTitle text={ getEventTitle(event, displayProperties) } />
 				</MonthEvent>

@@ -23,7 +23,7 @@ class TimesheetPolicy < ApplicationPolicy
     return true if admin?
     return false unless user.person&.employee?
 
-    job_title_allows?(:index, Timesheet) || job_title_allows?(:show, Timesheet) || job_title_allows?(:update, Timesheet)
+    job_title_allows?(:index, Timesheet) || job_title_allows?(:update, Timesheet)
   end
 
   def show?

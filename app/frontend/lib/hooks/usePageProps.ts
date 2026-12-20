@@ -25,6 +25,7 @@ export interface SharedInertiaProps extends PageProps {
 		form_authenticity_token: string
 		user: Schema.UsersInertiaShare
 		own_employee_slug?: string | null
+		own_employee_id?: string | null
 		own_client_slug?: string | null
 		acts_as?: ActsAsShare
 	}

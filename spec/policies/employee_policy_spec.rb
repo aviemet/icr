@@ -90,8 +90,28 @@ RSpec.describe EmployeePolicy, type: :policy do
       expect(described_class.new(user, Employee.all)).to authorize(:index)
     end
 
-    it "denies hourly without index role" do
-      expect(described_class.new(stub_employee_user, Employee.all)).not_to authorize(:index)
+    it "allows an active hourly employee without index role to open their scoped list" do
+      employee = instance_double(Employee, job_title: stub_job_title, active?: true)
+      expect(described_class.new(stub_employee_user(employee: employee), Employee.all)).to authorize(:index)
+    end
+
+    it "denies an inactive hourly employee without index role" do
+      employee = instance_double(Employee, job_title: stub_job_title, active?: false)
+      expect(described_class.new(stub_employee_user(employee: employee), Employee.all)).not_to authorize(:index)
+    end
+  end
+
+  permissions :directory? do
+    it "allows admin and job titles with employee index" do
+      expect(described_class.new(stub_admin_user, Employee)).to authorize(:directory)
+      user = stub_employee_user(job_title_roles: [[:index, Employee]])
+      expect(described_class.new(user, Employee)).to authorize(:directory)
+    end
+
+    it "denies an hourly employee without index role and a client" do
+      employee = instance_double(Employee, job_title: stub_job_title, active?: true)
+      expect(described_class.new(stub_employee_user(employee: employee), Employee)).not_to authorize(:directory)
+      expect(described_class.new(stub_client_user, Employee)).not_to authorize(:directory)
     end
   end
 end

@@ -60,7 +60,7 @@ function buildDashboard(overrides: Partial<Schema.DashboardStats> = {}): Schema.
 		staffing_visible: true,
 		week_tracked_hours: 40.5,
 		pending_terminations: [],
-		my_upcoming_shifts: [],
+		my_shifts: [],
 		open_shifts: [],
 		activity_items: [
 			{ id: "emp-1", kind: "employee", name: "Lawrence Schultz" } as Schema.DashboardStatsActivityItem,
@@ -139,13 +139,25 @@ describe("DashboardBoard", () => {
 							open_shift_count: 0,
 							open_shifts: [],
 							activity_items: [],
-							my_upcoming_shifts: [
+							my_shifts: [
 								{
-									id: "mine-1",
+									shift_id: "mine-1",
 									client_name: "Arthur Considine",
 									client_slug: "arthur-considine",
+									service_type_name: "Regular",
 									starts_at: "2026-11-21T09:00:00Z",
 									ends_at: "2026-11-21T17:00:00Z",
+									shift_notes_allowed: true,
+									note_status: "missing",
+								},
+								{
+									shift_id: "leave-1",
+									client_name: "Vacation",
+									service_type_name: "Vacation",
+									starts_at: "2026-11-22T09:00:00Z",
+									ends_at: "2026-11-22T17:00:00Z",
+									shift_notes_allowed: false,
+									note_status: "missing",
 								},
 							],
 						}) }
@@ -154,9 +166,16 @@ describe("DashboardBoard", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.getByRole("link", { name: "Arthur Considine" })).toHaveAttribute(
+		const noteLinks = screen.getAllByRole("link", { name: "views.shifts.note.add_note" })
+		expect(noteLinks).toHaveLength(1)
+		expect(noteLinks[0]).toHaveAttribute("href", "/shifts/mine-1")
+		expect(screen.getByRole("link", { name: /Arthur Considine/ })).toHaveAttribute(
 			"href",
-			"/clients/arthur-considine/schedule",
+			"/clients/arthur-considine/schedule?date=2026-11-21&shift_id=mine-1",
+		)
+		expect(screen.getByRole("link", { name: /Vacation/ })).toHaveAttribute(
+			"href",
+			"/employees/ada-lovelace/schedule?date=2026-11-22&shift_id=leave-1",
 		)
 		expect(screen.queryByText("Staffing (next 30 days)")).not.toBeInTheDocument()
 	})

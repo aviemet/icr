@@ -4,7 +4,6 @@ import { vars } from "@/lib/theme"
 
 export const viewport = css`
 	width: 100%;
-	padding: ${ vars.spacing.md };
 `
 
 export const chrome = css`
@@ -44,6 +43,7 @@ export const panel = css`
 `
 
 export const rosterRow = css`
+	position: relative;
 	cursor: pointer;
 	border-radius: ${ vars.radius.sm };
 	padding: ${ vars.spacing.xs } ${ vars.spacing.sm };
@@ -51,11 +51,28 @@ export const rosterRow = css`
 
 	&[data-active="true"] {
 		border-color: light-dark(${ vars.colors.blue[4] }, ${ vars.colors.blue[7] });
-		background: light-dark(${ vars.colors.blue[0] }, ${ vars.colors.dark[6] });
+		background: ${ vars.colors.primaryColors.light };
+
+		&::after {
+			content: "";
+			position: absolute;
+			top: 50%;
+			right: -7px;
+			transform: translateY(-50%);
+			width: 0;
+			height: 0;
+			border-top: 6px solid transparent;
+			border-bottom: 6px solid transparent;
+			border-left: 6px solid light-dark(${ vars.colors.blue[4] }, ${ vars.colors.blue[7] });
+
+			@media (max-width: 48em) {
+				display: none;
+			}
+		}
 	}
 
-	&:hover {
-		background: light-dark(${ vars.colors.gray[0] }, ${ vars.colors.dark[6] });
+	&:not([data-active="true"]):hover {
+		background: light-dark(${ vars.colors.gray[0] }, ${ vars.colors.dark[5] });
 	}
 `
 

@@ -465,12 +465,6 @@ export function EventForm({
 										clearable={ false }
 									/>
 								</Grid.Col>
-								<Grid.Col>
-									<TextInput
-										label={ t("views.clients.schedule.event_form.notes") }
-										name="calendar_event.notes"
-									/>
-								</Grid.Col>
 							</>
 							}
 

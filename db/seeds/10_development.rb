@@ -163,7 +163,7 @@ if Rails.env.development?
         record.estimated_minutes = 60
         record.status = :active
       end
-      FactoryBot.create(:employees_training, employee: attendant, training: training, completed_at: nil, started_at: Time.current)
+      FactoryBot.create(:employees_training, employee: attendant, training: training, completed_at: nil, due_on: 7.days.from_now.to_date)
       FactoryBot.create(:employees_training, employee: facilitator, training: training, completed_at: Time.current)
 
       attendant_job = Employee::JobTitle.find_by(slug: "attendant")
@@ -437,7 +437,6 @@ if Rails.env.development?
 
       if attendant
         Employee::EmployeesTraining.find_or_create_by!(employee: attendant, training: protocol_training) do |row|
-          row.started_at = Time.current
           row.completed_at = Time.current
         end.tap do |row|
           row.update!(completed_at: Time.current) if row.completed_at.blank?
@@ -446,7 +445,6 @@ if Rails.env.development?
 
       if facilitator
         Employee::EmployeesTraining.find_or_create_by!(employee: facilitator, training: protocol_training) do |row|
-          row.started_at = Time.current
           row.completed_at = Time.current
         end.tap do |row|
           row.update!(completed_at: Time.current) if row.completed_at.blank?

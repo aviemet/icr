@@ -6,6 +6,7 @@ declare global {
     interface ServiceTypesOptions {
       id: string
       active: boolean
+      allows_shift_notes: boolean
       bar_left_color?: string
       bar_right_color?: string
       billable: boolean

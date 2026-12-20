@@ -6,6 +6,7 @@ declare global {
     interface ServiceType {
       id?: string
       active: boolean
+      allows_shift_notes: boolean
       assignable: boolean
       bar_left_color?: string
       bar_right_color?: string

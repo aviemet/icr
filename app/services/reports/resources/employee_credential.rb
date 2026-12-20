@@ -7,6 +7,10 @@ module Reports
         "employee_credential"
       end
 
+      def self.self_service?
+        true
+      end
+
       def self.columns
         {
           "employee_name" => {

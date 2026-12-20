@@ -10,8 +10,16 @@ export const viewport = css`
 export const chrome = css`
 	display: flex;
 	flex-wrap: wrap;
-	align-items: flex-start;
+	justify-content: space-between;
+	align-items: center;
 	gap: ${ vars.spacing.md };
+`
+
+export const row = css`
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+	gap: ${ vars.spacing.md };
+	align-items: stretch;
 `
 
 export const identity = css`
@@ -24,20 +32,6 @@ export const identity = css`
 export const subtitle = css`
 	font-size: ${ vars.fontSizes.sm };
 	color: ${ vars.colors.dimmed };
-`
-
-export const list = css`
-	display: flex;
-	flex-direction: column;
-	gap: ${ vars.spacing.sm };
-`
-
-export const listItem = css`
-	display: flex;
-	justify-content: space-between;
-	align-items: baseline;
-	gap: ${ vars.spacing.sm };
-	font-size: ${ vars.fontSizes.sm };
 `
 
 export const listMeta = css`

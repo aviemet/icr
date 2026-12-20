@@ -13,12 +13,47 @@ import { datetime } from "@/lib/formatters"
 
 const localizer = dayJsLocalizer(dayjs)
 
+const pagePropsState = vi.hoisted(() => ({ ownEmployeeId: null as string | null }))
+
+vi.mock("@/lib/hooks", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@/lib/hooks")>()
+	return {
+		...actual,
+		usePageProps: () => ({ auth: { own_employee_id: pagePropsState.ownEmployeeId } }),
+	}
+})
+
+const shiftNoteState = vi.hoisted(() => ({
+	body: "<p>Existing narrative</p>",
+	status: "submitted",
+	canEdit: false,
+	mutate: vi.fn(),
+}))
+
+vi.mock("@/queries/shifts", () => ({
+	useShiftNote: () => ({
+		data: {
+			shift_note: { id: "shift-1", body: shiftNoteState.body, status: shiftNoteState.status },
+			can_edit: shiftNoteState.canEdit,
+			finalized: false,
+		},
+		isLoading: false,
+		isError: false,
+	}),
+	useUpdateShiftNote: () => ({ mutate: shiftNoteState.mutate, isPending: false, isError: false }),
+}))
+
 interface TestWrapperProps {
 	children: React.ReactNode
 }
 
 beforeEach(() => {
 	cleanup()
+	pagePropsState.ownEmployeeId = null
+	shiftNoteState.body = "<p>Existing narrative</p>"
+	shiftNoteState.status = "submitted"
+	shiftNoteState.canEdit = false
+	shiftNoteState.mutate.mockClear()
 	Object.defineProperty(window, "matchMedia", {
 		writable: true,
 		value: () => ({
@@ -85,7 +120,9 @@ vi.mock("react-i18next", () => ({
 }))
 
 describe("EventPopoverContent", () => {
-	it("shows the event title for all-day non-shift events", () => {
+	it("shows the event title for all-day non-shift events", async () => {
+		const user = userEvent.setup()
+
 		render(
 			<EventPopoverContent
 				event={ {
@@ -113,8 +150,13 @@ describe("EventPopoverContent", () => {
 
 		expect(screen.getByText("views.clients.schedule.popover.all_day")).toBeInTheDocument()
 		expect(screen.queryByText("views.clients.schedule.popover.open_shift")).not.toBeInTheDocument()
-		expect(screen.getByRole("button", { name: "Edit views.clients.schedule.popover.event" })).toBeInTheDocument()
-		expect(screen.queryByRole("button", { name: "Edit views.clients.schedule.popover.shift" })).not.toBeInTheDocument()
+		expect(screen.getByRole("button", { name: "views.clients.schedule.popover.actions" })).toBeInTheDocument()
+
+		await user.click(screen.getByRole("button", { name: "views.clients.schedule.popover.actions" }))
+
+		expect(await screen.findByRole("menuitem", { name: "Edit views.clients.schedule.popover.event" }, { timeout: 3000 })).toBeInTheDocument()
+		expect(screen.queryByRole("menuitem", { name: "Edit views.clients.schedule.popover.shift" })).not.toBeInTheDocument()
+		expect(screen.queryByRole("menuitem", { name: "views.clients.schedule.popover.copy_shift" })).not.toBeInTheDocument()
 	})
 
 	it("shows the service type, mileage and notes for a shift", () => {
@@ -240,11 +282,146 @@ describe("EventPopoverContent", () => {
 			{ wrapper: TestWrapper }
 		)
 
-		await user.click(screen.getByRole("button", { name: /edit/i }))
+		await user.click(screen.getByRole("button", { name: "views.clients.schedule.popover.actions" }))
+		await user.click(await screen.findByRole("menuitem", { name: "Edit views.clients.schedule.popover.shift" }, { timeout: 3000 }))
 
 		await waitFor(() => {
 			expect(screen.getByRole("button", { name: "Save Shift" })).toBeInTheDocument()
 		})
 		expect(screen.queryByText("views.clients.schedule.event_form.edit_recurring_body")).not.toBeInTheDocument()
+	})
+
+	it("opens the note viewer inside the popover for a submitted note", async () => {
+		const user = userEvent.setup()
+
+		render(
+			<EventPopoverContent
+				event={ {
+					id: "shift-event-1",
+					title: "Client Name",
+					start: new Date("2026-01-01T09:00:00.000Z"),
+					end: new Date("2026-01-01T15:00:00.000Z"),
+					resources: {
+						client: { id: "client-id", slug: "client-slug", name: "Client Name", full_name: "Client Full Name" },
+						employee: { slug: "employee-slug", name: "Employee Name" },
+						shift: {
+							id: "shift-1",
+							employee_id: "employee-1",
+							service_type_id: "regular",
+							service_type_name: "Regular",
+							shift_note_status: "submitted",
+							shift_notes_allowed: true,
+						},
+						event_notes: { text: "" },
+					},
+				} }
+				localizer={ localizer }
+				primaryResource="client"
+			/>,
+			{ wrapper: TestWrapper }
+		)
+
+		await user.click(screen.getByRole("button", { name: "views.shifts.note.view_note" }))
+
+		expect(await screen.findByText("Existing narrative")).toBeInTheDocument()
+
+		await user.click(screen.getByRole("button", { name: "views.shifts.note.back" }))
+
+		expect(screen.getByRole("button", { name: "views.shifts.note.view_note" })).toBeInTheDocument()
+	})
+
+	it("opens the RTE note editor inside the popover for the assigned employee", async () => {
+		const user = userEvent.setup()
+		pagePropsState.ownEmployeeId = "employee-1"
+		shiftNoteState.body = ""
+		shiftNoteState.status = "draft"
+		shiftNoteState.canEdit = true
+
+		render(
+			<EventPopoverContent
+				event={ {
+					id: "shift-event-2",
+					title: "Client Name",
+					start: new Date("2026-01-01T09:00:00.000Z"),
+					end: new Date("2026-01-01T15:00:00.000Z"),
+					resources: {
+						client: { id: "client-id", slug: "client-slug", name: "Client Name", full_name: "Client Full Name" },
+						employee: { slug: "employee-slug", name: "Employee Name" },
+						shift: {
+							id: "shift-1",
+							employee_id: "employee-1",
+							service_type_id: "regular",
+							service_type_name: "Regular",
+							shift_note_status: "missing",
+							shift_notes_allowed: true,
+						},
+						event_notes: { text: "" },
+					},
+				} }
+				localizer={ localizer }
+				primaryResource="client"
+			/>,
+			{ wrapper: TestWrapper }
+		)
+
+		await user.click(screen.getByRole("button", { name: "views.shifts.note.add_note" }))
+
+		expect(await screen.findByRole("button", { name: "views.shifts.note.submit" })).toBeInTheDocument()
+		expect(screen.queryByText("views.clients.schedule.popover.hours:")).not.toBeInTheDocument()
+
+		await user.click(screen.getByRole("button", { name: "views.shifts.note.submit" }))
+
+		expect(shiftNoteState.mutate).toHaveBeenCalledWith(expect.objectContaining({ status: "submitted" }))
+	})
+
+	it("copies the shift from the actions menu when copying is allowed", async () => {
+		const user = userEvent.setup()
+		const onCopyShift = vi.fn()
+
+		render(
+			<EventPopoverContent
+				event={ {
+					id: "shift-event-copy",
+					title: "Client Name",
+					start: new Date(2026, 0, 1, 8, 0),
+					end: new Date(2026, 0, 1, 16, 0),
+					resources: {
+						client: { id: "client-id", slug: "client-slug", name: "Client Name", full_name: "Client Full Name" },
+						employee: { id: "employee-id", slug: "employee-slug", name: "Employee Name" },
+						shift: {
+							id: "shift-1",
+							employee_id: "employee-id",
+							service_type_id: "regular",
+							service_type_name: "Regular",
+						},
+						event_notes: { text: "Bring lunch" },
+					},
+				} }
+				localizer={ localizer }
+				primaryResource="client"
+				canCopyShift={ true }
+				onCopyShift={ onCopyShift }
+			/>,
+			{ wrapper: TestWrapper }
+		)
+
+		expect(screen.queryByRole("menuitem", { name: "views.clients.schedule.popover.copy_shift" })).not.toBeInTheDocument()
+
+		await user.click(screen.getByRole("button", { name: "views.clients.schedule.popover.actions" }))
+
+		expect(await screen.findByText("Edit views.clients.schedule.popover.shift")).toBeInTheDocument()
+		expect(screen.getByText("views.clients.schedule.popover.view_shift").closest("a")).toHaveAttribute("href", "/shifts/shift-1")
+		expect(screen.getByText("Delete views.clients.schedule.popover.shift")).toBeInTheDocument()
+
+		await user.click(screen.getByText("views.clients.schedule.popover.copy_shift"))
+
+		expect(onCopyShift).toHaveBeenCalledWith(expect.objectContaining({
+			employeeId: "employee-id",
+			supportContactId: "",
+			serviceTypeId: "regular",
+			clientIds: ["client-id"],
+			notes: "Bring lunch",
+			assigneeLabel: "Employee Name",
+		}))
 	})
 })

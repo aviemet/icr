@@ -13,7 +13,7 @@ class Dashboard::StatsSerializer < BaseSerializer
   )
 
   has_many :open_shifts, serializer: Dashboard::Stats::OpenShiftSerializer
-  has_many :my_upcoming_shifts, serializer: Dashboard::Stats::MyUpcomingShiftSerializer
+  has_many :my_shifts, serializer: Dashboard::Stats::MyShiftSerializer
   has_many :activity_items, serializer: Dashboard::Stats::ActivityItemSerializer
   has_many :pending_terminations, serializer: Dashboard::Stats::PendingTerminationSerializer
   has_one :on_call, serializer: Dashboard::Stats::OnCallSerializer, optional: true

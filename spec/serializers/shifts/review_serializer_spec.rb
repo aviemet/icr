@@ -52,6 +52,7 @@ RSpec.describe Shifts::ReviewSerializer do
       service_type_id: SecureRandom.uuid,
       mileage: nil,
       service_type: nil,
+      shift_note: nil,
       facilitator_approved_at: nil,
       ihss: false,
       starts_at: Time.current,

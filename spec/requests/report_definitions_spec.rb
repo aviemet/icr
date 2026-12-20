@@ -41,8 +41,8 @@ RSpec.describe "/reports" do
     let(:payroll_definition) do
       create(
         :report_definition,
-        resource_key: "payroll_hours_summary",
-        columns: Reports::Resources::PayrollHoursSummary.column_keys,
+        resource_key: "timesheet_approval_status",
+        columns: Reports::Resources::TimesheetApprovalStatus.column_keys,
         default_filters: {},
       )
     end
@@ -71,6 +71,41 @@ RSpec.describe "/reports" do
     it "refuses the run page for a report the user cannot run" do
       get report_definition_url(payroll_definition)
 
+      expect(response).not_to be_successful
+    end
+  end
+
+  context "when signed in as an attendant without report permissions" do
+    let(:self_service_definition) { create(:report_definition) }
+    let(:roster_definition) do
+      create(
+        :report_definition,
+        resource_key: "employee_roster",
+        columns: Reports::Resources::EmployeeRoster.column_keys,
+        default_filters: {},
+      )
+    end
+
+    before do
+      employee = create(:employee, :employed)
+      sign_in create(:user, person: employee.person)
+    end
+
+    it "lists only self-service reports and opens their run page" do
+      self_service_definition
+      roster_definition
+
+      get report_definitions_url
+
+      ids = inertia.props[:report_definitions].pluck(:id)
+      expect(ids).to include(self_service_definition.id)
+      expect(ids).not_to include(roster_definition.id)
+      expect(ReportDefinition.where(id: ids).map { |definition| definition.reportable.self_service? }).to all(be(true))
+
+      get report_definition_url(self_service_definition)
+      expect_inertia.to render_component "Reports/Show"
+
+      get report_definition_url(roster_definition)
       expect(response).not_to be_successful
     end
   end

@@ -4,18 +4,18 @@ import React from "react"
 import { Link } from "@/components"
 import { type LinkProps } from "@/components/Link"
 
-export interface SettingsNavLinkProps extends LinkProps {
+export interface SectionNavLinkProps extends LinkProps {
 	ref?: React.Ref<HTMLAnchorElement>
 	icon?: React.ReactNode
 }
 
-export function SettingsNavLink({
+export function SectionNavLink({
 	children,
 	icon,
 	underline = "never",
 	ref,
 	...props
-}: SettingsNavLinkProps) {
+}: SectionNavLinkProps) {
 	return <Link
 		ref={ ref }
 		underline={ underline }

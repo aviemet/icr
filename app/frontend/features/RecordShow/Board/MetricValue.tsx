@@ -1,6 +1,4 @@
-import clsx from "clsx"
-
-import { Link, Text } from "@/components"
+import { LinkRow, Text } from "@/components"
 
 import * as board from "../BoardPrimitives.css"
 
@@ -11,8 +9,8 @@ export interface MetricValueProps {
 }
 
 export function MetricValue({ children, label, href }: MetricValueProps) {
-	const content = (
-		<>
+	return (
+		<LinkRow href={ href } className={ board.metricValueRow }>
 			<div className={ board.metricValue }>
 				{ children }
 			</div>
@@ -21,20 +19,6 @@ export function MetricValue({ children, label, href }: MetricValueProps) {
 					{ label }
 				</Text>
 			) }
-		</>
-	)
-
-	if(href) {
-		return (
-			<Link href={ href } className={ clsx(board.metricValueRow, board.metricLink) }>
-				{ content }
-			</Link>
-		)
-	}
-
-	return (
-		<div className={ board.metricValueRow }>
-			{ content }
-		</div>
+		</LinkRow>
 	)
 }

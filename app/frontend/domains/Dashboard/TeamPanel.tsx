@@ -21,11 +21,11 @@ export function TeamPanel({ dashboard }: TeamPanelProps) {
 	const { can } = usePermissions()
 	const canViewEmployees = can("employees", "index")
 	const canCreateEmployees = can("employees", "create")
+	const canViewDirectory = can("employees", "directory")
 
 	if(!(canViewEmployees || canCreateEmployees)) return null
 
 	const employeesHref = canViewEmployees ? Routes.employees() : undefined
-	const applicantsHref = canViewEmployees ? Routes.applicants() : undefined
 	const ownEmployeeHref = auth.own_employee_slug
 		? Routes.employee(auth.own_employee_slug)
 		: null
@@ -40,7 +40,7 @@ export function TeamPanel({ dashboard }: TeamPanelProps) {
 				value={ dashboard.active_team_count }
 				href={ employeesHref }
 			/>
-			{ canViewEmployees && (
+			{ canViewDirectory && (
 				<MetricLine
 					label={ t("views.dashboard.team.hiring_pipeline") }
 					value={ (
@@ -49,7 +49,7 @@ export function TeamPanel({ dashboard }: TeamPanelProps) {
 							alert={ dashboard.hiring_pipeline_count > 0 }
 						/>
 					) }
-					href={ applicantsHref }
+					href={ Routes.applicants() }
 				/>
 			) }
 			<BoardActionGrid>

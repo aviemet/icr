@@ -99,8 +99,19 @@ RSpec.describe "Access gating" do
       expect(response).to have_http_status(:not_found).or have_http_status(:redirect)
     end
 
-    it "denies the full employees index" do
+    it "lists only themselves on the employees index" do
       get employees_url
+
+      expect(response).to have_http_status(:ok)
+      employee_ids = inertia.props.deep_symbolize_keys.fetch(:employees).map { |row| row.fetch(:id).to_s }
+      expect(employee_ids).to eq([attendant.id.to_s])
+    end
+
+    it "denies applicants and payroll" do
+      get applicants_url
+      expect(response).to have_http_status(:redirect).or have_http_status(:forbidden)
+
+      get payroll_periods_url
       expect(response).to have_http_status(:redirect).or have_http_status(:forbidden)
     end
   end

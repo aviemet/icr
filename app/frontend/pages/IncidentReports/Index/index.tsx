@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { NewIcon } from "@/components/Icons"
 import { IncidentReportTable } from "@/domains/IncidentReports/Table"
 import { IndexPageTemplate } from "@/features"
-import { Routes } from "@/lib"
+import { Routes, withLayout } from "@/lib"
 
 interface IncidentReportIndexProps {
 	incident_reports: Schema.IncidentReportsIndex[]
@@ -29,4 +29,4 @@ const IncidentReportsIndex = ({ incident_reports, pagination }: IncidentReportIn
 	)
 }
 
-export default IncidentReportsIndex
+export default withLayout(IncidentReportsIndex, "operations")

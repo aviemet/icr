@@ -4,14 +4,14 @@ class ReportRequestPolicy < ApplicationPolicy
   class Scope < ApplicationPolicy::Scope
     def resolve
       return scope.all if admin?
-      return scope.none unless job_title_allows?(:index, ReportRequest)
+      return scope.none unless job_title_allows?(:index, ReportRequest) || employee&.active?
 
       scope.where(requested_by_id: user.id)
     end
   end
 
   def index?
-    standard_auth(:index)
+    standard_auth(:index) || employee? || false
   end
 
   def show?
@@ -22,7 +22,7 @@ class ReportRequestPolicy < ApplicationPolicy
   end
 
   def create?
-    standard_auth(:create)
+    standard_auth(:create) || employee? || false
   end
 
   def download?

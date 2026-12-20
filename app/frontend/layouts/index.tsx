@@ -4,6 +4,7 @@ import { Providers } from "@/layouts/Providers"
 
 import { AppLayout as BareAppLayout } from "./AppLayout"
 import { AuthLayout as BareAuthLayout } from "./AuthLayout"
+import { OperationsLayout as BareOperationsLayout } from "./OperationsLayout"
 import { PublicLayout as BarePublicLayout } from "./PublicLayout"
 import { SettingsLayout as BareSettingsLayout } from "./SettingsLayout"
 
@@ -12,6 +13,7 @@ import "@/lib/i18n"
 export const LAYOUTS = {
 	"auth": "auth",
 	"app": "app",
+	"operations": "operations",
 	"settings": "settings",
 	"public": "public",
 } as const
@@ -57,6 +59,17 @@ export function SettingsLayout({ children }: LayoutProps) {
 			<BareSettingsLayout>
 				{ children }
 			</BareSettingsLayout>
+		</LayoutWrapper>
+	)
+}
+
+export function OperationsLayout({ children }: LayoutProps) {
+	return (
+		<LayoutWrapper>
+			<SpotlightComponent />
+			<BareOperationsLayout>
+				{ children }
+			</BareOperationsLayout>
 		</LayoutWrapper>
 	)
 }

@@ -13,6 +13,10 @@ module Reports
         "requirement_compliance"
       end
 
+      def self.self_service?
+        true
+      end
+
       def self.filters
         {
           "enforcement" => {

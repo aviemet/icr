@@ -3,6 +3,7 @@ import {
 	AuthLayout,
 	PublicLayout,
 	AppLayout,
+	OperationsLayout,
 	SettingsLayout,
 	LayoutProps,
 } from "@/layouts"
@@ -12,6 +13,7 @@ import { type PagesObject } from "../application"
 const LAYOUT_COMPONENTS: Record<keyof typeof LAYOUTS, ({ children }: LayoutProps) => React.JSX.Element> = {
 	"auth": AuthLayout,
 	"app": AppLayout,
+	"operations": OperationsLayout,
 	"settings": SettingsLayout,
 	"public": PublicLayout,
 } as const

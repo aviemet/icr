@@ -4,9 +4,10 @@ class ReportDefinitionPolicy < ApplicationPolicy
   class Scope < ApplicationPolicy::Scope
     def resolve
       return scope.all if admin?
-      return scope.none unless job_title_allows?(:index, ReportDefinition)
+      return scope.all if job_title_allows?(:index, ReportDefinition)
+      return scope.all if employee&.active?
 
-      scope.all
+      scope.none
     end
 
     def runnable_ids
@@ -15,11 +16,13 @@ class ReportDefinitionPolicy < ApplicationPolicy
   end
 
   def index?
-    standard_auth(:index)
+    standard_auth(:index) || employee? || false
   end
 
   def show?
-    standard_auth(:show) && runnable?
+    return runnable? if standard_auth(:show)
+
+    self_service_runnable?
   end
 
   def create?
@@ -40,5 +43,12 @@ class ReportDefinitionPolicy < ApplicationPolicy
     return true if record.is_a?(Class)
 
     record.runnable_by?(user)
+  end
+
+  def self_service_runnable?
+    return false unless employee?
+    return true if record.is_a?(Class)
+
+    record.reportable.present? && record.reportable.own_scope?(user)
   end
 end

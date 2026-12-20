@@ -64,6 +64,7 @@ export function ServiceTypesTable({ serviceTypes }: ServiceTypesTableProps) {
 					{ serviceType.counts_toward_coverage && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_counts_toward_coverage") }</Badge> }
 					{ serviceType.payable && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_payable") }</Badge> }
 					{ serviceType.requires_notes && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_notes") }</Badge> }
+					{ serviceType.allows_shift_notes && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_shift_notes") }</Badge> }
 					{ serviceType.tracks_mileage && <Badge size="xs" variant="light">{ t("views.settings.calendar.service_types_flag_mileage") }</Badge> }
 				</Box>
 			),

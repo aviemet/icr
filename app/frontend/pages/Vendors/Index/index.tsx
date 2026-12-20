@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { NewIcon } from "@/components/Icons"
 import { VendorTable } from "@/domains/Vendors/Table"
 import { IndexPageTemplate } from "@/features"
-import { Routes } from "@/lib"
+import { Routes, withLayout } from "@/lib"
 
 interface VendorIndexProps {
 	vendors: Schema.VendorsIndex[]
@@ -29,4 +29,4 @@ const VendorsIndex = ({ vendors, pagination }: VendorIndexProps) => {
 	)
 }
 
-export default VendorsIndex
+export default withLayout(VendorsIndex, "operations")

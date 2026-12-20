@@ -14,6 +14,8 @@ module Reports
       end
 
       def self.visible_employee_ids(user)
+        return Set[own_employee_id(user)] if own_scope?(user)
+
         Pundit.policy_scope!(user, Employee).pluck(:id).to_set
       end
 

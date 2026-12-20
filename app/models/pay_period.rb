@@ -215,7 +215,9 @@ class PayPeriod < ApplicationRecord
   end
 
   def shift_occurrences(shifts)
-    rows = Array(shifts).flat_map { |shift| shift.occurrences_in(self) }
+    shift_list = Array(shifts)
+    ActiveRecord::Associations::Preloader.new(records: shift_list, associations: [:service_type, :shift_note]).call
+    rows = shift_list.flat_map { |shift| shift.occurrences_in(self) }
       .sort_by { |row| [row.starts_at, row.id.to_s] }
     Payroll::ShiftOccurrence.preload_approvals!(rows)
     Payroll::ShiftOccurrence.preload_overrides!(rows)

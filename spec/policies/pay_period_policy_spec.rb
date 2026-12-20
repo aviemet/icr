@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe PayPeriodPolicy, type: :policy do
   let(:record) { PayPeriod.new }
   let(:queue_user) { stub_employee_user(job_title_roles: [[:index, Timesheet]]) }
-  let(:review_user) { stub_employee_user(job_title_roles: [[:show, Timesheet]]) }
+  let(:own_timesheet_user) { stub_employee_user(job_title_roles: [[:show, Timesheet]]) }
   let(:updater_user) { stub_employee_user(job_title_roles: [[:update, Timesheet]]) }
   let(:plain_employee) { stub_employee_user }
 
@@ -14,12 +14,13 @@ RSpec.describe PayPeriodPolicy, type: :policy do
   %i[index? show?].each do |predicate|
     describe "##{predicate}" do
       it "allows admin, queue access, and review access" do
-        [stub_admin_user, queue_user, review_user, updater_user].each do |user|
+        [stub_admin_user, queue_user, updater_user].each do |user|
           expect(policy_for(user).public_send(predicate)).to be(true)
         end
       end
 
-      it "denies an employee without timesheet grants and any client" do
+      it "denies own-timesheet-only employees, employees without timesheet grants, and clients" do
+        expect(policy_for(own_timesheet_user).public_send(predicate)).to be(false)
         expect(policy_for(plain_employee).public_send(predicate)).to be(false)
         expect(policy_for(stub_client_user).public_send(predicate)).to be(false)
       end
@@ -34,7 +35,7 @@ RSpec.describe PayPeriodPolicy, type: :policy do
       end
 
       it "denies review-only access" do
-        expect(policy_for(review_user).public_send(predicate)).to be(false)
+        expect(policy_for(own_timesheet_user).public_send(predicate)).to be(false)
         expect(policy_for(updater_user).public_send(predicate)).to be(false)
       end
 
@@ -49,7 +50,7 @@ RSpec.describe PayPeriodPolicy, type: :policy do
       expect(policy_for(stub_admin_user).director_access?).to be(true)
       expect(policy_for(queue_user).director_access?).to be(true)
       expect(policy_for(updater_user).director_access?).to be(false)
-      expect(policy_for(review_user).director_access?).to be(false)
+      expect(policy_for(own_timesheet_user).director_access?).to be(false)
     end
   end
 
@@ -79,12 +80,13 @@ RSpec.describe PayPeriodPolicy, type: :policy do
     end
 
     it "includes every period for admin, queue, and review users" do
-      [stub_admin_user, queue_user, review_user, updater_user].each do |user|
+      [stub_admin_user, queue_user, updater_user].each do |user|
         expect(resolve_for(user)).to eq(:everything)
       end
     end
 
-    it "is empty for employees without timesheet grants and for clients" do
+    it "is empty for own-timesheet-only employees, employees without timesheet grants, and clients" do
+      expect(resolve_for(own_timesheet_user)).to eq(:nothing)
       expect(resolve_for(plain_employee)).to eq(:nothing)
       expect(resolve_for(stub_client_user)).to eq(:nothing)
     end

@@ -1,6 +1,6 @@
 import { Box, Overlay } from "@mantine/core"
 import clsx from "clsx"
-import { type ReactNode, useMemo, useState, useCallback } from "react"
+import { type ReactNode, useMemo, useRef, useState, useCallback } from "react"
 
 import {
 	CalendarProvider,
@@ -20,6 +20,7 @@ import { usePageProps } from "@/lib/hooks"
 
 import * as classes from "./Calendar.css"
 import { CalendarPopover, PopoverContentMap } from "./components/CalendarPopover"
+import { useCalendarFocusEvent } from "./components/CalendarPopover/useCalendarFocusEvent"
 import { useCalendarPopover } from "./components/CalendarPopover/useCalendarPopover"
 import { ViewStrategyName, BaseDisplayProperties } from "./lib/displayStrategies"
 import { useDraftEvents } from "./lib/draftEvents/useDraftEvents"
@@ -50,6 +51,8 @@ export interface CalendarProps {
 	dailyTotalGroups?: DailyTotalGroup[]
 	stickyWeekdays?: boolean
 	toolbar?: ReactNode | false
+	focusEventId?: string
+	onFocusEventHandled?: () => void
 }
 
 export function Calendar({
@@ -73,6 +76,8 @@ export function Calendar({
 	dailyTotalGroups,
 	stickyWeekdays,
 	toolbar,
+	focusEventId,
+	onFocusEventHandled,
 }: CalendarProps) {
 	const localLocalizer = useDefaultLocalizer(localizer)
 
@@ -202,6 +207,16 @@ export function Calendar({
 		}
 	}, [onClick, popoverContent, handlePopoverClick])
 
+	const containerRef = useRef<HTMLDivElement>(null)
+
+	useCalendarFocusEvent({
+		focusEventId,
+		events: combinedEvents,
+		containerRef,
+		onFocusOpen: handlePopoverClick,
+		onFocusEventHandled,
+	})
+
 	const getEventTitle = useCallback(<TEventResources extends EventResources>(
 		event: BaseCalendarEvent<TEventResources>,
 		displayProperties: BaseDisplayProperties
@@ -272,7 +287,7 @@ export function Calendar({
 			<CalendarProvider value={ calendarProviderState }>
 				{ resolvedToolbar }
 
-				<div className={ clsx(classes.calendar) }>
+				<div ref={ containerRef } className={ clsx(classes.calendar) }>
 					<div className={ clsx(classes.calendarInnerContainer) }>
 						<CalendarViewComponent
 							displayStrategy={ localDisplayStrategies[currentView] }

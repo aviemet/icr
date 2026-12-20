@@ -69,6 +69,7 @@ class Settings::ServiceTypesController < ApplicationController
                      :counts_toward_coverage,
                      :payable,
                      :requires_notes,
+                     :allows_shift_notes,
                      :tracks_mileage,
                      :color,
                      :border_left_color,

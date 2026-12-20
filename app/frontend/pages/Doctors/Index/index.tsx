@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { NewIcon } from "@/components/Icons"
 import { DoctorTable } from "@/domains/Doctors/Table"
 import { IndexPageTemplate } from "@/features"
-import { Routes } from "@/lib"
+import { Routes, withLayout } from "@/lib"
 
 interface DoctorIndexProps {
 	doctors: Schema.DoctorsIndex[]
@@ -29,4 +29,4 @@ const DoctorsIndex = ({ doctors, pagination }: DoctorIndexProps) => {
 	)
 }
 
-export default DoctorsIndex
+export default withLayout(DoctorsIndex, "operations")

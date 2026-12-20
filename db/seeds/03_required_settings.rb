@@ -53,4 +53,8 @@ unless Setting.unscoped.exists?(var: "first_day_of_week")
   Setting.first_day_of_week = 0
 end
 
+unless Setting.unscoped.exists?(var: "shift_title_format")
+  Setting.shift_title_format = Setting::DEFAULT_SETTINGS[:shift_title_format]
+end
+
 Rails.logger.info "[seeds] settings defaults"

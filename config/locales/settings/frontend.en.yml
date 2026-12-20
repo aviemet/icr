@@ -202,6 +202,8 @@ en:
         service_types_flag_notes_description: A shift of this type cannot be saved without notes.
         service_types_flag_mileage: Tracks mileage
         service_types_flag_mileage_description: Marks shifts of this type as ones where employee mileage is tracked.
+        service_types_flag_shift_notes: Allows shift notes
+        service_types_flag_shift_notes_description: Lets the assigned employee write a shift note for shifts of this type.
         service_types_add: Add service type
         service_types_add_button: Add
         service_types_form_title_create: New service type

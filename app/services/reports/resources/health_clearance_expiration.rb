@@ -7,6 +7,10 @@ module Reports
         "health_clearance_expiration"
       end
 
+      def self.self_service?
+        true
+      end
+
       def self.filters
         {
           "within_days" => WITHIN_DAYS_FILTER,

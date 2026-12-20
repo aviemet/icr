@@ -67,10 +67,12 @@ function reviewShift(overrides: Partial<Schema.ShiftsReview> = {}): Schema.Shift
 		ends_at: new Date("2024-03-18T18:00:00Z"),
 		ihss: false,
 		is_recurring: false,
+		shift_note_status: "missing",
 		service_type: {
 			id: "st-1",
 			active: true,
 			assignable: true,
+			allows_shift_notes: false,
 			billable: true,
 			counts_toward_coverage: true,
 			color: "#15803D",
@@ -87,6 +89,7 @@ function reviewShift(overrides: Partial<Schema.ShiftsReview> = {}): Schema.Shift
 		starts_at: new Date("2024-03-18T12:00:00Z"),
 		updated_at: new Date("2024-03-18T12:00:00Z"),
 		...overrides,
+		shift_notes_allowed: overrides.shift_notes_allowed ?? false,
 	}
 }
 

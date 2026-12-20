@@ -24,7 +24,6 @@ if Rails.env.development?
         next if training.blank?
 
         row = Employee::EmployeesTraining.find_or_initialize_by(employee: employee, training: training)
-        row.started_at ||= Time.current
         row.completed_at ||= Time.current
         row.save!
       end
@@ -67,6 +66,11 @@ if Rails.env.development?
     calendar_event
   end
 
+  available_employee = lambda do |employee, fallback, starts_at, ends_at|
+    probe = Shift.new(employee: employee, calendar_event: Calendar::Event.new(starts_at: starts_at, ends_at: ends_at))
+    Shifts::Overlap.message_for(probe).present? ? fallback : employee
+  end
+
   clock_at = lambda do |date, hour|
     actual_date = date + (hour / 24)
     Time.zone.local(actual_date.year, actual_date.month, actual_date.day, hour % 24, 0, 0)
@@ -100,12 +104,20 @@ if Rails.env.development?
       shared_rotation = 0
       member_open_slots = household_members.to_h { |member| [member.id, open_slots_for.call(client_indexes[member.id])] }
 
+      seeded_attendant = User.find_by(email: "attendant@gmail.com")&.person&.employee
+
       seed_targets.each do |client|
         client_index = client_indexes[client.id]
         shared_lead = household_members.first
         shared_partners = household_members - [client]
 
-        crew = Array.new(4) { create_shift_attendant.call(clients: [client]) }
+        crew = if client_index.zero? && seeded_attendant.present?
+                 fulfill_client_schedule_requirements.call(employee: seeded_attendant, client: client)
+                 ClientsAttendant.find_or_create_by!(attendant: seeded_attendant, client: client)
+                 [seeded_attendant, *Array.new(3) { create_shift_attendant.call(clients: [client]) }]
+               else
+                 Array.new(4) { create_shift_attendant.call(clients: [client]) }
+               end
         floater = create_shift_attendant.call(clients: [client])
         natural_support = client.support_contacts.first || FactoryBot.create(:client_support_contact, client: client)
         day_program_weekdays = client_index.even? ? [1, 2, 3, 4, 5] : [2, 4]
@@ -129,11 +141,13 @@ if Rails.env.development?
               )
               next if open_slots.include?([day, slot_index])
 
+              slot_starts_at = clock_at.call(day, 6)
+              slot_ends_at = clock_at.call(day, 9)
               create_shift.call(
                 client: client,
-                employee: employee,
-                starts_at: clock_at.call(day, 6),
-                ends_at: clock_at.call(day, 9),
+                employee: available_employee.call(employee, floater, slot_starts_at, slot_ends_at),
+                starts_at: slot_starts_at,
+                ends_at: slot_ends_at,
                 service_type: regular_service_type,
               )
               next
@@ -169,11 +183,13 @@ if Rails.env.development?
               next
             end
 
+            slot_starts_at = clock_at.call(day, slot[:starts_hour])
+            slot_ends_at = clock_at.call(day, slot[:ends_hour])
             create_shift.call(
               client: client,
-              employee: employee,
-              starts_at: clock_at.call(day, slot[:starts_hour]),
-              ends_at: clock_at.call(day, slot[:ends_hour]),
+              employee: available_employee.call(employee, floater, slot_starts_at, slot_ends_at),
+              starts_at: slot_starts_at,
+              ends_at: slot_ends_at,
               service_type: slot[:service_type],
             )
           end

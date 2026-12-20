@@ -58,7 +58,7 @@ export function SpotlightComponent() {
 			})
 		}
 
-		if(can("employees", "index")) {
+		if(can("employees", "directory")) {
 			spotlightStaticActions.push({
 				id: "applicants",
 				label: "Applicants",

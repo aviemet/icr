@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next"
 import { Group, Presence, Table, Text, Tooltip } from "@/components"
 import { CalendarIcon, TrashIcon } from "@/components/Icons"
 import { ServiceTypesDropdown } from "@/components/Inputs/Dropdowns"
+import { ShiftNoteButton } from "@/domains/Shifts/ShiftNoteButton"
 import { type IhssToggleDelta } from "@/domains/TimeSheets/ihssToggle"
 import { LastEditorAvatar } from "@/domains/TimeSheets/LastEditorAvatar"
 import { IhssShiftCell } from "@/features"
@@ -346,6 +347,12 @@ export function ReviewRow({
 
 			<Table.Cell className="actionsCell">
 				<Group gap={ 4 } wrap="nowrap">
+					<ShiftNoteButton
+						shiftId={ shift.shift_id }
+						noteStatus={ shift.shift_note_status }
+						notesAllowed={ shift.shift_notes_allowed }
+						canWrite={ false }
+					/>
 					{ clientScheduleHref && (
 						<Tooltip label={ clientCalendarLabel } withArrow>
 							<ActionIcon

@@ -11,10 +11,12 @@ module Reports
       end
 
       def self.authorized?(user)
-        Pundit.policy!(user, Employee).index?
+        Pundit.policy!(user, Employee).directory?
       end
 
       def self.employee_scope(user)
+        return ::Employee.where(id: own_employee_id(user)) if own_scope?(user)
+
         Pundit.policy_scope!(user, Employee)
       end
 

@@ -12,10 +12,11 @@ export interface MetricTileProps {
 	children: React.ReactNode
 	tone?: MetricTileTone
 	icon?: React.ReactNode
+	action?: React.ReactNode
 	className?: string
 }
 
-export function MetricTile({ title, children, tone = "default", icon, className }: MetricTileProps) {
+export function MetricTile({ title, children, tone = "default", icon, action, className }: MetricTileProps) {
 	let accent: string | undefined
 	let iconClass = pageChrome.iconBadge
 
@@ -41,6 +42,7 @@ export function MetricTile({ title, children, tone = "default", icon, className 
 			<Box className={ clsx(classes.titleRow) }>
 				{ icon && <span className={ clsx(iconClass) }>{ icon }</span> }
 				<Title order={ 2 } size="sm" className={ clsx(classes.title) }>{ title }</Title>
+				{ action && <Box className={ clsx(classes.titleAction) }>{ action }</Box> }
 			</Box>
 			<Box className={ clsx(classes.body) }>{ children }</Box>
 		</Section>

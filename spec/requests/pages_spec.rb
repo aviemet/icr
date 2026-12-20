@@ -17,7 +17,7 @@ RSpec.describe "Pages" do
           inactive_client_count: kind_of(Integer),
           active_team_count: kind_of(Integer),
           hiring_pipeline_count: kind_of(Integer),
-          my_upcoming_shifts: kind_of(Array),
+          my_shifts: kind_of(Array),
           open_shifts: kind_of(Array),
           staffing_visible: be_in([true, false]),
           activity_items: kind_of(Array),

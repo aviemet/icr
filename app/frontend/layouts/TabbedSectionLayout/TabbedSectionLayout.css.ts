@@ -3,7 +3,7 @@ import { css } from "@linaria/core"
 import { theme, vars } from "@/lib/theme"
 
 export const viewport = css`
-	height: calc(100vh - ${ theme.other.footer.height }px - (${ vars.spacing.sm } * 2));
+	height: calc(100dvh - var(--app-shell-header-offset, 0rem) - ${ theme.other.footer.height }px - (${ vars.spacing.sm } * 2));
 	min-height: 0;
 `
 
@@ -16,14 +16,14 @@ export const shell = css`
 `
 
 export const chrome = css`
-	--settings-nav-gap: 8px;
+	--section-nav-gap: 8px;
 
 	flex: 0 0 auto;
 	position: relative;
 	display: flex;
 	flex-direction: column;
-	gap: var(--settings-nav-gap);
-	padding: var(--settings-nav-gap);
+	gap: var(--section-nav-gap);
+	padding: var(--section-nav-gap);
 
 	.parentRow,
 	.childRow {
@@ -38,7 +38,7 @@ export const chrome = css`
 		z-index: 2;
 	}
 
-	.companyLinks {
+	.primaryLinks {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
@@ -46,7 +46,7 @@ export const chrome = css`
 		min-width: 0;
 	}
 
-	.userSettingsLink {
+	.trailingLink {
 		margin-left: auto;
 	}
 

@@ -7,6 +7,10 @@ module Reports
         "shift_detail_log"
       end
 
+      def self.self_service?
+        true
+      end
+
       def self.filters
         {
           "date_range" => { label: "Dates", type: :date_range, default: :previous_month },
@@ -58,11 +62,10 @@ module Reports
       def self.records(user, filters)
         visible_clients = visible_client_ids(user)
         visible_employees = visible_employee_ids(user)
+        shifts = scoped_shifts(filters, visible_clients:, visible_employees:)
+        shifts = shifts.where(employee_id: own_employee_id(user)) if own_scope?(user)
 
-        ShiftOccurrenceWindow.call(
-          filters.fetch("date_range"),
-          shifts: scoped_shifts(filters, visible_clients:, visible_employees:),
-        ).select do |occurrence|
+        ShiftOccurrenceWindow.call(filters.fetch("date_range"), shifts:).select do |occurrence|
           next false if filters["service_type_id"] && occurrence.service_type_id.to_s != filters["service_type_id"]
 
           true

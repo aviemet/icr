@@ -1,0 +1,1 @@
+{"sessionId":"d9a31a","runId":"pre-fix","hypothesisId":"H1","location":"db/seeds/10_development.rb:166","message":"EmployeesTraining columns before seed","data":{"column_names":["id","employee_id","training_id","completed_at","created_at","updated_at","due_on"],"has_started_at_setter":false},"timestamp":1797715276036}

@@ -76,8 +76,13 @@ RSpec.describe TimesheetPolicy, type: :policy do
       expect(described_class.new(stub_admin_user, Timesheet.new)).to authorize(:index)
     end
 
-    it "allows employee with show permission to open payroll" do
+    it "denies an employee whose only grant is show on their own timesheet" do
       user = stub_employee_user(job_title_roles: [[:show, Timesheet]])
+      expect(described_class.new(user, Timesheet.new)).not_to authorize(:index)
+    end
+
+    it "allows a facilitator with update to open payroll" do
+      user = stub_employee_user(job_title_roles: [[:update, Timesheet]])
       expect(described_class.new(user, Timesheet.new)).to authorize(:index)
     end
   end

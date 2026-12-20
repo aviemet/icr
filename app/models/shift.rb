@@ -63,6 +63,10 @@ class Shift < ApplicationRecord
     dependent: :nullify,
     inverse_of: :shift
 
+  has_one :shift_note,
+    dependent: :destroy,
+    inverse_of: :shift
+
   validates :calendar_event_id, uniqueness: true
   validate :assignee_present
   validate :no_overlapping_shifts_for_employee

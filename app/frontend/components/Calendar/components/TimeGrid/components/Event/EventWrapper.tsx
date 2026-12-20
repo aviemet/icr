@@ -46,6 +46,7 @@ export function EventWrapper<P extends TimeGridDisplayProperties = TimeGridDispl
 
 	return (
 		<div
+			data-event-id={ event.id }
 			className={ clsx(
 				classes.eventWrapper,
 				groupSize > 1,

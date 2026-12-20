@@ -10,6 +10,7 @@ module InertiaShare::Auth
       payload = {
         user: current_user&.render(:inertia_share),
         own_employee_slug: current_user&.person&.employee&.slug,
+        own_employee_id: current_user&.person&.employee&.id,
         own_client_slug: current_user&.person&.client&.slug,
       }
 

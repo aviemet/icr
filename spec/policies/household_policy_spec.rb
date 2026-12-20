@@ -65,12 +65,29 @@ RSpec.describe HouseholdPolicy, type: :policy do
       expect(described_class.new(stub_admin_user, Household.new)).to authorize(:index)
     end
 
-    it "allows employees even with no household assignments" do
-      expect(described_class.new(stub_employee_user, Household.new)).to authorize(:index)
+    it "denies an attendant whose clients belong to no household" do
+      setup_scope_users
+      client = create(:client)
+      create(:clients_attendant, client: client, attendant: @employee, starts_at: 1.day.ago)
+
+      expect(described_class.new(@employee_user, Household)).not_to authorize(:index)
     end
 
-    it "allows client users" do
-      expect(described_class.new(stub_client_user, Household.new)).to authorize(:index)
+    it "allows an attendant whose client is a current household member" do
+      setup_scope_users
+      client = create(:client)
+      create(:households_client, household: create(:household), client: client)
+      create(:clients_attendant, client: client, attendant: @employee, starts_at: 1.day.ago)
+
+      expect(described_class.new(@employee_user, Household)).to authorize(:index)
+    end
+
+    it "allows a client user only while in a household" do
+      setup_scope_users
+      expect(described_class.new(@client_user, Household)).not_to authorize(:index)
+
+      create(:households_client, household: create(:household), client: @client)
+      expect(described_class.new(@client_user, Household)).to authorize(:index)
     end
   end
 

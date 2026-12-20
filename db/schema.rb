@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_200556) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_235900) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -529,9 +529,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_200556) do
     t.string "name", null: false
     t.text "description"
     t.string "slug", null: false
+    t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "position", default: 0, null: false
     t.index ["position"], name: "index_departments_on_position"
     t.index ["slug"], name: "index_departments_on_slug", unique: true
   end
@@ -1057,9 +1057,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_200556) do
     t.text "description"
     t.uuid "department_id"
     t.string "slug", null: false
+    t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "position", default: 0, null: false
     t.index ["department_id"], name: "index_job_titles_on_department_id"
     t.index ["position"], name: "index_job_titles_on_position"
     t.index ["slug"], name: "index_job_titles_on_slug", unique: true
@@ -1375,6 +1375,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_200556) do
     t.string "bar_right_color"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "allows_shift_notes", default: false, null: false
     t.index ["active"], name: "index_service_types_on_active"
     t.index ["name"], name: "index_service_types_on_name", unique: true
     t.index ["position"], name: "index_service_types_on_position"
@@ -1387,6 +1388,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_200556) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["var"], name: "index_settings_on_var", unique: true
+  end
+
+  create_table "shift_notes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "shift_id", null: false
+    t.text "body"
+    t.string "status", default: "draft", null: false
+    t.datetime "submitted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shift_id"], name: "index_shift_notes_on_shift_id", unique: true
+    t.index ["status"], name: "index_shift_notes_on_status"
   end
 
   create_table "shift_occurrence_approvals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1793,6 +1805,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_200556) do
   add_foreign_key "requirement_items", "requirements"
   add_foreign_key "requirements", "requirement_types"
   add_foreign_key "sensitive_access_events", "users"
+  add_foreign_key "shift_notes", "shifts"
   add_foreign_key "shift_occurrence_approvals", "shifts"
   add_foreign_key "shift_occurrence_overrides", "service_types"
   add_foreign_key "shift_occurrence_overrides", "shifts"

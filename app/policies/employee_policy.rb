@@ -5,12 +5,19 @@ class EmployeePolicy < ApplicationPolicy
 
     case user.person.agency_role
     when "Employee"
-      job_title_allows?(:index, Employee)
+      job_title_allows?(:index, Employee) || employee? || false
     when "Client"
       user.person.client.present?
     else
       false
     end
+  end
+
+  def directory?
+    return true if admin?
+    return false unless user.person&.employee?
+
+    job_title_allows?(:index, Employee)
   end
 
   def schedule?

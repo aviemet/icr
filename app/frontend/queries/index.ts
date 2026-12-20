@@ -66,6 +66,7 @@ export * from "./doctors"
 export * from "./vendors"
 export * from "./incidentReports"
 export * from "./spotlights"
+export * from "./shifts"
 
 
 /**

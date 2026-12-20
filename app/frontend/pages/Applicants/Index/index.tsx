@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { NewIcon } from "@/components/Icons"
 import { ApplicantTable } from "@/domains/Applicants/Table"
 import { IndexPageTemplate } from "@/features"
-import { Routes } from "@/lib"
+import { Routes, withLayout } from "@/lib"
 import { usePermissions } from "@/lib/hooks"
 
 interface ApplicantsIndexProps {
@@ -46,4 +46,4 @@ const ApplicantsIndex = ({
 	)
 }
 
-export default ApplicantsIndex
+export default withLayout(ApplicantsIndex, "operations")

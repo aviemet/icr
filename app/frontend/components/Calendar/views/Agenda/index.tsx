@@ -50,6 +50,7 @@ function AgendaViewComponent<TEventResources extends EventResources>({
 		return (
 			<Box
 				key={ event.id }
+				data-event-id={ event.id }
 				className={ clsx(classes.eventItem, {
 					"all-day": !!event.allDay,
 				}, eventDimClasses(event)) }

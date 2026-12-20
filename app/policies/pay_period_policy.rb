@@ -22,7 +22,7 @@ class PayPeriodPolicy < ApplicationPolicy
     end
 
     def timesheet_review_access?
-      job_title_allows?(:show, Timesheet) || job_title_allows?(:update, Timesheet)
+      job_title_allows?(:update, Timesheet)
     end
   end
 
@@ -80,6 +80,6 @@ class PayPeriodPolicy < ApplicationPolicy
   end
 
   def timesheet_review_access?
-    job_title_allows?(:show, Timesheet) || job_title_allows?(:update, Timesheet)
+    job_title_allows?(:update, Timesheet)
   end
 end

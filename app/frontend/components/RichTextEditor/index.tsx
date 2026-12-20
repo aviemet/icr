@@ -17,9 +17,10 @@ export interface RichTextEditorProps extends Omit<MantineRTEProps, "children" | 
 	ref?: React.Ref<HTMLDivElement>
 	children?: string
 	onChange?: (value: string) => void
+	toolbar?: boolean
 }
 
-export function RichTextEditor({ children, onChange, ref, className, ...props }: RichTextEditorProps) {
+export function RichTextEditor({ children, onChange, ref, className, toolbar = true, ...props }: RichTextEditorProps) {
 	const editor = useEditor({
 		extensions: [
 			StarterKit.configure({
@@ -54,45 +55,47 @@ export function RichTextEditor({ children, onChange, ref, className, ...props }:
 			className={ clsx(classes.root, className) }
 			{ ...props }
 		>
-			<MantineRTE.Toolbar sticky stickyOffset={ 60 }>
-				<MantineRTE.ControlsGroup>
-					<MantineRTE.Bold />
-					<MantineRTE.Italic />
-					<MantineRTE.Underline />
-					<MantineRTE.Strikethrough />
-					<MantineRTE.ClearFormatting />
-					<MantineRTE.Highlight />
-					<MantineRTE.Code />
-				</MantineRTE.ControlsGroup>
+			{ toolbar && (
+				<MantineRTE.Toolbar sticky stickyOffset={ 60 }>
+					<MantineRTE.ControlsGroup>
+						<MantineRTE.Bold />
+						<MantineRTE.Italic />
+						<MantineRTE.Underline />
+						<MantineRTE.Strikethrough />
+						<MantineRTE.ClearFormatting />
+						<MantineRTE.Highlight />
+						<MantineRTE.Code />
+					</MantineRTE.ControlsGroup>
 
-				<MantineRTE.ControlsGroup>
-					<MantineRTE.H1 />
-					<MantineRTE.H2 />
-					<MantineRTE.H3 />
-					<MantineRTE.H4 />
-				</MantineRTE.ControlsGroup>
+					<MantineRTE.ControlsGroup>
+						<MantineRTE.H1 />
+						<MantineRTE.H2 />
+						<MantineRTE.H3 />
+						<MantineRTE.H4 />
+					</MantineRTE.ControlsGroup>
 
-				<MantineRTE.ControlsGroup>
-					<MantineRTE.Blockquote />
-					<MantineRTE.Hr />
-					<MantineRTE.BulletList />
-					<MantineRTE.OrderedList />
-					<MantineRTE.Subscript />
-					<MantineRTE.Superscript />
-				</MantineRTE.ControlsGroup>
+					<MantineRTE.ControlsGroup>
+						<MantineRTE.Blockquote />
+						<MantineRTE.Hr />
+						<MantineRTE.BulletList />
+						<MantineRTE.OrderedList />
+						<MantineRTE.Subscript />
+						<MantineRTE.Superscript />
+					</MantineRTE.ControlsGroup>
 
-				<MantineRTE.ControlsGroup>
-					<MantineRTE.Link />
-					<MantineRTE.Unlink />
-				</MantineRTE.ControlsGroup>
+					<MantineRTE.ControlsGroup>
+						<MantineRTE.Link />
+						<MantineRTE.Unlink />
+					</MantineRTE.ControlsGroup>
 
-				<MantineRTE.ControlsGroup>
-					<MantineRTE.AlignLeft />
-					<MantineRTE.AlignCenter />
-					<MantineRTE.AlignJustify />
-					<MantineRTE.AlignRight />
-				</MantineRTE.ControlsGroup>
-			</MantineRTE.Toolbar>
+					<MantineRTE.ControlsGroup>
+						<MantineRTE.AlignLeft />
+						<MantineRTE.AlignCenter />
+						<MantineRTE.AlignJustify />
+						<MantineRTE.AlignRight />
+					</MantineRTE.ControlsGroup>
+				</MantineRTE.Toolbar>
+			) }
 
 			{ editor && (
 				<BubbleMenu editor={ editor }>

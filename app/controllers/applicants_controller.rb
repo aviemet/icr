@@ -22,7 +22,7 @@ class ApplicantsController < ApplicationController
 
   # @route GET /employees/applicants (applicants)
   def index
-    authorize Employee, :index?
+    authorize Employee, :directory?
 
     paginated_employees = paginate(employees, :employees)
     page_employees = paginated_employees.to_a

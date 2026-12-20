@@ -27,14 +27,7 @@ class HouseholdPolicy < ApplicationPolicy
     return true if admin?
     return false unless user.person
 
-    case user.person.agency_role
-    when "Employee"
-      current_employee.present?
-    when "Client"
-      user.person.client.present?
-    else
-      false
-    end
+    Scope.new(user, Household).resolve.exists?
   end
 
   def show?

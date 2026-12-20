@@ -124,6 +124,8 @@ export const contentLayer = css`
 `
 
 export const outOfRange = css``
+export const datePast = css``
+export const dateTodayCell = css``
 
 export const dateCellBackground = css`
   flex: 1 1 0%;
@@ -143,11 +145,36 @@ export const dateCellBackground = css`
     background-color: light-dark(${ vars.colors.gray[1] }, ${ vars.colors.dark[7] });
   }
 
+  &.${ datePast } {
+    background-color: light-dark(
+      color-mix(in srgb, ${ vars.colors.gray[1] } 55%, transparent),
+      color-mix(in srgb, ${ vars.colors.dark[6] } 35%, transparent)
+    );
+
+    &:hover {
+      background-color: light-dark(${ vars.colors.gray[1] }, ${ vars.colors.dark[6] });
+    }
+  }
+
   &.${ outOfRange } {
     background-color: light-dark(${ vars.colors.gray[2] }, ${ vars.colors.dark[6] });
 
     &:hover {
       background-color: light-dark(${ vars.colors.gray[1] }, ${ vars.colors.dark[5] });
+    }
+  }
+
+  &.${ dateTodayCell } {
+    background-color: light-dark(
+      color-mix(in srgb, ${ vars.colors.primaryColors[0] } 75%, ${ vars.colors.white }),
+      color-mix(in srgb, ${ vars.colors.primaryColors.filled } 16%, ${ vars.colors.dark[7] })
+    );
+
+    &:hover {
+      background-color: light-dark(
+        color-mix(in srgb, ${ vars.colors.primaryColors[1] } 70%, ${ vars.colors.white }),
+        color-mix(in srgb, ${ vars.colors.primaryColors.filled } 24%, ${ vars.colors.dark[7] })
+      );
     }
   }
 `

@@ -114,6 +114,7 @@ describe("PatternEntryForm", () => {
 									system: false,
 									position: 2,
 									assignable: true,
+									allows_shift_notes: false,
 									billable: true,
 									counts_toward_coverage: true,
 									payable: true,

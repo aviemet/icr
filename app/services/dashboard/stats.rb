@@ -24,17 +24,32 @@ class Dashboard::Stats
     end
   end
 
-  MyUpcomingShift = Struct.new(:id, :client_name, :client_slug, :starts_at, :ends_at, keyword_init: true) do
+  MyShift = Struct.new(
+    :shift_id,
+    :client_name,
+    :client_slug,
+    :service_type_name,
+    :starts_at,
+    :ends_at,
+    :shift_notes_allowed,
+    :note_status,
+    keyword_init: true,
+  ) do
     def to_h
       {
-        id: id,
+        shift_id: shift_id,
         client_name: client_name,
         client_slug: client_slug,
+        service_type_name: service_type_name,
         starts_at: starts_at,
         ends_at: ends_at,
+        shift_notes_allowed: shift_notes_allowed,
+        note_status: note_status,
       }
     end
   end
+
+  MY_SHIFTS_LIMIT = 6
 
   Payload = Struct.new(
     :active_client_count,
@@ -46,7 +61,7 @@ class Dashboard::Stats
     :open_shift_count,
     :staffing_visible,
     :open_shifts,
-    :my_upcoming_shifts,
+    :my_shifts,
     :activity_items,
     :pending_terminations,
     :on_call,
@@ -63,7 +78,7 @@ class Dashboard::Stats
         open_shift_count: open_shift_count,
         staffing_visible: staffing_visible,
         open_shifts: open_shifts.map(&:to_h),
-        my_upcoming_shifts: my_upcoming_shifts.map(&:to_h),
+        my_shifts: my_shifts.map(&:to_h),
         activity_items: activity_items.map(&:to_h),
         pending_terminations: pending_terminations.map(&:to_h),
         on_call: on_call,
@@ -86,7 +101,7 @@ class Dashboard::Stats
       open_shift_count: open_shift_count,
       staffing_visible: staffing_visible?,
       open_shifts: open_shifts_payload,
-      my_upcoming_shifts: my_upcoming_shifts_payload,
+      my_shifts: my_shifts_payload,
       activity_items: activity_items_payload,
       pending_terminations: pending_terminations_payload,
       on_call: OnCall::CurrentAssignment.call,
@@ -163,38 +178,41 @@ class Dashboard::Stats
     )
   end
 
-  def my_upcoming_shifts_payload
+  def my_shifts_payload
     employee = user&.person&.employee
     return [] if employee.blank?
 
-    range_start = Time.zone.now
-    range_end = 14.days.from_now
+    now = Time.zone.now
     shifts = Shift.assigned
       .where(employee_id: employee.id)
       .joins(:calendar_event)
-      .merge(Calendar::Event.for_schedule_range(range_start, range_end))
-      .includes(calendar_event: [:recurring_patterns, :event_exceptions, { clients: :person }])
+      .where("calendar_events.ends_at > ? AND calendar_events.starts_at < ?", 7.days.ago.beginning_of_day, 14.days.from_now)
+      .order("calendar_events.starts_at ASC")
+      .includes(:service_type, :shift_note, calendar_event: { clients: :person })
+      .to_a
 
-    rows = shifts.flat_map do |shift|
-      shift.calendar_event.occurrences_in(range_start, range_end).map do |occurrence|
-        [shift, occurrence]
-      end
+    past_needing_notes = shifts.select do |shift|
+      shift.ends_at <= now && shift.service_type&.allows_shift_notes? && !shift.shift_note&.submitted?
     end
+    current_and_upcoming = shifts.select { |shift| shift.ends_at > now }
 
-    rows
-      .sort_by { |_shift, occurrence| occurrence.starts_at }
-      .first(5)
-      .map { |shift, occurrence| serialize_my_upcoming_shift(shift, occurrence) }
+    (past_needing_notes + current_and_upcoming)
+      .first(MY_SHIFTS_LIMIT)
+      .map { |shift| serialize_my_shift(shift) }
   end
 
-  def serialize_my_upcoming_shift(shift, occurrence)
-    client = shift.calendar_event&.clients&.first
-    MyUpcomingShift.new(
-      id: Payroll::ShiftOccurrence.interval_id(shift.id, occurrence),
-      client_name: client&.person&.name.to_s.presence || I18n.t("views.dashboard.my_schedule.untitled"),
-      client_slug: client&.slug.to_s,
-      starts_at: occurrence.starts_at.iso8601,
-      ends_at: occurrence.ends_at.iso8601,
+  def serialize_my_shift(shift)
+    clients = shift.calendar_event&.clients || []
+    client_names = clients.filter_map { |client| client.person&.name.presence }
+    MyShift.new(
+      shift_id: shift.id,
+      client_name: client_names.presence&.join(", ") || shift.calendar_event&.name.presence || shift.service_type&.name.to_s,
+      client_slug: clients.first&.slug.presence,
+      service_type_name: shift.service_type&.name.to_s,
+      starts_at: shift.starts_at.iso8601,
+      ends_at: shift.ends_at.iso8601,
+      shift_notes_allowed: shift.service_type&.allows_shift_notes? == true,
+      note_status: shift.shift_note&.status || "missing",
     )
   end
 

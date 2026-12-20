@@ -4,6 +4,7 @@
 #
 #  id                     :uuid             not null, primary key
 #  active                 :boolean          default(TRUE), not null
+#  allows_shift_notes     :boolean          default(FALSE), not null
 #  assignable             :boolean          default(TRUE), not null
 #  bar_left_color         :string
 #  bar_right_color        :string
@@ -38,6 +39,7 @@ FactoryBot.define do
     billable { true }
     payable { true }
     requires_notes { false }
+    allows_shift_notes { false }
     tracks_mileage { false }
     color { "#2F6FED" }
 
@@ -58,6 +60,10 @@ FactoryBot.define do
 
     trait :notes_required do
       requires_notes { true }
+    end
+
+    trait :allows_shift_notes do
+      allows_shift_notes { true }
     end
   end
 end

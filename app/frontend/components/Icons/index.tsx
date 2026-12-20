@@ -26,6 +26,9 @@ export {
 	TbBold as BoldIcon,
 	TbItalic as ItalicIcon,
 	TbUnderline as UnderlineIcon,
+	TbUserPlus as ApplicantIcon,
+	TbSchool as TrainingIcon,
+	TbCalendarOff as TimeOffIcon,
 } from "react-icons/tb"
 
 export {

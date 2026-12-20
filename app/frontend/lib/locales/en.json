@@ -11,6 +11,12 @@
         "approved": "Approved %{kind} leave starting %{starts_on}",
         "pending": "%{employee} requested time off starting %{starts_on}"
       },
+      "trainings": {
+        "managed_due_soon": "%{employee}'s training %{training} is due %{due_on}",
+        "managed_overdue": "%{employee}'s training %{training} was due %{due_on}",
+        "self_due_soon": "Training %{training} is due %{due_on}",
+        "self_overdue": "Training %{training} was due %{due_on}"
+      },
       "two_factor": {
         "deadline": "Your company requires two-factor authentication. Set it up before %{deadline} to avoid being locked out of your account.",
         "pending": "Your company requires two-factor authentication. Enable 2FA to avoid being locked out of your account."
@@ -462,6 +468,11 @@
       "finalized": "Incident report finalized.",
       "finalized_locked": "This incident report is finalized and cannot be changed."
     },
+    "matching_tags": {
+      "notices": {
+        "archived": "%{name} was archived. Clients and employees that already carry it keep it."
+      }
+    },
     "member": "Member",
     "number": {
       "currency": {
@@ -643,6 +654,10 @@
       "ihss_no_authorization": "This shift has no client with monthly IHSS authorized hours.",
       "ihss_shift_mode_required": "Shift IHSS flags are only available when assignment mode is Assign by shift.",
       "ihss_updated": "IHSS shift flag updated.",
+      "notes": {
+        "saved": "Shift note draft saved.",
+        "submitted": "Shift note submitted."
+      },
       "occurrence_required": "Choose a specific shift occurrence.",
       "scheduling_notices": {
         "acknowledged": "Overtime scheduling notice acknowledged.",
@@ -1015,9 +1030,16 @@
           },
           "highlight_open_shifts": "Highlight Open Shifts",
           "new_shift": "New Shift",
+          "paste_shift": {
+            "error": "The shift could not be placed. Try another day or time.",
+            "pasting": "Pasting %{name} (%{timeRange}). Click a day or time to place the copy. Esc cancels.",
+            "saving": "Saving shift..."
+          },
           "popover": {
+            "actions": "Actions",
             "all_day": "All day event",
             "claim_open_shift": "Schedule a shift",
+            "copy_shift": "Copy Shift",
             "end": "End",
             "event": "event",
             "hours": "Hours",
@@ -1027,7 +1049,8 @@
             "open_shift_hint": "No coverage is scheduled for this window.",
             "shift": "shift",
             "start": "Start",
-            "type": "Type"
+            "type": "Type",
+            "view_shift": "View Shift"
           },
           "title": "%{name}'s Schedule"
         },
@@ -1063,11 +1086,13 @@
             "fields": {
               "attendant": "Attendant",
               "role": "Role",
-              "unmet_suffix": "Missing: %{names}"
+              "unmet_suffix": "Missing: %{names}",
+              "unmet_tags_suffix": "Tags missing: %{names}"
             },
             "filters": {
               "clear": "Clear filters",
               "credentials": "Credentials",
+              "matching_tags": "Matching Tags",
               "meets_all_requirements": "Meets all schedule requirements",
               "met_only": "Met",
               "requirements": "Requirements",
@@ -1088,7 +1113,8 @@
             "sections": {
               "attendants": "Attendants",
               "details": "Details",
-              "emergency": "Emergency Plan"
+              "emergency": "Emergency Plan",
+              "health_passport": "Health Passport"
             },
             "since": "Since",
             "vendor": "Vendor",
@@ -1219,6 +1245,63 @@
             "verbal": "Verbal",
             "yes": "Yes"
           },
+          "health_passport": {
+            "activities": {
+              "bathing": "Bathing",
+              "continence": "Continence",
+              "dressing": "Dressing",
+              "eating": "Eating",
+              "finances": "Finances",
+              "grooming": "Grooming",
+              "housekeeping": "Housekeeping",
+              "laundry": "Laundry",
+              "meal_preparation": "Meal Preparation",
+              "medication_management": "Medication Management",
+              "mobility": "Mobility",
+              "shopping": "Shopping",
+              "telephone": "Telephone",
+              "toileting": "Toileting",
+              "transferring": "Transferring",
+              "transportation": "Transportation"
+            },
+            "adls": "Activities of Daily Living",
+            "columns": {
+              "activity": "Activity",
+              "assistance": "Assistance",
+              "equipment": "Equipment",
+              "notes": "Notes"
+            },
+            "derived": "From the client record",
+            "derived_hint": "Edit these on the Profile and Medical tabs.",
+            "diagnoses": "Diagnoses",
+            "doctors": "Doctors",
+            "download": "Download PDF",
+            "fields": {
+              "adaptive_supports": "Adaptive Supports",
+              "adls": "Daily Living Notes",
+              "behavior_supports": "Behavior Supports",
+              "distress_signs": "Signs of Distress",
+              "reviewed_on": "Last Reviewed",
+              "risk_flags": "Safety Risks",
+              "routines": "Routines"
+            },
+            "iadls": "Instrumental Activities of Daily Living",
+            "levels": {
+              "extensive_assistance": "Extensive Assistance",
+              "independent": "Independent",
+              "some_assistance": "Some Assistance",
+              "supervision": "Supervision",
+              "total_assistance": "Total Assistance"
+            },
+            "levels_hint": "Leave the level blank when the activity does not apply.",
+            "matching_tags": "Matching Tags",
+            "matching_tags_hint": "Attendants who carry the same tags rank as a match when assigning.",
+            "no_activities": "No activities recorded.",
+            "no_allergies": "No known allergies",
+            "no_matching_tags": "No matching tags.",
+            "not_applicable": "Not applicable",
+            "support_notes": "Support Notes"
+          },
           "incidents": {
             "empty": "No incident reports for this client.",
             "title": "Incidents",
@@ -1328,6 +1411,8 @@
             "face_sheet_hint": "Download PDF",
             "funding": "Funding and Plans",
             "health_alerts": "Health Alerts",
+            "health_passport": "Health Passport",
+            "health_passport_hint": "Download PDF",
             "household": "Household",
             "identity": "Identity",
             "ihss": "In-Home Supportive Services",
@@ -1348,15 +1433,10 @@
             "modify_links": "Modify",
             "none": "None assigned",
             "open_shifts": "Open shifts to fill",
-            "open_shifts_count": "%{count} open shifts to fill",
-            "open_shifts_count_one": "%{count} open shift to fill",
-            "open_shifts_count_other": "%{count} open shifts to fill",
             "preferred_hospital": "Preferred Hospital",
             "quick_links": "Quick Links",
             "regional_center": "Referral",
             "save_link": "Save link",
-            "schedule": "Schedule",
-            "schedule_hint": "Open calendar",
             "uci": "Regional Center Client ID"
           },
           "profile": {
@@ -1366,9 +1446,6 @@
             "coverage_not_required": "No",
             "coverage_required": "Yes",
             "fields": {
-              "adaptive_supports": "Adaptive Supports",
-              "adls": "Activities of Daily Living",
-              "behavior_supports": "Behavior Supports",
               "client_number": "Client #",
               "ihss_authorized_hours": "Monthly Authorized Hours",
               "ihss_notes": "Notes",
@@ -1379,12 +1456,9 @@
               "preferred_hospital": "Preferred Hospital",
               "referral": "Referral",
               "requires_24_hour_coverage": "Requires 24-hour coverage",
-              "risk_flags": "Safety Risks",
-              "routines": "Routines",
               "uci_number": "Regional Center Client ID"
             },
             "ihss": "In-Home Supportive Services",
-            "life_details": "Daily Living",
             "portrait": "Portrait",
             "portrait_current": "Current portrait",
             "portrait_empty": "No portrait uploaded yet",
@@ -1528,6 +1602,9 @@
           "toggle_color_scheme": "Toggle color scheme",
           "user_menu": "User Menu"
         },
+        "matching_tags": {
+          "archived_option": "%{name} (archived)"
+        },
         "person": {
           "dob": "Date of Birth",
           "first_name": "First Name",
@@ -1585,6 +1662,7 @@
           "households": "Households",
           "incident_reports": "Incident Reports",
           "on_call_log": "E-Pager Log",
+          "operations": "Operations",
           "payroll": "Payroll",
           "reports": "Reports",
           "settings": "Settings",
@@ -1704,10 +1782,7 @@
         "command_center": "%{company} Command Center",
         "my_schedule": {
           "empty": "No upcoming shifts on your schedule.",
-          "title": "My Schedule",
-          "untitled": "Shift",
-          "view": "View my schedule",
-          "view_hint": "Open your schedule"
+          "title": "My Schedule"
         },
         "staffing": {
           "empty": "No open shifts to fill.",
@@ -1877,6 +1952,10 @@
           "frequency": "Frequency",
           "personal_information": "Personal Information",
           "status": "Status",
+          "status_option_descriptions": {
+            "applicant": "Creates an Applicant for tracking interviews and hiring decisions",
+            "employed": "Creates a hired employee right away"
+          },
           "status_options": {
             "applicant": "Applicant",
             "employed": "Employee"
@@ -2059,6 +2138,7 @@
             "hints": {
               "change_status": "Employment transitions",
               "credentials": "IDs and clearances",
+              "invite_login": "Grant portal access",
               "payroll_review": "Current period",
               "profile": "Basic info and employment",
               "requirements": "Fulfillment status",
@@ -2067,6 +2147,7 @@
             },
             "hire_date": "Hire Date",
             "incomplete_trainings": "Incomplete Trainings",
+            "invite_login": "Invite to Log In",
             "job_title": "Job Title",
             "manager": "Manager",
             "none": "None",
@@ -2107,6 +2188,8 @@
               "hire_date": "Hire Date",
               "job_title": "Job Title"
             },
+            "matching_tags": "Matching Tags",
+            "no_matching_tags": "No matching tags.",
             "save": "Save Profile"
           },
           "requirements": {
@@ -2133,23 +2216,33 @@
             "time_off": "Time Off",
             "trainings": "Trainings"
           },
+          "time_off": {
+            "empty": "No time off requests.",
+            "title": "Time Off"
+          },
           "title": "Employee",
           "trainings": {
             "assign": "Assign Training",
             "edit_dates": "Edit Dates",
             "empty": "No trainings assigned.",
             "fields": {
+              "client": "Client",
+              "client_placeholder": "All clients",
               "completed": "Completed",
-              "started": "Started",
-              "training": "Training"
+              "due_on": "Due By",
+              "scope": "Filter",
+              "training": "Training",
+              "training_placeholder": "Search trainings"
             },
             "mark_complete": "Mark Complete",
             "save_dates": "Save Dates",
+            "scope": {
+              "all": "All",
+              "client": "By Client",
+              "employee_clients": "Employee's Clients",
+              "general": "General"
+            },
             "title": "Trainings"
-          },
-          "time_off": {
-            "empty": "No time off requests.",
-            "title": "Time Off"
           }
         },
         "status": {
@@ -3138,6 +3231,8 @@
           "service_types_flag_notes_description": "A shift of this type cannot be saved without notes.",
           "service_types_flag_payable": "Payable",
           "service_types_flag_payable_description": "Hours of this type are paid to the employee.",
+          "service_types_flag_shift_notes": "Allows shift notes",
+          "service_types_flag_shift_notes_description": "Lets the assigned employee write a shift note for shifts of this type.",
           "service_types_form_title_create": "New service type",
           "service_types_form_title_edit": "Edit service type",
           "service_types_inactive_badge": "Inactive",
@@ -3337,6 +3432,30 @@
           "title_label": "Title",
           "update": "Update JobTitle"
         },
+        "matching_tags": {
+          "active": "Active",
+          "active_description": "Archived tags stay on records that carry them and leave the assign lists.",
+          "add": "Add Tag",
+          "archived_badge": "Archived",
+          "cancel": "Cancel",
+          "column_actions": "Actions",
+          "column_clients": "Clients",
+          "column_employees": "Employees",
+          "column_name": "Name",
+          "description": "Shared vocabulary for client needs and attendant attributes. A client and an attendant match on a tag when both carry it.",
+          "description_label": "Description",
+          "empty": "No matching tags yet.",
+          "existing_description": "Tags in use on clients or employees are archived on delete so existing records keep them.",
+          "existing_title": "Tags",
+          "form_title_create": "New Matching Tag",
+          "form_title_edit": "Edit Matching Tag",
+          "name": "Name",
+          "remove_confirm_archive": "%{name} is in use and will be archived.",
+          "remove_confirm_delete": "Delete %{name}?",
+          "save_create": "Create Tag",
+          "save_update": "Save Tag",
+          "title": "Matching Tags"
+        },
         "notifications": {
           "description": "Choose which email notifications the system sends.",
           "email_band_description": "Automated messages sent to staff with approval access.",
@@ -3499,6 +3618,7 @@
           "title": "People",
           "update": "Update Person"
         },
+        "reorder_drag": "Drag to reorder",
         "save": "Update settings",
         "saving": "Saving...",
         "user": {
@@ -3586,6 +3706,55 @@
         },
         "show": {
           "title": "Shift Template"
+        }
+      },
+      "shifts": {
+        "note": {
+          "add_note": "Add Note",
+          "back": "Back",
+          "body_label": "Shift Notes",
+          "body_placeholder": "Describe activities, observations, and any follow-up items from this shift...",
+          "cancel": "Cancel",
+          "edit_note": "Edit Note",
+          "empty": "No shift note recorded.",
+          "finalized_notice": "This pay period is finalized. Shift notes are read-only.",
+          "loading": "Loading shift note...",
+          "no_client": "Team Shift",
+          "save_draft": "Save Draft",
+          "save_failed": "The shift note could not be saved.",
+          "status_draft": "Draft",
+          "status_missing": "Missing",
+          "status_submitted": "Submitted",
+          "submit": "Submit Note",
+          "title": "Shift Note",
+          "unavailable": "This shift note is unavailable.",
+          "view_note": "View Note"
+        },
+        "show": {
+          "all_day": "All day",
+          "approval_status": "Approval",
+          "approved": "Approved",
+          "client": "Client",
+          "details_link": "Shift details",
+          "duration": "Duration",
+          "employee": "Attendant",
+          "event_fallback": "Scheduled Event",
+          "hospital_visits_empty": "No hospital visits overlapping this shift.",
+          "hospital_visits_title": "Hospital Visits",
+          "ihss": "Funding",
+          "incident_fallback": "Incident Report",
+          "incidents_empty": "No incidents recorded during this shift.",
+          "incidents_title": "Incidents",
+          "mileage": "Mileage",
+          "overlapping_events_empty": "No other client events overlapping this shift.",
+          "overlapping_events_title": "Client Appointments & Events",
+          "pay_period": "Pay Period",
+          "payroll_title": "Time & Payroll",
+          "people_title": "People",
+          "support_contact": "Support Contact",
+          "title": "Shift Details",
+          "unapproved": "Unapproved",
+          "view_on_calendar": "View on calendar"
         }
       },
       "table": {
@@ -3870,9 +4039,9 @@
           "title": "Training"
         },
         "status": {
+          "assigned": "Assigned",
           "completed": "Completed",
-          "in_progress": "In progress",
-          "not_started": "Not started"
+          "overdue": "Overdue"
         }
       },
       "vendors": {

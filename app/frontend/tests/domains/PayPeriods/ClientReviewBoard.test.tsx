@@ -101,10 +101,13 @@ function reviewShift(): Schema.ShiftsReview {
 		ends_at: new Date("2024-03-18T18:00:00Z"),
 		ihss: true,
 		is_recurring: false,
+		shift_note_status: "missing",
+		shift_notes_allowed: false,
 		service_type: {
 			id: "st-1",
 			active: true,
 			assignable: true,
+			allows_shift_notes: false,
 			billable: true,
 			counts_toward_coverage: true,
 			color: "#15803D",

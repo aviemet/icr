@@ -1,10 +1,9 @@
 import { useTranslation } from "react-i18next"
 
-import { Box, Group, Stack } from "@/components"
+import { Group } from "@/components"
 import { OnCallCurrentTile } from "@/domains/OnCall/OnCallCurrentTile"
 import { SettingsLink } from "@/domains/OnCall/SettingsLink"
 import {
-	BoardActionGrid,
 	BoardActionTile,
 	MetricTile,
 } from "@/features"
@@ -22,26 +21,22 @@ export function OnCallPanel({ onCall }: OnCallPanelProps) {
 		<MetricTile
 			title={ onCall.label }
 			tone={ dialablePhone ? "default" : "alert" }
+			action={ <SettingsLink /> }
 		>
-			<Group justify="space-between" align="flex-end" wrap="wrap" gap="md">
-				<Stack gap="xs" maw={ 320 }>
-					<OnCallCurrentTile current={ onCall } showSpan={ false } />
-					<SettingsLink />
-				</Stack>
-				<Box miw={ 220 }>
-					<BoardActionGrid>
-						<BoardActionTile
-							href={ Routes.onCallSchedule() }
-							title={ t("views.on_call.schedule.open") }
-							hint={ t("views.on_call.schedule.open_hint") }
-						/>
-						<BoardActionTile
-							href={ Routes.onCallLogEntries() }
-							title={ t("views.on_call.dashboard.open_log") }
-							hint={ t("views.on_call.dashboard.open_log_hint") }
-						/>
-					</BoardActionGrid>
-				</Box>
+			<Group justify="space-between" align="flex-end" wrap="wrap" gap="sm">
+				<OnCallCurrentTile current={ onCall } showSpan={ false } compact />
+				<Group gap="xs" wrap="wrap">
+					<BoardActionTile
+						href={ Routes.onCallSchedule() }
+						title={ t("views.on_call.schedule.open") }
+						hint={ t("views.on_call.schedule.open_hint") }
+					/>
+					<BoardActionTile
+						href={ Routes.onCallLogEntries() }
+						title={ t("views.on_call.dashboard.open_log") }
+						hint={ t("views.on_call.dashboard.open_log_hint") }
+					/>
+				</Group>
 			</Group>
 		</MetricTile>
 	)

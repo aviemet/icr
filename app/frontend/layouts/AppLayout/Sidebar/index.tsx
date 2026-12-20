@@ -5,11 +5,24 @@ import {
 	Group,
 	AppShell,
 	Flex,
+	Link,
 	Text,
 	Divider,
 } from "@/components"
-import { ClientIcon, ClockIcon, DashboardIcon, DoctorIcon, EmployeeIcon, HelpingIcon, PeopleIcon, PhoneIcon, ReportIcon, SettingsIcon, WarningTriangleIcon } from "@/components/Icons"
+import {
+	BuildingIcon,
+	ClientIcon,
+	ClockIcon,
+	DashboardIcon,
+	EmployeeIcon,
+	HomeIcon,
+	ReportIcon,
+	SettingsIcon,
+	TimeOffIcon,
+	TrainingIcon,
+} from "@/components/Icons"
 import { AlertsBell } from "@/features/Alerts"
+import { buildOperationsLinks } from "@/layouts/OperationsLayout/operationsLinks"
 import { IconProvider } from "@/layouts/Providers/IconProvider"
 import { matchesAtPosition, Routes } from "@/lib"
 import { useFeatures, useLocation, usePageProps, usePermissions } from "@/lib/hooks"
@@ -22,11 +35,21 @@ import { UserMenu } from "./UserMenu"
 
 export function Sidebar() {
 	const { t } = useTranslation()
-	const { auth: { user } } = usePageProps()
+	const { auth: { user, own_employee_slug, own_client_slug } } = usePageProps()
 	const { can } = usePermissions()
 	const { enabled } = useFeatures()
 	const { sidebarOpen, siteTitle } = useStore()
 	const { paths } = useLocation()
+	const ownEmployeeHref = own_employee_slug
+		? Routes.employee(own_employee_slug)
+		: null
+	const operationsLinks = buildOperationsLinks(can, enabled, t)
+	const operationsHref = operationsLinks[0]?.href
+	const operationsActive = operationsLinks.some(link => link.isActive(paths))
+	const ownClientHref = own_client_slug
+		? Routes.client(own_client_slug)
+		: null
+	const profileHref = ownEmployeeHref || ownClientHref
 
 	return (
 		<IconProvider size="1.2rem">
@@ -47,7 +70,13 @@ export function Sidebar() {
 									<UserMenu />
 									<Flex direction="column" wrap="nowrap" className="hidden-when-closed">
 										<Text size="xl" fw={ 700 }>{ siteTitle }</Text>
-										<Text size="sm">{ user?.person?.name }</Text>
+										{ profileHref
+											? (
+												<Link href={ profileHref } size="sm" c="inherit">
+													{ user?.person?.name }
+												</Link>
+											)
+											: <Text size="sm">{ user?.person?.name }</Text> }
 									</Flex>
 								</Group>
 							</>
@@ -89,6 +118,7 @@ export function Sidebar() {
 									<MenuLink
 										label={ t("views.common.sidebar.households") }
 										href={ Routes.households() }
+										leftSection={ <HomeIcon /> }
 										active={ matchesAtPosition(paths, [0, "households"]) }
 									/>
 								) }
@@ -106,15 +136,11 @@ export function Sidebar() {
 								!matchesAtPosition(paths, [1, "trainings"])
 								}
 							>
-								<MenuLink
-									label={ t("views.common.sidebar.applicants") }
-									href={ Routes.applicants() }
-									active={ matchesAtPosition(paths, [1, "applicants"]) }
-								/>
 								{ can("employee/trainings", "index") && (
 									<MenuLink
 										label={ t("views.common.sidebar.training") }
 										href={ Routes.trainings() }
+										leftSection={ <TrainingIcon /> }
 										active={ matchesAtPosition(paths, [1, "trainings"]) }
 									/>
 								) }
@@ -122,18 +148,11 @@ export function Sidebar() {
 									<MenuLink
 										label={ t("views.time_off.index.title") }
 										href={ Routes.timeOffRequests() }
+										leftSection={ <TimeOffIcon /> }
 										active={ matchesAtPosition(paths, [0, "time_off"]) }
 									/>
 								) }
 							</MenuLink>
-						) }
-						{ can("clients_managers", "index") && (
-							<MenuLink
-								label={ t("views.common.sidebar.caseloads") }
-								href={ Routes.caseloads() }
-								leftSection={ <PeopleIcon /> }
-								active={ matchesAtPosition(paths, [0, "caseloads"]) }
-							/>
 						) }
 						{ can("timesheets", "index") && (
 							<MenuLink
@@ -151,37 +170,24 @@ export function Sidebar() {
 								active={ matchesAtPosition(paths, [0, "reports"]) }
 							/>
 						) }
-						{ enabled("vendors") && can("vendors", "index") && (
+						{ operationsHref && (
 							<MenuLink
-								label={ t("views.common.sidebar.vendors") }
-								href={ Routes.vendors() }
-								leftSection={ <HelpingIcon /> }
-								active={ matchesAtPosition(paths, [0, "vendors"]) }
-							/>
-						) }
-						{ can("incident_reports", "index") && (
-							<MenuLink
-								label={ t("views.common.sidebar.incident_reports") }
-								href={ Routes.incidentReports() }
-								leftSection={ <WarningTriangleIcon /> }
-								active={ matchesAtPosition(paths, [0, "incident_reports"]) }
-							/>
-						) }
-						{ can("on_call/log_entries", "index") && (
-							<MenuLink
-								label={ t("views.common.sidebar.on_call_log") }
-								href={ Routes.onCallLogEntries() }
-								leftSection={ <PhoneIcon /> }
-								active={ matchesAtPosition(paths, [0, "on_call"]) }
-							/>
-						) }
-						{ can("doctors", "index") && (
-							<MenuLink
-								label={ t("views.common.sidebar.doctors") }
-								href={ Routes.doctors() }
-								leftSection={ <DoctorIcon /> }
-								active={ matchesAtPosition(paths, [0, "doctors"]) }
-							/>
+								label={ t("views.common.sidebar.operations") }
+								href={ operationsHref }
+								leftSection={ <BuildingIcon /> }
+								menuKey="operations"
+								active={ operationsActive }
+							>
+								{ operationsLinks.map(link => (
+									<MenuLink
+										key={ link.href }
+										label={ link.label }
+										href={ link.href }
+										leftSection={ link.icon }
+										active={ link.isActive(paths) }
+									/>
+								)) }
+							</MenuLink>
 						) }
 					</ul>
 				</AppShell.Section>

@@ -9,6 +9,10 @@ module Reports
         "overtime_detail"
       end
 
+      def self.self_service?
+        true
+      end
+
       def self.filters
         PAY_PERIOD_FILTER
       end

@@ -17,9 +17,20 @@ export {
 } from "./coverage"
 export { CalendarEventPreview } from "./CalendarEventPreview"
 export { clientCoverageGapEvents } from "./clientCoverageGapEvents"
+export { findEventIdForShift, stripShiftIdParam } from "./focusShiftEvent"
 export { householdCoverageGapEvents } from "./householdCoverageGapEvents"
 export { isScheduleResources } from "./isScheduleResources"
 export { openShiftEvents } from "./openShiftEvents"
+export { PasteShiftBanner } from "./PasteShiftBanner"
+export {
+	copiedShiftFromEvent,
+	pasteErrorMessage,
+	pasteShiftPayload,
+	pasteTimesForContext,
+	type CopiedShift,
+	type PasteShiftContext,
+} from "./pasteShift"
+export { usePasteShift } from "./usePasteShift"
 export {
 	processedClientScheduleEvents,
 	type ClientScheduleResources,

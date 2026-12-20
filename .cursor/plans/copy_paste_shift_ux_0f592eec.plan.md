@@ -1,13 +1,13 @@
 ---
 name: Copy/paste shift UX
-overview: Copy/paste would duplicate one live shift onto another day or time on the same client or household calendar, save immediately, then open the new shift. The open choice is how the scheduler copies and picks the paste slot.
+overview: Copy/paste duplicates one live shift onto another day or time on the same client or household calendar. Copy lives in the shift popover 3-dots menu (normal dropdown, icon + text). Paste saves immediately on slot click, then opens the new shift.
 todos:
   - id: pick-interface
-    content: Confirm Option A (popover Copy + click slot to paste) or choose B/C
-    status: pending
+    content: Option A chosen, with a normal dropdown 3-dots menu (icon + text) in the shift popover
+    status: completed
   - id: implement-after-choice
     content: Implement the chosen copy/paste interface on client and household schedules
-    status: pending
+    status: completed
 isProject: false
 ---
 
@@ -51,14 +51,19 @@ flowchart LR
 
 ## Interface options
 
-### Option A: Popover Copy, then click a slot (recommended)
+### Option A: Popover 3-dots menu Copy, then click a slot (recommended)
 
-1. Open a shift. A **Copy** icon sits next to Edit and Delete.
-2. The calendar enters paste mode. A banner names the copied shift, e.g. "Pasting Maria, 8:00 AM-4:00 PM. Click a day or time. Esc to cancel."
+1. Open a shift. Replace the standalone Edit and Delete icon buttons in [`EventPopoverContent`](app/frontend/domains/Clients/EventPopoverContent/index.tsx) with a 3-dots `Menu` (`MenuTarget` / `DotsIcon`, `position="bottom-end"`) that opens a normal dropdown below the dots. Each item is icon + text:
+   - **Edit Shift**
+   - **Copy Shift** (shown for shifts when the user can create events)
+   - **Delete Shift** in red (keeps existing confirmation / recurring-event 3-way delete modal)
+
+   Mark the dropdown with `calendarPopoverKeepOpenProps` so outside-click and Escape close the menu while the calendar popover underneath stays open (same pattern as `ExplanationModal`).
+2. Picking **Copy Shift** closes the popover and puts the calendar into paste mode. A banner names the copied shift, e.g. "Pasting Maria, 8:00 AM-4:00 PM. Click a day or time. Esc to cancel."
 3. Empty-slot click **pastes and saves** instead of opening the blank New Shift form.
 4. On success, the new shift's popover opens.
 
-Why it fits: copy lives where Edit/Delete already live, and paste reuses the click-a-slot gesture schedulers already use. Month vs week time rules map onto the existing click payloads.
+Why it fits: the popover header stays uncluttered with one 3-dots menu for all shift actions, and paste reuses the click-a-slot gesture schedulers already use. Month vs week time rules map onto the existing click payloads.
 
 Cost: empty-slot click must branch on paste mode. Paste mode needs a visible banner and Esc cancel.
 
@@ -94,7 +99,7 @@ Cost: the calendar has no selection model beyond the popover, and agenda rows ar
 
 Ship **Option A** on the client and household schedules.
 
-- Copy from the shift popover (discoverable, same place as Edit/Delete).
+- Copy from the shift popover 3-dots menu (normal dropdown, icon + text).
 - Paste by clicking the destination day or slot (same gesture as create).
 - Immediate save, then open the new shift popover.
 - Keep the copied shift until Esc or a successful paste, so a failed overlap does not force a recopy.
@@ -113,7 +118,7 @@ Out of this first cut: employee schedule create, timesheet Add Shift, template p
 ## If we build A
 
 - Hold the copied shift in schedule-page state (id plus the fields needed to POST).
-- Add Copy on shift popovers when the user can create events.
+- Replace the Edit and Delete icon buttons in [`EventPopoverContent`](app/frontend/domains/Clients/EventPopoverContent/index.tsx) with a 3-dots `Menu` opening a normal icon + text dropdown (**Edit Shift**, **Copy Shift** for shifts when the user can create events, **Delete Shift** in red), with the dropdown marked `calendarPopoverKeepOpenProps`.
 - Intercept background click while paste mode is on; compute start/end from the view rules above.
 - Reuse alert preview, overtime explanation, create mutation, combine offer, and query invalidation.
 - Specs for the product invariants: copied payload fields, month vs week time mapping, overnight duration, paste blocked in a finalized period, overlap failure leaves the clipboard, successful paste creates a new event id.

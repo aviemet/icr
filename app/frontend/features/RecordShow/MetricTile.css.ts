@@ -51,6 +51,10 @@ export const title = css`
 	text-transform: uppercase;
 `
 
+export const titleAction = css`
+	margin-left: auto;
+`
+
 export const body = css`
 	display: flex;
 	flex-direction: column;

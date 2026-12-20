@@ -3,12 +3,13 @@ export {}
 
 declare global {
   namespace Schema {
-    interface DashboardStatsMyUpcomingShift {
+    interface ShiftNote {
       id: string
-      client_name: string
-      client_slug: string
-      ends_at: string
-      starts_at: string
+      body?: string
+      shift_id: string
+      status: string
+      submitted_at?: Date
+      updated_at: Date
     }
   }
 }

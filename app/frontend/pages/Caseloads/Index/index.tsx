@@ -2,13 +2,16 @@ import { useTranslation } from "react-i18next"
 
 import { Page } from "@/components"
 import { CaseloadsBoard, type CaseloadsBoardProps } from "@/domains/Caseloads"
+import { withLayout } from "@/lib"
 
-export default function CaseloadsIndex(props: CaseloadsBoardProps) {
+function CaseloadsIndex(props: CaseloadsBoardProps) {
 	const { t } = useTranslation()
 
 	return (
-		<Page title={ t("views.caseloads.title") }>
+		<Page width="index" title={ t("views.caseloads.title") }>
 			<CaseloadsBoard { ...props } />
 		</Page>
 	)
 }
+
+export default withLayout(CaseloadsIndex, "operations")

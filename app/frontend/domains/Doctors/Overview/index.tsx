@@ -3,14 +3,11 @@ import { useTranslation } from "react-i18next"
 import { Box, Presence } from "@/components"
 import { PhoneFormatter } from "@/components/Formatters"
 import {
-	BoardActionGrid,
-	BoardActionTile,
 	CountChip,
 	MetricLine,
 	MetricTile,
 } from "@/features"
 import * as boardPrimitives from "@/features/RecordShow/BoardPrimitives.css"
-import { Routes } from "@/lib"
 
 interface DoctorOverviewProps {
 	doctor: Schema.DoctorsShow
@@ -69,28 +66,6 @@ export function DoctorOverview({ doctor }: DoctorOverviewProps) {
 					label={ t("views.doctors.show.overview.hospital_visits") }
 					value={ <CountChip value={ doctor.hospital_visits_count } /> }
 				/>
-				<BoardActionGrid>
-					<BoardActionTile
-						href={ `${Routes.doctor(doctor.slug)}?tab=clients` }
-						title={ t("views.doctors.show.tabs.clients") }
-						hint={ t("views.doctors.show.overview.clients") }
-					/>
-					<BoardActionTile
-						href={ `${Routes.doctor(doctor.slug)}?tab=prescriptions` }
-						title={ t("views.doctors.show.tabs.prescriptions") }
-						hint={ t("views.doctors.show.overview.prescriptions") }
-					/>
-					<BoardActionTile
-						href={ `${Routes.doctor(doctor.slug)}?tab=diagnoses` }
-						title={ t("views.doctors.show.tabs.diagnoses") }
-						hint={ t("views.doctors.show.overview.diagnoses") }
-					/>
-					<BoardActionTile
-						href={ `${Routes.doctor(doctor.slug)}?tab=hospital_visits` }
-						title={ t("views.doctors.show.tabs.hospital_visits") }
-						hint={ t("views.doctors.show.overview.hospital_visits") }
-					/>
-				</BoardActionGrid>
 			</MetricTile>
 		</Box>
 	)

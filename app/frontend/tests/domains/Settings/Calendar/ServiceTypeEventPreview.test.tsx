@@ -30,6 +30,7 @@ const serviceType: Schema.ServiceTypesIndex = {
 	active: true,
 	in_use: false,
 	assignable: true,
+	allows_shift_notes: false,
 	system: false,
 	position: 1,
 	billable: true,

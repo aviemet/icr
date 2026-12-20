@@ -1,5 +1,8 @@
 en:
   shifts:
+    notes:
+      saved: Shift note draft saved.
+      submitted: Shift note submitted.
     scheduling_notices:
       explanation_required: A short explanation is required when this schedule increases overtime or double time.
       acknowledged: Overtime scheduling notice acknowledged.

@@ -4,6 +4,7 @@
 #
 #  id                     :uuid             not null, primary key
 #  active                 :boolean          default(TRUE), not null
+#  allows_shift_notes     :boolean          default(FALSE), not null
 #  assignable             :boolean          default(TRUE), not null
 #  bar_left_color         :string
 #  bar_right_color        :string

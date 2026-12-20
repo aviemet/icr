@@ -10,6 +10,8 @@ const triangleWidth = 3
 export const showMore = css`
 `
 
+export const pastEvent = css``
+
 export const monthEventWrapper = css`
   --column-start: 1;
   --column-span: 1;
@@ -127,6 +129,10 @@ export const monthEvent = css`
 
   &.${ hasIndicator } {
     padding-left: 0;
+  }
+
+  &.${ pastEvent } {
+    filter: brightness(0.82) saturate(0.8);
   }
 
   .${ title } {

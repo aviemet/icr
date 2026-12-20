@@ -7,6 +7,10 @@ module Reports
         "time_off_requests"
       end
 
+      def self.self_service?
+        true
+      end
+
       def self.authorized?(user)
         Pundit.policy!(user, TimeOff::Request).index?
       end
@@ -42,6 +46,8 @@ module Reports
       end
 
       def self.policy_scope(user)
+        return TimeOff::Request.where(employee_id: own_employee_id(user)).includes(employee: :person) if own_scope?(user)
+
         Pundit.policy_scope!(user, TimeOff::Request).includes(employee: :person)
       end
 

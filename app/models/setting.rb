@@ -66,7 +66,7 @@ class Setting < RailsSettings::Base
     non_shift_event_border_left_color: "#fd7e14",
     non_shift_event_bar_left_color: "",
     non_shift_event_bar_right_color: "",
-    shift_title_format: "{start:h:mma} - {end:h:mma}: {full_name}",
+    shift_title_format: "[b]{start:h:mma} - {end:h:mma}[/b]: {full_name}",
     sir_title_format: "SIR - {client_name} - {incident_date:MMMM D, YYYY} - {regional_center}",
     overtime_weekly_hours: 40,
     overtime_daily_hours: 8,

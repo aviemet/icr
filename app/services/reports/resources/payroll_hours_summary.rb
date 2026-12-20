@@ -17,6 +17,10 @@ module Reports
         "payroll_hours_summary"
       end
 
+      def self.self_service?
+        true
+      end
+
       def self.filters
         PAY_PERIOD_FILTER
       end

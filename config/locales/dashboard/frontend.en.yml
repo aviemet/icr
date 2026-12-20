@@ -26,9 +26,6 @@ en:
       my_schedule:
         empty: No upcoming shifts on your schedule.
         title: My Schedule
-        untitled: Shift
-        view: View my schedule
-        view_hint: Open your schedule
       staffing:
         empty: No open shifts to fill.
         open_shift: Open shift

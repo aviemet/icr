@@ -1,0 +1,48 @@
+en:
+  views:
+    shifts:
+      note:
+        title: Shift Note
+        no_client: Team Shift
+        status_missing: Missing
+        status_draft: Draft
+        status_submitted: Submitted
+        finalized_notice: This pay period is finalized. Shift notes are read-only.
+        body_label: Shift Notes
+        body_placeholder: Describe activities, observations, and any follow-up items from this shift...
+        save_draft: Save Draft
+        submit: Submit Note
+        empty: No shift note recorded.
+        view_note: View Note
+        add_note: Add Note
+        edit_note: Edit Note
+        cancel: Cancel
+        back: Back
+        loading: Loading shift note...
+        unavailable: This shift note is unavailable.
+        save_failed: The shift note could not be saved.
+      show:
+        title: Shift Details
+        details_link: Shift details
+        view_on_calendar: View on calendar
+        people_title: People
+        employee: Attendant
+        support_contact: Support Contact
+        client: Client
+        payroll_title: Time & Payroll
+        duration: Duration
+        approval_status: Approval
+        approved: Approved
+        unapproved: Unapproved
+        pay_period: Pay Period
+        ihss: Funding
+        mileage: Mileage
+        incidents_title: Incidents
+        incidents_empty: No incidents recorded during this shift.
+        incident_fallback: Incident Report
+        hospital_visits_title: Hospital Visits
+        hospital_visits_empty: No hospital visits overlapping this shift.
+        overlapping_events_title: Client Appointments & Events
+        overlapping_events_empty: No other client events overlapping this shift.
+        event_fallback: Scheduled Event
+        all_day: All day

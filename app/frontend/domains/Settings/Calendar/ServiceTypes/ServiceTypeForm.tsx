@@ -24,6 +24,7 @@ export type ServiceTypeFormValues = {
 	counts_toward_coverage: boolean
 	payable: boolean
 	requires_notes: boolean
+	allows_shift_notes: boolean
 	tracks_mileage: boolean
 }
 
@@ -48,6 +49,7 @@ function emptyServiceType(): ServiceTypeFormValues {
 		counts_toward_coverage: true,
 		payable: true,
 		requires_notes: false,
+		allows_shift_notes: true,
 		tracks_mileage: false,
 	}
 }
@@ -64,6 +66,7 @@ export function toFormValues(serviceType: Schema.ServiceTypesIndex): ServiceType
 		counts_toward_coverage: serviceType.counts_toward_coverage,
 		payable: serviceType.payable,
 		requires_notes: serviceType.requires_notes,
+		allows_shift_notes: serviceType.allows_shift_notes,
 		tracks_mileage: serviceType.tracks_mileage,
 	}
 }
@@ -153,6 +156,12 @@ export function ServiceTypeForm({ serviceType, onCancel }: ServiceTypeFormProps)
 						label={ t("views.settings.calendar.service_types_flag_notes") }
 						description={ t("views.settings.calendar.service_types_flag_notes_description") }
 						defaultChecked={ values.requires_notes }
+					/>
+					<ServiceTypeFlagRow
+						name="service_type.allows_shift_notes"
+						label={ t("views.settings.calendar.service_types_flag_shift_notes") }
+						description={ t("views.settings.calendar.service_types_flag_shift_notes_description") }
+						defaultChecked={ values.allows_shift_notes }
 					/>
 					<ServiceTypeFlagRow
 						name="service_type.tracks_mileage"

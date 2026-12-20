@@ -14,6 +14,7 @@ import {
 	SummaryReadoutBlock,
 	SummaryReadoutRow,
 	SummarySplit,
+	TeamMemberList,
 	TeamMemberRow,
 } from "@/features"
 import { attendantColor } from "@/features/CalendarSchedule"
@@ -176,20 +177,24 @@ export function ClientOverview({
 									? (
 										<Text size="sm" c="dimmed">{ t("views.clients.show.overview.none") }</Text>
 									)
-									: client.current_attendants.map(attendant => (
-										<TeamMemberRow
-											key={ attendant.id }
-											name={ attendant.person.name }
-											role={ t("views.clients.show.overview.attendants") }
-											avatarColor={ attendantColor(client, attendant) ?? "gray" }
-											href={ Routes.employee(attendant.slug) }
-											badges={ [
-												lastDayBadge(attendant, formatLastDay),
-											].filter(
-												(badge): badge is string => badge !== undefined,
-											) }
-										/>
-									)) }
+									: (
+										<TeamMemberList>
+											{ client.current_attendants.map(attendant => (
+												<TeamMemberRow
+													key={ attendant.id }
+													name={ attendant.person.name }
+													role={ t("views.clients.show.overview.attendants") }
+													avatarColor={ attendantColor(client, attendant) ?? "gray" }
+													href={ Routes.employee(attendant.slug) }
+													badges={ [
+														lastDayBadge(attendant, formatLastDay),
+													].filter(
+														(badge): badge is string => badge !== undefined,
+													) }
+												/>
+											)) }
+										</TeamMemberList>
+									) }
 							</Box>
 
 							<SummaryReadoutBlock heading={ t("views.clients.show.overview.manager") }>

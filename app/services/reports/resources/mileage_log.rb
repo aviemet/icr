@@ -7,6 +7,10 @@ module Reports
         "mileage_log"
       end
 
+      def self.self_service?
+        true
+      end
+
       def self.filters
         {
           "date_range" => { label: "Dates", type: :date_range, default: :previous_month },

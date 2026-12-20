@@ -16,6 +16,25 @@ module Reports
       true
     end
 
+    def self_service?
+      false
+    end
+
+    def own_scope?(user)
+      return false unless self_service?
+      return false if authorized?(user)
+
+      user&.person&.employee&.active? == true
+    end
+
+    def runnable_by?(user)
+      authorized?(user) || own_scope?(user)
+    end
+
+    def own_employee_id(user)
+      user.person.employee.id
+    end
+
     def tabular?
       false
     end

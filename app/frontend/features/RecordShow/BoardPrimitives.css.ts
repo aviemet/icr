@@ -92,21 +92,6 @@ export const metricLine = css`
 export const metricLabel = css`
 `
 
-export const metricLink = css`
-	text-decoration: none;
-	color: inherit;
-	cursor: pointer;
-	border-radius: ${ vars.radius.sm };
-	padding: 4px ${ vars.spacing.xs };
-	margin: -4px calc(${ vars.spacing.xs } * -1);
-	transition: background-color 120ms ease;
-
-	&:hover {
-		text-decoration: none;
-		background-color: light-dark(${ vars.colors.gray[1] }, ${ vars.colors.dark[5] });
-	}
-`
-
 export const metricValueRow = css`
 	display: flex;
 	align-items: baseline;

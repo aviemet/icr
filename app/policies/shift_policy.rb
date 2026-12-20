@@ -1,4 +1,14 @@
 class ShiftPolicy < ApplicationPolicy
+  def show?
+    return true if admin?
+    return true if client_attached_to_shift?
+    return false unless current_employee
+    return true if assigned_employee?
+    return true if TimesheetPolicy.new(user, timesheet_record).show?
+
+    facilitator_approve?
+  end
+
   def facilitator_approve?
     return true if admin?
     return false unless TimesheetPolicy.facilitator_review?(user)
@@ -37,6 +47,17 @@ class ShiftPolicy < ApplicationPolicy
 
     managed_client_ids = current_employee.managed_clients.pluck(:id)
     clients.all? { |client| managed_client_ids.include?(client.id) }
+  end
+
+  def assigned_employee?
+    current_employee.present? && record.employee_id.present? && record.employee_id == current_employee.id
+  end
+
+  def client_attached_to_shift?
+    client = user&.person&.client
+    return false unless client && record.calendar_event
+
+    record.calendar_event.clients.exists?(id: client.id)
   end
 
   def timesheet_record

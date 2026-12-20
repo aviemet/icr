@@ -5,7 +5,7 @@ import { NewIcon } from "@/components/Icons"
 import { LogCurrentPanel } from "@/domains/OnCall/Log/LogCurrentPanel"
 import { LogEntriesTable } from "@/domains/OnCall/Log/LogEntriesTable"
 import { IndexPageTemplate } from "@/features"
-import { Routes } from "@/lib"
+import { Routes, withLayout } from "@/lib"
 
 interface OnCallLogIndexProps {
 	log_entries: Schema.OnCallLogEntryList[]
@@ -39,4 +39,4 @@ const OnCallLogIndex = ({ log_entries, pagination, current, label }: OnCallLogIn
 	)
 }
 
-export default OnCallLogIndex
+export default withLayout(OnCallLogIndex, "operations")

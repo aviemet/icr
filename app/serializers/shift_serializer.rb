@@ -41,5 +41,13 @@ class ShiftSerializer < ApplicationSerializer
     :mileage,
   )
 
+  attribute :shift_note_status, type: :string do
+    @object.shift_note&.status || "missing"
+  end
+
+  attribute :shift_notes_allowed, type: :boolean do
+    @object.service_type&.allows_shift_notes? == true
+  end
+
   belongs_to :service_type, serializer: ServiceTypeSerializer
 end

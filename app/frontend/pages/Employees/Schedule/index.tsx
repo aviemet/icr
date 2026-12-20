@@ -13,11 +13,13 @@ import { type PopoverContentMap } from "@/components/Calendar/components/Calenda
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { EventPopoverContent } from "@/domains/Clients/EventPopoverContent"
 import {
+	findEventIdForShift,
 	isScheduleResources,
 	processedEmployeeScheduleEvents,
 	type EmployeeScheduleResources,
 	scheduleEventTitle,
 	SchedulePage,
+	stripShiftIdParam,
 	useSpecialEventAdornments,
 } from "@/features/CalendarSchedule"
 import { Routes } from "@/lib"
@@ -84,6 +86,8 @@ const Schedule = ({ employee, schedules: initialSchedules }: ScheduleProps) => {
 					defaultDate={ calendarDate }
 					defaultView={ calendarView }
 					events={ processedSchedules }
+					focusEventId={ findEventIdForShift(processedSchedules, location.params.get("shift_id") ?? undefined) }
+					onFocusEventHandled={ stripShiftIdParam }
 					onNavigate={ handleNavigate }
 					onViewChange={ handleViewChange }
 					defaultTitleBuilder={ (event) => {

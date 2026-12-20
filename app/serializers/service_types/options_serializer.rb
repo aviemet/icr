@@ -14,6 +14,7 @@ class ServiceTypes::OptionsSerializer < ApplicationSerializer
     :counts_toward_coverage,
     :payable,
     :requires_notes,
+    :allows_shift_notes,
     :tracks_mileage,
     :active,
   )

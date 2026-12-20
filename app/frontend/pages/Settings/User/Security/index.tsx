@@ -77,7 +77,7 @@ const UserSecuritySettings = () => {
 				</Grid>
 
 				<Grid gap="md">
-					<Grid.Col span={ { base: 12, sm: 6 } } className={ factorBandClasses.panelCol }>
+					<Grid.Col span={ { base: 12, sm: 6, lg: 4 } } className={ factorBandClasses.panelCol }>
 						<FormBand
 							className={ factorBandClasses.panel }
 							title={ t("views.authentication.totp.title") }
@@ -86,7 +86,7 @@ const UserSecuritySettings = () => {
 							<TotpSettings enrolled={ totp_enrolled } />
 						</FormBand>
 					</Grid.Col>
-					<Grid.Col span={ { base: 12, sm: 6 } } className={ factorBandClasses.panelCol }>
+					<Grid.Col span={ { base: 12, sm: 6, lg: 4 } } className={ factorBandClasses.panelCol }>
 						<FormBand
 							className={ factorBandClasses.panel }
 							title={ t("views.authentication.security_keys.title") }
@@ -95,10 +95,7 @@ const UserSecuritySettings = () => {
 							<SecurityKeysSettings credentials={ webauthn_credentials } />
 						</FormBand>
 					</Grid.Col>
-				</Grid>
-
-				<Grid gap="md">
-					<Grid.Col span={ { base: 12, sm: 6 } } className={ factorBandClasses.panelCol }>
+					<Grid.Col span={ { base: 12, sm: 6, lg: 4 } } className={ factorBandClasses.panelCol }>
 						<FormBand
 							className={ factorBandClasses.panel }
 							title={ t("views.authentication.sms.title") }

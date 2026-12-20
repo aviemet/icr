@@ -9,6 +9,10 @@ module Reports
         "training_completion"
       end
 
+      def self.self_service?
+        true
+      end
+
       def self.filters
         {
           "training_id" => {

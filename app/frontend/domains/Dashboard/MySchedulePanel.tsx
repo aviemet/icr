@@ -1,12 +1,9 @@
 import { useTranslation } from "react-i18next"
 
 import { CalendarIcon } from "@/components/Icons"
-import {
-	BoardActionGrid,
-	BoardActionTile,
-	MetricTile,
-} from "@/features"
-import { Routes } from "@/lib"
+import { ShiftNoteButton } from "@/domains/Shifts/ShiftNoteButton"
+import { MetricTile } from "@/features"
+import { formatter, Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
 
 import { ShiftList } from "./ShiftList"
@@ -18,13 +15,9 @@ interface MySchedulePanelProps {
 export function MySchedulePanel({ dashboard }: MySchedulePanelProps) {
 	const { t } = useTranslation()
 	const { auth } = usePageProps()
-	const showMySchedule = !dashboard.staffing_visible && Boolean(auth.own_employee_slug)
+	const ownEmployeeSlug = auth.own_employee_slug
 
-	if(!showMySchedule) return null
-
-	const ownScheduleHref = auth.own_employee_slug
-		? Routes.scheduleEmployee(auth.own_employee_slug)
-		: null
+	if(dashboard.staffing_visible || !ownEmployeeSlug) return null
 
 	return (
 		<MetricTile
@@ -32,18 +25,23 @@ export function MySchedulePanel({ dashboard }: MySchedulePanelProps) {
 			icon={ <CalendarIcon size={ 16 } /> }
 		>
 			<ShiftList
-				shifts={ dashboard.my_upcoming_shifts }
+				shifts={ dashboard.my_shifts }
 				emptyLabel={ t("views.dashboard.my_schedule.empty") }
-			/>
-			{ ownScheduleHref && (
-				<BoardActionGrid>
-					<BoardActionTile
-						href={ ownScheduleHref }
-						title={ t("views.dashboard.my_schedule.view") }
-						hint={ t("views.dashboard.my_schedule.view_hint") }
+				getKey={ (shift) => shift.shift_id }
+				getHref={ (shift) => {
+					const basePath = shift.client_slug
+						? Routes.scheduleClient(shift.client_slug)
+						: Routes.scheduleEmployee(ownEmployeeSlug)
+					return `${basePath}?date=${formatter.datetime.dateUrl(shift.starts_at)}&shift_id=${shift.shift_id}`
+				} }
+				renderAction={ (shift) => (
+					<ShiftNoteButton
+						shiftId={ shift.shift_id }
+						noteStatus={ shift.note_status }
+						notesAllowed={ shift.shift_notes_allowed }
 					/>
-				</BoardActionGrid>
-			) }
+				) }
+			/>
 		</MetricTile>
 	)
 }

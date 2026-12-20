@@ -69,7 +69,7 @@ class ReportDefinition < ApplicationRecord
   end
 
   def runnable_by?(user)
-    reportable.present? && reportable.authorized?(user)
+    reportable.present? && reportable.runnable_by?(user)
   end
 
   def snapshot

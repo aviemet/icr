@@ -24,7 +24,7 @@ export function DashboardBoard({ dashboard }: DashboardBoardProps) {
 
 				{ dashboard.on_call && <OnCallPanel onCall={ dashboard.on_call } /> }
 
-				<Box className={ boardPrimitives.tileRow }>
+				<Box className={ classes.row }>
 					<ClientsPanel dashboard={ dashboard } />
 					<TeamPanel dashboard={ dashboard } />
 					<TimePanel dashboard={ dashboard } />
@@ -34,7 +34,7 @@ export function DashboardBoard({ dashboard }: DashboardBoardProps) {
 					<PendingTerminationsList pendingTerminations={ dashboard.pending_terminations } />
 				) }
 
-				<Box className={ boardPrimitives.secondaryRow }>
+				<Box className={ classes.row }>
 					<StaffingPanel dashboard={ dashboard } />
 					<MySchedulePanel dashboard={ dashboard } />
 					<ActivityPanel dashboard={ dashboard } />
