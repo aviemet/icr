@@ -8,11 +8,11 @@ declare global {
       category: Category
       category_id: string
       contact_id?: string
-      created_at: Date
+      created_at?: Date
       email: string
       name?: string
       notes?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

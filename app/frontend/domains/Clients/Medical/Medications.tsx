@@ -1,147 +1,86 @@
 import { useTranslation } from "react-i18next"
 
-import { Group, Stack } from "@/components"
+import { Stack } from "@/components"
 import { DeleteButton } from "@/components/Button"
-import { Form, Submit } from "@/components/Form"
-import {
-	DateInput,
-	NumberInput,
-	Select,
-	TextInput,
-	Textarea,
-} from "@/components/Inputs"
-import { DoctorsDropdown } from "@/components/Inputs/Dropdowns"
 import {
 	CollectionAddModal,
 	CollectionPanel,
 	RecordRow,
 } from "@/features"
 import { Routes } from "@/lib"
-import { useRecordCanUpdate } from "@/lib/hooks"
+import { useFeatures, useRecordCanUpdate } from "@/lib/hooks"
 
+import { AddPrescriptionForm } from "./AddPrescriptionForm"
+import { MarSetupBanner } from "./MarSetupBanner"
 import {
-	ADMIN_METHOD_OPTIONS,
-	AMOUNT_UNIT_OPTIONS,
-	FREQ_PERIOD_OPTIONS,
-	isActivePrescription,
-} from "./prescriptionHelpers"
+	NO_MEDICATION_ACCESS,
+	UNVERIFIED_STEP_UP,
+	type MedicationProps,
+} from "./medicationAccess"
+import { PrescriptionActions } from "./PrescriptionActions"
 import { PrescriptionMeta } from "./PrescriptionMeta"
 
-interface MedicalMedicationsProps {
+interface MedicalMedicationsProps extends MedicationProps {
 	client: Schema.ClientsShow
 }
 
-export function MedicalMedications({ client }: MedicalMedicationsProps) {
+export function MedicalMedications({
+	client,
+	medication_access,
+	pharmacy_options = [],
+	witness_options = [],
+	step_up = UNVERIFIED_STEP_UP,
+}: MedicalMedicationsProps) {
 	const { t } = useTranslation()
 	const canUpdate = useRecordCanUpdate()
-	const active = client.prescriptions.filter(isActivePrescription)
-	const historical = client.prescriptions.filter(prescription => !isActivePrescription(prescription))
+	const { enabled } = useFeatures()
+	const marEnabled = enabled("medication_administration") && medication_access !== undefined
+	const access = medication_access ?? NO_MEDICATION_ACCESS
+	const canAdd = marEnabled ? access.manage_orders : canUpdate
+	const active = client.prescriptions.filter(prescription => prescription.active && !prescription.discontinued_at)
+	const historical = client.prescriptions.filter(prescription => !prescription.active || Boolean(prescription.discontinued_at))
 	const defaultDoctorId = client.doctors[0]?.id ?? ""
 
-	const amountUnitOptions = AMOUNT_UNIT_OPTIONS.map(option => ({
-		value: option.value,
-		label: t(`views.clients.show.medical.amount_units.${option.value}`),
-	}))
-	const freqPeriodOptions = FREQ_PERIOD_OPTIONS.map(option => ({
-		value: option.value,
-		label: t(`views.clients.show.medical.freq_periods.${option.value}`),
-	}))
-	const adminMethodOptions = ADMIN_METHOD_OPTIONS.map(option => ({
-		value: option.value,
-		label: t(`views.clients.show.medical.admin_methods.${option.value}`),
-	}))
+	const rowActions = (prescription: Schema.PrescriptionsPersisted) => {
+		if(marEnabled) {
+			return (
+				<PrescriptionActions
+					clientSlug={ client.slug }
+					prescription={ prescription }
+					access={ access }
+					pharmacyOptions={ pharmacy_options }
+					witnessOptions={ witness_options }
+					stepUp={ step_up }
+				/>
+			)
+		}
+		if(!canUpdate) return undefined
+
+		return (
+			<DeleteButton
+				href={ Routes.clientPrescription(client.slug, prescription.id) }
+				label={ prescription.medication?.name }
+			/>
+		)
+	}
 
 	return (
 		<Stack gap="lg">
+			{ marEnabled && <MarSetupBanner prescriptions={ active } /> }
 			<CollectionPanel
 				title={ t("views.clients.show.medical.active_prescriptions") }
 				emptyLabel={ t("views.clients.show.medical.empty_active_prescriptions") }
 				actions={ (
 					<CollectionAddModal
-						canUpdate={ canUpdate }
+						canUpdate={ canAdd }
 						label={ t("views.clients.show.medical.add_prescription") }
 					>
-						<Form
-							action={ Routes.clientPrescriptions(client.slug) }
-							method="post"
-							initialData={ {
-								prescription: {
-									doctor_id: defaultDoctorId,
-									starts_at: "",
-									ends_at: "",
-									medication: {
-										name: "",
-										generic_name: "",
-										notes: "",
-									},
-									dosage: {
-										amount: "",
-										amount_unit: "mg",
-										freq_amount: 1,
-										freq_period: "day",
-										administration_method: "oral",
-										notes: "",
-									},
-								},
-							} }
-						>
-							<Stack gap="sm">
-								<TextInput
-									name="prescription.medication.name"
-									label={ t("views.clients.show.medical.medication") }
-									required
-								/>
-								<TextInput
-									name="prescription.medication.generic_name"
-									label={ t("views.clients.show.medical.generic_name") }
-								/>
-								<Group grow>
-									<NumberInput
-										name="prescription.dosage.amount"
-										label={ t("views.clients.show.medical.amount") }
-										required
-									/>
-									<Select
-										name="prescription.dosage.amount_unit"
-										label={ t("views.clients.show.medical.unit") }
-										options={ amountUnitOptions }
-									/>
-								</Group>
-								<Group grow>
-									<NumberInput
-										name="prescription.dosage.freq_amount"
-										label={ t("views.clients.show.medical.frequency_amount") }
-									/>
-									<Select
-										name="prescription.dosage.freq_period"
-										label={ t("views.clients.show.medical.frequency_period") }
-										options={ freqPeriodOptions }
-									/>
-								</Group>
-								<Select
-									name="prescription.dosage.administration_method"
-									label={ t("views.clients.show.medical.administration_method") }
-									options={ adminMethodOptions }
-								/>
-								<DoctorsDropdown name="prescription.doctor_id" required />
-								<Group grow>
-									<DateInput
-										name="prescription.starts_at"
-										label={ t("views.common.dates.starts") }
-									/>
-									<DateInput
-										name="prescription.ends_at"
-										label={ t("views.common.dates.ends") }
-									/>
-								</Group>
-								<Textarea
-									name="prescription.dosage.notes"
-									label={ t("views.clients.show.medical.notes") }
-									minRows={ 2 }
-								/>
-								<Submit>{ t("views.clients.show.medical.add_prescription") }</Submit>
-							</Stack>
-						</Form>
+						<AddPrescriptionForm
+							clientSlug={ client.slug }
+							defaultDoctorId={ defaultDoctorId }
+							marEnabled={ marEnabled }
+							pharmacyOptions={ pharmacy_options }
+						/>
 					</CollectionAddModal>
 				) }
 			>
@@ -149,15 +88,8 @@ export function MedicalMedications({ client }: MedicalMedicationsProps) {
 					<RecordRow
 						key={ prescription.id }
 						title={ prescription.medication?.name }
-						meta={ <PrescriptionMeta prescription={ prescription } /> }
-						actions={ canUpdate
-							? (
-								<DeleteButton
-									href={ Routes.clientPrescription(client.slug, prescription.id) }
-									label={ prescription.medication?.name }
-								/>
-							)
-							: undefined }
+						meta={ <PrescriptionMeta prescription={ prescription } marEnabled={ marEnabled } /> }
+						actions={ rowActions(prescription) }
 					/>
 				)) }
 			</CollectionPanel>
@@ -170,15 +102,8 @@ export function MedicalMedications({ client }: MedicalMedicationsProps) {
 					<RecordRow
 						key={ prescription.id }
 						title={ prescription.medication?.name }
-						meta={ <PrescriptionMeta prescription={ prescription } /> }
-						actions={ canUpdate
-							? (
-								<DeleteButton
-									href={ Routes.clientPrescription(client.slug, prescription.id) }
-									label={ prescription.medication?.name }
-								/>
-							)
-							: undefined }
+						meta={ <PrescriptionMeta prescription={ prescription } marEnabled={ marEnabled } /> }
+						actions={ rowActions(prescription) }
 					/>
 				)) }
 			</CollectionPanel>

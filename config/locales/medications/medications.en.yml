@@ -1,0 +1,89 @@
+---
+en:
+  medications:
+    step_up:
+      failed: That password or passkey did not verify.
+      rate_limited: Too many attempts. Wait a few minutes and try again.
+    gate:
+      no_employee: Only employees can record medication administration.
+      not_permitted: Your job title cannot record medication administration.
+      no_relationship: You are not an attendant or facilitator for this client.
+      unqualified: You have not met the requirements to pass medications. Complete your medication training first.
+      no_active_shift: You can record medications only during your shift with this client.
+    errors:
+      outcome_invalid: Choose an outcome.
+      attestation_required: Confirm the attestation before recording.
+      occurred_at_invalid: Enter a valid time.
+      occurred_in_future: The time cannot be in the future.
+      beyond_late_limit: Entries older than %{hours} hours need a supervisor review instead.
+      discontinued: This order was discontinued before that time.
+      inactive_order: This order is not active on that day.
+      replacement_invalid: Only a voided record can be recorded again, and only once.
+      dose_mismatch: That dose belongs to a different order.
+      dose_already_recorded: This dose already has a record. Void it to record again.
+      dose_reviewed: This missed dose has been reviewed and is closed.
+      before_window: This dose cannot be recorded before its window opens.
+      late_reason_required: Explain why this dose is recorded after its window closed.
+      off_shift_reason: Explain why this is recorded outside a scheduled shift.
+      scheduled_requires_dose: Choose the scheduled dose to record.
+      prn_outcome: An as-needed dose is either given or refused.
+      prn_reason_required: Enter the reason the as-needed dose was given.
+      prn_interval: The next as-needed dose is allowed at %{next_at}.
+      prn_daily_max: This order allows %{max} as-needed doses per day.
+      reason_required: Enter a reason.
+      step_up_required: Confirm your password to record a controlled medication.
+      witness_required: A witness is required.
+      witness_invalid: The witness password did not verify.
+      witness_same_as_actor: The witness must be a different person.
+      witness_locked: This witness is temporarily locked after repeated failures.
+      witness_unavailable: This witness cannot sign in right now.
+      void_reason_required: Enter the reason for voiding this record.
+      insufficient_stock: "The recorded on-hand count is %{on_hand}. Record received supply or report a count discrepancy first."
+      quantity_invalid: Enter a quantity greater than zero.
+      kind_invalid: Choose what happened to the supply.
+      not_tracked: This order does not track inventory.
+      count_empty: This client has no medications with tracked counts.
+      explanation_required: Explain the difference between the expected and counted amount.
+      resolution_required: Describe how the discrepancy was resolved.
+      review_notes_required: Describe the follow-up for this missed dose.
+      follow_up_required: Choose how effective the as-needed dose was.
+      schedule_prn: As-needed orders do not have scheduled times.
+    flash:
+      recorded: Administration recorded.
+      voided: Record voided.
+      follow_up_saved: Follow-up saved.
+      count_saved: Count saved.
+      count_discrepancy: Count saved with a discrepancy. Facilitators have been notified.
+      discrepancy_resolved: Discrepancy resolved.
+      dose_reviewed: Missed dose review saved.
+      incident_filed: Draft incident report created.
+      schedule_saved: Administration times saved.
+      inventory_saved: Supply record saved.
+      discontinued: Order discontinued.
+      order_changed: Order replaced. Review the new order and its times.
+      prescription_locked: This order has administration records and cannot be deleted. Discontinue it instead.
+    incident:
+      missed_description: "Scheduled dose of %{medication} due %{due_at} was not recorded as given (status: %{status})."
+      discrepancy_description: "Controlled count for %{medication} on %{counted_at}: expected %{expected}, counted %{counted}. Explanation: %{explanation}"
+    notifications:
+      email_subject: "%{company}: medication alert"
+      email_body: You have a medication alert that needs attention. Sign in to view it.
+      email_action: View Alert
+      due:
+        title: "Medication due for %{client}"
+        body: "%{medication} is due at %{due_at}."
+      overdue:
+        title: "Overdue medication for %{client}"
+        body: "%{medication} was due at %{due_at} and has not been recorded."
+      missed:
+        title: "Missed medication for %{client}"
+        body: "%{medication} due at %{due_at} was missed and needs review."
+      discrepancy:
+        title: "Controlled count discrepancy for %{client}"
+        body: "%{medication}: expected %{expected}, counted %{counted}."
+      prn_follow_up:
+        title: "As-needed follow-up for %{client}"
+        body: "Record how effective %{medication} given at %{given_at} was."
+      low_supply:
+        title: "Low supply for %{client}"
+        body: "%{medication} has about %{days} days remaining (%{on_hand} on hand)."

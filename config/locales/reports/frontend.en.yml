@@ -17,6 +17,7 @@ en:
         people: People
         clients: Clients
         incidents: Incidents and Health
+        medications: Medications
         audit: Audit
       card:
         phi: PHI

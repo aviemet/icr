@@ -49,6 +49,10 @@ class AuthenticationEvent < ApplicationRecord
     magic_link_consumed
     invitation_accepted
     session_revoked
+    step_up_success
+    step_up_failure
+    witness_verified
+    witness_failure
   ].freeze
 
   belongs_to :user

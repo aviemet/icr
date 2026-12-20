@@ -14,9 +14,27 @@ declare global {
       ihss_assignment_mode: string
       ihss_co_employer: boolean
       ihss_overnight_service_type_slugs: string[]
+      mar_escalate_on_call_minutes: integer
+      mar_late_entry_limit_hours: integer
+      mar_missed_after_minutes: integer
+      mar_prn_follow_up_minutes: integer
+      mar_reauthentication_minutes: integer
+      mar_refill_threshold_days: integer
+      mar_require_active_shift: boolean
+      mar_requirement_ids: string[]
+      mar_void_grace_minutes: integer
+      mar_window_after_minutes: integer
+      mar_window_before_minutes: integer
+      mar_witness_controlled_administration: boolean
       non_shift_event_bar_left_color: string
       non_shift_event_bar_right_color: string
       non_shift_event_border_left_color: string
+      notifications_mar_discrepancy: boolean
+      notifications_mar_due: boolean
+      notifications_mar_low_supply: boolean
+      notifications_mar_missed: boolean
+      notifications_mar_overdue: boolean
+      notifications_mar_prn_follow_up: boolean
       notifications_payroll_approval_reminders: boolean
       notifications_schedule_alerts: boolean
       on_call_auto_add_members: boolean

@@ -7,11 +7,11 @@ declare global {
       id: string
       active: boolean
       cadence: "quarterly" | "ad_hoc"
-      created_at: Date
+      created_at?: Date
       name: string
       slug: string
       subject_type: "household" | "client"
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

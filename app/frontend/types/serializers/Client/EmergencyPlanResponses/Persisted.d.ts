@@ -5,13 +5,13 @@ declare global {
   namespace Schema {
     interface ClientEmergencyPlanResponsesPersisted {
       id: string
-      created_at: Date
+      created_at?: Date
       description?: string
       emergency_plan_id: string
       kind: "fire" | "flood" | "earthquake" | "other"
       label?: string
       position: number
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

@@ -6,6 +6,8 @@ class Employee::JobTitle::PermissionsCatalog
   EXTRA_ACTIONS = {
     "employee_training" => %w[complete],
     "time_off_request" => %w[approve],
+    "mar_administration" => %w[void review],
+    "mar_inventory" => %w[adjust],
   }.freeze
 
   FORM_ACTION_TO_ROLE = {
@@ -17,6 +19,9 @@ class Employee::JobTitle::PermissionsCatalog
     "destroy" => :destroy,
     "complete" => :complete,
     "approve" => :approve,
+    "void" => :void,
+    "review" => :review,
+    "adjust" => :adjust,
   }.freeze
 
   ROLE_TO_FORM_ACTION = {
@@ -27,6 +32,9 @@ class Employee::JobTitle::PermissionsCatalog
     destroy: "delete",
     complete: "complete",
     approve: "approve",
+    void: "void",
+    review: "review",
+    adjust: "adjust",
   }.freeze
 
   RESOURCES = {
@@ -51,6 +59,8 @@ class Employee::JobTitle::PermissionsCatalog
     "service_type" => ServiceType,
     "time_off_request" => TimeOff::Request,
     "on_call_log" => OnCall::LogEntry,
+    "mar_administration" => Mar::Administration,
+    "mar_inventory" => Mar::InventoryEntry,
   }.freeze
 
   def self.resource_keys

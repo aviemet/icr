@@ -5,14 +5,14 @@ declare global {
   namespace Schema {
     interface ComplianceFormSectionsPersisted {
       id: string
-      created_at: Date
+      created_at?: Date
       form_items: ComplianceFormItemsPersisted[]
       form_template_id: string
       key: string
       name: string
       position: number
       show_when?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

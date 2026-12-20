@@ -13,7 +13,7 @@ declare global {
       color_mappings: Record<string, Record<string, string>>
       communication_notes?: string
       cover_letter?: AttachmentsFile
-      created_at: Date
+      created_at?: Date
       desired_job_title?: EmployeeJobTitle
       desired_job_title_id?: string
       eligible_for_hire: boolean
@@ -34,7 +34,7 @@ declare global {
       slug: string
       status: "applicant" | "employed" | "terminated"
       termination_reason?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

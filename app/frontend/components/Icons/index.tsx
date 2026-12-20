@@ -29,6 +29,8 @@ export {
 	TbUserPlus as ApplicantIcon,
 	TbSchool as TrainingIcon,
 	TbCalendarOff as TimeOffIcon,
+	TbPill as MedicationIcon,
+	TbFingerprint as PasskeyIcon,
 } from "react-icons/tb"
 
 export {

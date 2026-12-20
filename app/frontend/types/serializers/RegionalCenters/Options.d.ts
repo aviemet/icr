@@ -7,10 +7,10 @@ declare global {
       id: string
       city?: string
       code: string
-      created_at: Date
+      created_at?: Date
       name: string
       street?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

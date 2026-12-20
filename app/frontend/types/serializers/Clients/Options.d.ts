@@ -8,7 +8,7 @@ declare global {
       active_at?: Date
       color?: string
       color_mappings: Record<string, Record<string, string>>
-      created_at: Date
+      created_at?: Date
       custom_attendant_colors: boolean
       first_name: string
       full_name: string
@@ -17,7 +17,7 @@ declare global {
       name: string
       number?: string
       slug: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

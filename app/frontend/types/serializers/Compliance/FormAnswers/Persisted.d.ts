@@ -6,13 +6,13 @@ declare global {
     interface ComplianceFormAnswersPersisted {
       id: string
       check_value: "pass" | "fail" | "na"
-      created_at: Date
+      created_at?: Date
       date_value?: Date
       form_item: ComplianceFormItemsPersisted
       form_item_id: string
       form_submission_id: string
       text_value?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

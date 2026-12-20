@@ -6,10 +6,10 @@ declare global {
     interface OvertimeExemption {
       id: string
       active: boolean
-      created_at: Date
+      created_at?: Date
       criteria: OvertimeExemptionCriteria
       name: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

@@ -5,13 +5,13 @@ declare global {
   namespace Schema {
     interface EmployeeJobTitlesOptions {
       id: string
-      created_at: Date
+      created_at?: Date
       department_name?: string
       department_position?: integer
       name: string
       position: number
       slug: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

@@ -13,13 +13,13 @@ declare global {
       border_left_color?: string
       color: string
       counts_toward_coverage: boolean
-      created_at: Date
+      created_at?: Date
       name: string
       payable: boolean
       requires_notes: boolean
       slug: string
       tracks_mileage: boolean
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

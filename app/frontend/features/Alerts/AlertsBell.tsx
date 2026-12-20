@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next"
 
-import { ActionIcon, Indicator, Popover, Stack, Text } from "@/components"
+import { ActionIcon, Indicator, Link, Popover, Stack, Text } from "@/components"
 import { NotificationIcon } from "@/components/Icons"
+import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
 
 import { AlertItem } from "./AlertItem"
@@ -40,6 +41,9 @@ export function AlertsBell({ onDark = false }: AlertsBellProps) {
 					{ alerts.length === 0
 						? <Text size="sm" c="dimmed">{ t("views.common.alerts.empty") }</Text>
 						: alerts.map(alert => <AlertItem key={ alert.key } alert={ alert } />) }
+					<Link href={ Routes.notifications() } size="sm" underline="hover">
+						{ t("views.common.alerts.view_all") }
+					</Link>
 				</Stack>
 			</Popover.Dropdown>
 		</Popover>

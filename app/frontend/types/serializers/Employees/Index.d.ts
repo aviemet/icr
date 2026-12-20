@@ -12,7 +12,7 @@ declare global {
       city?: string
       color?: string
       communication_notes?: string
-      created_at: Date
+      created_at?: Date
       current_application_outcome?: EmployeeApplicationOutcomesPersisted
       desired_job_title?: EmployeeJobTitle
       eligible_for_hire: boolean
@@ -35,7 +35,7 @@ declare global {
       slug: string
       status: "applicant" | "employed" | "terminated"
       termination_reason?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

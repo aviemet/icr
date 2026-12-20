@@ -7,9 +7,9 @@ declare global {
       id: string
       active: boolean
       code: string
-      created_at: Date
+      created_at?: Date
       name: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

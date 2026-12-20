@@ -7,17 +7,18 @@ module Reports
   module Custom
     module Pdf
       class Document
-        def self.build(title:, user:, &block)
-          document = new(title: title, user: user)
+        def self.build(title:, user:, page_layout: :portrait, &block)
+          document = new(title: title, user: user, page_layout: page_layout)
           yield document
           document.render
         end
 
-        def initialize(title:, user:)
+        def initialize(title:, user:, page_layout: :portrait)
           @title = title
           @user = user
           @pdf = Prawn::Document.new(
             page_size: "LETTER",
+            page_layout: page_layout,
             margin: [36, 36, 40, 36],
           )
           @accent = accent_from_settings
@@ -28,6 +29,10 @@ module Reports
 
         def accent_color
           @accent
+        end
+
+        def content_width
+          @pdf.bounds.width
         end
 
         delegate :cursor, to: :@pdf
@@ -169,6 +174,31 @@ module Reports
           ) do
             row(0).font_style = :bold
             row(0).padding = [1, 4, 4, 0]
+          end
+        end
+
+        def grid(headers, rows, column_widths: nil, size: 7)
+          return if rows.empty?
+
+          options = {
+            header: true,
+            cell_style: {
+              size: size,
+              padding: [2, 2, 2, 2],
+              border_width: 0.4,
+              border_color: "999999",
+              text_color: "000000",
+              overflow: :shrink_to_fit,
+            },
+          }
+          if column_widths
+            options[:column_widths] = column_widths
+          else
+            options[:width] = @pdf.bounds.width
+          end
+          @pdf.table([headers] + rows, options) do
+            row(0).font_style = :bold
+            row(0).background_color = "EEEEEE"
           end
         end
 

@@ -16,7 +16,7 @@ declare global {
       conducted_by: EmployeesPersisted
       conducted_by_id?: string
       corrective_actions: ComplianceCorrectiveActionsPersisted[]
-      created_at: Date
+      created_at?: Date
       due_on?: Date
       form_answers: ComplianceFormAnswersPersisted[]
       form_template: ComplianceFormTemplatesShow
@@ -29,7 +29,7 @@ declare global {
       subject_label: string
       submitted_at?: Date
       template_version: number
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

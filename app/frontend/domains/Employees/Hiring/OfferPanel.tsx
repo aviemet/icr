@@ -29,7 +29,7 @@ export function OfferPanel({ employee }: OfferPanelProps) {
 	const openOffer = employee.offers.find(offer => OPEN_OFFER_STATUSES.has(offer.status))
 	const pastOffers = [...employee.offers]
 		.filter(offer => !OPEN_OFFER_STATUSES.has(offer.status))
-		.sort((left, right) => new Date(right.created_at).getTime() - new Date(left.created_at).getTime())
+		.sort((left, right) => new Date(right.created_at ?? 0).getTime() - new Date(left.created_at ?? 0).getTime())
 
 	return (
 		<Stack gap="lg">

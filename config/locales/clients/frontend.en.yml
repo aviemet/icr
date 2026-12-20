@@ -143,6 +143,13 @@ en:
           all_day: All day event
           shift: shift
           event: event
+          actions: Shift actions
+          view_shift: View Shift
+          copy_shift: Copy Shift
+        paste_shift:
+          pasting: "Pasting %{name}, %{timeRange}. Click a day or time. Esc to cancel."
+          saving: Pasting shift...
+          error: The shift could not be pasted.
       show:
         contacts:
           addresses: Addresses
@@ -266,6 +273,8 @@ en:
             overview: Overview
             medications: Medications
             hospital_visits: Hospital Visits
+            mar: MAR
+            controlled: Controlled Ledger
           allergies: Allergies
           diagnoses: Diagnoses
           doctors: Doctors

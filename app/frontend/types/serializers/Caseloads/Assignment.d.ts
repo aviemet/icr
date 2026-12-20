@@ -6,11 +6,11 @@ declare global {
     interface CaseloadsAssignment {
       id: string
       client_id: string
-      created_at: Date
+      created_at?: Date
       ends_at?: Date
       manager_id: string
       starts_at: Date
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

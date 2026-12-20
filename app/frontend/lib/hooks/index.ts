@@ -12,6 +12,7 @@ export { useCurrency, type UseCurrencyOptions } from "./useCurrency"
 export { usePermissions } from "./usePermissions"
 export { useFeatures, type FeatureKey } from "./useFeatures"
 export { useRecordCanUpdate, useRecordCanUpdates } from "./useRecordCanUpdate"
+export { useAgencyTime, type AgencyTime } from "./useAgencyTime"
 
 
 export * from "@mantine/hooks"

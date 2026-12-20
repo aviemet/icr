@@ -10,10 +10,10 @@ declare global {
       attendant_id: string
       client: ClientsPersisted
       client_id: string
-      created_at: Date
+      created_at?: Date
       role: "attendant" | "backup"
       starts_at?: Date
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

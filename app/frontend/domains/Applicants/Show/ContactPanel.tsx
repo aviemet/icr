@@ -6,13 +6,10 @@ import { AddressFormatter, EmailFormatter, PhoneFormatter } from "@/components/F
 import { PhoneIcon } from "@/components/Icons"
 import { employeeShowPath } from "@/domains/Employees/employeeRecordPaths"
 import { MetricLine, MetricTile, RecordRow } from "@/features"
+import { primaryRecord } from "@/lib"
 
 interface ContactPanelProps {
 	employee: Schema.EmployeesApplicantShow
-}
-
-function primaryRecord<T extends { id: string }>(records: T[], primaryId?: string) {
-	return records.find(record => record.id === primaryId) ?? records[0]
 }
 
 export function ContactPanel({ employee }: ContactPanelProps) {

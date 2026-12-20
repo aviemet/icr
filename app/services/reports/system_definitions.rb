@@ -115,8 +115,52 @@ module Reports
       },
       "active-medications" => {
         name: "Active Medications",
-        description: "Current prescriptions per client with dose, frequency, route, and prescriber.",
+        description: "Current prescriptions per client with dose, schedule, administration mode, controlled status, and prescriber.",
         resource_key: "active_medications",
+      },
+      "client-mar-monthly" => {
+        name: "Monthly MAR",
+        description: "Printable monthly Medication Administration Record for one client, with as-needed doses and staff initials.",
+        resource_key: "mar_monthly",
+        mode: "custom",
+        format: "pdf",
+      },
+      "client-controlled-ledger" => {
+        name: "Controlled Substance Ledger",
+        description: "Printable supply ledger and witnessed counts for one client's controlled and tracked medications.",
+        resource_key: "controlled_ledger",
+        mode: "custom",
+        format: "pdf",
+      },
+      "medication-administration-log" => {
+        name: "Medication Administration Log",
+        description: "Every recorded medication administration with outcome, timing, staff, witness, and voids.",
+        resource_key: "medication_administration_log",
+      },
+      "missed-and-late-doses" => {
+        name: "Missed and Late Doses",
+        description: "Scheduled doses that were missed, not given, or recorded after their window, with review status.",
+        resource_key: "missed_and_late_doses",
+      },
+      "prn-usage" => {
+        name: "As-Needed Medication Usage",
+        description: "As-needed doses given with reasons, follow-up timeliness, and effectiveness.",
+        resource_key: "prn_usage",
+      },
+      "count-discrepancies" => {
+        name: "Count Discrepancies",
+        description: "Controlled substance count differences with explanations and resolutions.",
+        resource_key: "count_discrepancies",
+      },
+      "medication-on-time-rate" => {
+        name: "Medication On-Time Rate",
+        description: "Per-employee scheduled doses recorded on time, late, and not given.",
+        resource_key: "medication_on_time_rate",
+      },
+      "medication-notifications" => {
+        name: "Medication Notifications",
+        description: "Medication alerts sent, to whom, and how quickly they were acknowledged.",
+        resource_key: "medication_notifications",
       },
       "client-face-sheet" => {
         name: "Client Face Sheet",

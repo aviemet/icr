@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 
 import { Link, LinkList, LinkListItem, Section, Title } from "@/components"
 import { CalendarIcon, ClockIcon, PeopleIcon, WarningTriangleIcon } from "@/components/Icons"
+import { ShiftMedicationPanel, type ShiftMedicationActivity } from "@/domains/Shifts/ShiftMedicationPanel"
 import { ShiftNoteView, type ShiftNoteContext } from "@/domains/Shifts/ShiftNoteView"
 import { MetricLine, MetricTile, TeamMemberList, TeamMemberRow } from "@/features"
 import { formatter, Routes } from "@/lib"
@@ -53,6 +54,7 @@ export interface ShiftShowBoardProps {
 	incidents: ShiftShowIncident[]
 	hospitalVisits: ShiftShowHospitalVisit[]
 	overlappingEvents: ShiftShowOverlappingEvent[]
+	medicationActivity?: ShiftMedicationActivity | null
 }
 
 export function ShiftShowBoard({
@@ -63,6 +65,7 @@ export function ShiftShowBoard({
 	incidents,
 	hospitalVisits,
 	overlappingEvents,
+	medicationActivity,
 }: ShiftShowBoardProps) {
 	const { t } = useTranslation()
 
@@ -182,6 +185,8 @@ export function ShiftShowBoard({
 					canEdit={ canEditNote }
 				/>
 			) }
+
+			{ medicationActivity && <ShiftMedicationPanel activity={ medicationActivity } /> }
 
 			<SimpleGrid cols={ { base: 1, md: 3 } } spacing="md">
 				<MetricTile

@@ -7,7 +7,7 @@ declare global {
       id: string
       client_id?: string
       closed_at?: Date
-      created_at: Date
+      created_at?: Date
       due_on?: Date
       form_template: ComplianceFormTemplatesOptions
       form_template_id: string
@@ -17,7 +17,7 @@ declare global {
       status: "draft" | "submitted" | "closed"
       subject_label: string
       submitted_at?: Date
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

@@ -5,7 +5,7 @@ declare global {
   namespace Schema {
     interface EmployeeOffersPersisted {
       id: string
-      created_at: Date
+      created_at?: Date
       employee_id: string
       employee_number?: string
       job_title: EmployeeJobTitle
@@ -13,7 +13,7 @@ declare global {
       notes?: string
       proposed_start_on?: Date
       status: "draft" | "extended" | "negotiating" | "accepted" | "declined" | "withdrawn"
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

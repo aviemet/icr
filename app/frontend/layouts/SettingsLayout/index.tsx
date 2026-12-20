@@ -5,6 +5,7 @@ import {
 	BuildingIcon,
 	CalendarIcon,
 	ClockIcon,
+	MedicationIcon,
 	NotificationIcon,
 	SecurityIcon,
 	UserSettingsIcon,
@@ -22,7 +23,7 @@ export interface SettingsLayoutProps {
 	children: React.ReactNode
 }
 
-function buildSettingsLinks(complianceFormsEnabled: boolean): SectionNavLinkItem[] {
+function buildSettingsLinks(complianceFormsEnabled: boolean, medicationsEnabled: boolean): SectionNavLinkItem[] {
 	const companyMatchPrefixes = [
 		"/settings/company",
 		"/settings/job_titles",
@@ -79,6 +80,9 @@ function buildSettingsLinks(complianceFormsEnabled: boolean): SectionNavLinkItem
 				{ label: "IHSS", href: Routes.settingsPayrollIhss() },
 			],
 		},
+		...(medicationsEnabled
+			? [{ label: "Medications", href: Routes.settingsMedications(), icon: <MedicationIcon /> }]
+			: []),
 		{ label: "Notifications", href: Routes.settingsNotifications(), icon: <NotificationIcon /> },
 		{
 			label: "Security",
@@ -111,7 +115,7 @@ export function SettingsLayout({ children }: SettingsLayoutProps) {
 	const { can } = usePermissions()
 	const canManageSettings = can("settings", "index")
 	const links = useMemo(
-		() => canManageSettings ? buildSettingsLinks(enabled("compliance_forms")) : [],
+		() => canManageSettings ? buildSettingsLinks(enabled("compliance_forms"), enabled("medication_administration")) : [],
 		[canManageSettings, enabled],
 	)
 

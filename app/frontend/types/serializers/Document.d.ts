@@ -8,11 +8,11 @@ declare global {
       id: string
       category: CategoriesOptions
       category_id: string
-      created_at: Date
+      created_at?: Date
       document_versions: DocumentVersion[]
       download_url: string
       title: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

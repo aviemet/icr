@@ -8,12 +8,12 @@ declare global {
     interface HouseholdsSchedule {
       id: string
       clients: ClientsSchedule[]
-      created_at: Date
+      created_at?: Date
       current_memberships: HouseholdsClientsPersisted[]
       name: string
       shift_templates: ShiftTemplatesIndex[]
       slug: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

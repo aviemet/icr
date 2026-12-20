@@ -119,15 +119,19 @@ en:
         caseloads: Caseloads
         payroll: Payroll
         reports: Reports
+        operations: Operations
         vendors: Vendors
         incident_reports: Incident Reports
         on_call_log: E-Pager Log
+        med_pass: Med Pass
+        mar_oversight: Medication Oversight
         doctors: Doctors
         settings: Settings
       alerts:
         title: Alerts
         aria_label: "Alerts (%{count})"
         empty: No alerts.
+        view_all: View All Notifications
       dev_acts_as:
         title: Act as user
         aria_label: Dev acts as

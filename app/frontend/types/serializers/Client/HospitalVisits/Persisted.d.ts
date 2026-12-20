@@ -10,7 +10,7 @@ declare global {
       admitted_at?: Date
       client: ClientsPersisted
       client_id: string
-      created_at: Date
+      created_at?: Date
       discharged_at?: Date
       doctor: DoctorsPersisted
       doctor_id?: string
@@ -19,7 +19,7 @@ declare global {
       incident_report_id?: string
       notes?: string
       reason?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

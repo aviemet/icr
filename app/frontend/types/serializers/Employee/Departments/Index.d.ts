@@ -5,12 +5,12 @@ declare global {
   namespace Schema {
     interface EmployeeDepartmentsIndex {
       id: string
-      created_at: Date
+      created_at?: Date
       description?: string
       name: string
       position: number
       slug: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

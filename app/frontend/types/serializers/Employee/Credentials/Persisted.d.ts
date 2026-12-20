@@ -5,7 +5,7 @@ declare global {
   namespace Schema {
     interface EmployeeCredentialsPersisted {
       id: string
-      created_at: Date
+      created_at?: Date
       credential_type: "cpr" | "first_aid" | "drivers_license" | "professional_license" | "other"
       employee_id: string
       expires_on?: Date
@@ -13,7 +13,7 @@ declare global {
       name: string
       notes?: string
       number?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

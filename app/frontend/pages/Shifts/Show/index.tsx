@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 
 import { Page } from "@/components"
+import { type ShiftMedicationActivity } from "@/domains/Shifts/ShiftMedicationPanel"
 import {
 	ShiftShowBoard,
 	type ShiftShowDetails,
@@ -18,6 +19,7 @@ interface ShiftShowPageProps {
 	incidents: ShiftShowIncident[]
 	hospital_visits: ShiftShowHospitalVisit[]
 	overlapping_events: ShiftShowOverlappingEvent[]
+	medication_activity?: ShiftMedicationActivity | null
 }
 
 export default function ShiftShowPage({
@@ -28,6 +30,7 @@ export default function ShiftShowPage({
 	incidents,
 	hospital_visits,
 	overlapping_events,
+	medication_activity,
 }: ShiftShowPageProps) {
 	const { t } = useTranslation()
 
@@ -48,6 +51,7 @@ export default function ShiftShowPage({
 				incidents={ incidents }
 				hospitalVisits={ hospital_visits }
 				overlappingEvents={ overlapping_events }
+				medicationActivity={ medication_activity }
 			/>
 		</Page>
 	)

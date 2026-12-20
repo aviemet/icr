@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class ShiftsController < ApplicationController
+  # @route GET /shifts/:id (shift)
   def show
     shift = Shift.includes(
       :service_type,

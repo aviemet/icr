@@ -5,7 +5,7 @@ declare global {
   namespace Schema {
     interface RequirementRequirementsEdit {
       id: string
-      created_at: Date
+      created_at?: Date
       credential_types: string[]
       description?: string
       enforcement: "advisory" | "employment" | "client_schedule"
@@ -14,7 +14,7 @@ declare global {
       scope_id?: string
       scope_type?: string
       training_ids: string[]
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

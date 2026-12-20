@@ -1,5 +1,10 @@
 import { LinkList } from "@/components"
 
-export function TeamMemberList({ children }: { children: React.ReactNode }) {
-	return <LinkList>{ children }</LinkList>
+export interface TeamMemberListProps {
+	className?: string
+	children: React.ReactNode
+}
+
+export function TeamMemberList({ className, children }: TeamMemberListProps) {
+	return <LinkList className={ className }>{ children }</LinkList>
 }

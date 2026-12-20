@@ -7,10 +7,10 @@ declare global {
       id: string
       byte_size: number
       content_type: string
-      created_at: Date
+      created_at?: Date
       download_url: string
       filename: string
-      updated_at: Date
+      updated_at?: Date
       version_number: number
     }
   }

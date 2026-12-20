@@ -3,9 +3,16 @@ import { useTranslation } from "react-i18next"
 import { Badge, Presence, ScheduleButton, Text } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
 import {
+	ControlledLedger,
 	MedicalHospitalVisits,
+	MedicalMar,
 	MedicalMedications,
 	MedicalOverview,
+	NO_MEDICATION_ACCESS,
+	UNVERIFIED_STEP_UP,
+	type ControlledLedgerPayload,
+	type MarBoardPayload,
+	type MedicationProps,
 } from "@/domains/Clients/Medical"
 import { ClientPortrait } from "@/domains/Clients/Portrait"
 import { RecordShowShell } from "@/features"
@@ -26,7 +33,7 @@ import Templates from "./Templates"
 import Trainings from "./Trainings"
 
 
-export interface ShowClientProps {
+export interface ShowClientProps extends MedicationProps {
 	client: Schema.ClientsShow
 	can_update?: boolean
 	can_view_open_shifts?: boolean
@@ -35,6 +42,8 @@ export interface ShowClientProps {
 	regional_center_options?: Schema.RegionalCentersOptions[]
 	facilitator_options?: Schema.CaseloadsFacilitator[]
 	matching_tag_options?: Schema.MatchingTagsOptions[]
+	mar_board?: MarBoardPayload | null
+	controlled_ledger?: ControlledLedgerPayload | null
 }
 
 const ShowClient = ({
@@ -45,12 +54,20 @@ const ShowClient = ({
 	regional_center_options = [],
 	facilitator_options = [],
 	matching_tag_options = [],
+	medication_access,
+	pharmacy_options = [],
+	witness_options = [],
+	step_up = UNVERIFIED_STEP_UP,
+	mar_board,
+	controlled_ledger,
 }: ShowClientProps) => {
 	const { t } = useTranslation()
 	const { can } = usePermissions()
 	const { enabled } = useFeatures()
 	const title = client?.person?.name || t("views.clients.show.title")
 	const isActive = Boolean(client.active_at)
+	const medicationAccess = medication_access ?? NO_MEDICATION_ACCESS
+	const showMar = enabled("medication_administration") && medicationAccess.view_mar
 	const showCompliance = enabled("compliance_forms") && (
 		can("compliance/form_submissions", "index") || can("compliance/form_submissions", "show")
 	)
@@ -104,8 +121,38 @@ const ShowClient = ({
 						{
 							id: "medications",
 							label: t("views.clients.show.medical.sections.medications"),
-							panel: <MedicalMedications client={ client } />,
+							panel: (
+								<MedicalMedications
+									client={ client }
+									medication_access={ medication_access }
+									pharmacy_options={ pharmacy_options }
+									witness_options={ witness_options }
+									step_up={ step_up }
+								/>
+							),
 						},
+						...(showMar
+							? [
+								{
+									id: "mar",
+									label: t("views.clients.show.medical.sections.mar"),
+									panel: <MedicalMar clientSlug={ client.slug } board={ mar_board } />,
+								},
+								{
+									id: "controlled",
+									label: t("views.clients.show.medical.sections.controlled"),
+									panel: (
+										<ControlledLedger
+											clientSlug={ client.slug }
+											ledger={ controlled_ledger }
+											access={ medicationAccess }
+											witnessOptions={ witness_options }
+											stepUp={ step_up }
+										/>
+									),
+								},
+							]
+							: []),
 						{
 							id: "hospital_visits",
 							label: t("views.clients.show.medical.sections.hospital_visits"),

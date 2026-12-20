@@ -103,6 +103,23 @@ class Setting < RailsSettings::Base
     on_call_handoff_time: "00:00",
     on_call_phone_mode: "shared",
     on_call_auto_add_members: true,
+    mar_window_before_minutes: 60,
+    mar_window_after_minutes: 60,
+    mar_missed_after_minutes: 60,
+    mar_escalate_on_call_minutes: 60,
+    mar_late_entry_limit_hours: 24,
+    mar_require_active_shift: true,
+    mar_witness_controlled_administration: false,
+    mar_prn_follow_up_minutes: 60,
+    mar_refill_threshold_days: 7,
+    mar_void_grace_minutes: 15,
+    mar_reauthentication_minutes: 15,
+    notifications_mar_due: true,
+    notifications_mar_overdue: true,
+    notifications_mar_missed: true,
+    notifications_mar_discrepancy: true,
+    notifications_mar_prn_follow_up: true,
+    notifications_mar_low_supply: true,
   }.freeze
 
   IHSS_ASSIGNMENT_MODES = {
@@ -296,6 +313,47 @@ class Setting < RailsSettings::Base
   field :on_call_auto_add_members, type: :boolean, default: DEFAULT_SETTINGS[:on_call_auto_add_members]
   field :on_call_requirement_ids, type: :array, default: []
   field :on_call_removed_employee_ids, type: :array, default: []
+
+  MAR_MINUTE_RANGE = { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 720 }.freeze
+
+  field :mar_window_before_minutes, type: :integer, default: DEFAULT_SETTINGS[:mar_window_before_minutes], validates: {
+    presence: true, numericality: MAR_MINUTE_RANGE,
+  }
+  field :mar_window_after_minutes, type: :integer, default: DEFAULT_SETTINGS[:mar_window_after_minutes], validates: {
+    presence: true, numericality: MAR_MINUTE_RANGE,
+  }
+  field :mar_missed_after_minutes, type: :integer, default: DEFAULT_SETTINGS[:mar_missed_after_minutes], validates: {
+    presence: true, numericality: MAR_MINUTE_RANGE,
+  }
+  field :mar_escalate_on_call_minutes, type: :integer, default: DEFAULT_SETTINGS[:mar_escalate_on_call_minutes], validates: {
+    presence: true, numericality: MAR_MINUTE_RANGE,
+  }
+  field :mar_late_entry_limit_hours, type: :integer, default: DEFAULT_SETTINGS[:mar_late_entry_limit_hours], validates: {
+    presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 168 },
+  }
+  field :mar_require_active_shift, type: :boolean, default: DEFAULT_SETTINGS[:mar_require_active_shift]
+  field :mar_witness_controlled_administration, type: :boolean,
+    default: DEFAULT_SETTINGS[:mar_witness_controlled_administration]
+  field :mar_prn_follow_up_minutes, type: :integer, default: DEFAULT_SETTINGS[:mar_prn_follow_up_minutes], validates: {
+    presence: true, numericality: MAR_MINUTE_RANGE,
+  }
+  field :mar_refill_threshold_days, type: :integer, default: DEFAULT_SETTINGS[:mar_refill_threshold_days], validates: {
+    presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 90 },
+  }
+  field :mar_void_grace_minutes, type: :integer, default: DEFAULT_SETTINGS[:mar_void_grace_minutes], validates: {
+    presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 120 },
+  }
+  field :mar_reauthentication_minutes, type: :integer, default: DEFAULT_SETTINGS[:mar_reauthentication_minutes], validates: {
+    presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 120 },
+  }
+  field :mar_requirement_ids, type: :array, default: []
+
+  field :notifications_mar_due, type: :boolean, default: DEFAULT_SETTINGS[:notifications_mar_due]
+  field :notifications_mar_overdue, type: :boolean, default: DEFAULT_SETTINGS[:notifications_mar_overdue]
+  field :notifications_mar_missed, type: :boolean, default: DEFAULT_SETTINGS[:notifications_mar_missed]
+  field :notifications_mar_discrepancy, type: :boolean, default: DEFAULT_SETTINGS[:notifications_mar_discrepancy]
+  field :notifications_mar_prn_follow_up, type: :boolean, default: DEFAULT_SETTINGS[:notifications_mar_prn_follow_up]
+  field :notifications_mar_low_supply, type: :boolean, default: DEFAULT_SETTINGS[:notifications_mar_low_supply]
 
   def self.calendar_week_start_day
     first_day_of_week.to_i == 1 ? :monday : :sunday

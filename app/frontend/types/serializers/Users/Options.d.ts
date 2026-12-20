@@ -5,10 +5,10 @@ declare global {
   namespace Schema {
     interface UsersOptions {
       id: string
-      created_at: Date
+      created_at?: Date
       email: string
       slug: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

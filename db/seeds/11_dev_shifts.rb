@@ -120,6 +120,9 @@ if Rails.env.development?
                end
         floater = create_shift_attendant.call(clients: [client])
         natural_support = client.support_contacts.first || FactoryBot.create(:client_support_contact, client: client)
+        if natural_support.contact.phones.none?
+          FactoryBot.create(:phone, contact: natural_support.contact, category: Category.type("Contact::Phone").find_by(name: "Mobile"))
+        end
         day_program_weekdays = client_index.even? ? [1, 2, 3, 4, 5] : [2, 4]
 
         open_slots = open_slots_for.call(client_index)

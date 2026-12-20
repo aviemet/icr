@@ -7,13 +7,13 @@ declare global {
       id: string
       active: boolean
       clients_count: number
-      created_at: Date
+      created_at?: Date
       description?: string
       employees_count: number
       name: string
       position: number
       slug: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

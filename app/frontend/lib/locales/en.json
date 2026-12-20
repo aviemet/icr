@@ -473,6 +473,106 @@
         "archived": "%{name} was archived. Clients and employees that already carry it keep it."
       }
     },
+    "medications": {
+      "errors": {
+        "attestation_required": "Confirm the attestation before recording.",
+        "before_window": "This dose cannot be recorded before its window opens.",
+        "beyond_late_limit": "Entries older than %{hours} hours need a supervisor review instead.",
+        "count_empty": "This client has no medications with tracked counts.",
+        "discontinued": "This order was discontinued before that time.",
+        "dose_already_recorded": "This dose already has a record. Void it to record again.",
+        "dose_mismatch": "That dose belongs to a different order.",
+        "dose_reviewed": "This missed dose has been reviewed and is closed.",
+        "explanation_required": "Explain the difference between the expected and counted amount.",
+        "follow_up_required": "Choose how effective the as-needed dose was.",
+        "inactive_order": "This order is not active on that day.",
+        "insufficient_stock": "The recorded on-hand count is %{on_hand}. Record received supply or report a count discrepancy first.",
+        "kind_invalid": "Choose what happened to the supply.",
+        "late_reason_required": "Explain why this dose is recorded after its window closed.",
+        "not_tracked": "This order does not track inventory.",
+        "occurred_at_invalid": "Enter a valid time.",
+        "occurred_in_future": "The time cannot be in the future.",
+        "off_shift_reason": "Explain why this is recorded outside a scheduled shift.",
+        "outcome_invalid": "Choose an outcome.",
+        "prn_daily_max": "This order allows %{max} as-needed doses per day.",
+        "prn_interval": "The next as-needed dose is allowed at %{next_at}.",
+        "prn_outcome": "An as-needed dose is either given or refused.",
+        "prn_reason_required": "Enter the reason the as-needed dose was given.",
+        "quantity_invalid": "Enter a quantity greater than zero.",
+        "reason_required": "Enter a reason.",
+        "replacement_invalid": "Only a voided record can be recorded again, and only once.",
+        "resolution_required": "Describe how the discrepancy was resolved.",
+        "review_notes_required": "Describe the follow-up for this missed dose.",
+        "schedule_prn": "As-needed orders do not have scheduled times.",
+        "scheduled_requires_dose": "Choose the scheduled dose to record.",
+        "step_up_required": "Confirm your password to record a controlled medication.",
+        "void_reason_required": "Enter the reason for voiding this record.",
+        "witness_invalid": "The witness password did not verify.",
+        "witness_locked": "This witness is temporarily locked after repeated failures.",
+        "witness_required": "A witness is required.",
+        "witness_same_as_actor": "The witness must be a different person.",
+        "witness_unavailable": "This witness cannot sign in right now."
+      },
+      "flash": {
+        "count_discrepancy": "Count saved with a discrepancy. Facilitators have been notified.",
+        "count_saved": "Count saved.",
+        "discontinued": "Order discontinued.",
+        "discrepancy_resolved": "Discrepancy resolved.",
+        "dose_reviewed": "Missed dose review saved.",
+        "follow_up_saved": "Follow-up saved.",
+        "incident_filed": "Draft incident report created.",
+        "inventory_saved": "Supply record saved.",
+        "order_changed": "Order replaced. Review the new order and its times.",
+        "prescription_locked": "This order has administration records and cannot be deleted. Discontinue it instead.",
+        "recorded": "Administration recorded.",
+        "schedule_saved": "Administration times saved.",
+        "voided": "Record voided."
+      },
+      "gate": {
+        "no_active_shift": "You can record medications only during your shift with this client.",
+        "no_employee": "Only employees can record medication administration.",
+        "no_relationship": "You are not an attendant or facilitator for this client.",
+        "not_permitted": "Your job title cannot record medication administration.",
+        "unqualified": "You have not met the requirements to pass medications. Complete your medication training first."
+      },
+      "incident": {
+        "discrepancy_description": "Controlled count for %{medication} on %{counted_at}: expected %{expected}, counted %{counted}. Explanation: %{explanation}",
+        "missed_description": "Scheduled dose of %{medication} due %{due_at} was not recorded as given (status: %{status})."
+      },
+      "notifications": {
+        "discrepancy": {
+          "body": "%{medication}: expected %{expected}, counted %{counted}.",
+          "title": "Controlled count discrepancy for %{client}"
+        },
+        "due": {
+          "body": "%{medication} is due at %{due_at}.",
+          "title": "Medication due for %{client}"
+        },
+        "email_action": "View Alert",
+        "email_body": "You have a medication alert that needs attention. Sign in to view it.",
+        "email_subject": "%{company}: medication alert",
+        "low_supply": {
+          "body": "%{medication} has about %{days} days remaining (%{on_hand} on hand).",
+          "title": "Low supply for %{client}"
+        },
+        "missed": {
+          "body": "%{medication} due at %{due_at} was missed and needs review.",
+          "title": "Missed medication for %{client}"
+        },
+        "overdue": {
+          "body": "%{medication} was due at %{due_at} and has not been recorded.",
+          "title": "Overdue medication for %{client}"
+        },
+        "prn_follow_up": {
+          "body": "Record how effective %{medication} given at %{given_at} was.",
+          "title": "As-needed follow-up for %{client}"
+        }
+      },
+      "step_up": {
+        "failed": "That password or passkey did not verify.",
+        "rate_limited": "Too many attempts. Wait a few minutes and try again."
+      }
+    },
     "member": "Member",
     "number": {
       "currency": {
@@ -1031,12 +1131,12 @@
           "highlight_open_shifts": "Highlight Open Shifts",
           "new_shift": "New Shift",
           "paste_shift": {
-            "error": "The shift could not be placed. Try another day or time.",
-            "pasting": "Pasting %{name} (%{timeRange}). Click a day or time to place the copy. Esc cancels.",
-            "saving": "Saving shift..."
+            "error": "The shift could not be pasted.",
+            "pasting": "Pasting %{name}, %{timeRange}. Click a day or time. Esc to cancel.",
+            "saving": "Pasting shift..."
           },
           "popover": {
-            "actions": "Actions",
+            "actions": "Shift actions",
             "all_day": "All day event",
             "claim_open_shift": "Schedule a shift",
             "copy_shift": "Copy Shift",
@@ -1373,7 +1473,9 @@
             "reason": "Reason",
             "related_incident": "Related Incident",
             "sections": {
+              "controlled": "Controlled Ledger",
               "hospital_visits": "Hospital Visits",
+              "mar": "MAR",
               "medications": "Medications",
               "overview": "Overview"
             },
@@ -1554,7 +1656,8 @@
         "alerts": {
           "aria_label": "Alerts (%{count})",
           "empty": "No alerts.",
-          "title": "Alerts"
+          "title": "Alerts",
+          "view_all": "View All Notifications"
         },
         "contact": {
           "address": "Address",
@@ -1661,6 +1764,8 @@
           "employees": "Employees",
           "households": "Households",
           "incident_reports": "Incident Reports",
+          "mar_oversight": "Medication Oversight",
+          "med_pass": "Med Pass",
           "on_call_log": "E-Pager Log",
           "operations": "Operations",
           "payroll": "Payroll",
@@ -1780,6 +1885,14 @@
           "view_all_hint": "Open client list"
         },
         "command_center": "%{company} Command Center",
+        "medications": {
+          "open_med_pass": "Med Pass",
+          "open_med_pass_hint": "Record doses for your clients",
+          "open_oversight": "Medication Oversight",
+          "open_oversight_hint": "Review overdue, missed, and discrepant records",
+          "title": "Medications",
+          "title_caseload": "Medications - My Caseload"
+        },
         "my_schedule": {
           "empty": "No upcoming shifts on your schedule.",
           "title": "My Schedule"
@@ -2615,6 +2728,376 @@
           "title": "Interview"
         }
       },
+      "medications": {
+        "controlled": "Controlled",
+        "controlled_schedules": {
+          "ii": "Schedule II",
+          "iii": "Schedule III",
+          "iv": "Schedule IV",
+          "v": "Schedule V"
+        },
+        "counts": {
+          "balanced": "Balanced",
+          "counted": "Counted",
+          "counted_by": "Counted by %{name}, witnessed by %{witness}",
+          "description": "Count every controlled medication with a witness present.",
+          "discrepancies_one": "%{count} discrepancy",
+          "discrepancies_other": "%{count} discrepancies",
+          "empty": "No counts recorded.",
+          "expected": "Expected: %{count}",
+          "explanation": "Explain the difference of %{difference}",
+          "history": "Count History",
+          "instructions": "Count each card or bottle. If the count differs from expected, explain why.",
+          "line": "%{medication}: expected %{expected}, counted %{counted}",
+          "notes": "Notes",
+          "resolved": "resolved",
+          "start": "Start Count",
+          "submit": "Record Count",
+          "title": "Shift Count",
+          "witness_hint": "The witness counts alongside you and confirms with their password."
+        },
+        "dose_status": {
+          "client_away": "Client Away",
+          "given": "Given",
+          "held": "Held",
+          "missed": "Missed",
+          "not_available": "Not Available",
+          "overdue": "Overdue",
+          "pending": "Pending",
+          "refused": "Refused"
+        },
+        "effectiveness": {
+          "effective": "Effective",
+          "not_effective": "Not Effective",
+          "partially_effective": "Partially Effective"
+        },
+        "follow_up": {
+          "button": "Follow Up",
+          "button_due": "Follow Up by %{time}",
+          "effectiveness": "Effectiveness",
+          "notes": "Notes",
+          "submit": "Save Follow-Up",
+          "title": "Follow Up on %{medication}"
+        },
+        "follow_up_label": "Follow-up: %{effectiveness}. %{notes}",
+        "late": "Late",
+        "ledger": {
+          "balance": "Balance",
+          "by": "By",
+          "download_pdf": "Download Ledger PDF",
+          "empty": "No ledger entries.",
+          "kind": "Type",
+          "no_tracked": "This client has no controlled or supply-tracked orders.",
+          "note": "Note",
+          "quantity": "Quantity",
+          "when": "When",
+          "witness": "Witness"
+        },
+        "ledger_kinds": {
+          "adjustment": "Adjustment",
+          "administered": "Administered",
+          "count_correction": "Count Correction",
+          "destroyed": "Destroyed",
+          "received": "Received",
+          "returned": "Returned to Pharmacy",
+          "void_reversal": "Void Reversal",
+          "wasted": "Wasted"
+        },
+        "mar": {
+          "cell_label": "%{medication}, day %{day}: %{status}",
+          "dose": "Dose",
+          "download_pdf": "Download MAR PDF",
+          "due_at": "Due %{time}",
+          "empty_month": "No scheduled doses this month.",
+          "incident_report": "Incident Report",
+          "medication": "Medication",
+          "next_month": "Next Month",
+          "no_records": "No administration records.",
+          "previous_month": "Previous Month",
+          "prn_empty": "No as-needed doses this month.",
+          "prn_title": "As-Needed Administrations",
+          "review": "Supervisor Review",
+          "unavailable": "Not Scheduled",
+          "window": "Window %{start} - %{end}"
+        },
+        "med_pass": {
+          "allergies_one": "%{count} Allergy",
+          "allergies_other": "%{count} Allergies",
+          "attest_given": "I confirm I checked the five rights and the client received this medication as recorded.",
+          "attest_not_given": "I confirm this medication was not given for the reason recorded.",
+          "choose_client": "Choose Client",
+          "description": "Record medications for the clients you support.",
+          "dob": "DOB %{dob}",
+          "due": "Due %{time}",
+          "instructions": "Instructions: %{instructions}",
+          "late_warning": "This dose is past its window. A reason is required.",
+          "no_client_selected": "Choose a client to begin.",
+          "no_clients": "You have no clients with medication orders.",
+          "no_known_allergies": "No Known Allergies",
+          "notes": "Notes",
+          "occurred_at": "Time Given",
+          "occurred_at_hint": "Entries can be backdated up to %{hours} hours.",
+          "off_shift_warning": "You are not on a scheduled shift with this client. A reason is required.",
+          "on_shift": "On Shift",
+          "other_clients": "Other Clients",
+          "outcome": "Outcome",
+          "prn_count": "%{count} given today",
+          "prn_count_max": "%{count} of %{max} given today",
+          "prn_daily_max": "The daily maximum of %{max} doses has been reached.",
+          "prn_next": "Next allowed at %{time}",
+          "prn_reason": "Reason Given",
+          "prn_too_soon": "Next dose is allowed at %{time}.",
+          "read_only": "You can view this client's medications but cannot record them.",
+          "reason_late": "Reason for Late Entry",
+          "reason_not_given": "Reason",
+          "record": "Record",
+          "record_prn": "Record As-Needed Dose",
+          "record_title": "Record %{medication}",
+          "sections": {
+            "attention": "Needs Attention",
+            "attention_empty": "Nothing overdue.",
+            "completed": "Completed",
+            "completed_empty": "Nothing recorded yet today.",
+            "prn": "As Needed",
+            "prn_empty": "No as-needed orders.",
+            "upcoming": "Upcoming",
+            "upcoming_empty": "No more doses due today."
+          },
+          "submit": "Record %{outcome}",
+          "time_window": "Due %{due} (window %{start} - %{end})",
+          "title": "Med Pass",
+          "verify_identity": "Verify the client's identity before giving any medication."
+        },
+        "modes": {
+          "assisted_self": "Assisted Self-Administration",
+          "staff_administered": "Staff Administered"
+        },
+        "orders": {
+          "actions_for": "Actions for %{name}",
+          "add_time": "Add Time",
+          "administration": "Administration",
+          "change_order": "Change Order",
+          "change_order_hint": "Ends the current order and starts a new one. Administration history stays with the original order.",
+          "change_reason": "Reason for Change",
+          "controlled_schedule": "Controlled Substance Schedule",
+          "controlled_tracks_inventory": "Controlled substances always track supply.",
+          "days_of_week": "Days of Week",
+          "delete_confirm": "Delete the order for %{name}?",
+          "discontinue": "Discontinue",
+          "discontinue_hint": "Pending doses after the last day are removed. Recorded doses stay on the MAR.",
+          "discontinue_reason": "Reason for Discontinuing",
+          "discontinued": "Discontinued",
+          "edit_times": "Edit Times",
+          "effective_on": "Effective On",
+          "every_day": "Every Day",
+          "given_at": "Given at %{times}",
+          "instructions": "Instructions",
+          "instructions_hint": "Shown to staff when they record a dose.",
+          "last_day": "Last Day",
+          "mode": "Administration Mode",
+          "no_times": "No times set.",
+          "not_controlled": "Not Controlled",
+          "pharmacy": "Pharmacy",
+          "prn_follow_up": "Follow-Up Minutes",
+          "prn_indication": "As-Needed Indication",
+          "prn_indication_hint": "When staff may give this medication, e.g. \"pain above 5 of 10\".",
+          "prn_max_per_day": "Maximum Doses Per Day",
+          "prn_min_interval": "Minimum Hours Between Doses",
+          "record_supply": "Record Supply",
+          "remove_time": "Remove %{time}",
+          "rx_number": "Rx Number",
+          "save_times": "Save Times",
+          "schedule_hint": "Times are in the agency time zone. New times apply from the effective date.",
+          "schedule_title": "Scheduled Times",
+          "setup_body": "Add times to scheduled orders so doses appear on Med Pass and the MAR.",
+          "setup_title_one": "%{count} order needs scheduled times",
+          "setup_title_other": "%{count} orders need scheduled times",
+          "times_hint": "Agency time zone: %{zone}",
+          "times_of_day": "Times of Day",
+          "track_inventory": "Track Supply",
+          "units_per_dose": "Units Per Dose",
+          "weekdays": {
+            "0": "Sun",
+            "1": "Mon",
+            "2": "Tue",
+            "3": "Wed",
+            "4": "Thu",
+            "5": "Fri",
+            "6": "Sat"
+          },
+          "window_after": "Minutes After Due",
+          "window_before": "Minutes Before Due"
+        },
+        "outcomes": {
+          "client_away": "Client Away",
+          "given": "Given",
+          "held": "Held",
+          "not_available": "Not Available",
+          "refused": "Refused"
+        },
+        "oversight": {
+          "apply_correction": "Apply a correction of %{difference} to the ledger",
+          "apply_correction_hint": "Requires a witness and adjust permission.",
+          "caseload_only": "My Caseload Only",
+          "counted_at": "Counted %{time}",
+          "description": "Overdue and missed doses, count discrepancies, as-needed follow-ups, and low supply.",
+          "discrepancy_summary": "Expected %{expected}, counted %{counted} (%{difference})",
+          "empty": {
+            "discrepancies": "No unresolved count discrepancies.",
+            "low_supply": "No orders are running low.",
+            "missed": "No missed doses awaiting review.",
+            "overdue": "No overdue doses.",
+            "prn_follow_ups": "No as-needed follow-ups due."
+          },
+          "escalation": {
+            "0": "Not Escalated",
+            "1": "Attendant Notified",
+            "2": "Facilitators Notified",
+            "3": "On-Call Notified"
+          },
+          "file_incident": "File Medication Error Incident",
+          "follow_up_due": "Follow-up due %{time}",
+          "resolution": "Resolution",
+          "resolve": "Resolve",
+          "resolve_title": "Resolve %{medication} Discrepancy for %{client}",
+          "review": "Review",
+          "review_notes": "Review Notes",
+          "review_notes_hint": "Describe what happened and what follow-up was done.",
+          "review_title": "Review %{medication} for %{client}",
+          "save_review": "Save Review",
+          "tabs": {
+            "discrepancies": "Discrepancies",
+            "low_supply": "Low Supply",
+            "missed": "Missed",
+            "overdue": "Overdue",
+            "prn_follow_ups": "As-Needed Follow-Ups"
+          },
+          "title": "Medication Oversight"
+        },
+        "pharmacies": {
+          "add": "Add Pharmacy",
+          "address": "Address",
+          "edit": "Edit",
+          "empty": "No pharmacies added.",
+          "fax": "Fax",
+          "name": "Name",
+          "notes": "Notes",
+          "phone": "Phone",
+          "save": "Save Pharmacy",
+          "title": "Pharmacies"
+        },
+        "prn": "As Needed",
+        "prn_reason_label": "Reason given: %{reason}",
+        "reason_label": "Reason: %{reason}",
+        "recorded_by": "%{time} by %{name}",
+        "rights": {
+          "client": "Right Client",
+          "dose": "Right Dose",
+          "medication": "Right Medication",
+          "route": "Right Route",
+          "time": "Right Time"
+        },
+        "settings": {
+          "description": "Dose windows, escalation, safeguards, and notifications for medication administration.",
+          "fields": {
+            "mar_escalate_on_call_minutes": "Escalate to On-Call After (minutes)",
+            "mar_late_entry_limit_hours": "Late Entry Limit (hours)",
+            "mar_missed_after_minutes": "Mark Missed After (minutes)",
+            "mar_prn_follow_up_minutes": "As-Needed Follow-Up (minutes)",
+            "mar_reauthentication_minutes": "Re-Authentication Lasts (minutes)",
+            "mar_refill_threshold_days": "Refill Warning (days of supply)",
+            "mar_require_active_shift": "Require an Active Shift",
+            "mar_requirement_ids": "Required Qualifications",
+            "mar_void_grace_minutes": "Self-Void Grace Period (minutes)",
+            "mar_window_after_minutes": "Window After Due (minutes)",
+            "mar_window_before_minutes": "Window Before Due (minutes)",
+            "mar_witness_controlled_administration": "Witness Controlled Administration",
+            "notifications_mar_discrepancy": "Count Discrepancy",
+            "notifications_mar_due": "Dose Due",
+            "notifications_mar_low_supply": "Low Supply",
+            "notifications_mar_missed": "Dose Missed",
+            "notifications_mar_overdue": "Dose Overdue",
+            "notifications_mar_prn_follow_up": "As-Needed Follow-Up Due"
+          },
+          "hints": {
+            "mar_require_active_shift": "Staff without a shift with the client must give a reason when recording.",
+            "mar_requirement_ids": "Staff must have these requirements met before passing medications.",
+            "mar_witness_controlled_administration": "A second employee confirms each controlled dose given."
+          },
+          "save": "Save Settings",
+          "sections": {
+            "notifications": {
+              "description": "Which medication events send in-app and email notifications.",
+              "title": "Notifications"
+            },
+            "safeguards": {
+              "description": "Who may record medications and how controlled substances are protected.",
+              "title": "Safeguards"
+            },
+            "timing": {
+              "description": "Default dose windows and when overdue doses escalate.",
+              "title": "Timing"
+            }
+          },
+          "title": "Medications"
+        },
+        "step_up": {
+          "description": "Controlled medication records require you to re-enter your password or use your passkey.",
+          "passkey_failed": "The passkey could not be verified. Try your password instead.",
+          "password": "Your Password",
+          "title": "Confirm It Is You",
+          "use_passkey": "Use Passkey",
+          "verified_until": "Verified until %{time}"
+        },
+        "supply": {
+          "adjustment_hint": "Use a negative number to remove supply.",
+          "adjustment_quantity": "Change in Quantity",
+          "days_remaining_one": "%{count} day remaining",
+          "days_remaining_other": "%{count} days remaining",
+          "kind": "Entry Type",
+          "on_hand": "%{count} on hand",
+          "quantity": "Quantity",
+          "reason": "Reason",
+          "source": "Source",
+          "submit": "Record Supply"
+        },
+        "void": {
+          "button": "Void",
+          "hint": "Voiding keeps the original record and marks it as entered in error. Record the dose again if needed.",
+          "reason": "Reason for Voiding",
+          "submit": "Void Record",
+          "title": "Void %{medication}",
+          "witness_hint": "Voiding a controlled medication requires a witness."
+        },
+        "void_label": "Voided %{time}: %{reason}",
+        "voided": "Voided",
+        "witness": {
+          "description": "A second employee confirms this entry by entering their own password on this device.",
+          "name": "Witness",
+          "password": "Witness Password",
+          "title": "Witness"
+        },
+        "witnessed_by": "Witnessed by %{name}"
+      },
+      "notifications": {
+        "acknowledge": "Acknowledge",
+        "acknowledged_at": "Acknowledged %{time}",
+        "description": "Alerts sent to you about clients, medications, and schedules.",
+        "empty": "No notifications.",
+        "filters": {
+          "all": "All",
+          "attention": "Needs Attention (%{count})"
+        },
+        "mark_all_read": "Mark All Read",
+        "mark_read": "Mark Read",
+        "new": "New",
+        "severity": {
+          "critical": "Critical",
+          "info": "Info",
+          "warning": "Warning"
+        },
+        "title": "Notifications"
+      },
       "on_call": {
         "dashboard": {
           "no_phone": "No phone on file",
@@ -2996,6 +3479,7 @@
           "clients": "Clients",
           "ihss": "IHSS and Utilization",
           "incidents": "Incidents and Health",
+          "medications": "Medications",
           "payroll": "Payroll and Hours",
           "people": "People"
         },
@@ -3418,6 +3902,7 @@
           "description": "Roles used when assigning employees and permissions.",
           "new": "New Job Title",
           "permissions": {
+            "adjust": "Adjust",
             "all": "All",
             "approve": "Approve",
             "complete": "Complete",
@@ -3425,8 +3910,10 @@
             "intro": "Select what %{article} %{name} has access to do in the application. Relationship limits (attended clients, managed employees) still apply in policies.",
             "list": "List",
             "record_type": "Record Type",
+            "review": "Review",
             "title": "Permissions",
-            "view": "View"
+            "view": "View",
+            "void": "Void"
           },
           "title": "Job Titles",
           "title_label": "Title",
@@ -3745,6 +4232,8 @@
           "incident_fallback": "Incident Report",
           "incidents_empty": "No incidents recorded during this shift.",
           "incidents_title": "Incidents",
+          "medications_empty": "No medication records during this shift.",
+          "medications_title": "Medications During Shift",
           "mileage": "Mileage",
           "overlapping_events_empty": "No other client events overlapping this shift.",
           "overlapping_events_title": "Client Appointments & Events",

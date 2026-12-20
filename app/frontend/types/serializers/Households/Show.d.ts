@@ -12,13 +12,13 @@ declare global {
       clients: ClientsPersisted[]
       compliance_form_submissions: ComplianceFormSubmissionsPersisted[]
       contact: ContactsPersisted
-      created_at: Date
+      created_at?: Date
       current_memberships: HouseholdsClientsPersisted[]
       name: string
       past_memberships: HouseholdsClientsPersisted[]
       shift_templates: ShiftTemplatesIndex[]
       slug: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

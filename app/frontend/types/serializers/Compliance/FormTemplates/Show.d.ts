@@ -7,7 +7,7 @@ declare global {
       id: string
       active: boolean
       cadence: "quarterly" | "ad_hoc"
-      created_at: Date
+      created_at?: Date
       description?: string
       form_sections: ComplianceFormSectionsPersisted[]
       form_version: number
@@ -15,7 +15,7 @@ declare global {
       slug: string
       subject_type: "household" | "client"
       system: boolean
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

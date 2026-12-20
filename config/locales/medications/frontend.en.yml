@@ -1,0 +1,338 @@
+---
+en:
+  views:
+    notifications:
+      title: Notifications
+      description: Alerts sent to you about clients, medications, and schedules.
+      new: New
+      acknowledge: Acknowledge
+      acknowledged_at: Acknowledged %{time}
+      mark_read: Mark Read
+      mark_all_read: Mark All Read
+      empty: No notifications.
+      severity:
+        critical: Critical
+        warning: Warning
+        info: Info
+      filters:
+        all: All
+        attention: Needs Attention (%{count})
+    medications:
+      prn: As Needed
+      controlled: Controlled
+      late: Late
+      voided: Voided
+      recorded_by: "%{time} by %{name}"
+      witnessed_by: "Witnessed by %{name}"
+      prn_reason_label: "Reason given: %{reason}"
+      reason_label: "Reason: %{reason}"
+      follow_up_label: "Follow-up: %{effectiveness}. %{notes}"
+      void_label: "Voided %{time}: %{reason}"
+      modes:
+        assisted_self: Assisted Self-Administration
+        staff_administered: Staff Administered
+      controlled_schedules:
+        ii: Schedule II
+        iii: Schedule III
+        iv: Schedule IV
+        v: Schedule V
+      dose_status:
+        overdue: Overdue
+        pending: Pending
+        given: Given
+        refused: Refused
+        held: Held
+        not_available: Not Available
+        client_away: Client Away
+        missed: Missed
+      outcomes:
+        given: Given
+        refused: Refused
+        held: Held
+        not_available: Not Available
+        client_away: Client Away
+      effectiveness:
+        effective: Effective
+        partially_effective: Partially Effective
+        not_effective: Not Effective
+      ledger_kinds:
+        received: Received
+        administered: Administered
+        wasted: Wasted
+        returned: Returned to Pharmacy
+        destroyed: Destroyed
+        adjustment: Adjustment
+        count_correction: Count Correction
+        void_reversal: Void Reversal
+      step_up:
+        title: Confirm It Is You
+        description: Controlled medication records require you to re-enter your password or use your passkey.
+        password: Your Password
+        use_passkey: Use Passkey
+        passkey_failed: The passkey could not be verified. Try your password instead.
+        verified_until: Verified until %{time}
+      witness:
+        title: Witness
+        description: A second employee confirms this entry by entering their own password on this device.
+        name: Witness
+        password: Witness Password
+      orders:
+        administration: Administration
+        mode: Administration Mode
+        controlled_schedule: Controlled Substance Schedule
+        not_controlled: Not Controlled
+        units_per_dose: Units Per Dose
+        track_inventory: Track Supply
+        controlled_tracks_inventory: Controlled substances always track supply.
+        prn_indication: As-Needed Indication
+        prn_indication_hint: When staff may give this medication, e.g. "pain above 5 of 10".
+        prn_min_interval: Minimum Hours Between Doses
+        prn_max_per_day: Maximum Doses Per Day
+        prn_follow_up: Follow-Up Minutes
+        schedule_title: Scheduled Times
+        schedule_hint: Times are in the agency time zone. New times apply from the effective date.
+        times_of_day: Times of Day
+        times_hint: "Agency time zone: %{zone}"
+        add_time: Add Time
+        remove_time: Remove %{time}
+        no_times: No times set.
+        days_of_week: Days of Week
+        every_day: Every Day
+        window_before: Minutes Before Due
+        window_after: Minutes After Due
+        weekdays:
+          "0": Sun
+          "1": Mon
+          "2": Tue
+          "3": Wed
+          "4": Thu
+          "5": Fri
+          "6": Sat
+        pharmacy: Pharmacy
+        rx_number: Rx Number
+        instructions: Instructions
+        instructions_hint: Shown to staff when they record a dose.
+        change_order: Change Order
+        change_order_hint: Ends the current order and starts a new one. Administration history stays with the original order.
+        change_reason: Reason for Change
+        discontinue: Discontinue
+        discontinue_hint: Pending doses after the last day are removed. Recorded doses stay on the MAR.
+        last_day: Last Day
+        discontinue_reason: Reason for Discontinuing
+        discontinued: Discontinued
+        effective_on: Effective On
+        save_times: Save Times
+        edit_times: Edit Times
+        record_supply: Record Supply
+        actions_for: Actions for %{name}
+        delete_confirm: Delete the order for %{name}?
+        given_at: "Given at %{times}"
+        setup_title_one: "%{count} order needs scheduled times"
+        setup_title_other: "%{count} orders need scheduled times"
+        setup_body: Add times to scheduled orders so doses appear on Med Pass and the MAR.
+      supply:
+        on_hand: "%{count} on hand"
+        days_remaining_one: "%{count} day remaining"
+        days_remaining_other: "%{count} days remaining"
+        kind: Entry Type
+        quantity: Quantity
+        adjustment_quantity: Change in Quantity
+        adjustment_hint: Use a negative number to remove supply.
+        source: Source
+        reason: Reason
+        submit: Record Supply
+      mar:
+        medication: Medication
+        dose: Dose
+        due_at: Due %{time}
+        window: "Window %{start} - %{end}"
+        no_records: No administration records.
+        review: Supervisor Review
+        incident_report: Incident Report
+        empty_month: No scheduled doses this month.
+        cell_label: "%{medication}, day %{day}: %{status}"
+        prn_title: As-Needed Administrations
+        prn_empty: No as-needed doses this month.
+        unavailable: Not Scheduled
+        previous_month: Previous Month
+        next_month: Next Month
+        download_pdf: Download MAR PDF
+      ledger:
+        empty: No ledger entries.
+        no_tracked: This client has no controlled or supply-tracked orders.
+        when: When
+        kind: Type
+        quantity: Quantity
+        balance: Balance
+        by: By
+        witness: Witness
+        note: Note
+        download_pdf: Download Ledger PDF
+      counts:
+        title: Shift Count
+        description: Count every controlled medication with a witness present.
+        start: Start Count
+        history: Count History
+        empty: No counts recorded.
+        instructions: Count each card or bottle. If the count differs from expected, explain why.
+        expected: "Expected: %{count}"
+        counted: Counted
+        explanation: "Explain the difference of %{difference}"
+        notes: Notes
+        witness_hint: The witness counts alongside you and confirms with their password.
+        submit: Record Count
+        balanced: Balanced
+        discrepancies_one: "%{count} discrepancy"
+        discrepancies_other: "%{count} discrepancies"
+        counted_by: "Counted by %{name}, witnessed by %{witness}"
+        line: "%{medication}: expected %{expected}, counted %{counted}"
+        resolved: resolved
+      rights:
+        client: Right Client
+        medication: Right Medication
+        dose: Right Dose
+        route: Right Route
+        time: Right Time
+      med_pass:
+        title: Med Pass
+        description: Record medications for the clients you support.
+        no_clients: You have no clients with medication orders.
+        choose_client: Choose Client
+        on_shift: On Shift
+        other_clients: Other Clients
+        no_client_selected: Choose a client to begin.
+        read_only: You can view this client's medications but cannot record them.
+        dob: "DOB %{dob}"
+        verify_identity: Verify the client's identity before giving any medication.
+        no_known_allergies: No Known Allergies
+        allergies_one: "%{count} Allergy"
+        allergies_other: "%{count} Allergies"
+        time_window: "Due %{due} (window %{start} - %{end})"
+        instructions: "Instructions: %{instructions}"
+        late_warning: This dose is past its window. A reason is required.
+        off_shift_warning: You are not on a scheduled shift with this client. A reason is required.
+        prn_too_soon: Next dose is allowed at %{time}.
+        prn_daily_max: The daily maximum of %{max} doses has been reached.
+        prn_count: "%{count} given today"
+        prn_count_max: "%{count} of %{max} given today"
+        prn_next: Next allowed at %{time}
+        outcome: Outcome
+        occurred_at: Time Given
+        occurred_at_hint: Entries can be backdated up to %{hours} hours.
+        prn_reason: Reason Given
+        reason_late: Reason for Late Entry
+        reason_not_given: Reason
+        notes: Notes
+        attest_given: I confirm I checked the five rights and the client received this medication as recorded.
+        attest_not_given: I confirm this medication was not given for the reason recorded.
+        submit: Record %{outcome}
+        due: Due %{time}
+        record: Record
+        record_title: Record %{medication}
+        record_prn: Record As-Needed Dose
+        sections:
+          attention: Needs Attention
+          attention_empty: Nothing overdue.
+          upcoming: Upcoming
+          upcoming_empty: No more doses due today.
+          prn: As Needed
+          prn_empty: No as-needed orders.
+          completed: Completed
+          completed_empty: Nothing recorded yet today.
+      void:
+        title: Void %{medication}
+        button: Void
+        hint: Voiding keeps the original record and marks it as entered in error. Record the dose again if needed.
+        reason: Reason for Voiding
+        witness_hint: Voiding a controlled medication requires a witness.
+        submit: Void Record
+      follow_up:
+        title: Follow Up on %{medication}
+        button: Follow Up
+        button_due: Follow Up by %{time}
+        effectiveness: Effectiveness
+        notes: Notes
+        submit: Save Follow-Up
+      oversight:
+        title: Medication Oversight
+        description: Overdue and missed doses, count discrepancies, as-needed follow-ups, and low supply.
+        caseload_only: My Caseload Only
+        tabs:
+          overdue: Overdue
+          missed: Missed
+          discrepancies: Discrepancies
+          prn_follow_ups: As-Needed Follow-Ups
+          low_supply: Low Supply
+        empty:
+          overdue: No overdue doses.
+          missed: No missed doses awaiting review.
+          discrepancies: No unresolved count discrepancies.
+          prn_follow_ups: No as-needed follow-ups due.
+          low_supply: No orders are running low.
+        escalation:
+          "0": Not Escalated
+          "1": Attendant Notified
+          "2": Facilitators Notified
+          "3": On-Call Notified
+        review: Review
+        review_title: Review %{medication} for %{client}
+        review_notes: Review Notes
+        review_notes_hint: Describe what happened and what follow-up was done.
+        save_review: Save Review
+        file_incident: File Medication Error Incident
+        resolve: Resolve
+        resolve_title: Resolve %{medication} Discrepancy for %{client}
+        resolution: Resolution
+        counted_at: Counted %{time}
+        discrepancy_summary: "Expected %{expected}, counted %{counted} (%{difference})"
+        apply_correction: Apply a correction of %{difference} to the ledger
+        apply_correction_hint: Requires a witness and adjust permission.
+        follow_up_due: Follow-up due %{time}
+      pharmacies:
+        title: Pharmacies
+        empty: No pharmacies added.
+        add: Add Pharmacy
+        edit: Edit
+        save: Save Pharmacy
+        name: Name
+        phone: Phone
+        fax: Fax
+        address: Address
+        notes: Notes
+      settings:
+        title: Medications
+        description: Dose windows, escalation, safeguards, and notifications for medication administration.
+        save: Save Settings
+        sections:
+          timing:
+            title: Timing
+            description: Default dose windows and when overdue doses escalate.
+          safeguards:
+            title: Safeguards
+            description: Who may record medications and how controlled substances are protected.
+          notifications:
+            title: Notifications
+            description: Which medication events send in-app and email notifications.
+        fields:
+          mar_window_before_minutes: Window Before Due (minutes)
+          mar_window_after_minutes: Window After Due (minutes)
+          mar_missed_after_minutes: Mark Missed After (minutes)
+          mar_escalate_on_call_minutes: Escalate to On-Call After (minutes)
+          mar_late_entry_limit_hours: Late Entry Limit (hours)
+          mar_prn_follow_up_minutes: As-Needed Follow-Up (minutes)
+          mar_refill_threshold_days: Refill Warning (days of supply)
+          mar_require_active_shift: Require an Active Shift
+          mar_witness_controlled_administration: Witness Controlled Administration
+          mar_void_grace_minutes: Self-Void Grace Period (minutes)
+          mar_reauthentication_minutes: Re-Authentication Lasts (minutes)
+          mar_requirement_ids: Required Qualifications
+          notifications_mar_due: Dose Due
+          notifications_mar_overdue: Dose Overdue
+          notifications_mar_missed: Dose Missed
+          notifications_mar_discrepancy: Count Discrepancy
+          notifications_mar_prn_follow_up: As-Needed Follow-Up Due
+          notifications_mar_low_supply: Low Supply
+        hints:
+          mar_require_active_shift: Staff without a shift with the client must give a reason when recording.
+          mar_witness_controlled_administration: A second employee confirms each controlled dose given.
+          mar_requirement_ids: Staff must have these requirements met before passing medications.

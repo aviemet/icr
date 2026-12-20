@@ -44,5 +44,7 @@ en:
         hospital_visits_empty: No hospital visits overlapping this shift.
         overlapping_events_title: Client Appointments & Events
         overlapping_events_empty: No other client events overlapping this shift.
+        medications_title: Medications During Shift
+        medications_empty: No medication records during this shift.
         event_fallback: Scheduled Event
         all_day: All day

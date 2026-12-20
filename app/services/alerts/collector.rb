@@ -3,6 +3,7 @@
 module Alerts
   class Collector
     SOURCES = [
+      Alerts::Sources::StoredNotifications,
       Alerts::Sources::TwoFactor,
       Alerts::Sources::SchedulingOvertime,
       Alerts::Sources::PendingTimeOff,

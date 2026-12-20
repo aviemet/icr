@@ -6,7 +6,7 @@ declare global {
     interface PeoplePersisted {
       id: string
       agency_role: string
-      created_at: Date
+      created_at?: Date
       dob?: string
       first_name?: string
       invitation_pending: boolean
@@ -16,7 +16,7 @@ declare global {
       name: string
       nick_name?: string
       slug: string
-      updated_at: Date
+      updated_at?: Date
       user_id?: string
     }
   }

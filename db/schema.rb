@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_235900) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_090100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1086,6 +1086,133 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_235900) do
     t.index ["user_id"], name: "index_magic_link_tokens_on_user_id"
   end
 
+  create_table "mar_administrations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "dose_id"
+    t.uuid "prescription_id", null: false
+    t.uuid "client_id", null: false
+    t.uuid "administered_by_id", null: false
+    t.uuid "shift_id"
+    t.integer "outcome", null: false
+    t.datetime "occurred_at", null: false
+    t.integer "administration_mode", null: false
+    t.decimal "amount"
+    t.integer "amount_unit"
+    t.integer "route"
+    t.text "reason"
+    t.text "prn_reason"
+    t.text "notes"
+    t.datetime "prn_follow_up_due_at"
+    t.integer "prn_effectiveness"
+    t.text "prn_follow_up_notes"
+    t.datetime "prn_followed_up_at"
+    t.uuid "witness_id"
+    t.datetime "attested_at", null: false
+    t.datetime "voided_at"
+    t.text "void_reason"
+    t.uuid "replaces_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["administered_by_id"], name: "index_mar_administrations_on_administered_by_id"
+    t.index ["client_id", "occurred_at"], name: "index_mar_administrations_on_client_id_and_occurred_at"
+    t.index ["dose_id"], name: "index_mar_administrations_on_dose_id"
+    t.index ["prescription_id"], name: "index_mar_administrations_on_prescription_id"
+    t.index ["prn_follow_up_due_at"], name: "index_mar_administrations_on_prn_follow_up_due_at", where: "((prn_followed_up_at IS NULL) AND (voided_at IS NULL))"
+    t.index ["replaces_id"], name: "index_mar_administrations_on_replaces_id"
+    t.index ["shift_id"], name: "index_mar_administrations_on_shift_id"
+    t.index ["witness_id"], name: "index_mar_administrations_on_witness_id"
+  end
+
+  create_table "mar_count_lines", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "count_id", null: false
+    t.uuid "prescription_id", null: false
+    t.decimal "expected", null: false
+    t.decimal "counted", null: false
+    t.decimal "discrepancy", default: "0.0", null: false
+    t.text "explanation"
+    t.datetime "resolved_at"
+    t.text "resolution"
+    t.uuid "incident_report_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["count_id"], name: "index_mar_count_lines_on_count_id"
+    t.index ["incident_report_id"], name: "index_mar_count_lines_on_incident_report_id"
+    t.index ["prescription_id"], name: "index_mar_count_lines_on_prescription_id"
+  end
+
+  create_table "mar_counts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "client_id", null: false
+    t.uuid "counted_by_id", null: false
+    t.uuid "witness_id", null: false
+    t.uuid "shift_id"
+    t.datetime "occurred_at", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id"], name: "index_mar_counts_on_client_id"
+    t.index ["counted_by_id"], name: "index_mar_counts_on_counted_by_id"
+    t.index ["shift_id"], name: "index_mar_counts_on_shift_id"
+    t.index ["witness_id"], name: "index_mar_counts_on_witness_id"
+  end
+
+  create_table "mar_doses", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "prescription_id", null: false
+    t.uuid "schedule_id", null: false
+    t.uuid "client_id", null: false
+    t.datetime "due_at", null: false
+    t.datetime "window_starts_at", null: false
+    t.datetime "window_ends_at", null: false
+    t.integer "status", default: 0, null: false
+    t.integer "escalation_level", default: 0, null: false
+    t.datetime "resolved_at"
+    t.text "review_notes"
+    t.datetime "reviewed_at"
+    t.uuid "incident_report_id"
+    t.uuid "hospital_visit_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id", "due_at"], name: "index_mar_doses_on_client_id_and_due_at"
+    t.index ["hospital_visit_id"], name: "index_mar_doses_on_hospital_visit_id"
+    t.index ["incident_report_id"], name: "index_mar_doses_on_incident_report_id"
+    t.index ["prescription_id"], name: "index_mar_doses_on_prescription_id"
+    t.index ["schedule_id", "due_at"], name: "index_mar_doses_on_schedule_id_and_due_at", unique: true
+    t.index ["schedule_id"], name: "index_mar_doses_on_schedule_id"
+    t.index ["status", "window_ends_at"], name: "index_mar_doses_on_status_and_window_ends_at"
+  end
+
+  create_table "mar_inventory_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "prescription_id", null: false
+    t.integer "kind", null: false
+    t.decimal "quantity", null: false
+    t.decimal "balance_after", null: false
+    t.uuid "performed_by_id", null: false
+    t.uuid "witness_id"
+    t.uuid "administration_id"
+    t.uuid "count_line_id"
+    t.string "source"
+    t.text "reason"
+    t.datetime "occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["administration_id"], name: "index_mar_inventory_entries_on_administration_id"
+    t.index ["count_line_id"], name: "index_mar_inventory_entries_on_count_line_id"
+    t.index ["performed_by_id"], name: "index_mar_inventory_entries_on_performed_by_id"
+    t.index ["prescription_id"], name: "index_mar_inventory_entries_on_prescription_id"
+    t.index ["witness_id"], name: "index_mar_inventory_entries_on_witness_id"
+  end
+
+  create_table "mar_schedules", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "prescription_id", null: false
+    t.string "times_of_day", default: [], null: false, array: true
+    t.integer "days_of_week", array: true
+    t.date "starts_on", null: false
+    t.date "ends_on"
+    t.integer "window_before_minutes", null: false
+    t.integer "window_after_minutes", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["prescription_id"], name: "index_mar_schedules_on_prescription_id"
+  end
+
   create_table "matching_tags", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
     t.string "slug", null: false
@@ -1105,6 +1232,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_235900) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "notifications", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "kind", null: false
+    t.string "severity", null: false
+    t.string "subject_type"
+    t.uuid "subject_id"
+    t.text "title", null: false
+    t.text "body"
+    t.string "href"
+    t.string "dedupe_key", null: false
+    t.integer "escalation_level", default: 0, null: false
+    t.boolean "requires_acknowledgement", default: false, null: false
+    t.datetime "read_at"
+    t.datetime "acknowledged_at"
+    t.datetime "emailed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["subject_type", "subject_id"], name: "index_notifications_on_subject"
+    t.index ["user_id", "dedupe_key"], name: "index_notifications_on_user_id_and_dedupe_key", unique: true
+    t.index ["user_id", "read_at"], name: "index_notifications_on_user_id_and_read_at"
+    t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
   create_table "on_call_log_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1220,6 +1370,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_235900) do
     t.index ["searchable_type", "searchable_id"], name: "index_pg_search_documents_on_searchable"
   end
 
+  create_table "pharmacies", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.string "phone"
+    t.string "fax"
+    t.text "address"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_pharmacies_on_name"
+  end
+
   create_table "phones", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name"
     t.string "number", null: false
@@ -1242,10 +1403,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_235900) do
     t.uuid "dosage_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "administration_mode", default: 0, null: false
+    t.integer "controlled_schedule"
+    t.boolean "track_inventory", default: false, null: false
+    t.text "prn_indication"
+    t.integer "prn_min_interval_minutes"
+    t.integer "prn_max_doses_per_day"
+    t.integer "prn_follow_up_minutes"
+    t.text "instructions"
+    t.text "rx_number"
+    t.uuid "pharmacy_id"
+    t.datetime "discontinued_at"
+    t.text "discontinued_reason"
+    t.uuid "replaces_id"
+    t.decimal "units_per_dose", default: "1.0", null: false
     t.index ["client_id"], name: "index_prescriptions_on_client_id"
     t.index ["doctor_id"], name: "index_prescriptions_on_doctor_id"
     t.index ["dosage_id"], name: "index_prescriptions_on_dosage_id"
     t.index ["medication_id"], name: "index_prescriptions_on_medication_id"
+    t.index ["pharmacy_id"], name: "index_prescriptions_on_pharmacy_id"
+    t.index ["replaces_id"], name: "index_prescriptions_on_replaces_id"
   end
 
   create_table "regional_centers", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1780,6 +1957,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_235900) do
   add_foreign_key "interviews", "employees"
   add_foreign_key "job_titles", "departments"
   add_foreign_key "magic_link_tokens", "users"
+  add_foreign_key "mar_administrations", "clients"
+  add_foreign_key "mar_administrations", "employees", column: "administered_by_id"
+  add_foreign_key "mar_administrations", "employees", column: "witness_id"
+  add_foreign_key "mar_administrations", "mar_administrations", column: "replaces_id"
+  add_foreign_key "mar_administrations", "mar_doses", column: "dose_id"
+  add_foreign_key "mar_administrations", "prescriptions"
+  add_foreign_key "mar_administrations", "shifts"
+  add_foreign_key "mar_count_lines", "incident_reports"
+  add_foreign_key "mar_count_lines", "mar_counts", column: "count_id"
+  add_foreign_key "mar_count_lines", "prescriptions"
+  add_foreign_key "mar_counts", "clients"
+  add_foreign_key "mar_counts", "employees", column: "counted_by_id"
+  add_foreign_key "mar_counts", "employees", column: "witness_id"
+  add_foreign_key "mar_counts", "shifts"
+  add_foreign_key "mar_doses", "client_hospital_visits", column: "hospital_visit_id"
+  add_foreign_key "mar_doses", "clients"
+  add_foreign_key "mar_doses", "incident_reports"
+  add_foreign_key "mar_doses", "mar_schedules", column: "schedule_id"
+  add_foreign_key "mar_doses", "prescriptions"
+  add_foreign_key "mar_inventory_entries", "employees", column: "performed_by_id"
+  add_foreign_key "mar_inventory_entries", "employees", column: "witness_id"
+  add_foreign_key "mar_inventory_entries", "mar_administrations", column: "administration_id"
+  add_foreign_key "mar_inventory_entries", "mar_count_lines", column: "count_line_id"
+  add_foreign_key "mar_inventory_entries", "prescriptions"
+  add_foreign_key "mar_schedules", "prescriptions"
+  add_foreign_key "notifications", "users"
   add_foreign_key "on_call_log_entries", "clients"
   add_foreign_key "on_call_log_entries", "employees", column: "caller_employee_id"
   add_foreign_key "on_call_log_entries", "incident_reports"
@@ -1799,6 +2002,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_235900) do
   add_foreign_key "prescriptions", "doctors"
   add_foreign_key "prescriptions", "dosages"
   add_foreign_key "prescriptions", "medications"
+  add_foreign_key "prescriptions", "pharmacies"
+  add_foreign_key "prescriptions", "prescriptions", column: "replaces_id"
   add_foreign_key "report_definitions", "users", column: "created_by_id"
   add_foreign_key "report_requests", "report_definitions"
   add_foreign_key "report_requests", "users", column: "requested_by_id"

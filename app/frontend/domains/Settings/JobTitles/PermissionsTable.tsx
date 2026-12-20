@@ -9,6 +9,9 @@ const actionLabels: Record<keyof Permissions, string> = {
 	delete: "Delete",
 	complete: "Complete",
 	approve: "Approve",
+	void: "Void",
+	review: "Review",
+	adjust: "Adjust",
 }
 
 const permissionActions: Array<keyof Permissions> = [
@@ -19,6 +22,9 @@ const permissionActions: Array<keyof Permissions> = [
 	"delete",
 	"complete",
 	"approve",
+	"void",
+	"review",
+	"adjust",
 ]
 
 function grantedActions(resourcePermissions: Permissions) {

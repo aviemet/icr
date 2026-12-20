@@ -7,14 +7,14 @@ declare global {
     interface EmployeeEmployeesTrainingsAssignment {
       id: string
       completed_at?: Date
-      created_at: Date
+      created_at?: Date
       due_on?: Date
       employee: EmployeesPersisted
       employee_id: string
       status: string
       training: EmployeeTrainingsPersisted
       training_id: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

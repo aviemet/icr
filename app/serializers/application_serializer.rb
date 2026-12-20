@@ -20,8 +20,8 @@ class ApplicationSerializer < Oj::Serializer
 
   def self.timestamps
     attributes(
-      :updated_at,
-      :created_at,
+      updated_at: { optional: true },
+      created_at: { optional: true },
     )
   end
 end

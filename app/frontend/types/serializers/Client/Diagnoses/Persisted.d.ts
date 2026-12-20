@@ -10,13 +10,13 @@ declare global {
       client: ClientsPersisted
       client_id: string
       code?: string
-      created_at: Date
+      created_at?: Date
       diagnosed_on?: Date
       doctor: DoctorsPersisted
       doctor_id?: string
       name: string
       notes?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

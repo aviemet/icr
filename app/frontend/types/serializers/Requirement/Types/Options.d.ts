@@ -5,9 +5,9 @@ declare global {
   namespace Schema {
     interface RequirementTypesOptions {
       id: string
-      created_at: Date
+      created_at?: Date
       name?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

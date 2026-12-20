@@ -7,13 +7,13 @@ declare global {
     interface EmployeeTrainingsShow {
       id: string
       clients_trainings: ClientsTrainingsPersisted[]
-      created_at: Date
+      created_at?: Date
       description?: string
       employees_trainings: EmployeeEmployeesTrainingsAssignment[]
       estimated_minutes?: number
       name?: string
       status: "active" | "inactive"
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

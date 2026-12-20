@@ -5,7 +5,7 @@ declare global {
   namespace Schema {
     interface DoctorsEdit {
       id: string
-      created_at: Date
+      created_at?: Date
       first_name: string
       full_name: string
       last_name: string
@@ -16,7 +16,7 @@ declare global {
       practice_name?: string
       slug: string
       specialty?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

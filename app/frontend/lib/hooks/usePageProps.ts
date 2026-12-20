@@ -36,6 +36,7 @@ export interface SharedInertiaProps extends PageProps {
 	permissions: Record<string, Record<string, boolean>>
 	features: {
 		compliance_forms: boolean
+		medication_administration: boolean
 		vendors: boolean
 	}
 	can_update?: boolean

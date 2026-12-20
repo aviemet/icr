@@ -6,9 +6,9 @@ declare global {
     interface MatchingTagsOptions {
       id: string
       active: boolean
-      created_at: Date
+      created_at?: Date
       name: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

@@ -1,6 +1,7 @@
 class ShiftNotesController < ApplicationController
   before_action :set_shift
 
+  # @route GET /shifts/:shift_id/note (shift_note)
   def show
     shift_note = @shift.shift_note || @shift.build_shift_note(status: "draft")
     authorize shift_note
@@ -27,6 +28,8 @@ class ShiftNotesController < ApplicationController
     end
   end
 
+  # @route PATCH /shifts/:shift_id/note (shift_note)
+  # @route PUT /shifts/:shift_id/note (shift_note)
   def update
     shift_note = @shift.shift_note || @shift.build_shift_note
     authorize shift_note

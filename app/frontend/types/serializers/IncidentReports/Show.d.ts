@@ -28,7 +28,7 @@ declare global {
       cps_contact_name?: string
       cps_contacted: boolean
       cps_contacted_on?: Date
-      created_at: Date
+      created_at?: Date
       crime_type_other?: string
       description?: string
       dhs_contact_name?: string
@@ -89,7 +89,7 @@ declare global {
       sir_form_code?: string
       sir_form_revision?: string
       treating_physician?: string
-      updated_at: Date
+      updated_at?: Date
       witnesses?: string
     }
   }

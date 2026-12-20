@@ -6,6 +6,9 @@ export type Permissions = {
 	delete?: boolean
 	complete?: boolean
 	approve?: boolean
+	void?: boolean
+	review?: boolean
+	adjust?: boolean
 }
 
 export type JobTitleFormData = {
@@ -23,6 +26,8 @@ export type JobTitleFormData = {
 		employee_training: Permissions
 		requirement: Permissions
 		time_off_request: Permissions
+		mar_administration: Permissions
+		mar_inventory: Permissions
 	}
 }
 
@@ -44,6 +49,17 @@ const emptyTimeOffPermissions: Permissions = {
 	approve: false,
 }
 
+const emptyMarAdministrationPermissions: Permissions = {
+	...emptyResourcePermissions,
+	void: false,
+	review: false,
+}
+
+const emptyMarInventoryPermissions: Permissions = {
+	...emptyResourcePermissions,
+	adjust: false,
+}
+
 export const emptyPermissions: {
 	permissions: JobTitleFormData["permissions"]
 } = {
@@ -60,6 +76,8 @@ export const emptyPermissions: {
 		employee_training: { ...emptyTrainingPermissions },
 		requirement: { ...emptyResourcePermissions },
 		time_off_request: { ...emptyTimeOffPermissions },
+		mar_administration: { ...emptyMarAdministrationPermissions },
+		mar_inventory: { ...emptyMarInventoryPermissions },
 	},
 }
 
@@ -85,6 +103,9 @@ export const permissionColumns: (keyof Permissions)[] = [
 	"delete",
 	"complete",
 	"approve",
+	"void",
+	"review",
+	"adjust",
 ]
 
 type TableRow = {
@@ -148,5 +169,15 @@ export const tableRows: TableRow[] = [
 		model: "time_off_request",
 		label: "Time Off",
 		permissions: ["index", "show", "create", "update", "delete", "approve"],
+	},
+	{
+		model: "mar_administration",
+		label: "Medication Administration",
+		permissions: ["index", "show", "create", "update", "delete", "void", "review"],
+	},
+	{
+		model: "mar_inventory",
+		label: "Medication Inventory",
+		permissions: ["index", "show", "create", "update", "delete", "adjust"],
 	},
 ]

@@ -73,6 +73,7 @@ class ClientsController < ApplicationController
       facilitator_options: -> { facilitator_options },
       document_categories: -> { Category.type("Document").order(:name).render(:options) },
       matching_tag_options: -> { MatchingTag.active.ordered.render(:options) },
+      **medication_props,
     }
   end
 
@@ -169,6 +170,51 @@ class ClientsController < ApplicationController
   end
 
   private
+
+  def medication_props
+    return {} unless Flipper.enabled?(:medication_administration, current_user)
+
+    access = Mar::Access.new(current_user)
+    can_view_mar = access.view?(client)
+    record_mar_view(can_view_mar)
+    sample_prescription = Prescription.new(client:)
+    administration_policy = policy(Mar::Administration)
+    inventory_policy = policy(Mar::InventoryEntry)
+
+    {
+      medication_access: -> {
+        {
+          view_mar: can_view_mar,
+          manage_orders: policy(sample_prescription).create?,
+          receive_supply: inventory_policy.create?,
+          adjust_supply: inventory_policy.adjust?,
+          review: administration_policy.review?,
+          med_pass: administration_policy.med_pass? && access.record_for?(client),
+        }
+      },
+      pharmacy_options: -> { Pharmacy.ordered.render(:options) },
+      witness_options: -> { Mar::WitnessOptions.call(exclude: access.employee).render(:member) },
+      step_up: -> { Auth::StepUp.new(user: current_user, session:, request:).payload },
+      mar_board: -> {
+        next unless can_view_mar && params[:section] == "mar"
+
+        Mar::MonthBoard.new(client:, month: Mar::MonthBoard.parse_month(params[:month])).payload
+      },
+      controlled_ledger: -> {
+        next unless can_view_mar && params[:section] == "controlled"
+
+        Mar::ControlledLedger.new(client:).payload
+      },
+    }
+  end
+
+  def record_mar_view(can_view_mar)
+    return unless can_view_mar && %w[mar controlled].include?(params[:section])
+
+    SensitiveAccessEvent.record!(
+      user: current_user, action: "mar_show", record: client, request:, metadata: { "surface" => params[:section] },
+    )
+  end
 
   def client_member_scope
     return Client.includes_show if action_name == "show"

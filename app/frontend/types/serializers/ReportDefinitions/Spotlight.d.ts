@@ -5,12 +5,12 @@ declare global {
   namespace Schema {
     interface ReportDefinitionsSpotlight {
       id: string
-      created_at: Date
+      created_at?: Date
       description?: string
       name: string
       slug: string
       type: unknown
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

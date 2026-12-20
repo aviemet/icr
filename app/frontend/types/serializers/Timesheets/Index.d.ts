@@ -7,10 +7,10 @@ declare global {
     interface TimesheetsIndex {
       id: string
       approved_at?: Date
-      created_at: Date
+      created_at?: Date
       employee: Employee
       pay_period: PayPeriod
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

@@ -5,7 +5,7 @@ declare global {
   namespace Schema {
     interface EmployeesSpotlight {
       id: string
-      created_at: Date
+      created_at?: Date
       eligible_for_hire: boolean
       first_name: string
       full_name: string
@@ -14,7 +14,7 @@ declare global {
       slug: string
       status: "applicant" | "employed" | "terminated"
       type: unknown
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

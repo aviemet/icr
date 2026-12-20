@@ -5,8 +5,8 @@ declare global {
   namespace Schema {
     interface JobTitlesIndex {
       id: unknown
-      created_at: unknown
-      updated_at: unknown
+      created_at?: unknown
+      updated_at?: unknown
     }
   }
 }

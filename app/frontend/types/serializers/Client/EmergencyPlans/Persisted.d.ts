@@ -19,7 +19,7 @@ declare global {
       can_provide_basic_first_aid?: boolean
       can_use_appliances_safely?: boolean
       client_id: string
-      created_at: Date
+      created_at?: Date
       designated_meeting_place?: string
       directions_to_home?: string
       emergency_contact_1_id?: string
@@ -43,7 +43,7 @@ declare global {
       regional_center_contact_phone?: string
       responses: ClientEmergencyPlanResponsesPersisted[]
       reviewed_on?: Date
-      updated_at: Date
+      updated_at?: Date
       verbal?: boolean
     }
   }

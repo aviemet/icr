@@ -81,6 +81,18 @@ export function PermissionsSection() {
 								<Table.HeadCell>
 									<ColumnToggle permission="approve" label={ t("views.settings.job_titles.permissions.approve") } />
 								</Table.HeadCell>
+
+								<Table.HeadCell>
+									<ColumnToggle permission="void" label={ t("views.settings.job_titles.permissions.void") } />
+								</Table.HeadCell>
+
+								<Table.HeadCell>
+									<ColumnToggle permission="review" label={ t("views.settings.job_titles.permissions.review") } />
+								</Table.HeadCell>
+
+								<Table.HeadCell>
+									<ColumnToggle permission="adjust" label={ t("views.settings.job_titles.permissions.adjust") } />
+								</Table.HeadCell>
 							</Table.Row>
 						</Table.Head>
 

@@ -8,6 +8,8 @@ module Reports
         "client_health_passport" => Reports::Custom::ClientHealthPassport,
         "client_emergency_assistance_plan" => Reports::Custom::ClientEmergencyAssistancePlan,
         "client_emergency_assistance_card" => Reports::Custom::ClientEmergencyAssistanceCard,
+        "mar_monthly" => Reports::Custom::MarMonthly,
+        "controlled_ledger" => Reports::Custom::ControlledLedger,
       }.freeze
 
       def self.generator_keys

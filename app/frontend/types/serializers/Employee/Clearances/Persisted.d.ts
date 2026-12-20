@@ -7,12 +7,12 @@ declare global {
       id: string
       clearance_type: "tb" | "physical" | "other"
       cleared_on?: Date
-      created_at: Date
+      created_at?: Date
       employee_id: string
       expires_on?: Date
       notes?: string
       status: "pending" | "cleared" | "expired"
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

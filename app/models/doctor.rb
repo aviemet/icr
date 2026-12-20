@@ -57,7 +57,7 @@ class Doctor < ApplicationRecord
       incident_reports: [{ client: :person }, { doctor: :person }],
       diagnoses: { client: :person },
       hospital_visits: { client: :person },
-      prescriptions: [:medication, :dosage, { client: :person }],
+      prescriptions: [:medication, :dosage, :pharmacy, :mar_schedules, { client: :person }],
       person: { contact: [:phones, :emails, :addresses] },
       doctors_clients: { client: :person },
     )

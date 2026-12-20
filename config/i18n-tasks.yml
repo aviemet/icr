@@ -143,6 +143,11 @@ search:
 # ignore_missing:
 # - 'errors.messages.{accepted,blank,invalid,too_short,too_long}'
 # - '{devise,simple_form}.*'
+ignore_missing:
+  - 'views.medications.counts.discrepancies'
+  - 'views.medications.med_pass.allergies'
+  - 'views.medications.orders.setup_title'
+  - 'views.medications.supply.days_remaining'
 
 ## Consider these keys used:
 # ignore_unused:

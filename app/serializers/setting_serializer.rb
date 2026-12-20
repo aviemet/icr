@@ -18,6 +18,7 @@ class SettingSerializer < BaseSerializer
     on_call_job_title_ids
     on_call_requirement_ids
     on_call_removed_employee_ids
+    mar_requirement_ids
     ihss_overnight_service_type_slugs
   ]
 
@@ -37,6 +38,7 @@ class SettingSerializer < BaseSerializer
     payroll_period_type: { type: "PayrollPeriodType" },
     on_call_job_title_ids: { type: "string[]" },
     on_call_requirement_ids: { type: "string[]" },
+    mar_requirement_ids: { type: "string[]" },
     ihss_overnight_service_type_slugs: { type: "string[]" },
   )
 

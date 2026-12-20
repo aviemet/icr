@@ -5,7 +5,7 @@ declare global {
   namespace Schema {
     interface PeopleOptions {
       id: string
-      created_at: Date
+      created_at?: Date
       dob?: string
       first_name?: string
       last_name?: string
@@ -13,7 +13,7 @@ declare global {
       name: string
       nick_name?: string
       slug: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

@@ -20,6 +20,14 @@ Rails.application.configure do
       payroll_ensure_periods: {
         cron: "10 0 * * *",
         class: "Payroll::EnsurePeriodsJob"
+      },
+      mar_ensure_doses: {
+        cron: "15 * * * *",
+        class: "Mar::EnsureDosesJob"
+      },
+      mar_monitor_doses: {
+        cron: "*/5 * * * *",
+        class: "Mar::MonitorDosesJob"
       }
     }
   }

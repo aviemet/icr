@@ -16,6 +16,7 @@ class Shifts::ShowPayload
       incidents: incidents_payload,
       hospital_visits: hospital_visits_payload,
       overlapping_events: overlapping_events_payload,
+      medication_activity: medication_activity_payload,
     }
   end
 
@@ -96,6 +97,42 @@ class Shifts::ShowPayload
           discharged_at: visit.discharged_at&.iso8601,
         }
       end
+  end
+
+  def medication_activity_payload
+    return unless Flipper.enabled?(:medication_administration, user)
+    return if client_ids.empty? || shift.start_time.blank? || shift.end_time.blank?
+
+    access = Mar::Access.new(user)
+    visible_client_ids = clients.select { |client| access.view?(client) }.map(&:id)
+    return if visible_client_ids.empty?
+
+    window = shift.start_time..shift.end_time
+    administrations = Mar::Administration.where(client_id: visible_client_ids, occurred_at: window)
+      .or(Mar::Administration.where(client_id: visible_client_ids, shift_id: shift.id))
+      .includes_board.includes(client: :person)
+      .ordered
+      .to_a
+    counts = Mar::Count.where(client_id: visible_client_ids, occurred_at: window)
+      .or(Mar::Count.where(client_id: visible_client_ids, shift_id: shift.id))
+      .includes(lines: { prescription: :medication }, counted_by: :person, witness: :person)
+      .ordered
+      .to_a
+
+    {
+      administrations: administrations.map { |administration|
+        {
+          id: administration.id,
+          client_name: administration.client.name,
+          client_slug: administration.client.slug,
+          medication_name: administration.prescription.medication&.name,
+          prn: administration.prn?,
+          administration: administration.render(:persisted),
+        }
+      },
+      counts: counts.map { |count| count.render(:persisted) },
+      medication_names: counts.flat_map(&:lines).to_h { |line| [line.prescription_id, line.prescription.medication&.name] },
+    }
   end
 
   def overlapping_events_payload

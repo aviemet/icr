@@ -6,14 +6,14 @@ declare global {
     interface ComplianceCorrectiveActionsPersisted {
       id: string
       closed_at?: Date
-      created_at: Date
+      created_at?: Date
       description: string
       due_on?: Date
       form_submission_id: string
       incident_report_id?: string
       remedy?: string
       root_cause?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

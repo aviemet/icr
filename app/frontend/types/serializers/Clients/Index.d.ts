@@ -9,7 +9,7 @@ declare global {
       active_at?: Date
       city?: string
       communication_notes?: string
-      created_at: Date
+      created_at?: Date
       email_address?: string
       facilitator_name?: string
       household?: HouseholdsOptions
@@ -30,7 +30,7 @@ declare global {
       slug: string
       status: string
       uci_number?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

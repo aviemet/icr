@@ -5,13 +5,30 @@ declare global {
   namespace Schema {
     interface PrescriptionsEdit {
       id: string
+      active: boolean
+      administration_mode: "assisted_self" | "staff_administered"
       client_id: string
+      controlled: boolean
+      controlled_schedule?: "ii" | "iii" | "iv" | "v"
       created_at: Date
+      discontinued_at?: Date
+      discontinued_reason?: string
       doctor_id: string
       dosage_id: string
       ends_at?: Date
+      instructions?: string
       medication_id: string
+      pharmacy_id?: string
+      prn: boolean
+      prn_follow_up_minutes?: number
+      prn_indication?: string
+      prn_max_doses_per_day?: number
+      prn_min_interval_minutes?: number
+      replaces_id?: string
+      rx_number?: string
       starts_at?: Date
+      track_inventory: boolean
+      units_per_dose: string | number
       updated_at: Date
     }
   }

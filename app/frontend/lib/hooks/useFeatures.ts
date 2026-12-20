@@ -6,6 +6,7 @@ export type FeatureKey = keyof SharedInertiaFeatures
 
 type SharedInertiaFeatures = {
 	compliance_forms: boolean
+	medication_administration: boolean
 	vendors: boolean
 }
 

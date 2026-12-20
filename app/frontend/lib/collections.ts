@@ -48,6 +48,10 @@ export const matchesAtPosition = (arr: string[], ...args: [number, string][]) =>
 	return true
 }
 
+export function primaryRecord<T extends { id: string }>(records: T[], primaryId?: string): T | undefined {
+	return records.find(record => record.id === primaryId) ?? records[0]
+}
+
 export const hasUniqueValues = <T extends Record<K, PropertyKey>, K extends keyof T>(
 	array: T[],
 	key: K

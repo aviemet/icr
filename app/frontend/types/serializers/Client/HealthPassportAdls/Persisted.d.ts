@@ -8,11 +8,11 @@ declare global {
       id: string
       activity: HealthPassportActivity
       assistance_level?: HealthPassportAssistanceLevel
-      created_at: Date
+      created_at?: Date
       equipment?: string
       health_passport_id: string
       notes?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

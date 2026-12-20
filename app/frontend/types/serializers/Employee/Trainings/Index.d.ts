@@ -6,12 +6,12 @@ declare global {
     interface EmployeeTrainingsIndex {
       id: string
       clients: ClientsMember[]
-      created_at: Date
+      created_at?: Date
       description?: string
       estimated_minutes?: number
       name?: string
       status: "active" | "inactive"
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

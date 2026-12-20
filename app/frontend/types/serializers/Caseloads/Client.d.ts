@@ -5,14 +5,14 @@ declare global {
   namespace Schema {
     interface CaseloadsClient {
       id: string
-      created_at: Date
+      created_at?: Date
       first_name: string
       full_name: string
       last_name: string
       name: string
       person: PeoplePersisted
       slug: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

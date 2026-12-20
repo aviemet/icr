@@ -16,6 +16,7 @@ import {
 	DashboardIcon,
 	EmployeeIcon,
 	HomeIcon,
+	MedicationIcon,
 	ReportIcon,
 	SettingsIcon,
 	TimeOffIcon,
@@ -106,6 +107,14 @@ export function Sidebar() {
 							leftSection={ <DashboardIcon /> }
 							active={ matchesAtPosition(paths, [0, ""]) }
 						/>
+						{ enabled("medication_administration") && can("mar/administrations", "med_pass") && (
+							<MenuLink
+								label={ t("views.common.sidebar.med_pass") }
+								href={ Routes.medPass() }
+								leftSection={ <MedicationIcon /> }
+								active={ matchesAtPosition(paths, [0, "med_pass"]) }
+							/>
+						) }
 						{ can("clients", "index") && (
 							<MenuLink
 								label={ t("views.common.sidebar.clients") }

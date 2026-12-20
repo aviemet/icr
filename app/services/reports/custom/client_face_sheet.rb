@@ -163,11 +163,7 @@ module Reports
 
       def render_prescriptions(pdf)
         pdf.section("Medication")
-        prescriptions = client.prescriptions.select { |prescription|
-          prescription.starts_at.present? &&
-            prescription.starts_at <= Date.current &&
-            (prescription.ends_at.nil? || prescription.ends_at >= Date.current)
-        }
+        prescriptions = client.prescriptions.select(&:active_on?)
         return if prescriptions.empty?
 
         headers = [

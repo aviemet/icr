@@ -105,6 +105,10 @@ RSpec.describe "Api::Spotlights", type: :request do
         other_training = create(:training, name: "Spotlight Other Training")
         create(:employees_training, employee: employee, training: assigned_training)
         credential_report = create(:report_definition, name: "Spotlight Credentials")
+        roster_report = create(
+          :report_definition,
+          name: "Spotlight Roster", resource_key: "employee_roster", columns: %w[status], default_filters: {},
+        )
 
         get api_spotlights_url, params: { q: "Spotlight" }
 
@@ -113,7 +117,8 @@ RSpec.describe "Api::Spotlights", type: :request do
         expect(ids_by_type["doctor"]).to eq([attended_doctor.id])
         expect(ids_by_type["training"]).to eq([assigned_training.id])
         expect(ids_by_type["training"]).not_to include(other_training.id)
-        expect(ids_by_type.fetch("report", [])).not_to include(credential_report.id)
+        expect(ids_by_type.fetch("report", [])).to eq([credential_report.id])
+        expect(ids_by_type.fetch("report", [])).not_to include(roster_report.id)
       end
     end
   end

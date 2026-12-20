@@ -31,6 +31,20 @@ vi.mock("@/lib/hooks", async (importOriginal) => ({
 	useRecordCanUpdate: () => true,
 }))
 
+function buildPhone(id: string, number: string): Schema.PhonesPersisted {
+	return {
+		id,
+		number,
+		category: {
+			name: "Mobile",
+			active: true,
+			counts_toward_coverage: false,
+			in_use: true,
+			system: false,
+		},
+	}
+}
+
 function buildClient(overrides: Partial<Schema.ClientsShow> = {}): Schema.ClientsShow {
 	return {
 		id: "client-1",
@@ -251,6 +265,47 @@ describe("ClientOverview", () => {
 		)
 
 		expect(screen.getByText(/Last day/)).toBeInTheDocument()
+	})
+
+	it("shows the primary phone under each natural support name", () => {
+		render(
+			<MantineProvider theme={ theme }>
+				<ClientOverview
+					client={ buildClient({
+						support_contacts: [
+							{
+								id: "support-1",
+								client_id: "client-1",
+								name: "Rosa Santos",
+								relationship: "family",
+								is_emergency: false,
+								priority: 1,
+								person: {
+									id: "p-support",
+									agency_role: "support_contact",
+									name: "Rosa Santos",
+									slug: "rosa-santos",
+									invitation_pending: false,
+									login_enabled: false,
+									contact: {
+										id: "contact-support",
+										contactable_id: "p-support",
+										contactable_type: "Person",
+										addresses: [],
+										emails: [],
+										phones: [buildPhone("phone-work", "9255550111"), buildPhone("phone-cell", "9255550122")],
+										primary_phone_id: "phone-cell",
+									},
+								},
+							},
+						],
+					}) }
+				/>
+			</MantineProvider>,
+		)
+
+		expect(document.querySelector("a[href='tel:+19255550122']")).toBeTruthy()
+		expect(document.querySelector("a[href='tel:+19255550111']")).toBeNull()
 	})
 
 	it("shows the open shifts row when the viewer can see them", () => {

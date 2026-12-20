@@ -47,7 +47,8 @@ if Rails.env.development?
       FactoryBot.create(:client_health_passport, client: client)
       FactoryBot.create(:client_allergy, client: client)
       FactoryBot.create(:client_diagnosis, client: client)
-      FactoryBot.create(:client_support_contact, client: client)
+      support_contact = FactoryBot.create(:client_support_contact, client: client)
+      FactoryBot.create(:phone, contact: support_contact.contact, category: Category.type("Contact::Phone").find_by(name: "Mobile"))
     end
 
     h = Household.create({ name: "Test Household" })

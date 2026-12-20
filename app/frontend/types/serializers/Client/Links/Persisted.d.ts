@@ -6,9 +6,9 @@ declare global {
     interface ClientLinksPersisted {
       id: string
       client_id: string
-      created_at: Date
+      created_at?: Date
       title: string
-      updated_at: Date
+      updated_at?: Date
       url: string
     }
   }

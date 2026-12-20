@@ -10,14 +10,14 @@ declare global {
       addresses: AddressesPersisted[]
       contactable_id: string
       contactable_type: string
-      created_at: Date
+      created_at?: Date
       emails: EmailsPersisted[]
       notes?: string
       phones: PhonesPersisted[]
       primary_address_id?: string
       primary_email_id?: string
       primary_phone_id?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

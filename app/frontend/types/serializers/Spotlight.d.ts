@@ -5,9 +5,9 @@ declare global {
   namespace Schema {
     interface Spotlight {
       id: unknown
-      created_at: unknown
+      created_at?: unknown
       type: unknown
-      updated_at: unknown
+      updated_at?: unknown
     }
   }
 }

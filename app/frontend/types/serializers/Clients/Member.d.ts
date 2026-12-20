@@ -5,13 +5,13 @@ declare global {
   namespace Schema {
     interface ClientsMember {
       id: string
-      created_at: Date
+      created_at?: Date
       first_name: string
       full_name: string
       last_name: string
       name: string
       slug: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

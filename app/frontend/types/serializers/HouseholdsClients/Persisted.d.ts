@@ -7,11 +7,11 @@ declare global {
       id: string
       client: ClientsPersisted
       client_id: string
-      created_at: Date
+      created_at?: Date
       ends_at?: Date
       household_id: string
       starts_at: Date
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

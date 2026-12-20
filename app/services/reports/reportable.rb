@@ -2,7 +2,7 @@
 
 module Reports
   module Reportable
-    CATEGORIES = %w[payroll ihss people clients incidents audit].freeze
+    CATEGORIES = %w[payroll ihss people clients incidents medications audit].freeze
 
     def category
       raise NotImplementedError, "#{name} must define .category"

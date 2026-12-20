@@ -104,6 +104,9 @@ Rails.application.routes.draw do
     end
     get "notifications", to: "notifications#show"
     match "notifications", to: "notifications#update", via: [:patch, :put]
+    get "medications", to: "medications#show"
+    match "medications", to: "medications#update", via: [:patch, :put]
+    resources :pharmacies, only: [:create, :update, :destroy]
     get "security", to: redirect("/settings/security/authentication")
     scope path: "security", as: "security" do
       get "authentication", to: "securities#authentication"
@@ -179,7 +182,18 @@ Rails.application.routes.draw do
     resources :allergies, controller: "clients/allergies", only: [:create, :update, :destroy]
     resources :links, controller: "clients/links", only: [:create, :update, :destroy]
     resources :diagnoses, controller: "clients/diagnoses", only: [:create, :update, :destroy]
-    resources :prescriptions, controller: "clients/prescriptions", only: [:create, :update, :destroy]
+    resources :prescriptions, controller: "clients/prescriptions", only: [:create, :update, :destroy] do
+      member do
+        post :discontinue
+        post :change_order
+      end
+      resource :schedule, controller: "clients/prescription_schedules", only: [:update]
+      resources :inventory_entries, controller: "clients/prescription_inventory_entries", only: [:create]
+    end
+    member do
+      get :mar_pdf, to: "clients/mar_exports#show"
+      get :controlled_ledger_pdf, to: "clients/mar_exports#controlled_ledger"
+    end
     resources :hospital_visits, controller: "clients/hospital_visits", only: [:create, :update, :destroy]
     resources :enrollments, controller: "clients/enrollments", only: [:create, :update, :destroy]
     resources :managers, controller: "clients/managers", only: [:create, :update, :destroy]
@@ -325,6 +339,44 @@ Rails.application.routes.draw do
   end
 
   resources :vendors, param: :slug
+
+  resource :step_up, only: [:show, :create] do
+    post :options
+  end
+
+  resources :notifications, only: [:index] do
+    member do
+      post :read
+      post :acknowledge
+    end
+    collection do
+      post :read_all
+    end
+  end
+
+  get "med_pass", to: "mar/med_passes#show", as: :med_pass
+  get "mar", to: "mar/oversight#index", as: :mar_oversight
+  namespace :mar do
+    resources :administrations, only: [:show, :create] do
+      member do
+        post :void
+        post :follow_up
+      end
+    end
+    resources :doses, only: [] do
+      member do
+        post :review
+        post :incident
+      end
+    end
+    resources :counts, only: [:create]
+    resources :count_lines, only: [] do
+      member do
+        post :resolve
+        post :incident
+      end
+    end
+  end
 
   resources :incident_reports do
     member do

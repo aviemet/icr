@@ -6,11 +6,11 @@ declare global {
     interface ClientEnrollmentsPersisted {
       id: string
       client_id: string
-      created_at: Date
+      created_at?: Date
       ends_on?: Date
       notes?: string
       starts_on: Date
-      updated_at: Date
+      updated_at?: Date
       vendor: VendorsPersisted
       vendor_id: string
     }

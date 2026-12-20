@@ -5,6 +5,7 @@ import {
 	ClockIcon,
 	EmployeeIcon,
 	HelpingIcon,
+	MedicationIcon,
 	SecurityIcon,
 	WarningTriangleIcon,
 } from "@/components/Icons"
@@ -16,6 +17,7 @@ export const REPORT_CATEGORY_ICONS: Record<ReportCategory, IconType> = {
 	people: EmployeeIcon,
 	clients: ClientIcon,
 	incidents: WarningTriangleIcon,
+	medications: MedicationIcon,
 	audit: SecurityIcon,
 }
 

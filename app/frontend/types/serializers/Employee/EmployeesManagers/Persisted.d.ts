@@ -5,14 +5,14 @@ declare global {
   namespace Schema {
     interface EmployeeEmployeesManagersPersisted {
       id: string
-      created_at: Date
+      created_at?: Date
       employee_id: string
       ends_at?: Date
       manager: EmployeesPersisted
       manager_id: string
       primary: boolean
       starts_at: Date
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

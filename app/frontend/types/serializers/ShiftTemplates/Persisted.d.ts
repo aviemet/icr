@@ -6,10 +6,10 @@ declare global {
     interface ShiftTemplatesPersisted {
       id: string
       client_id?: string
-      created_at: Date
+      created_at?: Date
       household_id?: string
       name?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

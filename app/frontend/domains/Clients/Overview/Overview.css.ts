@@ -24,16 +24,45 @@ export const customLinksList = css`
 	gap: ${ vars.spacing.xs };
 `
 
-export const careStack = css`
+export const panelStack = css`
 	display: flex;
 	flex-direction: column;
 	gap: ${ vars.spacing.md };
 	min-width: 0;
 `
 
-export const careStaff = css`
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
-	gap: ${ vars.spacing.sm };
-	align-items: start;
+export const flowList = css`
+	&& {
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: ${ vars.spacing.sm } ${ vars.spacing.lg };
+	}
+`
+
+export const contactGroups = css`
+	display: flex;
+	flex-wrap: wrap;
+	gap: ${ vars.spacing.md } ${ vars.spacing.lg };
+`
+
+export const contactGroup = css`
+	&& {
+		display: flex;
+		flex: 1 1 12rem;
+		flex-direction: column;
+		min-width: 0;
+	}
+`
+
+export const supportContactName = css`
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+`
+
+export const supportContactPhone = css`
+	font-size: ${ vars.fontSizes.xs };
+	color: ${ vars.colors.dimmed };
 `

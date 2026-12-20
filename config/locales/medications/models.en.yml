@@ -1,0 +1,18 @@
+---
+en:
+  activerecord:
+    errors:
+      models:
+        prescription:
+          order_locked: This order has administration records. Use Change Order to replace it instead of editing the medication or dose.
+        mar/administration:
+          immutable: Administration records cannot be edited. Void the record and record it again.
+          undeletable: Administration records cannot be deleted.
+        mar/dose:
+          undeletable: A dose with an administration or outcome is part of the legal record and cannot be deleted.
+        mar/count:
+          attributes:
+            witness:
+              same_as_counter: must be a different person than the counter
+        mar/count_line:
+          immutable: A resolved count line cannot be changed.

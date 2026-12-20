@@ -6,11 +6,11 @@ declare global {
     interface VendorsPersisted {
       id: string
       category_id: string
-      created_at: Date
+      created_at?: Date
       name: string
       notes?: string
       slug: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

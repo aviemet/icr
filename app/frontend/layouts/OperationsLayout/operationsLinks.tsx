@@ -4,6 +4,7 @@ import {
 	ApplicantIcon,
 	DoctorIcon,
 	HelpingIcon,
+	MedicationIcon,
 	PeopleIcon,
 	PhoneIcon,
 	WarningTriangleIcon,
@@ -64,6 +65,16 @@ export function buildOperationsLinks(
 			icon: <PhoneIcon />,
 			matchPrefixes: ["/on_call"],
 			isActive: paths => matchesAtPosition(paths, [0, "on_call"]),
+		})
+	}
+
+	if(enabled("medication_administration") && can("mar/administrations", "oversee")) {
+		links.push({
+			label: t("views.common.sidebar.mar_oversight"),
+			href: Routes.marOversight(),
+			icon: <MedicationIcon />,
+			matchPrefixes: ["/mar"],
+			isActive: paths => matchesAtPosition(paths, [0, "mar"]),
 		})
 	}
 

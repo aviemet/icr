@@ -8,11 +8,11 @@ declare global {
       id: string
       client: ClientsPersisted
       client_id: string
-      created_at: Date
+      created_at?: Date
       required: boolean
       training: EmployeeTrainingsPersisted
       training_id: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

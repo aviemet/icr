@@ -86,6 +86,9 @@ class Client < ApplicationRecord
   has_many :doctors_clients, dependent: :nullify
   has_many :doctors, through: :doctors_clients
   has_many :prescriptions, dependent: :destroy
+  has_many :mar_doses, class_name: "Mar::Dose", dependent: nil
+  has_many :mar_administrations, class_name: "Mar::Administration", dependent: :restrict_with_error
+  has_many :mar_counts, class_name: "Mar::Count", dependent: :restrict_with_error
 
   has_many :households_clients, dependent: :destroy, inverse_of: :client
   has_one :current_households_client, -> {
@@ -232,7 +235,7 @@ class Client < ApplicationRecord
       diagnoses: { doctor: :person },
       hospital_visits: [{ doctor: :person }, :incident_report],
       enrollments: :vendor,
-      prescriptions: [:medication, :dosage, { doctor: :person }],
+      prescriptions: [:medication, :dosage, :pharmacy, :mar_schedules, { doctor: :person }],
       incident_reports: [:category, :reported_by, :reported_to, { doctor: :person, client: :person }],
       clients_trainings: :training,
       compliance_form_submissions: [:form_template, { conducted_by: :person }, :corrective_actions],

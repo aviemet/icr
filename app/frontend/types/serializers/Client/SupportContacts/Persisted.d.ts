@@ -6,14 +6,14 @@ declare global {
     interface ClientSupportContactsPersisted {
       id: string
       client_id: string
-      created_at: Date
+      created_at?: Date
       is_emergency: boolean
       name: string
       notes?: string
       person: PeopleShow
       priority: number
       relationship: "emergency" | "family" | "guardian" | "conservator" | "authorized_rep" | "other"
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

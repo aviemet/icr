@@ -6,10 +6,10 @@ declare global {
     interface HouseholdsIndex {
       id: string
       clients: ClientsMember[]
-      created_at: Date
+      created_at?: Date
       name: string
       slug: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

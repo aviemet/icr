@@ -5,10 +5,10 @@ declare global {
   namespace Schema {
     interface RequirementTypesPersisted {
       id: string
-      created_at: Date
+      created_at?: Date
       description?: string
       name?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

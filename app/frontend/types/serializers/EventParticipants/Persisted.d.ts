@@ -6,10 +6,10 @@ declare global {
     interface EventParticipantsPersisted {
       id: string
       calendar_event_id: string
-      created_at: Date
+      created_at?: Date
       participant_id: string
       participant_type: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

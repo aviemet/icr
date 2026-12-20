@@ -13,7 +13,7 @@ declare global {
       closed_at?: Date
       conducted_by: EmployeesPersisted
       conducted_by_id?: string
-      created_at: Date
+      created_at?: Date
       due_on?: Date
       form_template: ComplianceFormTemplatesPersisted
       form_template_id: string
@@ -25,7 +25,7 @@ declare global {
       subject_label: string
       submitted_at?: Date
       template_version: number
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

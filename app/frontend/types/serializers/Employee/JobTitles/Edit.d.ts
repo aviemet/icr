@@ -5,13 +5,13 @@ declare global {
   namespace Schema {
     interface EmployeeJobTitlesEdit {
       id: unknown
-      created_at: unknown
+      created_at?: unknown
       department: EmployeeDepartment
       department_id: unknown
       description: unknown
       name: unknown
       slug: unknown
-      updated_at: unknown
+      updated_at?: unknown
     }
   }
 }

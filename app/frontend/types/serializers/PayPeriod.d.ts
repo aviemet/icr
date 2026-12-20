@@ -7,14 +7,14 @@ declare global {
       id: string
       approved_at?: Date
       config_snapshot?: Record<string, string>
-      created_at: Date
+      created_at?: Date
       ends_at?: Date
       finalized_at?: Date
       period_type: "weekly" | "bi_weekly" | "semi_monthly" | "monthly"
       slug: string
       starts_at?: Date
       status: "open" | "calculated" | "finalized"
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

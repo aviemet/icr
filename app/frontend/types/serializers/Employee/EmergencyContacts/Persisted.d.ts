@@ -5,14 +5,14 @@ declare global {
   namespace Schema {
     interface EmployeeEmergencyContactsPersisted {
       id: string
-      created_at: Date
+      created_at?: Date
       employee_id: string
       name: string
       notes?: string
       person: PeopleShow
       priority: number
       relationship?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

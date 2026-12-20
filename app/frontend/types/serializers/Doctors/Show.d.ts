@@ -13,7 +13,7 @@ declare global {
       id: string
       clients: ClientsPersisted[]
       clients_count: number
-      created_at: Date
+      created_at?: Date
       diagnoses: ClientDiagnosesPersisted[]
       diagnoses_count: number
       doctors_clients: DoctorsClientsPersisted[]
@@ -32,7 +32,7 @@ declare global {
       prescriptions_count: number
       slug: string
       specialty?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

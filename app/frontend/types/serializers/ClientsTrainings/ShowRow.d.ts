@@ -6,11 +6,11 @@ declare global {
     interface ClientsTrainingsShowRow {
       id: string
       client_id: string
-      created_at: Date
+      created_at?: Date
       required: boolean
       training: EmployeeTrainingsPersisted
       training_id: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

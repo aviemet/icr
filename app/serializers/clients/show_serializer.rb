@@ -70,10 +70,6 @@ class Clients::ShowSerializer < Clients::PersistedSerializer
   private
 
   def active_prescription_records
-    @object.prescriptions.select { |prescription|
-      starts = prescription.starts_at
-      ends = prescription.ends_at
-      (starts.nil? || starts <= Date.current) && (ends.nil? || ends >= Date.current)
-    }
+    @object.prescriptions.select(&:active_on?)
   end
 end

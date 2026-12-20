@@ -11,7 +11,7 @@ declare global {
       id: string
       all_day: boolean
       category?: Category
-      created_at: Date
+      created_at?: Date
       ends_at: Date
       event_exceptions: CalendarEventException[]
       event_participants: EventParticipant[]
@@ -24,7 +24,7 @@ declare global {
       recurring_patterns: CalendarRecurringPattern[]
       shift: ShiftsClient
       starts_at: Date
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

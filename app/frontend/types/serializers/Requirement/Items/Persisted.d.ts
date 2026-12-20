@@ -5,13 +5,13 @@ declare global {
   namespace Schema {
     interface RequirementItemsPersisted {
       id: string
-      created_at: Date
+      created_at?: Date
       credential_type: "cpr" | "first_aid" | "drivers_license" | "professional_license" | "other"
       fulfillable_id?: string
       fulfillable_type?: string
       kind: string
       name: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

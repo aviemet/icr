@@ -109,6 +109,16 @@
 - Time off: accrual and balances stay with Paychex; this app does not earn or enforce banks.
 - Dashboard: when `user` is nil, `Dashboard::Stats` uses `Client.none` / `Employee.none` / `Calendar::Event.none` / `Timesheet.none` instead of Pundit. Nested rows are Structs; use `Payload#to_h` for plain hashes. `Dashboard::StatsSerializer` subclasses `BaseSerializer` (not `ApplicationSerializer`).
 
+### Medication administration (MAR)
+
+- Flipper key `medication_administration` gates every MAR route, prop, nav entry, and report.
+- `Mar::Administration`, `Mar::InventoryEntry`, `Mar::Count`, and resolved `Mar::CountLine` rows are append-only. A correction voids the record with a reason, then records it again with `replaces_id`; one voided record takes one replacement. Voiding a stock-affecting record writes a `void_reversal` ledger entry and reopens the dose.
+- `Prescription#on_hand` is the sum of ledger quantities. `balance_after` is the running balance in write order (`ledger_order`); `occurred_at` can be backdated, so do not order by it when reading balances.
+- Schedules are effective-dated: `Mar::UpdateSchedule` closes the current `Mar::Schedule` and opens a new one once the current one has recorded doses. `Mar::EnsureDoses` materializes doses from today through +3 days and deletes only future pending doses without administrations. `times_of_day` are agency wall-clock strings resolved in `Mar.time_zone` (`Setting.default_timezone`); request `Time.zone` is the user's zone, so the frontend posts ISO UTC and renders MAR times with `useAgencyTime`.
+- `Mar::MonitorDoses` drives the ladder through `mar_doses.escalation_level`: attendant on shift when the window closes, facilitators when the dose turns missed, then on-call plus directors unless a facilitator acknowledged the `mar_missed` notification. A hospital visit overlapping the due time resolves the dose as client away. Stored `Notification` rows dedupe on `(user_id, dedupe_key)`, and the key carries the escalation level.
+- `Mar::Access` is the one client set for MAR screens, scopes, and reports: titles with `index` on `Mar::Administration` see every client, staff see attended plus managed clients, a client user sees their own record. Dashboard and `/mar` counts both come from `Mar::OversightQueues.for`, which defaults to caseload-only when the user manages clients.
+- Controlled-substance actions require `Auth::StepUp` (a session stamp lasting `mar_reauthentication_minutes`) and a same-device witness verified by `Mar::WitnessVerification`, which logs `AuthenticationEvent`s and locks out after repeated failures.
+
 ## Frontend and test footguns
 
 - `components/Form` owns a single Inertia `useForm` data object in context. Inputs in `components/Inputs` bind to `form.data` by `name` inside a `Form`, and fall back to standalone Mantine controlled/uncontrolled props outside one. Submit sends typed JSON (or `FormData` when a `File` is present) after converting `Money` leaves to their numeric `amount`, appending `_attributes` to nested plain-object/record-array keys when `railsAttributes` is true (default), and running `transform`. Pass `railsAttributes={ false }` when nested hashes represent plain maps rather than Rails nested attributes (e.g. `JobTitleForm` `permissions` or `ExemptionForm` `criteria`).

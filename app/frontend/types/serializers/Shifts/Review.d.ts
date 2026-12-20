@@ -10,7 +10,7 @@ declare global {
       client_id?: string
       client_name: string
       client_slug: string
-      created_at: Date
+      created_at?: Date
       employee_id?: string
       employee_name: string
       ends_at: Date
@@ -30,7 +30,7 @@ declare global {
       shift_notes_allowed: boolean
       starts_at: Date
       support_contact_id?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

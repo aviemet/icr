@@ -10,12 +10,12 @@ declare global {
       adls?: string
       behavior_supports?: string
       client_id: string
-      created_at: Date
+      created_at?: Date
       distress_signs?: string
       reviewed_on?: Date
       risk_flags?: string
       routines?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

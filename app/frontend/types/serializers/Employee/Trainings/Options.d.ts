@@ -6,9 +6,9 @@ declare global {
     interface EmployeeTrainingsOptions {
       id: string
       clients: ClientsMember[]
-      created_at: Date
+      created_at?: Date
       name?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

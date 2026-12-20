@@ -47,6 +47,16 @@ job_title_defaults = [
         "approve" => false,
       },
       "on_call_log" => { "index" => false, "show" => false, "create" => false, "update" => false, "delete" => false },
+      "mar_administration" => {
+        "index" => false,
+        "show" => true,
+        "create" => true,
+        "update" => true,
+        "delete" => false,
+        "void" => false,
+        "review" => false,
+      },
+      "mar_inventory" => { "index" => false, "show" => true, "create" => true, "update" => false, "delete" => false, "adjust" => false },
     },
   },
   {
@@ -79,6 +89,16 @@ job_title_defaults = [
         "approve" => true,
       },
       "on_call_log" => { "index" => true, "show" => true, "create" => true, "update" => true, "delete" => false },
+      "mar_administration" => {
+        "index" => true,
+        "show" => true,
+        "create" => true,
+        "update" => true,
+        "delete" => false,
+        "void" => true,
+        "review" => true,
+      },
+      "mar_inventory" => { "index" => true, "show" => true, "create" => true, "update" => true, "delete" => false, "adjust" => false },
     },
   },
   {

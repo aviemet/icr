@@ -39,7 +39,7 @@ declare global {
       color_mappings: Record<string, Record<string, string>>
       communication_notes?: string
       compliance_form_submissions: ComplianceFormSubmissionsPersisted[]
-      created_at: Date
+      created_at?: Date
       current_attendants: EmployeesPersisted[]
       current_manager: EmployeesPersisted
       custom_attendant_colors: boolean
@@ -87,7 +87,7 @@ declare global {
       slug: string
       support_contacts: ClientSupportContactsPersisted[]
       uci_number?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

@@ -101,11 +101,7 @@ module Reports
       end
 
       def takes_medications?
-        client.prescriptions.any? { |prescription|
-          prescription.starts_at.present? &&
-            prescription.starts_at <= Date.current &&
-            (prescription.ends_at.nil? || prescription.ends_at >= Date.current)
-        }
+        client.prescriptions.any?(&:active_on?)
       end
 
       def allergy_summary

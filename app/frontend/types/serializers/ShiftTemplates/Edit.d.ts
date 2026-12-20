@@ -6,11 +6,11 @@ declare global {
     interface ShiftTemplatesEdit {
       id: string
       client_id?: string
-      created_at: Date
+      created_at?: Date
       household_id?: string
       name?: string
       shift_template_entries: ShiftTemplateEntry[]
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

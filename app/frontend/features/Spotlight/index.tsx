@@ -4,7 +4,7 @@ import { Spotlight, type SpotlightActionData } from "@mantine/spotlight"
 import React, { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { SearchIcon, DashboardIcon, ClientIcon, DoctorIcon, EmployeeIcon, SettingsIcon, ClockIcon, HelpingIcon, PeopleIcon, ReportIcon, WarningTriangleIcon, CalendarIcon, UserSettingsIcon } from "@/components/Icons"
+import { SearchIcon, DashboardIcon, ClientIcon, DoctorIcon, EmployeeIcon, SettingsIcon, ClockIcon, HelpingIcon, PeopleIcon, ReportIcon, WarningTriangleIcon, CalendarIcon, UserSettingsIcon, MedicationIcon, NotificationIcon } from "@/components/Icons"
 import { employeeShowPath } from "@/domains/Employees/employeeRecordPaths"
 import { Routes } from "@/lib"
 import { useDebouncedValue, useFeatures, usePermissions } from "@/lib/hooks"
@@ -37,6 +37,34 @@ export function SpotlightComponent() {
 				leftSection: <DashboardIcon />,
 			},
 		]
+
+		if(enabled("medication_administration") && can("mar/administrations", "med_pass")) {
+			spotlightStaticActions.push({
+				id: "med_pass",
+				label: "Med Pass",
+				description: "Record medication administration",
+				onClick: () => router.visit(Routes.medPass()),
+				leftSection: <MedicationIcon />,
+			})
+		}
+
+		if(enabled("medication_administration") && can("mar/administrations", "oversee")) {
+			spotlightStaticActions.push({
+				id: "mar_oversight",
+				label: "Medication Oversight",
+				description: "Review overdue, missed, and discrepant medication records",
+				onClick: () => router.visit(Routes.marOversight()),
+				leftSection: <MedicationIcon />,
+			})
+		}
+
+		spotlightStaticActions.push({
+			id: "notifications",
+			label: "Notifications",
+			description: "View your notifications",
+			onClick: () => router.visit(Routes.notifications()),
+			leftSection: <NotificationIcon />,
+		})
 
 		if(can("clients", "index")) {
 			spotlightStaticActions.push({

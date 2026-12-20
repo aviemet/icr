@@ -257,6 +257,9 @@ en:
           view: View
           complete: Complete
           approve: Approve
+          void: Void
+          review: Review
+          adjust: Adjust
           grant_all: Grant all listed actions
       compliance_form_templates:
         title: Compliance forms

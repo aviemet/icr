@@ -7,12 +7,12 @@ declare global {
       id: string
       active: boolean
       client_id: string
-      created_at: Date
+      created_at?: Date
       name: string
       notes?: string
       reaction?: string
       severity: "mild" | "moderate" | "severe" | "life_threatening"
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

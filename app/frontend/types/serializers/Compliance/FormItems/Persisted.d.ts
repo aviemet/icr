@@ -5,7 +5,7 @@ declare global {
   namespace Schema {
     interface ComplianceFormItemsPersisted {
       id: string
-      created_at: Date
+      created_at?: Date
       form_section_id: string
       key: string
       kind: "boolean_check" | "text" | "date" | "gate"
@@ -13,7 +13,7 @@ declare global {
       position: number
       required: boolean
       show_when?: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

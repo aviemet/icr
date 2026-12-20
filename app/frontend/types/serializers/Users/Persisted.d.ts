@@ -6,11 +6,11 @@ declare global {
     interface UsersPersisted {
       id: string
       active: boolean
-      created_at: Date
+      created_at?: Date
       email: string
       person: PeoplePersisted
       slug: string
-      updated_at: Date
+      updated_at?: Date
     }
   }
 }

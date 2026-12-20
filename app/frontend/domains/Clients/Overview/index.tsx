@@ -19,7 +19,7 @@ import {
 } from "@/features"
 import { attendantColor } from "@/features/CalendarSchedule"
 import * as boardPrimitives from "@/features/RecordShow/BoardPrimitives.css"
-import { formatter, Routes } from "@/lib"
+import { formatter, primaryRecord, Routes } from "@/lib"
 import { languageLabel } from "@/lib/languages"
 
 import { CustomLinks } from "./CustomLinks"
@@ -130,72 +130,75 @@ export function ClientOverview({
 
 					<Section variant="panel" className={ boardPrimitives.panel }>
 						<Title order={ 4 }>{ t("views.clients.show.overview.contact") }</Title>
-						<DefinitionList>
-							<DefinitionItem
-								label={ t("views.common.contact.address") }
-								value={ primaryAddress
-									? <AddressFormatter address={ primaryAddress } link />
-									: null }
-								fullWidth
-							/>
-							{ phones.length === 0
-								? (
-									<DefinitionItem
-										label={ t("views.common.contact.phone") }
-										value={ null }
-									/>
-								)
-								: phones.map(phone => (
-									<DefinitionItem
-										key={ phone.id }
-										label={ phone.name || phone.category?.name || t("views.common.contact.phone") }
-										value={ <PhoneFormatter>{ phone.number }</PhoneFormatter> }
-									/>
-								)) }
-							{ emails.length === 0
-								? (
-									<DefinitionItem
-										label={ t("views.common.contact.email") }
-										value={ null }
-									/>
-								)
-								: emails.map(email => (
-									<DefinitionItem
-										key={ email.id }
-										label={ email.name || email.category?.name || t("views.common.contact.email") }
-										value={ <EmailFormatter>{ email.email }</EmailFormatter> }
-									/>
-								)) }
-						</DefinitionList>
+						<Box className={ classes.contactGroups }>
+							<DefinitionList className={ classes.contactGroup }>
+								<DefinitionItem
+									label={ t("views.common.contact.address") }
+									value={ primaryAddress
+										? <AddressFormatter address={ primaryAddress } link />
+										: null }
+								/>
+							</DefinitionList>
+							<DefinitionList className={ classes.contactGroup }>
+								{ phones.length === 0
+									? (
+										<DefinitionItem
+											label={ t("views.common.contact.phone") }
+											value={ null }
+										/>
+									)
+									: phones.map(phone => (
+										<DefinitionItem
+											key={ phone.id }
+											label={ phone.name || phone.category?.name || t("views.common.contact.phone") }
+											value={ <PhoneFormatter>{ phone.number }</PhoneFormatter> }
+										/>
+									)) }
+							</DefinitionList>
+							<DefinitionList className={ classes.contactGroup }>
+								{ emails.length === 0
+									? (
+										<DefinitionItem
+											label={ t("views.common.contact.email") }
+											value={ null }
+										/>
+									)
+									: emails.map(email => (
+										<DefinitionItem
+											key={ email.id }
+											label={ email.name || email.category?.name || t("views.common.contact.email") }
+											value={ <EmailFormatter>{ email.email }</EmailFormatter> }
+										/>
+									)) }
+							</DefinitionList>
+						</Box>
 					</Section>
 
 					<Section variant="panel" className={ boardPrimitives.panel }>
 						<Title order={ 4 }>{ t("views.clients.show.overview.care_team") }</Title>
-						<Box className={ classes.careStack }>
-							<Box className={ classes.careStaff }>
-								{ client.current_attendants.length === 0
-									? (
-										<Text size="sm" c="dimmed">{ t("views.clients.show.overview.none") }</Text>
-									)
-									: (
-										<TeamMemberList>
-											{ client.current_attendants.map(attendant => (
-												<TeamMemberRow
-													key={ attendant.id }
-													name={ attendant.person.name }
-													role={ t("views.clients.show.overview.attendants") }
-													avatarColor={ attendantColor(client, attendant) ?? "gray" }
-													href={ Routes.employee(attendant.slug) }
-													badges={ [
-														lastDayBadge(attendant, formatLastDay),
-													].filter(
-														(badge): badge is string => badge !== undefined,
-													) }
-												/>
-											)) }
-										</TeamMemberList>
-									) }
-							</Box>
+						<Box className={ classes.panelStack }>
+							{ client.current_attendants.length === 0
+								? (
+									<Text size="sm" c="dimmed">{ t("views.clients.show.overview.none") }</Text>
+								)
+								: (
+									<TeamMemberList className={ classes.flowList }>
+										{ client.current_attendants.map(attendant => (
+											<TeamMemberRow
+												key={ attendant.id }
+												name={ attendant.person.name }
+												role={ t("views.clients.show.overview.attendants") }
+												avatarColor={ attendantColor(client, attendant) ?? "gray" }
+												href={ Routes.employee(attendant.slug) }
+												badges={ [
+													lastDayBadge(attendant, formatLastDay),
+												].filter(
+													(badge): badge is string => badge !== undefined,
+												) }
+											/>
+										)) }
+									</TeamMemberList>
+								) }
 
 							<SummaryReadoutBlock heading={ t("views.clients.show.overview.manager") }>
 								{ client.current_manager
@@ -224,18 +227,33 @@ export function ClientOverview({
 											{ t("views.clients.show.care.empty_natural_support") }
 										</Text>
 									)
-									: supportContacts.map(supportContact => (
-										<SummaryReadoutRow
-											key={ supportContact.id }
-											label={ (
-												<Link href={ contactsHref }>
-													{ supportContact.name }
-												</Link>
-											) }
-											value={ t(`views.clients.show.contacts.relationships.${supportContact.relationship}`) }
-											alert={ supportContact.is_emergency }
-										/>
-									)) }
+									: supportContacts.map(supportContact => {
+										const supportContactInfo = supportContact.person?.contact
+										const supportPhone = primaryRecord(
+											supportContactInfo?.phones ?? [],
+											supportContactInfo?.primary_phone_id,
+										)
+
+										return (
+											<SummaryReadoutRow
+												key={ supportContact.id }
+												label={ (
+													<span className={ classes.supportContactName }>
+														<Link href={ contactsHref }>
+															{ supportContact.name }
+														</Link>
+														{ supportPhone && (
+															<span className={ classes.supportContactPhone }>
+																<PhoneFormatter>{ supportPhone.number }</PhoneFormatter>
+															</span>
+														) }
+													</span>
+												) }
+												value={ t(`views.clients.show.contacts.relationships.${supportContact.relationship}`) }
+												alert={ supportContact.is_emergency }
+											/>
+										)
+									}) }
 							</SummaryReadoutBlock>
 						</Box>
 					</Section>
