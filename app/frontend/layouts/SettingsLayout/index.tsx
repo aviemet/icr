@@ -32,6 +32,7 @@ function buildSettingsLinks(complianceFormsEnabled: boolean, medicationsEnabled:
 		"/settings/requirement_types",
 		"/settings/on_call",
 		"/settings/matching_tags",
+		"/settings/isp_templates",
 	]
 	const companyChildren: SectionNavChild[] = [
 		{ label: "Details", href: Routes.settingsCompany() },
@@ -41,6 +42,7 @@ function buildSettingsLinks(complianceFormsEnabled: boolean, medicationsEnabled:
 		{ label: "Requirements", href: Routes.settingsRequirements() },
 		{ label: "On-Call", href: Routes.settingsOnCall() },
 		{ label: "Matching Tags", href: Routes.settingsMatchingTags() },
+		{ label: "ISP Templates", href: Routes.settingsIspTemplates() },
 	]
 
 	if(complianceFormsEnabled) {

@@ -3,7 +3,7 @@ import { router } from "@inertiajs/react"
 
 import { renameObjectWithAttributes } from "@/lib/collections"
 
-export type PersonContactRoot = "client" | "employee" | "household"
+export type PersonContactRoot = "client" | "employee" | "household" | "support_contact"
 export type ContactCollection = "phones" | "emails" | "addresses"
 
 export type PersonContactTarget = {
@@ -34,6 +34,7 @@ export type ContactUpdatePayload = {
 	tab: "contacts"
 	client?: PersonContactBody
 	employee?: PersonContactBody
+	support_contact?: PersonContactBody
 	household?: {
 		contact: ContactAttributes
 	}
@@ -80,6 +81,10 @@ export function contactUpdateData(
 
 	if(target.root === "client") {
 		return { tab: "contacts", client: body }
+	}
+
+	if(target.root === "support_contact") {
+		return { tab: "contacts", support_contact: body }
 	}
 
 	return { tab: "contacts", employee: body }

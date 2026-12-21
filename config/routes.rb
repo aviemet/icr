@@ -92,6 +92,7 @@ Rails.application.routes.draw do
     resources :requirements
     resources :requirement_types
     resources :matching_tags, param: :slug, only: [:index, :create, :update, :destroy]
+    resources :isp_templates, param: :slug, only: [:index, :create, :update, :destroy]
     resources :compliance_form_templates, param: :slug, only: [:index, :show, :update]
     get "payroll", to: redirect("/settings/payroll/schedule")
     scope path: "payroll", as: "payroll" do
@@ -178,7 +179,13 @@ Rails.application.routes.draw do
     member do
       get :face_sheet, to: "clients/face_sheets#show"
     end
-    resources :support_contacts, controller: "clients/support_contacts", only: [:create, :update, :destroy]
+    resources :support_contacts, controller: "clients/support_contacts", only: [:new, :create, :show, :edit, :update, :destroy] do
+      resources :documents, controller: "clients/support_contact_documents", only: [:create, :destroy] do
+        member do
+          post :versions, action: :create_version
+        end
+      end
+    end
     resources :allergies, controller: "clients/allergies", only: [:create, :update, :destroy]
     resources :links, controller: "clients/links", only: [:create, :update, :destroy]
     resources :diagnoses, controller: "clients/diagnoses", only: [:create, :update, :destroy]
@@ -195,6 +202,10 @@ Rails.application.routes.draw do
       get :controlled_ledger_pdf, to: "clients/mar_exports#controlled_ledger"
     end
     resources :hospital_visits, controller: "clients/hospital_visits", only: [:create, :update, :destroy]
+    resources :appointments, controller: "clients/appointments", only: [:create, :update, :destroy]
+    resources :isps, controller: "clients/isps", only: [:create, :update, :destroy]
+    resources :service_logs, controller: "clients/service_logs", only: [:create, :update, :destroy]
+    resource :sop_guide, controller: "clients/sop_guides", only: [:update]
     resources :enrollments, controller: "clients/enrollments", only: [:create, :update, :destroy]
     resources :managers, controller: "clients/managers", only: [:create, :update, :destroy]
     resources :attendants, controller: "clients/attendants", only: [:create, :update, :destroy]

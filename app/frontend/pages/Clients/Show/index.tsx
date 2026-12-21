@@ -4,6 +4,7 @@ import { Badge, Presence, ScheduleButton, Text } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
 import {
 	ControlledLedger,
+	MedicalAppointments,
 	MedicalHospitalVisits,
 	MedicalMar,
 	MedicalMedications,
@@ -27,8 +28,10 @@ import Documents from "./Documents"
 import Emergency from "./Emergency"
 import HealthPassport from "./HealthPassport"
 import Incidents from "./Incidents"
+import Isp from "./Isp"
 import Overview from "./Overview"
 import Profile from "./Profile"
+import ServicePlanning from "./ServicePlanning"
 import Templates from "./Templates"
 import Trainings from "./Trainings"
 
@@ -42,6 +45,7 @@ export interface ShowClientProps extends MedicationProps {
 	regional_center_options?: Schema.RegionalCentersOptions[]
 	facilitator_options?: Schema.CaseloadsFacilitator[]
 	matching_tag_options?: Schema.MatchingTagsOptions[]
+	isp_template_options?: Schema.IspTemplatesOptions[]
 	mar_board?: MarBoardPayload | null
 	controlled_ledger?: ControlledLedgerPayload | null
 }
@@ -54,6 +58,7 @@ const ShowClient = ({
 	regional_center_options = [],
 	facilitator_options = [],
 	matching_tag_options = [],
+	isp_template_options = [],
 	medication_access,
 	pharmacy_options = [],
 	witness_options = [],
@@ -158,6 +163,11 @@ const ShowClient = ({
 							label: t("views.clients.show.medical.sections.hospital_visits"),
 							panel: <MedicalHospitalVisits client={ client } />,
 						},
+						{
+							id: "appointments",
+							label: t("views.clients.show.medical.sections.appointments"),
+							panel: <MedicalAppointments client={ client } />,
+						},
 					],
 				},
 				{
@@ -184,6 +194,16 @@ const ShowClient = ({
 							id: "emergency",
 							label: t("views.clients.show.care.sections.emergency"),
 							panel: <Emergency client={ client } />,
+						},
+						{
+							id: "isp",
+							label: t("views.clients.show.care.sections.isp"),
+							panel: <Isp client={ client } isp_template_options={ isp_template_options } />,
+						},
+						{
+							id: "service_planning",
+							label: t("views.clients.show.care.sections.service_planning"),
+							panel: <ServicePlanning client={ client } />,
 						},
 					],
 				},

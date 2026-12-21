@@ -15,6 +15,18 @@ RSpec.describe PayPeriod, type: :model do
       expect(pay_period.config_snapshot).to include("finalized_summary", "payroll_period_type")
     end
 
+    it "freezes service type rules so later flag changes leave the snapshot alone" do
+      service_type = create(:service_type, name: "Respite", billable: true, payable: true)
+      pay_period.calculate!(user)
+      pay_period.finalize!(user)
+
+      service_type.update!(name: "Respite Care", billable: false, payable: false)
+
+      expect(pay_period.reload.service_type_rules.fetch(service_type.id)).to eq(
+        "name" => "Respite", "billable" => true, "payable" => true,
+      )
+    end
+
     it "refuses to finalize before calculate" do
       expect { pay_period.finalize!(user) }.to raise_error(ActiveRecord::RecordInvalid, /must be calculated/)
       expect(pay_period.reload).not_to be_finalized

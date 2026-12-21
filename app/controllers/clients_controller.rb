@@ -73,6 +73,7 @@ class ClientsController < ApplicationController
       facilitator_options: -> { facilitator_options },
       document_categories: -> { Category.type("Document").order(:name).render(:options) },
       matching_tag_options: -> { MatchingTag.active.ordered.render(:options) },
+      isp_template_options: -> { IspTemplate.active.ordered.includes_associated.render(:options) },
       **medication_props,
     }
   end

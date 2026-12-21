@@ -150,6 +150,30 @@ en:
           pasting: "Pasting %{name}, %{timeRange}. Click a day or time. Esc to cancel."
           saving: Pasting shift...
           error: The shift could not be pasted.
+      support_contacts:
+        new:
+          title: New Natural Support
+          description: Add a family member, guardian, or other natural support for this client.
+        edit:
+          title: Edit %{name}
+          description: Update name, relationship, and emergency details.
+        form:
+          person: Person
+          person_description: Legal name and nickname.
+          relationship_details: Relationship
+          relationship_details_description: How this person supports the client.
+          phone: Phone
+          create: Create Natural Support
+          update: Update Natural Support
+        show:
+          title: Natural Support
+          emergency: Emergency Contact
+          priority: Priority %{priority}
+          edit: Edit
+          notes: Notes
+          tabs:
+            contact: Contact
+            documents: Documents
       show:
         contacts:
           addresses: Addresses

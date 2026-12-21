@@ -89,6 +89,10 @@ class PayPeriod < ApplicationRecord
     snapshot_hash["calculated_employee_hours"] || {}
   end
 
+  def service_type_rules
+    snapshot_hash["service_type_rules"]
+  end
+
   def calculate!(user)
     if finalized?
       errors.add(:base, "already finalized")
@@ -152,6 +156,9 @@ class PayPeriod < ApplicationRecord
         config_snapshot: snapshot_hash.merge(
           "finalized_summary" => summary,
           "payroll_period_type" => period_type.presence || Setting.payroll_period_type,
+          "service_type_rules" => ServiceType.all.to_h { |service_type|
+            [service_type.id, service_type.slice(:name, :billable, :payable)]
+          },
         ),
       )
     end

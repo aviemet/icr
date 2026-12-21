@@ -33,6 +33,7 @@ class DocumentPolicy < ApplicationPolicy
 
     owner = record.documentable
     return owner.identificationable if owner.is_a?(Identification)
+    return owner.client if owner.is_a?(Client::SupportContact)
 
     owner
   end

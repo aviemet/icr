@@ -137,7 +137,7 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 
 ### Phase 9: Service Types and Authorizations
 - [x] Configurable service types (billable/payable, notes/mileage flags, calendar colors, optional left bar, right bar, and left border on events, including the open shift and non-shift event adornments)
-  - [ ] Preserve service type rules for finalized pay periods (billable reports read live flags today; choose a paper_trail audit trail, a rules snapshot in `config_snapshot` at finalize, or full versioning)
+  - [x] Preserve service type rules for finalized pay periods (finalize snapshots service type name/billable/payable into `config_snapshot`; billable reports read that snapshot for occurrences in finalized periods and live flags elsewhere)
 - [x] Client authorization hours ledger (authorized vs delivered)
 
 - [x] Authorization and utilization reporting
@@ -146,9 +146,9 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 ### Phase 10: Care Planning and Client Clinical Depth
 - [x] Emergency Assistance Plan (EAP) structured fields and printable face/EAP sheets
 - [x] Health passport / ADL and matching tags (expand beyond free-text `Client::LifeDetail`; include home and attendant constraints used when matching staff)
-- [ ] ISP / person-centered plans (templates, objectives, quarterly review cadence)
-- [ ] Service planning: Client Connect logs, QA, assessments, client training guides (household attendant SOP manuals: routines, transfers, devices, emergency packs)
-- [ ] Appointments worksheet (staff + clinician sections; link to doctors and incidents)
+- [x] ISP / person-centered plans (templates, objectives, quarterly review cadence)
+- [x] Service planning: Client Connect logs, QA, assessments, client training guides (household attendant SOP manuals: routines, transfers, devices, emergency packs)
+- [x] Appointments worksheet (staff + clinician sections; link to doctors and incidents)
 - [ ] Deepen incident reporting on top of existing `IncidentReport`
   - [x] SIR RC-style categories, witnesses, treatment
   - [x] Finalize/lock

@@ -3,6 +3,7 @@ class Clients::ShowSerializer < Clients::PersistedSerializer
   has_one :household, serializer: Households::PersistedSerializer
   has_one :health_passport, serializer: Client::HealthPassports::PersistedSerializer, optional: true
   has_one :emergency_plan, serializer: Client::EmergencyPlans::PersistedSerializer, optional: true
+  has_one :sop_guide, serializer: Client::SopGuides::PersistedSerializer, optional: true
   has_one :current_manager, serializer: Employees::PersistedSerializer
 
   has_many :current_attendants, serializer: Employees::PersistedSerializer
@@ -13,6 +14,9 @@ class Clients::ShowSerializer < Clients::PersistedSerializer
   has_many :links, serializer: Client::Links::PersistedSerializer
   has_many :diagnoses, serializer: Client::Diagnoses::PersistedSerializer
   has_many :hospital_visits, serializer: Client::HospitalVisits::PersistedSerializer
+  has_many :appointments, serializer: Client::Appointments::PersistedSerializer
+  has_many :isps, serializer: Client::Isps::PersistedSerializer
+  has_many :service_logs, serializer: Client::ServiceLogs::PersistedSerializer
   has_many :enrollments, serializer: Client::Enrollments::PersistedSerializer
   has_many :prescriptions, serializer: Prescriptions::PersistedSerializer
   has_many :clients_managers, serializer: ClientsManagers::PersistedSerializer

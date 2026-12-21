@@ -84,4 +84,23 @@ describe("contactUpdateData", () => {
 			},
 		})
 	})
+
+	it("uses the support_contact root when the target is a natural support person", () => {
+		expect(contactUpdateData({
+			root: "support_contact",
+			personId: "person-4",
+			contactId: "contact-4",
+		}, "addresses", [{ id: "address-1", address: "12 Oak St" }])).toEqual({
+			tab: "contacts",
+			support_contact: {
+				person: {
+					id: "person-4",
+					contact: {
+						id: "contact-4",
+						addresses: [{ id: "address-1", address: "12 Oak St" }],
+					},
+				},
+			},
+		})
+	})
 })

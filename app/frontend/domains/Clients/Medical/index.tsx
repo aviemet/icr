@@ -1,6 +1,7 @@
 export { MedicalOverview } from "./Overview"
 export { MedicalMedications } from "./Medications"
 export { MedicalHospitalVisits } from "./HospitalVisits"
+export { MedicalAppointments } from "./Appointments"
 export { MedicalMar } from "./MedicalMar"
 export { ControlledLedger, type ControlledLedgerPayload } from "./ControlledLedger"
 export { type MarBoardPayload } from "./marBoard"

@@ -3,6 +3,16 @@
 module Reports
   module Resources
     class ShiftDetailLog < PayrollBase
+      class Row < SimpleDelegator
+        attr_reader :service_type_name, :billable
+
+        def initialize(occurrence, rules)
+          super(occurrence)
+          @service_type_name = rules.name(occurrence)
+          @billable = rules.billable?(occurrence)
+        end
+      end
+
       def self.key
         "shift_detail_log"
       end
@@ -37,11 +47,11 @@ module Reports
           },
           "employee_name" => { label: "Employee", extractor: ->(occurrence) { occurrence.employee&.name } },
           "clients" => { label: "Clients", extractor: ->(occurrence) { client_names(occurrence) } },
-          "service_type" => { label: "Service Type", extractor: ->(occurrence) { occurrence.service_type&.name } },
+          "service_type" => { label: "Service Type", extractor: ->(occurrence) { occurrence.service_type_name } },
           "billable" => {
             label: "Billable",
             type: :boolean,
-            extractor: ->(occurrence) { occurrence.service_type&.billable || false },
+            extractor: ->(occurrence) { occurrence.billable },
           },
           "ihss" => { label: "IHSS", type: :boolean, extractor: ->(occurrence) { occurrence.ihss == true } },
           "ihss_hours" => { label: "IHSS Hours", type: :hours, extractor: ->(occurrence) { occurrence.ihss_hours } },
@@ -65,11 +75,14 @@ module Reports
         shifts = scoped_shifts(filters, visible_clients:, visible_employees:)
         shifts = shifts.where(employee_id: own_employee_id(user)) if own_scope?(user)
 
-        ShiftOccurrenceWindow.call(filters.fetch("date_range"), shifts:).select do |occurrence|
+        date_range = filters.fetch("date_range")
+        rules = Payroll::ServiceTypeRules.for_range(*ShiftOccurrenceWindow.bounds(date_range))
+        occurrences = ShiftOccurrenceWindow.call(date_range, shifts:).select do |occurrence|
           next false if filters["service_type_id"] && occurrence.service_type_id.to_s != filters["service_type_id"]
 
           true
         end
+        occurrences.map { |occurrence| Row.new(occurrence, rules) }
       end
 
       def self.scoped_shifts(filters, visible_clients:, visible_employees:)

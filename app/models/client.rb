@@ -149,6 +149,25 @@ class Client < ApplicationRecord
     class_name: "Client::HospitalVisit",
     dependent: :destroy,
     inverse_of: :client
+  has_many :appointments,
+    -> { order(appointment_at: :desc, created_at: :desc) },
+    class_name: "Client::Appointment",
+    dependent: :destroy,
+    inverse_of: :client
+  has_many :isps,
+    -> { order(starts_on: :desc, created_at: :desc) },
+    class_name: "Client::Isp",
+    dependent: :destroy,
+    inverse_of: :client
+  has_many :service_logs,
+    -> { order(occurred_on: :desc, created_at: :desc) },
+    class_name: "Client::ServiceLog",
+    dependent: :destroy,
+    inverse_of: :client
+  has_one :sop_guide,
+    class_name: "Client::SopGuide",
+    dependent: :destroy,
+    inverse_of: :client
   has_one :health_passport,
     class_name: "Client::HealthPassport",
     dependent: :destroy,
@@ -234,6 +253,10 @@ class Client < ApplicationRecord
       links: [],
       diagnoses: { doctor: :person },
       hospital_visits: [{ doctor: :person }, :incident_report],
+      appointments: [{ doctor: :person }, :incident_report],
+      isps: [:isp_template, :objectives, :reviews],
+      service_logs: [],
+      sop_guide: [],
       enrollments: :vendor,
       prescriptions: [:medication, :dosage, :pharmacy, :mar_schedules, { doctor: :person }],
       incident_reports: [:category, :reported_by, :reported_to, { doctor: :person, client: :person }],

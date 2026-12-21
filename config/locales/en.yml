@@ -81,6 +81,9 @@ en:
   matching_tags:
     notices:
       archived: "%{name} was archived. Clients and employees that already carry it keep it."
+  isp_templates:
+    notices:
+      archived: "%{name} was archived. Existing client ISPs keep their reference to it."
   service_types:
     notices:
       archived: "%{name} was removed. Shifts that already use it keep it."

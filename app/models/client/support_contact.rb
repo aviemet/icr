@@ -26,6 +26,7 @@ class Client::SupportContact < ApplicationRecord
   self.table_name = "client_support_contacts"
 
   include Personable
+  include Attachment::HasDocuments
 
   belongs_to :client
 
@@ -42,4 +43,11 @@ class Client::SupportContact < ApplicationRecord
 
   scope :emergency, -> { where(is_emergency: true) }
   scope :includes_associated, -> { includes(person: { contact: [:phones, :emails, :addresses] }) }
+  scope :includes_show, -> {
+    includes(
+      client: :person,
+      person: { contact: [:phones, :emails, :addresses] },
+      documents: [:category, { document_versions: { file_attachment: :blob } }],
+    )
+  }
 end

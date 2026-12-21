@@ -239,7 +239,7 @@ export function ClientOverview({
 												key={ supportContact.id }
 												label={ (
 													<span className={ classes.supportContactName }>
-														<Link href={ contactsHref }>
+														<Link href={ Routes.clientSupportContact(client.slug, supportContact.id) }>
 															{ supportContact.name }
 														</Link>
 														{ supportPhone && (

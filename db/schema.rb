@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_090100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_103000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -177,6 +177,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_090100) do
     t.index ["client_id"], name: "index_client_allergies_on_client_id"
   end
 
+  create_table "client_appointments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "client_id", null: false
+    t.uuid "doctor_id"
+    t.uuid "incident_report_id"
+    t.datetime "appointment_at", null: false
+    t.string "location"
+    t.string "specialty"
+    t.integer "status", default: 0, null: false
+    t.date "follow_up_on"
+    t.text "staff_reason"
+    t.text "staff_questions"
+    t.text "staff_observations"
+    t.text "staff_accompanied_by"
+    t.text "clinician_findings"
+    t.text "clinician_recommendations"
+    t.text "medication_changes"
+    t.text "follow_up_instructions"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id", "appointment_at"], name: "index_client_appointments_on_client_id_and_appointment_at"
+    t.index ["client_id"], name: "index_client_appointments_on_client_id"
+    t.index ["doctor_id"], name: "index_client_appointments_on_doctor_id"
+    t.index ["incident_report_id"], name: "index_client_appointments_on_incident_report_id"
+  end
+
   create_table "client_diagnoses", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "client_id", null: false
     t.uuid "doctor_id"
@@ -306,6 +331,52 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_090100) do
     t.index ["incident_report_id"], name: "index_client_hospital_visits_on_incident_report_id"
   end
 
+  create_table "client_isp_objectives", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "client_isp_id", null: false
+    t.string "title", null: false
+    t.string "category"
+    t.integer "status", default: 0, null: false
+    t.date "target_date"
+    t.integer "position", default: 0, null: false
+    t.text "description"
+    t.text "progress_notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_isp_id"], name: "index_client_isp_objectives_on_client_isp_id"
+  end
+
+  create_table "client_isp_reviews", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "client_isp_id", null: false
+    t.date "reviewed_on", null: false
+    t.string "quarter_label"
+    t.integer "status", default: 0, null: false
+    t.date "next_review_on"
+    t.text "summary"
+    t.text "attendees"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_isp_id"], name: "index_client_isp_reviews_on_client_isp_id"
+  end
+
+  create_table "client_isps", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "client_id", null: false
+    t.uuid "isp_template_id"
+    t.string "title", null: false
+    t.integer "status", default: 0, null: false
+    t.date "starts_on"
+    t.date "ends_on"
+    t.integer "review_cadence", default: 0, null: false
+    t.date "next_review_on"
+    t.text "person_centered_summary"
+    t.text "strengths_and_preferences"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id", "status"], name: "index_client_isps_on_client_id_and_status"
+    t.index ["client_id"], name: "index_client_isps_on_client_id"
+    t.index ["isp_template_id"], name: "index_client_isps_on_isp_template_id"
+  end
+
   create_table "client_links", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "client_id", null: false
     t.string "title", null: false
@@ -323,6 +394,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_090100) do
     t.index ["client_id", "matching_tag_id"], name: "idx_on_client_id_matching_tag_id_9e12e303b9", unique: true
     t.index ["client_id"], name: "index_client_matching_taggings_on_client_id"
     t.index ["matching_tag_id"], name: "index_client_matching_taggings_on_matching_tag_id"
+  end
+
+  create_table "client_service_logs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "client_id", null: false
+    t.integer "log_type", default: 0, null: false
+    t.date "occurred_on", null: false
+    t.string "title", null: false
+    t.integer "status", default: 0, null: false
+    t.date "follow_up_on"
+    t.text "summary"
+    t.text "action_items"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id", "log_type"], name: "index_client_service_logs_on_client_id_and_log_type"
+    t.index ["client_id", "occurred_on"], name: "index_client_service_logs_on_client_id_and_occurred_on"
+    t.index ["client_id"], name: "index_client_service_logs_on_client_id"
+  end
+
+  create_table "client_sop_guides", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "client_id", null: false
+    t.date "reviewed_on"
+    t.text "routines"
+    t.text "transfers"
+    t.text "devices"
+    t.text "emergency_packs"
+    t.text "additional_notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id"], name: "index_client_sop_guides_on_client_id", unique: true
   end
 
   create_table "client_support_contacts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1050,6 +1150,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_090100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["employee_id"], name: "index_interviews_on_employee_id"
+  end
+
+  create_table "isp_template_objectives", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "isp_template_id", null: false
+    t.string "title", null: false
+    t.string "category"
+    t.text "description"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["isp_template_id"], name: "index_isp_template_objectives_on_isp_template_id"
+  end
+
+  create_table "isp_templates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.text "description"
+    t.integer "review_cadence", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_isp_templates_on_active"
+    t.index ["name"], name: "index_isp_templates_on_name", unique: true
+    t.index ["slug"], name: "index_isp_templates_on_slug", unique: true
   end
 
   create_table "job_titles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1861,6 +1986,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_090100) do
   add_foreign_key "calendar_recurring_patterns", "calendar_events"
   add_foreign_key "categories", "categories", column: "parent_id"
   add_foreign_key "client_allergies", "clients"
+  add_foreign_key "client_appointments", "clients"
+  add_foreign_key "client_appointments", "doctors", on_delete: :nullify
+  add_foreign_key "client_appointments", "incident_reports", on_delete: :nullify
   add_foreign_key "client_diagnoses", "clients"
   add_foreign_key "client_diagnoses", "doctors"
   add_foreign_key "client_emergency_plan_responses", "client_emergency_plans", column: "emergency_plan_id"
@@ -1878,9 +2006,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_090100) do
   add_foreign_key "client_hospital_visits", "clients"
   add_foreign_key "client_hospital_visits", "doctors"
   add_foreign_key "client_hospital_visits", "incident_reports"
+  add_foreign_key "client_isp_objectives", "client_isps"
+  add_foreign_key "client_isp_reviews", "client_isps"
+  add_foreign_key "client_isps", "clients"
+  add_foreign_key "client_isps", "isp_templates", on_delete: :nullify
   add_foreign_key "client_links", "clients"
   add_foreign_key "client_matching_taggings", "clients", on_delete: :cascade
   add_foreign_key "client_matching_taggings", "matching_tags"
+  add_foreign_key "client_service_logs", "clients"
+  add_foreign_key "client_sop_guides", "clients"
   add_foreign_key "client_support_contacts", "clients"
   add_foreign_key "client_support_contacts", "people"
   add_foreign_key "clients", "people"
@@ -1955,6 +2089,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_090100) do
   add_foreign_key "interview_participants", "interviews"
   add_foreign_key "interview_participants", "people"
   add_foreign_key "interviews", "employees"
+  add_foreign_key "isp_template_objectives", "isp_templates"
   add_foreign_key "job_titles", "departments"
   add_foreign_key "magic_link_tokens", "users"
   add_foreign_key "mar_administrations", "clients"

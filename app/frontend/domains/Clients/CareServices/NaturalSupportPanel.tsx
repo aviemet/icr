@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next"
 
+import { Link } from "@/components"
 import { CollectionPanel, RecordRow } from "@/features"
+import { Routes } from "@/lib"
 
 interface NaturalSupportPanelProps {
 	client: Schema.ClientsShow
@@ -18,9 +20,13 @@ export function NaturalSupportPanel({ client }: NaturalSupportPanelProps) {
 				<RecordRow
 					key={ supportContact.id }
 					tone={ supportContact.is_emergency ? "warning" : "default" }
-					title={ supportContact.is_emergency
-						? `${supportContact.name} (${t("views.clients.show.contacts.emergency")})`
-						: supportContact.name }
+					title={ (
+						<Link href={ Routes.clientSupportContact(client.slug, supportContact.id) }>
+							{ supportContact.is_emergency
+								? `${supportContact.name} (${t("views.clients.show.contacts.emergency")})`
+								: supportContact.name }
+						</Link>
+					) }
 					meta={ t(`views.clients.show.contacts.relationships.${supportContact.relationship}`) }
 				/>
 			)) }

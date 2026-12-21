@@ -135,5 +135,41 @@ RSpec.describe Reports::Resources::PayrollBase do
       expect(rows[first.id]).to have_attributes(occurrence_count: 2, hours: 8.0, shared_hours: 6.0)
       expect(rows[second.id]).to have_attributes(occurrence_count: 1, hours: 6.0, shared_hours: 6.0)
     end
+
+    it "keeps finalized-period hours on the service type rules frozen at finalize" do
+      client = create(:client)
+      service_type = create(:service_type, name: "Respite", billable: true)
+      shift_with_clients([client], Time.zone.local(2024, 3, 12, 9), 4, service_type:)
+      shift_with_clients([client], Time.zone.local(2024, 3, 19, 9), 2, service_type:)
+      pay_period.calculate!(admin)
+      pay_period.finalize!(admin)
+      service_type.update!(name: "Respite Care", billable: false)
+      filters = described_class.cast_filters("date_range" => { "start" => "2024-03-01", "end" => "2024-03-31" })
+
+      rows = described_class.records(admin, filters)
+
+      expect(rows.map { |row| [row.service_type_name, row.billable, row.hours] }).to contain_exactly(
+        ["Respite", true, 4.0],
+        ["Respite Care", false, 2.0],
+      )
+    end
+  end
+
+  describe Reports::Resources::ShiftDetailLog do
+    it "reads finalized-period occurrences from the rules frozen at finalize" do
+      client = create(:client)
+      service_type = create(:service_type, name: "Respite", billable: true)
+      finalized_shift = shift_with_clients([client], Time.zone.local(2024, 3, 12, 9), 4, service_type:)
+      open_shift = shift_with_clients([client], Time.zone.local(2024, 3, 19, 9), 2, service_type:)
+      pay_period.calculate!(admin)
+      pay_period.finalize!(admin)
+      service_type.update!(name: "Respite Care", billable: false)
+      filters = described_class.cast_filters("date_range" => { "start" => "2024-03-01", "end" => "2024-03-31" })
+
+      rows = described_class.records(admin, filters).index_by(&:shift_id)
+
+      expect(described_class.row_values(rows.fetch(finalized_shift.id), %w[service_type billable])).to eq(["Respite", true])
+      expect(described_class.row_values(rows.fetch(open_shift.id), %w[service_type billable])).to eq(["Respite Care", false])
+    end
   end
 end
