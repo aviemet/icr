@@ -68,7 +68,7 @@ class Settings::IspTemplatesController < ApplicationController
       :review_cadence,
       :active,
       :position,
-      { isp_template_objectives_attributes: [:id, :title, :category, :description, :position, :_destroy] },
+      { isp_template_objectives_attributes: [[:id, :title, :category, :description, :position, :_destroy]] },
     ])
   end
 end

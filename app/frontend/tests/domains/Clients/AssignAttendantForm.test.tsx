@@ -108,7 +108,7 @@ describe("AssignAttendantForm", () => {
 
 		render(
 			<QueryClientProvider client={ queryClient }>
-				<MantineProvider theme={ theme }>
+				<MantineProvider theme={ theme } env="test">
 					<AssignAttendantForm clientSlug="test-client" />
 				</MantineProvider>
 			</QueryClientProvider>,

@@ -70,7 +70,7 @@ describe("LinkDoctorForm", () => {
 		const user = userEvent.setup()
 
 		render(
-			<MantineProvider theme={ theme }>
+			<MantineProvider theme={ theme } env="test">
 				<LinkDoctorForm clientSlug="test-testerson" />
 			</MantineProvider>,
 		)

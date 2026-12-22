@@ -30,7 +30,7 @@ describe("LanguageInput", () => {
 		const user = userEvent.setup()
 
 		render(
-			<MantineProvider theme={ theme }>
+			<MantineProvider theme={ theme } env="test">
 				<Form action="/test" method="post" initialData={ { preferred_language: "" } }>
 					<LanguageInput name="preferred_language" label="Preferred Language" />
 				</Form>
@@ -49,7 +49,7 @@ describe("LanguageInput", () => {
 		const user = userEvent.setup()
 
 		render(
-			<MantineProvider theme={ theme }>
+			<MantineProvider theme={ theme } env="test">
 				<Form
 					action="/test"
 					method="post"

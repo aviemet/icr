@@ -296,3 +296,30 @@ en:
         role: Role
         update: Update Person
         person: Person
+      isp_templates:
+        title: ISP Templates
+        description: Reusable Individual Service Plan templates with default review cadences and objectives.
+        existing_title: Templates
+        existing_description: Active and archived ISP templates available when creating client service plans.
+        add: Add Template
+        form_title_create: New ISP Template
+        form_title_edit: Edit ISP Template
+        name: Template Name
+        review_cadence: Review Cadence
+        description_label: Description
+        active: Active
+        objectives_heading: Default Objectives
+        no_objectives: No default objectives added.
+        objective_item: "Objective %{number}"
+        objective_title: Objective Title
+        objective_category: Category
+        objective_description: Description
+        add_objective: Add Objective
+        create: Create Template
+        empty: No ISP templates configured.
+        column_name: Name
+        column_cadence: Cadence
+        column_objectives: Objectives
+        column_plans: Plans
+        column_actions: Actions
+        archived_badge: Archived

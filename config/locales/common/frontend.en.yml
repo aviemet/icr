@@ -2,6 +2,10 @@
 en:
   views:
     common:
+      cancel: Cancel
+      edit: Edit
+      remove: Remove
+      save: Save
       person:
         first_name: First Name
         middle_name: Middle Name

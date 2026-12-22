@@ -79,7 +79,7 @@ function TestWrapper({ children }: TestWrapperProps) {
 
 	return (
 		<QueryClientProvider client={ queryClient }>
-			<MantineProvider>
+			<MantineProvider env="test">
 				<ModalsProvider>
 					<CalendarProvider
 						value={ {

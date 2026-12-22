@@ -196,7 +196,7 @@ function renderEditForm(onSuccess?: () => void) {
 
 	return render(
 		<QueryClientProvider client={ queryClient }>
-			<MantineProvider theme={ theme } defaultColorScheme="dark">
+			<MantineProvider theme={ theme } defaultColorScheme="dark" env="test">
 				<DatesProvider settings={ { consistentWeeks: true } }>
 					<EventForm
 						client={ client }
@@ -321,7 +321,7 @@ describe("EventForm create participants", () => {
 
 		render(
 			<QueryClientProvider client={ queryClient }>
-				<MantineProvider theme={ theme } defaultColorScheme="dark">
+				<MantineProvider theme={ theme } defaultColorScheme="dark" env="test">
 					<DatesProvider settings={ { consistentWeeks: true } }>
 						<EventForm client={ clientWithAttendant } selectedDate={ start } />
 					</DatesProvider>
@@ -387,7 +387,7 @@ describe("EventForm shift recurrence", () => {
 
 		render(
 			<QueryClientProvider client={ queryClient }>
-				<MantineProvider theme={ theme } defaultColorScheme="dark">
+				<MantineProvider theme={ theme } defaultColorScheme="dark" env="test">
 					<DatesProvider settings={ { consistentWeeks: true } }>
 						<EventForm
 							client={ client }

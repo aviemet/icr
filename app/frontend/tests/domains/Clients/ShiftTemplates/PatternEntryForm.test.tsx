@@ -29,7 +29,7 @@ function renderForm(onSave: (entry: unknown) => void) {
 
 	return render(
 		<QueryClientProvider client={ queryClient }>
-			<MantineProvider theme={ theme } defaultColorScheme="dark">
+			<MantineProvider theme={ theme } defaultColorScheme="dark" env="test">
 				<DatesProvider settings={ { consistentWeeks: true } }>
 					<PatternEntryForm
 						client={ client }
@@ -96,7 +96,7 @@ describe("PatternEntryForm", () => {
 
 		render(
 			<QueryClientProvider client={ queryClient }>
-				<MantineProvider theme={ theme } defaultColorScheme="dark">
+				<MantineProvider theme={ theme } defaultColorScheme="dark" env="test">
 					<DatesProvider settings={ { consistentWeeks: true } }>
 						<PatternEntryForm
 							client={ client }

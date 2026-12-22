@@ -297,8 +297,34 @@ en:
             overview: Overview
             medications: Medications
             hospital_visits: Hospital Visits
+            appointments: Appointments
             mar: MAR
             controlled: Controlled Ledger
+          appointments:
+            title: Appointments
+            description: Medical appointments, staff preparation notes, and clinician follow-up details.
+            add: Add Appointment
+            empty: No appointments recorded.
+            form_title_create: Add Appointment
+            form_title_edit: Edit Appointment
+            appointment_at: Appointment Date and Time
+            status: Status
+            follow_up_on: Follow-Up Date
+            doctor: Doctor
+            incident_report: Incident Report
+            view_incident: View Incident
+            location: Location
+            specialty: Specialty
+            staff_section: Staff Preparation
+            staff_accompanied_by: Accompanied By
+            staff_reason: Reason for Visit
+            staff_questions: Questions for Clinician
+            staff_observations: Staff Observations
+            clinician_section: Clinician Notes
+            clinician_findings: Findings
+            clinician_recommendations: Recommendations
+            medication_changes: Medication Changes
+            follow_up_instructions: Follow-Up Instructions
           allergies: Allergies
           diagnoses: Diagnoses
           doctors: Doctors
@@ -425,6 +451,8 @@ en:
             attendants: Attendants
             health_passport: Health Passport
             emergency: Emergency Plan
+            isp: ISP
+            service_planning: Service Planning
           facilitator: Facilitator
           attendants: Attendants
           enrollments: Day Programs / Services
@@ -593,4 +621,65 @@ en:
           documents: Documents
           incidents: Incidents
           templates: Shift Templates
+        isp:
+          title: Individual Service Plans
+          description: Person-centered goals, objectives, and quarterly or annual reviews.
+          add: Add ISP
+          empty: No service plans recorded.
+          form_title_create: New ISP
+          form_title_edit: Edit ISP
+          template: Template
+          template_placeholder: Select a template (optional)
+          plan_title: Plan Title
+          status: Status
+          review_cadence: Review Cadence
+          starts_on: Start Date
+          ends_on: End Date
+          next_review_on: Next Review Date
+          person_centered_summary: Person-Centered Summary
+          strengths_and_preferences: Strengths and Preferences
+          notes: Notes
+          objectives_heading: Objectives
+          no_objectives: No objectives recorded.
+          objective_item: "Objective %{number}"
+          objective_title: Objective Title
+          objective_category: Category
+          objective_status: Status
+          target_date: Target Date
+          objective_description: Description
+          progress_notes: Progress Notes
+          add_objective: Add Objective
+          reviews_heading: Reviews
+          no_reviews: No reviews recorded.
+          review_item: "Review %{number}"
+          reviewed_on: Review Date
+          quarter_label: Quarter / Period
+          review_status: Status
+          attendees: Attendees
+          review_summary: Summary
+          add_review: Add Review
+          create: Create ISP
+        service_planning:
+          sop_title: Standard Operating Procedures
+          sop_description: Daily routines, transfers, assistive devices, and emergency packs.
+          sop_empty: No SOP guide recorded.
+          reviewed_on: Last Reviewed
+          routines: Routines
+          transfers: Transfers
+          devices: Assistive Devices
+          emergency_packs: Emergency Packs
+          additional_notes: Additional Notes
+          logs_title: Service Logs
+          logs_description: Service coordination notes, updates, and follow-up actions.
+          logs_empty: No service logs recorded.
+          add_log: Add Log
+          form_title_create: New Service Log
+          form_title_edit: Edit Service Log
+          log_type: Log Type
+          occurred_on: Date
+          status: Status
+          log_title: Title
+          follow_up_on: Follow-Up Date
+          summary: Summary
+          action_items: Action Items
         title: Client

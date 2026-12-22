@@ -13,7 +13,7 @@ const serviceTypeOptions = [
 
 function renderInput(props: React.ComponentProps<typeof CriterionValueInput>) {
 	return render(
-		<MantineProvider theme={ theme }>
+		<MantineProvider theme={ theme } env="test">
 			<CriterionValueInput { ...props } />
 		</MantineProvider>
 	)

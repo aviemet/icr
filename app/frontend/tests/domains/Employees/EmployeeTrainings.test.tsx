@@ -109,7 +109,7 @@ describe("EmployeeTrainings", () => {
 		const putSpy = vi.spyOn(router, "put").mockImplementation(() => {})
 
 		render(
-			<MantineProvider theme={ theme }>
+			<MantineProvider theme={ theme } env="test">
 				<ModalsProvider>
 					<EmployeeTrainings
 						employee={ buildEmployee() }
@@ -139,7 +139,7 @@ describe("EmployeeTrainings", () => {
 
 	it("hides mark complete when canCompleteTrainings is false", () => {
 		render(
-			<MantineProvider theme={ theme }>
+			<MantineProvider theme={ theme } env="test">
 				<ModalsProvider>
 					<EmployeeTrainings
 						employee={ buildEmployee() }
@@ -203,7 +203,7 @@ describe("EmployeeTrainings", () => {
 		]
 
 		render(
-			<MantineProvider theme={ theme }>
+			<MantineProvider theme={ theme } env="test">
 				<ModalsProvider>
 					<EmployeeShowTrainings
 						employee={ buildEmployee({
