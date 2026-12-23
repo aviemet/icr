@@ -37,6 +37,12 @@ en:
         vendor_licensed: Licensed Vendor
         incident_reports_title: Incident Reports
         incident_reports_description: Special Incident Report title format and Regional Center template.
+        service_notes_title: Service Notes
+        service_notes_description: How attendants sign the daily service note for each client on a shift.
+        service_notes_signature_band_title: Signature
+        service_notes_signature_band_description: Submitting a service note signs it with the attendant's account and the submission time.
+        service_note_attestation_required_label: Require an Explicit Attestation
+        service_note_attestation_required_description: Attendants check a certification statement before submitting. Turn this on when a payer or auditor requires a separate certification step.
         sir_title_band_title: SIR title
         sir_title_band_description: Template for the download name of a Special Incident Report export.
         sir_title_format_label: SIR Title Format

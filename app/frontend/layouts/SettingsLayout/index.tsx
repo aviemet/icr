@@ -37,6 +37,7 @@ function buildSettingsLinks(complianceFormsEnabled: boolean, medicationsEnabled:
 	const companyChildren: SectionNavChild[] = [
 		{ label: "Details", href: Routes.settingsCompany() },
 		{ label: "Incident Reports", href: Routes.settingsCompanyIncidentReports() },
+		{ label: "Service Notes", href: Routes.settingsCompanyServiceNotes() },
 		{ label: "Departments", href: Routes.settingsDepartments() },
 		{ label: "Job Titles", href: Routes.settingsJobTitles() },
 		{ label: "Requirements", href: Routes.settingsRequirements() },

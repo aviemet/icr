@@ -82,6 +82,8 @@ Rails.application.routes.draw do
     end
     get "company/incident_reports", to: "company/incident_reports#show", as: :company_incident_reports
     match "company/incident_reports", to: "company/incident_reports#update", via: [:patch, :put]
+    get "company/service_notes", to: "company/service_notes#show", as: :company_service_notes
+    match "company/service_notes", to: "company/service_notes#update", via: [:patch, :put]
     resources :job_titles, param: :slug do
       patch :reorder, on: :collection
     end

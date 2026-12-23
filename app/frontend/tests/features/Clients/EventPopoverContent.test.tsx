@@ -27,6 +27,7 @@ const shiftNoteState = vi.hoisted(() => ({
 	body: "<p>Existing narrative</p>",
 	status: "submitted",
 	canEdit: false,
+	attestationRequired: false,
 	mutate: vi.fn(),
 }))
 
@@ -49,6 +50,7 @@ vi.mock("@/queries/shifts", () => ({
 				},
 				legacy_note: null,
 				can_edit: shiftNoteState.canEdit,
+				attestation_required: shiftNoteState.attestationRequired,
 			}],
 		},
 		isLoading: false,
@@ -67,6 +69,7 @@ beforeEach(() => {
 	shiftNoteState.body = "<p>Existing narrative</p>"
 	shiftNoteState.status = "submitted"
 	shiftNoteState.canEdit = false
+	shiftNoteState.attestationRequired = false
 	shiftNoteState.mutate.mockClear()
 	Object.defineProperty(window, "matchMedia", {
 		writable: true,
@@ -344,8 +347,7 @@ describe("EventPopoverContent", () => {
 		expect(screen.getByRole("button", { name: "views.shifts.note.view_note" })).toBeInTheDocument()
 	})
 
-	it("opens the RTE note editor inside the popover for the assigned employee", async () => {
-		const user = userEvent.setup()
+	const renderAssignedNoteEditor = () => {
 		pagePropsState.ownEmployeeId = "employee-1"
 		shiftNoteState.body = ""
 		shiftNoteState.status = "draft"
@@ -377,13 +379,34 @@ describe("EventPopoverContent", () => {
 			/>,
 			{ wrapper: TestWrapper }
 		)
+	}
+
+	it("submits the note without an attestation step when the agency does not require one", async () => {
+		const user = userEvent.setup()
+		renderAssignedNoteEditor()
 
 		await user.click(screen.getByRole("button", { name: "views.shifts.note.add_note" }))
 
-		expect(await screen.findByRole("button", { name: "views.shifts.note.submit" })).toBeInTheDocument()
+		expect(await screen.findByRole("button", { name: "views.shifts.note.submit" })).toBeEnabled()
 		expect(screen.queryByText("views.clients.schedule.popover.hours:")).not.toBeInTheDocument()
+		expect(screen.queryByRole("checkbox", { name: "views.shifts.note.attestation_label" })).not.toBeInTheDocument()
 
-		expect(screen.getByRole("button", { name: "views.shifts.note.submit" })).toBeDisabled()
+		await user.click(screen.getByRole("button", { name: "views.shifts.note.submit" }))
+
+		expect(shiftNoteState.mutate).toHaveBeenCalledWith(expect.objectContaining({
+			client_id: "client-id",
+			status: "submitted",
+		}))
+	})
+
+	it("gates submission on the attestation when the agency requires one", async () => {
+		const user = userEvent.setup()
+		shiftNoteState.attestationRequired = true
+		renderAssignedNoteEditor()
+
+		await user.click(screen.getByRole("button", { name: "views.shifts.note.add_note" }))
+
+		expect(await screen.findByRole("button", { name: "views.shifts.note.submit" })).toBeDisabled()
 
 		await user.click(screen.getByRole("checkbox", { name: "views.shifts.note.attestation_label" }))
 		await user.click(screen.getByRole("button", { name: "views.shifts.note.submit" }))

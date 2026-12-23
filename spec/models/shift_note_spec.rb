@@ -43,13 +43,31 @@ RSpec.describe ShiftNote do
       expect(note).to be_valid
     end
 
-    it "requires services provided, client response, and attestation when submitted" do
+    it "requires services provided and client response when submitted" do
       note = build(:shift_note, status: "submitted", body: "", client_response: "")
 
       expect(note).not_to be_valid
       expect(note.errors[:body]).to be_present
       expect(note.errors[:client_response]).to be_present
+      expect(note.errors[:attestation]).to be_empty
+    end
+
+    it "requires attestation on submission only when the agency setting is on" do
+      note = build(:shift_note, status: "submitted")
+      expect(note).to be_valid
+
+      Setting.service_note_attestation_required = true
+      expect(note).not_to be_valid
       expect(note.errors[:attestation]).to be_present
+
+      note.attestation = true
+      expect(note).to be_valid
+    end
+
+    it "saves drafts without attestation when the agency setting is on" do
+      Setting.service_note_attestation_required = true
+
+      expect(build(:shift_note, status: "draft")).to be_valid
     end
 
     it "requires follow-up notes when a concern is reported" do

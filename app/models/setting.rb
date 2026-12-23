@@ -120,6 +120,7 @@ class Setting < RailsSettings::Base
     notifications_mar_discrepancy: true,
     notifications_mar_prn_follow_up: true,
     notifications_mar_low_supply: true,
+    service_note_attestation_required: false,
   }.freeze
 
   IHSS_ASSIGNMENT_MODES = {
@@ -354,6 +355,8 @@ class Setting < RailsSettings::Base
   field :notifications_mar_discrepancy, type: :boolean, default: DEFAULT_SETTINGS[:notifications_mar_discrepancy]
   field :notifications_mar_prn_follow_up, type: :boolean, default: DEFAULT_SETTINGS[:notifications_mar_prn_follow_up]
   field :notifications_mar_low_supply, type: :boolean, default: DEFAULT_SETTINGS[:notifications_mar_low_supply]
+
+  field :service_note_attestation_required, type: :boolean, default: DEFAULT_SETTINGS[:service_note_attestation_required]
 
   def self.calendar_week_start_day
     first_day_of_week.to_i == 1 ? :monday : :sunday

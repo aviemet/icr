@@ -65,13 +65,23 @@ RSpec.describe "ShiftNotes" do
       expect(shift.shift_notes.sole.submitted_at).to be_present
     end
 
-    it "rejects submission without attestation" do
+    it "rejects submission without attestation when the agency requires it" do
+      Setting.service_note_attestation_required = true
       sign_in assigned_user
 
       patch shift_note_path(shift), params: { shift_note: submit_params.merge(attestation: false) }
 
       expect(response).to redirect_to(shift_path(shift))
       expect(shift.reload.shift_notes).to be_empty
+    end
+
+    it "submits without attestation when the agency does not require it" do
+      sign_in assigned_user
+
+      patch shift_note_path(shift), params: { shift_note: submit_params.except(:attestation) }
+
+      expect(response).to redirect_to(shift_path(shift))
+      expect(shift.reload.shift_notes.sole.status).to eq("submitted")
     end
 
     it "locks a submitted note against attendant edits, including after finalization" do
@@ -136,6 +146,16 @@ RSpec.describe "ShiftNotes" do
       entry = response.parsed_body["notes"].sole
       expect(entry["shift_note"]["body"]).to eq("Narrative text")
       expect(entry["can_edit"]).to be(true)
+      expect(entry["attestation_required"]).to be(false)
+    end
+
+    it "reports the agency attestation setting on each entry" do
+      Setting.service_note_attestation_required = true
+      sign_in assigned_user
+
+      get shift_note_path(shift), headers: { "Accept" => "application/json" }
+
+      expect(response.parsed_body["notes"].pluck("attestation_required")).to eq([true])
     end
 
     it "denies the JSON body to an unrelated employee" do

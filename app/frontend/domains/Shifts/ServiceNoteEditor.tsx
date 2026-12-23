@@ -89,14 +89,16 @@ export function ServiceNoteEditor({ shiftId, entry, onCancel, onSaved }: Service
 						/>
 					</Collapse>
 				</Grid.Col>
-				<Grid.Col span={ 12 }>
-					<Checkbox
-						label={ t("views.shifts.note.attestation_label") }
-						checked={ attestation }
-						onChange={ event => setAttestation(event.currentTarget.checked) }
-						error={ firstError("attestation") }
-					/>
-				</Grid.Col>
+				{ entry.attestation_required && (
+					<Grid.Col span={ 12 }>
+						<Checkbox
+							label={ t("views.shifts.note.attestation_label") }
+							checked={ attestation }
+							onChange={ event => setAttestation(event.currentTarget.checked) }
+							error={ firstError("attestation") }
+						/>
+					</Grid.Col>
+				) }
 			</Grid>
 			{ updateNote.isError && Object.keys(errors).length === 0 && (
 				<Text size="sm" c="red">{ t("views.shifts.note.save_failed") }</Text>
@@ -113,7 +115,7 @@ export function ServiceNoteEditor({ shiftId, entry, onCancel, onSaved }: Service
 				<Button
 					size="compact-sm"
 					loading={ updateNote.isPending }
-					disabled={ !attestation }
+					disabled={ entry.attestation_required && !attestation }
 					onClick={ () => save("submitted") }
 				>
 					{ t("views.shifts.note.submit") }

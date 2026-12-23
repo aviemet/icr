@@ -7,6 +7,7 @@ class Shifts::NotesPayload
   end
 
   def call
+    attestation_required = Setting.service_note_attestation_required
     entries.map do |entry|
       {
         client_id: entry[:client]&.id,
@@ -14,6 +15,7 @@ class Shifts::NotesPayload
         shift_note: ShiftNoteSerializer.render(entry[:note]),
         legacy_note: entry[:legacy_note] && ShiftNoteSerializer.render(entry[:legacy_note]),
         can_edit: Pundit.policy!(user, entry[:note]).update?,
+        attestation_required: attestation_required,
       }
     end
   end

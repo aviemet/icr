@@ -69,6 +69,7 @@ declare global {
       schedule_gap_alert_minutes: integer
       schedule_gap_alerts_enabled: boolean
       schedule_overtime_alerts_enabled: boolean
+      service_note_attestation_required: boolean
       shift_title_format: string
       show_open_shifts: boolean
       sir_title_format: string

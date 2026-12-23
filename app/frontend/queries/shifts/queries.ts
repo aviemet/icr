@@ -11,6 +11,7 @@ export interface ShiftNoteEntry {
 	shift_note: Schema.ShiftNote
 	legacy_note: Schema.ShiftNote | null
 	can_edit: boolean
+	attestation_required: boolean
 }
 
 export interface ShiftNotesPayload {

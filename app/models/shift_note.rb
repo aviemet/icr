@@ -42,7 +42,7 @@ class ShiftNote < ApplicationRecord
   validates :body, presence: true, if: :submitted?
   validates :client_response, presence: true, if: :submitted?
   validates :follow_up_notes, presence: true, if: -> { submitted? && concern_reported? }
-  validates :attestation, acceptance: { accept: [true, "true", "1", 1], allow_nil: false }, if: :submitting?
+  validates :attestation, acceptance: { accept: [true, "true", "1", 1], allow_nil: false }, if: :attestation_required_for_submission?
   validate :client_covered_by_shift
   validate :client_present_for_client_shift, on: :create
 
@@ -77,6 +77,10 @@ class ShiftNote < ApplicationRecord
 
   def submitting?
     submitted? && (new_record? || will_save_change_to_status?)
+  end
+
+  def attestation_required_for_submission?
+    submitting? && Setting.service_note_attestation_required
   end
 
   def shift_client_ids
