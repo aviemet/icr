@@ -1,6 +1,7 @@
 import { Box } from "@/components"
 import { PendingTerminationsList } from "@/domains/Employees/PendingTermination"
 import { CountsPanel, type OversightCountsSummary } from "@/domains/Mar/Oversight/CountsPanel"
+import { OnCallBanner } from "@/domains/OnCall/OnCallBanner"
 import * as boardPrimitives from "@/features/RecordShow/BoardPrimitives.css"
 
 import { ActivityPanel } from "./ActivityPanel"
@@ -8,7 +9,6 @@ import * as classes from "./Board.css"
 import { Chrome } from "./Chrome"
 import { ClientsPanel } from "./ClientsPanel"
 import { MySchedulePanel } from "./MySchedulePanel"
-import { OnCallPanel } from "./OnCallPanel"
 import { StaffingPanel } from "./StaffingPanel"
 import { TeamPanel } from "./TeamPanel"
 import { TimePanel } from "./TimePanel"
@@ -24,7 +24,7 @@ export function DashboardBoard({ dashboard, medications }: DashboardBoardProps) 
 			<Box className={ boardPrimitives.board }>
 				<Chrome />
 
-				{ dashboard.on_call && <OnCallPanel onCall={ dashboard.on_call } /> }
+				{ dashboard.on_call && <OnCallBanner current={ dashboard.on_call } label={ dashboard.on_call.label } /> }
 
 				<Box className={ classes.row }>
 					<ClientsPanel dashboard={ dashboard } />

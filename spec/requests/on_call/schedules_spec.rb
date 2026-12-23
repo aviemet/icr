@@ -21,7 +21,7 @@ RSpec.describe "/on_call/schedule" do
       get on_call_schedule_url
 
       expect(response).to have_http_status(:ok)
-      expect(inertia.component).to eq("OnCall/Schedule")
+      expect(inertia.component).to eq("Operations/OnCall/Schedule")
       expect(inertia.props[:label]).to eq("E-Pager")
       expect(inertia.props[:handoff_time]).to eq("08:00")
       expect(inertia.props[:current]).to include(

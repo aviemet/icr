@@ -23,7 +23,7 @@ class OnCall::LogEntriesController < ApplicationController
     paginated = paginate(entries, :on_call_log_entries)
     assignment = OnCall::CurrentAssignment.call
 
-    render inertia: "OnCall/Log", props: {
+    render inertia: "Operations/OnCall/Log", props: {
       log_entries: -> { OnCall::LogEntryListSerializer.many(paginated) },
       pagination: -> { {
         count: entries.count,
@@ -47,7 +47,7 @@ class OnCall::LogEntriesController < ApplicationController
       metadata: { version_count: entry.versions.size },
     )
 
-    render inertia: "OnCall/Log/Show", props: {
+    render inertia: "Operations/OnCall/Log/Show", props: {
       log_entry: -> { OnCall::LogEntrySerializer.one(entry) },
       history: -> { version_history(entry) },
       reported_to_employee_options: -> { reported_to_employee_options },
@@ -60,7 +60,7 @@ class OnCall::LogEntriesController < ApplicationController
   def new
     authorize OnCall::LogEntry
 
-    render inertia: "OnCall/Log/New", props: {
+    render inertia: "Operations/OnCall/Log/New", props: {
       caller_employee_groups: -> { caller_employee_groups },
     }
   end
@@ -70,7 +70,7 @@ class OnCall::LogEntriesController < ApplicationController
     entry = log_entry
     authorize entry
 
-    render inertia: "OnCall/Log/Edit", props: {
+    render inertia: "Operations/OnCall/Log/Edit", props: {
       log_entry: -> { OnCall::LogEntrySerializer.one(entry) },
       caller_employee_groups: -> { caller_employee_groups },
     }

@@ -3283,8 +3283,6 @@
           "on_duty": "On duty",
           "open_log": "Open Log",
           "open_log_hint": "Review and log E-Pager calls",
-          "override": "Override",
-          "override_badge": "Override",
           "phone": "Phone",
           "rotation_holder": "Rotation holder"
         },

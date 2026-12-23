@@ -2,10 +2,10 @@ import { useTranslation } from "react-i18next"
 
 import { Box, Text } from "@/components"
 import { CountsPanel, type OversightCountsSummary } from "@/domains/Mar/Oversight/CountsPanel"
-import * as boardPrimitives from "@/features/RecordShow/BoardPrimitives.css"
 
 import { IncidentsPanel } from "./IncidentsPanel"
 import { OnCallPanel } from "./OnCallPanel"
+import * as classes from "./Overview.css"
 
 export interface OperationsOverviewProps {
 	incidents: Schema.OperationsOverviewIncidents | null
@@ -16,17 +16,35 @@ export interface OperationsOverviewProps {
 export function Overview({ incidents, on_call, medications }: OperationsOverviewProps) {
 	const { t } = useTranslation()
 
-	if(!incidents && !on_call && !medications) {
-		return <Text c="dimmed">{ t("views.operations.overview.empty") }</Text>
+	const shortPanels = [
+		incidents && <IncidentsPanel key="incidents" incidents={ incidents } />,
+		on_call && <OnCallPanel key="on_call" onCall={ on_call } />,
+	].filter(Boolean)
+
+	if(medications && shortPanels.length > 0) {
+		return (
+			<Box className={ classes.board }>
+				<Box className={ classes.stack }>{ shortPanels }</Box>
+				<CountsPanel medications={ medications } />
+			</Box>
+		)
 	}
 
-	return (
-		<Box className={ boardPrimitives.board }>
-			<Box className={ boardPrimitives.tileRow }>
-				{ incidents && <IncidentsPanel incidents={ incidents } /> }
-				{ on_call && <OnCallPanel onCall={ on_call } /> }
+	if(medications) {
+		return (
+			<Box className={ classes.single }>
+				<CountsPanel medications={ medications } />
 			</Box>
-			{ medications && <CountsPanel medications={ medications } /> }
-		</Box>
-	)
+		)
+	}
+
+	if(shortPanels.length === 2) {
+		return <Box className={ classes.board }>{ shortPanels }</Box>
+	}
+
+	if(shortPanels.length === 1) {
+		return <Box className={ classes.single }>{ shortPanels }</Box>
+	}
+
+	return <Text c="dimmed">{ t("views.operations.overview.empty") }</Text>
 }

@@ -15,6 +15,21 @@ class Settings::IspTemplatesController < ApplicationController
     }
   end
 
+  def new
+    authorize IspTemplate
+
+    render inertia: "Settings/IspTemplates/New"
+  end
+
+  def edit
+    isp_template = find_isp_template
+    authorize isp_template
+
+    render inertia: "Settings/IspTemplates/Edit", props: {
+      isp_template: -> { isp_template.render(:index) },
+    }
+  end
+
   def create
     authorize IspTemplate
 
@@ -26,7 +41,7 @@ class Settings::IspTemplatesController < ApplicationController
     if isp_template.save
       redirect_to settings_isp_templates_path, notice: t("templates.controllers.notices.created", model: IspTemplate.model_name.human)
     else
-      redirect_to settings_isp_templates_path, inertia: { errors: isp_template.errors }
+      redirect_to new_settings_isp_template_path, inertia: { errors: isp_template.errors }
     end
   end
 
@@ -37,7 +52,7 @@ class Settings::IspTemplatesController < ApplicationController
     if isp_template.update(isp_template_params)
       redirect_to settings_isp_templates_path, notice: t("templates.controllers.notices.updated", model: IspTemplate.model_name.human)
     else
-      redirect_to settings_isp_templates_path, inertia: { errors: isp_template.errors }
+      redirect_to edit_settings_isp_template_path(isp_template), inertia: { errors: isp_template.errors }
     end
   end
 

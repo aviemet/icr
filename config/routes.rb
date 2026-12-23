@@ -92,7 +92,7 @@ Rails.application.routes.draw do
     resources :requirements
     resources :requirement_types
     resources :matching_tags, param: :slug, only: [:index, :create, :update, :destroy]
-    resources :isp_templates, param: :slug, only: [:index, :create, :update, :destroy]
+    resources :isp_templates, param: :slug, only: [:index, :new, :create, :edit, :update, :destroy]
     resources :compliance_form_templates, param: :slug, only: [:index, :show, :update]
     get "payroll", to: redirect("/settings/payroll/schedule")
     scope path: "payroll", as: "payroll" do

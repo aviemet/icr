@@ -6,6 +6,7 @@ import { CurrentHolder } from "@/domains/OnCall/CurrentHolder"
 import { SettingsLink } from "@/domains/OnCall/SettingsLink"
 import { OnCallScheduleCalendar } from "@/domains/Settings/OnCall/OnCallScheduleCalendar"
 import { FormBandSection } from "@/features"
+import { useOperationsCrumb } from "@/layouts/OperationsLayout/useOperationsCrumb"
 import { Routes } from "@/lib"
 
 export interface ScheduleBoardProps {
@@ -17,11 +18,13 @@ export interface ScheduleBoardProps {
 
 export function ScheduleBoard({ label, handoffTime, current, periods }: ScheduleBoardProps) {
 	const { t } = useTranslation()
+	const operationsCrumb = useOperationsCrumb()
 
 	return (
 		<Page
 			title={ t("views.on_call.schedule.title", { label }) }
 			breadcrumbs={ [
+				operationsCrumb,
 				{ title: t("views.on_call.schedule.breadcrumb"), href: Routes.onCallSchedule() },
 			] }
 		>

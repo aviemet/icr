@@ -83,6 +83,22 @@ describe("OperationsLayout", () => {
 		expect(screen.getByRole("link", { name: "Vendors" })).toBeInTheDocument()
 	})
 
+	it("keeps the section tab active on a record sub-page", async () => {
+		mockPathname.mockReturnValue("/incident_reports/abc/edit")
+		const { OperationsLayout } = await import("@/layouts/OperationsLayout")
+
+		render(
+			<MantineProvider theme={ theme } defaultColorScheme="light">
+				<OperationsLayout>
+					<div>content</div>
+				</OperationsLayout>
+			</MantineProvider>,
+		)
+
+		expect(screen.getByRole("link", { name: "Incident Reports" })).toHaveAttribute("data-active", "true")
+		expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute("data-active", "true")
+	})
+
 	it("omits the Overview tab when no operations tab is permitted", async () => {
 		mockCan.mockReturnValue(false)
 		mockPathname.mockReturnValue("/operations")

@@ -19,6 +19,7 @@ export interface IndexPageTemplateProps extends IndexTableTitleSectionProps {
 	searchClusterClassName?: string
 	breadcrumbs?: Breadcrumb[]
 	dense?: boolean
+	aboveTable?: ReactNode
 }
 
 export function IndexPageTemplate({
@@ -35,6 +36,7 @@ export function IndexPageTemplate({
 	actionsLeading,
 	deleteRoute,
 	dense = false,
+	aboveTable,
 }: IndexPageTemplateProps) {
 	const { auth: { user } } = usePageProps()
 	const columnHide = user.table_preferences?.[model]?.hide ?? {}
@@ -47,6 +49,7 @@ export function IndexPageTemplate({
 				{ title, href: window.location.href },
 			] }
 		>
+			{ aboveTable && <Box mb="md">{ aboveTable }</Box> }
 			<Table.Section>
 				<Box className={ clsx({
 					[pageChrome.panelFill]: dense,

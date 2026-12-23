@@ -1,9 +1,12 @@
 import { Head } from "@inertiajs/react"
 import clsx from "clsx"
+import { useContext } from "react"
 
 import { Box } from "@/components"
 import { Breadcrumbs, type Breadcrumb } from "@/components/Breadcrumbs"
 import { pageChrome } from "@/components/PageChrome"
+
+import { SectionShellContext } from "./SectionShellContext"
 
 export type PageWidth = "content" | "index" | "full"
 
@@ -22,8 +25,10 @@ export interface PageProps {
 }
 
 export function Page({ children, title, meta, breadcrumbs, width = "content" }: PageProps) {
+	const insideSectionShell = useContext(SectionShellContext)
+
 	return (
-		<Box className={ clsx(pageWidthClass[width]) }>
+		<Box className={ clsx(insideSectionShell ? pageChrome.pageShellFull : pageWidthClass[width]) }>
 			{ title && <Head title={ title }>
 				{ meta && meta }
 			</Head> }

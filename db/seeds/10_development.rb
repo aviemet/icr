@@ -468,4 +468,50 @@ if Rails.env.development?
     Rails.logger.info "[seeds] offered applicant without DL: #{offered_applicant&.person&.name}" if offered_applicant
   end
 
+  [
+    {
+      name: "Independent Living Skills",
+      description: "Core daily living, budgeting, and household routines.",
+      review_cadence: "quarterly",
+      position: 1,
+      objectives: [
+        { title: "Weekly Grocery Planning", category: "Daily Living", description: "Plan meals and shop within weekly budget with staff support.", position: 0 },
+        { title: "Personal Budgeting", category: "Finance", description: "Track monthly expenses and review receipts with facilitator.", position: 1 },
+        { title: "Kitchen Safety and Meal Prep", category: "Daily Living", description: "Prepare three balanced meals per week following safe kitchen practices.", position: 2 },
+      ],
+    },
+    {
+      name: "Community Integration",
+      description: "Social participation, transit skills, and recreational engagement.",
+      review_cadence: "semi_annual",
+      position: 2,
+      objectives: [
+        { title: "Public Transit Navigation", category: "Mobility", description: "Use local transit routes to reach preferred community destinations.", position: 0 },
+        { title: "Community Group Participation", category: "Social", description: "Attend at least two local community or recreation activities per month.", position: 1 },
+      ],
+    },
+    {
+      name: "Health and Wellness Support",
+      description: "Preventive care coordination, medication routines, and physical activity.",
+      review_cadence: "quarterly",
+      position: 3,
+      objectives: [
+        { title: "Medication Routine Adherence", category: "Health", description: "Follow daily medication schedule with appropriate staff prompting.", position: 0 },
+        { title: "Preventive Appointments", category: "Health", description: "Prepare questions for medical visits and attend scheduled checkups.", position: 1 },
+        { title: "Weekly Movement Routine", category: "Wellness", description: "Engage in 30 minutes of preferred physical activity three times per week.", position: 2 },
+      ],
+    },
+  ].each do |template_attrs|
+    objectives = template_attrs.delete(:objectives)
+    template = IspTemplate.find_or_create_by!(name: template_attrs[:name]) do |record|
+      record.assign_attributes(template_attrs)
+    end
+
+    objectives.each do |objective_attrs|
+      template.isp_template_objectives.find_or_create_by!(title: objective_attrs[:title]) do |objective|
+        objective.assign_attributes(objective_attrs)
+      end
+    end
+  end
+
 end

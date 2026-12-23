@@ -6,6 +6,7 @@ import { Badge, Group, Stack } from "@/components"
 import { MedicationIcon } from "@/components/Icons"
 import { Switch } from "@/components/Inputs"
 import { RecordFormPage } from "@/features"
+import { useOperationsCrumb } from "@/layouts/OperationsLayout/useOperationsCrumb"
 import { Routes } from "@/lib"
 
 import { DiscrepancyQueue } from "./DiscrepancyQueue"
@@ -30,6 +31,8 @@ export function OversightBoard({
 	step_up,
 }: OversightPageProps) {
 	const { t } = useTranslation()
+	const operationsCrumb = useOperationsCrumb()
+	const title = t("views.medications.oversight.title")
 
 	const visit = (data: { tab: OversightTab, caseload: boolean }) => {
 		router.get(Routes.marOversight(), data, { preserveScroll: true })
@@ -37,7 +40,8 @@ export function OversightBoard({
 
 	return (
 		<RecordFormPage
-			title={ t("views.medications.oversight.title") }
+			title={ title }
+			breadcrumbs={ [operationsCrumb, { title, href: Routes.marOversight() }] }
 			description={ t("views.medications.oversight.description") }
 			icon={ <MedicationIcon size={ 16 } /> }
 			actions={ can_view_all && (

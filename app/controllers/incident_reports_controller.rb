@@ -21,7 +21,7 @@ class IncidentReportsController < ApplicationController
 
     paginated_incident_reports = paginate(incident_reports, :incident_reports)
 
-    render inertia: "IncidentReports/Index", props: {
+    render inertia: "Operations/IncidentReports/Index", props: {
       incident_reports: -> { paginated_incident_reports.render(:index) },
       pagination: -> { {
         count: incident_reports.count,
@@ -33,7 +33,7 @@ class IncidentReportsController < ApplicationController
   # @route GET /incident_reports/:id (incident_report)
   def show
     authorize incident_report
-    render inertia: "IncidentReports/Show", props: {
+    render inertia: "Operations/IncidentReports/Show", props: {
       incident_report: -> { incident_report.render(:show) },
       can_finalize: -> { policy(incident_report).finalize? },
       can_escalate_to_sir: -> { policy(incident_report).escalate_to_sir? },
@@ -43,7 +43,7 @@ class IncidentReportsController < ApplicationController
   # @route GET /incident_reports/new (new_incident_report)
   def new
     authorize IncidentReport.new
-    render inertia: "IncidentReports/New", props: {
+    render inertia: "Operations/IncidentReports/New", props: {
       incident_report: IncidentReport.new.render(:form_data),
       regional_center_options: -> { RegionalCenter.active.ordered.includes(contact: :addresses).render(:options) },
     }
@@ -52,7 +52,7 @@ class IncidentReportsController < ApplicationController
   # @route GET /incident_reports/:id/edit (edit_incident_report)
   def edit
     authorize incident_report
-    render inertia: "IncidentReports/Edit", props: {
+    render inertia: "Operations/IncidentReports/Edit", props: {
       incident_report: incident_report.render(:edit),
       regional_center_options: -> { RegionalCenter.active.ordered.includes(contact: :addresses).render(:options) },
     }

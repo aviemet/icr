@@ -20,7 +20,7 @@ class DoctorsController < ApplicationController
 
     paginated_doctors = paginate(doctors, :doctors)
 
-    render inertia: "Doctors/Index", props: {
+    render inertia: "Operations/Doctors/Index", props: {
       doctors: -> { paginated_doctors.render(:index) },
       pagination: -> { {
         count: doctors.count,
@@ -33,7 +33,7 @@ class DoctorsController < ApplicationController
   def show
     authorize doctor
 
-    render inertia: "Doctors/Show", props: {
+    render inertia: "Operations/Doctors/Show", props: {
       doctor: -> { doctor.render(:show) },
       can_update: -> { policy(doctor).update? }
     }
@@ -43,7 +43,7 @@ class DoctorsController < ApplicationController
   def new
     authorize Doctor.new
 
-    render inertia: "Doctors/New", props: {
+    render inertia: "Operations/Doctors/New", props: {
       doctor: Doctor.new.render(:form_data)
     }
   end
@@ -52,7 +52,7 @@ class DoctorsController < ApplicationController
   def edit
     authorize doctor
 
-    render inertia: "Doctors/Edit", props: {
+    render inertia: "Operations/Doctors/Edit", props: {
       doctor: doctor.render(:edit)
     }
   end

@@ -33,7 +33,7 @@ RSpec.describe "/incident_reports" do
       incident_report = create(:incident_report)
       get incident_reports_url
       expect(response).to be_successful
-      expect_inertia.to render_component "IncidentReports/Index"
+      expect_inertia.to render_component "Operations/IncidentReports/Index"
       serialized = inertia.props[:incident_reports].find { |row| row[:id] == incident_report.id }
       expect(serialized[:location]).to eq(incident_report.location)
       expect(serialized).not_to have_key(:client)
@@ -56,7 +56,7 @@ RSpec.describe "/incident_reports" do
       incident_report = create(:incident_report)
       get incident_report_url(incident_report)
       expect(response).to be_successful
-      expect_inertia.to render_component "IncidentReports/Show"
+      expect_inertia.to render_component "Operations/IncidentReports/Show"
     end
 
     it "ships can_finalize for an open report" do
@@ -103,7 +103,7 @@ RSpec.describe "/incident_reports" do
     it "renders a successful response" do
       get new_incident_report_url
       expect(response).to be_successful
-      expect_inertia.to render_component "IncidentReports/New"
+      expect_inertia.to render_component "Operations/IncidentReports/New"
     end
 
     it "ships the current SIR catalog with the form payload" do
@@ -132,7 +132,7 @@ RSpec.describe "/incident_reports" do
       incident_report = create(:incident_report)
       get edit_incident_report_url(incident_report)
       expect(response).to be_successful
-      expect_inertia.to render_component "IncidentReports/Edit"
+      expect_inertia.to render_component "Operations/IncidentReports/Edit"
     end
 
     it "forbids edit when finalized" do
@@ -256,7 +256,7 @@ RSpec.describe "/incident_reports" do
       get incident_report_url(incident_report)
 
       expect(response).to be_successful
-      expect_inertia.to render_component "IncidentReports/Show"
+      expect_inertia.to render_component "Operations/IncidentReports/Show"
     end
   end
 

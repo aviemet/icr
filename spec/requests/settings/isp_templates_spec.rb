@@ -5,9 +5,18 @@ RSpec.describe "Settings::IspTemplates" do
 
   before { sign_in admin }
 
-  it "renders the index and creates, updates, and removes templates" do
+  it "renders index, new, edit and creates, updates, and removes templates" do
     get settings_isp_templates_path
     expect(response).to have_http_status(:ok)
+
+    get new_settings_isp_template_path
+    expect(response).to have_http_status(:ok)
+    expect_inertia.to render_component "Settings/IspTemplates/New"
+
+    post settings_isp_templates_path, params: {
+      isp_template: { name: "" },
+    }
+    expect(response).to redirect_to(new_settings_isp_template_path)
 
     post settings_isp_templates_path, params: {
       isp_template: {
@@ -22,6 +31,15 @@ RSpec.describe "Settings::IspTemplates" do
 
     template = IspTemplate.find_by!(name: "Independent Living Plan")
     expect(template.isp_template_objectives.count).to eq(1)
+
+    get edit_settings_isp_template_path(template.slug)
+    expect(response).to have_http_status(:ok)
+    expect_inertia.to render_component "Settings/IspTemplates/Edit"
+
+    patch settings_isp_template_path(template.slug), params: {
+      isp_template: { name: "" },
+    }
+    expect(response).to redirect_to(edit_settings_isp_template_path(template))
 
     patch settings_isp_template_path(template.slug), params: {
       isp_template: { name: "Updated Living Plan" },

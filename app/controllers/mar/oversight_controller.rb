@@ -7,7 +7,7 @@ class Mar::OversightController < Mar::BaseController
     can_view_all = Mar::Access.new(current_user).agency_wide?
     queues = Mar::OversightQueues.for(current_user, caseload: params[:caseload])
 
-    render inertia: "Mar/Oversight", props: {
+    render inertia: "Operations/Mar/Oversight", props: {
       tab: -> { tab },
       counts: -> { queues.counts },
       rows: -> { queues.rows(tab) },

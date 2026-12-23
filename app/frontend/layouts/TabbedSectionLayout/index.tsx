@@ -3,6 +3,7 @@ import clsx from "clsx"
 import { useState } from "react"
 
 import { Box } from "@/components"
+import { SectionShellContext } from "@/components/Page/SectionShellContext"
 import { pageChrome } from "@/components/PageChrome"
 import { useLocation } from "@/lib/hooks"
 
@@ -132,7 +133,9 @@ export function TabbedSectionLayout({ links, trailingLink, children }: TabbedSec
 					</nav>
 
 					<Box className={ classes.body }>
-						{ children }
+						<SectionShellContext.Provider value={ true }>
+							{ children }
+						</SectionShellContext.Provider>
 					</Box>
 				</Box>
 			</Box>

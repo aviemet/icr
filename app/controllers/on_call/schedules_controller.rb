@@ -6,7 +6,7 @@ class OnCall::SchedulesController < ApplicationController
     OnCall::Periods::EnsureThrough.call(now: Time.current)
     assignment = OnCall::CurrentAssignment.call
 
-    render inertia: "OnCall/Schedule", props: {
+    render inertia: "Operations/OnCall/Schedule", props: {
       label: -> { Setting.on_call_label },
       handoff_time: -> { Setting.on_call_handoff_time },
       current: -> { assignment && Dashboard::Stats::OnCallSerializer.one(assignment) },

@@ -1,10 +1,13 @@
 import { router } from "@inertiajs/react"
 import { Select, Switch, TextInput, Textarea } from "@mantine/core"
+import clsx from "clsx"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { ActionIcon, Button, Divider, Grid, Group, Paper, Stack, Text } from "@/components"
+import { ActionIcon, Box, Button, Grid, Group, Link, Paper, Stack, Text } from "@/components"
 import { PlusIcon, TrashIcon } from "@/components/Icons"
+import { pageChrome } from "@/components/PageChrome"
+import { FormBand, FormBandStack } from "@/features"
 import { Routes } from "@/lib"
 
 interface ObjectiveDraft {
@@ -18,7 +21,7 @@ interface ObjectiveDraft {
 
 interface IspTemplateFormProps {
 	ispTemplate?: Schema.IspTemplatesIndex
-	onClose: () => void
+	cancelRoute?: string
 }
 
 const CADENCE_OPTIONS = [
@@ -27,7 +30,10 @@ const CADENCE_OPTIONS = [
 	{ value: "annual", label: "Annual" },
 ]
 
-export function IspTemplateForm({ ispTemplate, onClose }: IspTemplateFormProps) {
+export function IspTemplateForm({
+	ispTemplate,
+	cancelRoute = Routes.settingsIspTemplates(),
+}: IspTemplateFormProps) {
 	const { t } = useTranslation()
 	const [name, setName] = useState(ispTemplate?.name ?? "")
 	const [description, setDescription] = useState(ispTemplate?.description ?? "")
@@ -87,9 +93,7 @@ export function IspTemplateForm({ ispTemplate, onClose }: IspTemplateFormProps) 
 		}
 
 		const options = {
-			preserveScroll: true,
 			onFinish: () => setSubmitting(false),
-			onSuccess: () => onClose(),
 		}
 
 		if(ispTemplate) {
@@ -101,114 +105,120 @@ export function IspTemplateForm({ ispTemplate, onClose }: IspTemplateFormProps) 
 
 	return (
 		<form onSubmit={ handleSubmit }>
-			<Stack gap="md">
-				<Grid>
-					<Grid.Col span={ { xs: 12, sm: 6 } }>
-						<TextInput
-							label={ t("views.settings.isp_templates.name") }
-							value={ name }
-							onChange={ event => setName(event.currentTarget.value) }
-							required
-						/>
-					</Grid.Col>
-					<Grid.Col span={ { xs: 12, sm: 6 } }>
-						<Select
-							label={ t("views.settings.isp_templates.review_cadence") }
-							data={ CADENCE_OPTIONS }
-							value={ reviewCadence }
-							onChange={ value => setReviewCadence(value ?? "quarterly") }
-							allowDeselect={ false }
-						/>
-					</Grid.Col>
-					<Grid.Col span={ 12 }>
-						<Textarea
-							label={ t("views.settings.isp_templates.description_label") }
-							value={ description }
-							onChange={ event => setDescription(event.currentTarget.value) }
-							minRows={ 2 }
-						/>
-					</Grid.Col>
-					<Grid.Col span={ 12 }>
-						<Switch
-							label={ t("views.settings.isp_templates.active") }
-							checked={ active }
-							onChange={ event => setActive(event.currentTarget.checked) }
-						/>
-					</Grid.Col>
-				</Grid>
+			<FormBandStack>
+				<FormBand title={ ispTemplate ? t("views.settings.isp_templates.form_title_edit") : t("views.settings.isp_templates.form_title_create") }>
+					<Grid>
+						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
+							<TextInput
+								label={ t("views.settings.isp_templates.name") }
+								value={ name }
+								onChange={ event => setName(event.currentTarget.value) }
+								required
+							/>
+						</Grid.Col>
+						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
+							<Select
+								label={ t("views.settings.isp_templates.review_cadence") }
+								data={ CADENCE_OPTIONS }
+								value={ reviewCadence }
+								onChange={ value => setReviewCadence(value ?? "quarterly") }
+								allowDeselect={ false }
+							/>
+						</Grid.Col>
+						<Grid.Col span={ { xs: 12, sm: 6, md: 4 } }>
+							<Switch
+								label={ t("views.settings.isp_templates.active") }
+								checked={ active }
+								onChange={ event => setActive(event.currentTarget.checked) }
+							/>
+						</Grid.Col>
+						<Grid.Col span={ 12 }>
+							<Textarea
+								label={ t("views.settings.isp_templates.description_label") }
+								value={ description }
+								onChange={ event => setDescription(event.currentTarget.value) }
+								minRows={ 2 }
+							/>
+						</Grid.Col>
+					</Grid>
+				</FormBand>
 
-				<Divider label={ t("views.settings.isp_templates.objectives_heading") } labelPosition="left" />
-
-				<Stack gap="sm">
-					{ visibleObjectives.length === 0 && (
-						<Text size="sm" c="dimmed">
-							{ t("views.settings.isp_templates.no_objectives") }
-						</Text>
-					) }
-					{ objectives.map((objective, index) => {
-						if(objective._destroy) return null
-						return (
-							<Paper key={ objective.id ?? `draft-${index}` } withBorder p="sm" radius="sm">
-								<Stack gap="xs">
-									<Group justify="space-between" align="flex-start">
-										<Text size="xs" fw={ 600 } c="dimmed">
-											{ t("views.settings.isp_templates.objective_item", { number: index + 1 }) }
-										</Text>
-										<ActionIcon
-											size="sm"
-											variant="subtle"
-											color="red"
-											aria-label={ t("views.common.remove") }
-											onClick={ () => removeObjective(index) }
-										>
-											<TrashIcon size={ 14 } />
-										</ActionIcon>
-									</Group>
-									<Grid>
-										<Grid.Col span={ { xs: 12, sm: 8 } }>
-											<TextInput
-												label={ t("views.settings.isp_templates.objective_title") }
-												value={ objective.title }
-												onChange={ event => updateObjective(index, { title: event.currentTarget.value }) }
-												required
-											/>
-										</Grid.Col>
-										<Grid.Col span={ { xs: 12, sm: 4 } }>
-											<TextInput
-												label={ t("views.settings.isp_templates.objective_category") }
-												value={ objective.category }
-												onChange={ event => updateObjective(index, { category: event.currentTarget.value }) }
-											/>
-										</Grid.Col>
-										<Grid.Col span={ 12 }>
-											<Textarea
-												label={ t("views.settings.isp_templates.objective_description") }
-												value={ objective.description }
-												onChange={ event => updateObjective(index, { description: event.currentTarget.value }) }
-												minRows={ 2 }
-											/>
-										</Grid.Col>
-									</Grid>
-								</Stack>
-							</Paper>
-						)
-					}) }
-					<Group>
+				<FormBand
+					title={ t("views.settings.isp_templates.objectives_heading") }
+					actions={ (
 						<Button type="button" size="xs" variant="light" leftSection={ <PlusIcon size={ 14 } /> } onClick={ addObjective }>
 							{ t("views.settings.isp_templates.add_objective") }
 						</Button>
-					</Group>
-				</Stack>
+					) }
+				>
+					<Stack gap="sm">
+						{ visibleObjectives.length === 0 && (
+							<Text size="sm" c="dimmed">
+								{ t("views.settings.isp_templates.no_objectives") }
+							</Text>
+						) }
+						{ objectives.map((objective, index) => {
+							if(objective._destroy) return null
+							return (
+								<Paper key={ objective.id ?? `draft-${index}` } withBorder p="sm" radius="sm">
+									<Stack gap="xs">
+										<Group justify="space-between" align="flex-start">
+											<Text size="xs" fw={ 600 } c="dimmed">
+												{ t("views.settings.isp_templates.objective_item", { number: index + 1 }) }
+											</Text>
+											<ActionIcon
+												size="sm"
+												variant="subtle"
+												color="red"
+												aria-label={ t("views.common.remove") }
+												onClick={ () => removeObjective(index) }
+											>
+												<TrashIcon size={ 14 } />
+											</ActionIcon>
+										</Group>
+										<Grid>
+											<Grid.Col span={ { xs: 12, sm: 8 } }>
+												<TextInput
+													label={ t("views.settings.isp_templates.objective_title") }
+													value={ objective.title }
+													onChange={ event => updateObjective(index, { title: event.currentTarget.value }) }
+													required
+												/>
+											</Grid.Col>
+											<Grid.Col span={ { xs: 12, sm: 4 } }>
+												<TextInput
+													label={ t("views.settings.isp_templates.objective_category") }
+													value={ objective.category }
+													onChange={ event => updateObjective(index, { category: event.currentTarget.value }) }
+												/>
+											</Grid.Col>
+											<Grid.Col span={ 12 }>
+												<Textarea
+													label={ t("views.settings.isp_templates.objective_description") }
+													value={ objective.description }
+													onChange={ event => updateObjective(index, { description: event.currentTarget.value }) }
+													minRows={ 2 }
+												/>
+											</Grid.Col>
+										</Grid>
+									</Stack>
+								</Paper>
+							)
+						}) }
+					</Stack>
+				</FormBand>
 
-				<Group justify="flex-end">
-					<Button type="button" variant="default" onClick={ onClose }>
-						{ t("views.common.cancel") }
-					</Button>
-					<Button type="submit" loading={ submitting }>
-						{ ispTemplate ? t("views.common.save") : t("views.settings.isp_templates.create") }
-					</Button>
-				</Group>
-			</Stack>
+				<Box className={ clsx(pageChrome.tintedSurface) }>
+					<Group justify="flex-end">
+						<Button component={ Link } href={ cancelRoute } variant="default">
+							{ t("views.common.cancel") }
+						</Button>
+						<Button type="submit" loading={ submitting }>
+							{ ispTemplate ? t("views.common.save") : t("views.settings.isp_templates.create") }
+						</Button>
+					</Group>
+				</Box>
+			</FormBandStack>
 		</form>
 	)
 }

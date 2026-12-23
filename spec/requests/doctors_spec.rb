@@ -27,7 +27,7 @@ RSpec.describe "/doctors" do
       doctor = create(:doctor)
       get doctors_url
       expect(response).to be_successful
-      expect_inertia.to render_component "Doctors/Index"
+      expect_inertia.to render_component "Operations/Doctors/Index"
       row = inertia.props[:doctors].first
       expect(row[:name]).to eq(doctor.person.name)
       expect(row[:person]).not_to have_key(:agency_role)
@@ -42,7 +42,7 @@ RSpec.describe "/doctors" do
       doctor = create(:doctor)
       get doctor_url(doctor)
       expect(response).to be_successful
-      expect_inertia.to render_component "Doctors/Show"
+      expect_inertia.to render_component "Operations/Doctors/Show"
     end
 
     it "ships related medical collections in lockstep" do
@@ -77,7 +77,7 @@ RSpec.describe "/doctors" do
     it "renders a successful response" do
       get new_doctor_url
       expect(response).to be_successful
-      expect_inertia.to render_component "Doctors/New"
+      expect_inertia.to render_component "Operations/Doctors/New"
     end
   end
 
@@ -88,7 +88,7 @@ RSpec.describe "/doctors" do
       doctor = create(:doctor)
       get edit_doctor_url(doctor)
       expect(response).to be_successful
-      expect_inertia.to render_component "Doctors/Edit"
+      expect_inertia.to render_component "Operations/Doctors/Edit"
     end
   end
 

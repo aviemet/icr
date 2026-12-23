@@ -26,7 +26,7 @@ RSpec.describe "/on_call/log" do
       get on_call_log_entries_url
 
       expect(response).to have_http_status(:ok)
-      expect(inertia.component).to eq("OnCall/Log")
+      expect(inertia.component).to eq("Operations/OnCall/Log")
       expect(inertia.props[:label]).to eq("E-Pager")
       expect(inertia.props[:current]).to include(
         "employee_name" => facilitator.person.name,
@@ -38,7 +38,7 @@ RSpec.describe "/on_call/log" do
       get new_on_call_log_entry_url
 
       expect(response).to have_http_status(:ok)
-      expect(inertia.component).to eq("OnCall/Log/New")
+      expect(inertia.component).to eq("Operations/OnCall/Log/New")
       expect(inertia.props[:caller_employee_groups]).to be_present
     end
 
@@ -88,7 +88,7 @@ RSpec.describe "/on_call/log" do
       get edit_on_call_log_entry_url(entry)
 
       expect(response).to have_http_status(:ok)
-      expect(inertia.component).to eq("OnCall/Log/Edit")
+      expect(inertia.component).to eq("Operations/OnCall/Log/Edit")
       expect(inertia.props[:caller_employee_groups]).to be_present
     end
 
