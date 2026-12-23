@@ -81,6 +81,8 @@ export {
 	type TitleProps,
 	Tooltip,
 	type TooltipProps,
+	Collapse,
+	type CollapseProps,
 	ThemeIcon,
 	type ThemeIconProps,
 	Transition,

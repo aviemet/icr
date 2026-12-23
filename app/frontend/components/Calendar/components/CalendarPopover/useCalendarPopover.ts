@@ -14,12 +14,18 @@ export const calendarPopoverKeepOpenProps = { "data-calendar-popover-keep-open":
 
 const keepOpenSelector = "[data-calendar-popover-keep-open]"
 
+interface PopoverDimensions {
+	width: number
+	height: number
+}
+
 export interface UseCalendarPopoverReturn {
 	popoverOpen: boolean
 	target: CalendarClickTarget | null
 	popoverPosition: PopoverPosition
 	popoverRef: React.RefObject<HTMLDivElement | null>
 	handleClick: (target: CalendarClickTarget) => void
+	handleContentResize: (dimensions: PopoverDimensions) => void
 	close: () => void
 }
 
@@ -101,11 +107,11 @@ export function useCalendarPopover(): UseCalendarPopoverReturn {
 
 	const pagePadding = 28
 
-	const constrainToViewport = useCallback(() => {
+	const constrainToViewport = useCallback((dimensions?: PopoverDimensions) => {
 		if(!popoverRef.current || !clickedElement) return
 		if(!clickedElement.isConnected) return
 
-		const popoverRect = popoverRef.current.getBoundingClientRect()
+		const popoverRect = dimensions ?? popoverRef.current.getBoundingClientRect()
 		const viewportWidth = window.innerWidth
 		const viewportHeight = window.innerHeight
 		const scrollTop = window.scrollY || document.documentElement.scrollTop
@@ -154,19 +160,13 @@ export function useCalendarPopover(): UseCalendarPopoverReturn {
 		constrainToViewport()
 	}, [opened, clickedElement, constrainToViewport])
 
-	useLayoutEffect(() => {
-		if(!opened || !popoverRef.current) return
-		const observer = new ResizeObserver(constrainToViewport)
-		observer.observe(popoverRef.current)
-		return () => observer.disconnect()
-	}, [opened, constrainToViewport])
-
 	return {
 		popoverOpen: opened,
 		target,
 		popoverPosition,
 		popoverRef,
 		handleClick,
+		handleContentResize: constrainToViewport,
 		close: closePopover,
 	}
 }

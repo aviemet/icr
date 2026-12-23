@@ -3,7 +3,7 @@ import { isAxiosError } from "axios"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Button, Group, RichTextEditor, Stack, Text } from "@/components"
+import { Button, Collapse, Group, RichTextEditor, Stack, Text } from "@/components"
 import { Checkbox, Switch, Textarea } from "@/components/Inputs"
 import { useUpdateShiftNote, type ShiftNoteEntry, type UpdateShiftNoteVariables } from "@/queries/shifts"
 
@@ -76,8 +76,8 @@ export function ServiceNoteEditor({ shiftId, entry, onCancel, onSaved }: Service
 						onChange={ event => setConcernReported(event.currentTarget.checked) }
 					/>
 				</Grid.Col>
-				{ concernReported && (
-					<Grid.Col span={ 12 }>
+				<Grid.Col span={ 12 }>
+					<Collapse expanded={ concernReported } transitionDuration={ 200 }>
 						<Textarea
 							label={ t("views.shifts.note.follow_up_label") }
 							placeholder={ t("views.shifts.note.follow_up_placeholder") }
@@ -87,8 +87,8 @@ export function ServiceNoteEditor({ shiftId, entry, onCancel, onSaved }: Service
 							onChange={ event => setFollowUpNotes(event.currentTarget.value) }
 							error={ firstError("follow_up_notes") }
 						/>
-					</Grid.Col>
-				) }
+					</Collapse>
+				</Grid.Col>
 				<Grid.Col span={ 12 }>
 					<Checkbox
 						label={ t("views.shifts.note.attestation_label") }

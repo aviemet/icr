@@ -10,6 +10,9 @@ import { useInit } from "@/lib/hooks"
 import * as classes from "./CalendarPopover.css"
 import { BackgroundPopoverContent } from "./content/BackgroundPopoverContent"
 import { EventDetails } from "./content/EventDetails"
+import { usePopoverSize } from "./usePopoverSize"
+
+const borderTopWidth = 4
 
 export interface PopoverContentMap {
 	event?: (event: BaseCalendarEvent, localizer: CalendarLocalizer) => React.ReactNode
@@ -23,6 +26,7 @@ interface CalendarPopoverProps {
 	popoverContent?: Partial<PopoverContentMap>
 	localizer: CalendarLocalizer
 	popoverRef: React.RefObject<HTMLDivElement | null>
+	onContentResize?: (dimensions: { width: number, height: number }) => void
 }
 
 export function CalendarPopover({
@@ -32,8 +36,16 @@ export function CalendarPopover({
 	popoverContent,
 	localizer,
 	popoverRef,
+	onContentResize,
 }: CalendarPopoverProps) {
 	const [isEntering, setIsEntering] = useState(true)
+	const {
+		contentRef,
+		size,
+		isResizing,
+		isFollowing,
+		handleSizeTransitionEnd,
+	} = usePopoverSize({ borderTopWidth, onContentResize })
 
 	useInit(() => {
 		if(!isEntering) return
@@ -76,6 +88,7 @@ export function CalendarPopover({
 			ref={ popoverRef }
 			className={ clsx(className, classes.container) }
 			data-entering={ isEntering || undefined }
+			data-following={ isFollowing || undefined }
 			style={ {
 				top: `${position.top}px`,
 				left: `${position.left}px`,
@@ -83,10 +96,21 @@ export function CalendarPopover({
 		>
 			<Paper
 				className={ clsx(classes.paper) }
-				style={ { borderTop: `4px solid ${color}` } }
+				style={ { borderTop: `${borderTopWidth}px solid ${color}` } }
 				shadow="sm"
 			>
-				{ getContent() }
+				<div
+					className={ clsx(classes.sizeAnimator) }
+					data-entering={ isEntering || undefined }
+					data-resizing={ isResizing || undefined }
+					data-following={ isFollowing || undefined }
+					onTransitionEnd={ handleSizeTransitionEnd }
+					style={ size ? { width: `${size.width}px`, height: `${size.height}px` } : undefined }
+				>
+					<div ref={ contentRef } className={ clsx(classes.content) }>
+						{ getContent() }
+					</div>
+				</div>
 			</Paper>
 		</div>
 	)

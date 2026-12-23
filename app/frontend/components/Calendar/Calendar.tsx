@@ -91,6 +91,7 @@ export function Calendar({
 		popoverPosition,
 		popoverRef,
 		handleClick: handlePopoverClick,
+		handleContentResize: handlePopoverContentResize,
 		close: closePopover,
 	} = useCalendarPopover()
 
@@ -309,6 +310,7 @@ export function Calendar({
 						popoverContent={ popoverContent }
 						localizer={ localLocalizer }
 						popoverRef={ popoverRef }
+						onContentResize={ handlePopoverContentResize }
 					/>
 				) }
 
