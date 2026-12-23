@@ -10,6 +10,7 @@ import {
 	Divider,
 } from "@/components"
 import {
+	ApplicantIcon,
 	BuildingIcon,
 	ClientIcon,
 	ClockIcon,
@@ -17,6 +18,7 @@ import {
 	EmployeeIcon,
 	HomeIcon,
 	MedicationIcon,
+	PeopleIcon,
 	ReportIcon,
 	SettingsIcon,
 	TimeOffIcon,
@@ -45,7 +47,6 @@ export function Sidebar() {
 		? Routes.employee(own_employee_slug)
 		: null
 	const operationsLinks = buildOperationsLinks(can, enabled, t)
-	const operationsHref = operationsLinks[0]?.href
 	const operationsActive = operationsLinks.some(link => link.isActive(paths))
 	const ownClientHref = own_client_slug
 		? Routes.client(own_client_slug)
@@ -131,6 +132,14 @@ export function Sidebar() {
 										active={ matchesAtPosition(paths, [0, "households"]) }
 									/>
 								) }
+								{ can("clients_managers", "index") && (
+									<MenuLink
+										label={ t("views.common.sidebar.caseloads") }
+										href={ Routes.caseloads() }
+										leftSection={ <PeopleIcon /> }
+										active={ matchesAtPosition(paths, [0, "caseloads"]) }
+									/>
+								) }
 							</MenuLink>
 						) }
 						{ can("employees", "index") && (
@@ -145,6 +154,14 @@ export function Sidebar() {
 								!matchesAtPosition(paths, [1, "trainings"])
 								}
 							>
+								{ can("employees", "directory") && (
+									<MenuLink
+										label={ t("views.common.sidebar.applicants") }
+										href={ Routes.applicants() }
+										leftSection={ <ApplicantIcon /> }
+										active={ matchesAtPosition(paths, [0, "employees"]) && matchesAtPosition(paths, [1, "applicants"]) }
+									/>
+								) }
 								{ can("employee/trainings", "index") && (
 									<MenuLink
 										label={ t("views.common.sidebar.training") }
@@ -179,24 +196,13 @@ export function Sidebar() {
 								active={ matchesAtPosition(paths, [0, "reports"]) }
 							/>
 						) }
-						{ operationsHref && (
+						{ operationsLinks.length > 0 && (
 							<MenuLink
 								label={ t("views.common.sidebar.operations") }
-								href={ operationsHref }
+								href={ Routes.operations() }
 								leftSection={ <BuildingIcon /> }
-								menuKey="operations"
 								active={ operationsActive }
-							>
-								{ operationsLinks.map(link => (
-									<MenuLink
-										key={ link.href }
-										label={ link.label }
-										href={ link.href }
-										leftSection={ link.icon }
-										active={ link.isActive(paths) }
-									/>
-								)) }
-							</MenuLink>
+							/>
 						) }
 					</ul>
 				</AppShell.Section>

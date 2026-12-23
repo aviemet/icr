@@ -40,6 +40,15 @@ RSpec.describe "/incident_reports" do
       expect(serialized).not_to have_key(:doctor)
       expect(serialized).not_to have_key(:description)
     end
+
+    it "lists only unfinalized reports with status=open" do
+      open_report = create(:incident_report)
+      create(:incident_report, finalized_at: Time.current)
+
+      get incident_reports_url(status: "open")
+
+      expect(inertia.props[:incident_reports].pluck(:id)).to eq([open_report.id])
+    end
   end
 
   describe "GET /show" do
@@ -248,6 +257,27 @@ RSpec.describe "/incident_reports" do
 
       expect(response).to be_successful
       expect_inertia.to render_component "IncidentReports/Show"
+    end
+  end
+
+  describe "FIR and POST /escalate_to_sir" do
+    it "ships can_escalate_to_sir true and empty sir_exports for an open FIR" do
+      fir = create(:incident_report, report_type: "fir", fir_category: "medication_error", medication_name: "Aspirin")
+      get incident_report_url(fir)
+
+      shown = inertia.props[:incident_report] || inertia.props["incident_report"]
+      expect(shown[:report_type] || shown["report_type"]).to eq("fir")
+      expect(shown[:sir_exports] || shown["sir_exports"]).to eq([])
+      expect(inertia.props[:can_escalate_to_sir] || inertia.props["can_escalate_to_sir"]).to be(true)
+    end
+
+    it "escalates an open FIR to SIR and redirects to edit" do
+      fir = create(:incident_report, report_type: "fir", fir_category: "behavioral")
+
+      post escalate_to_sir_incident_report_url(fir)
+
+      expect(response).to redirect_to(edit_incident_report_path(fir))
+      expect(fir.reload).to be_sir
     end
   end
 end

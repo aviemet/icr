@@ -6,9 +6,11 @@
 #  agency_notified_at :datetime
 #  description        :text
 #  finalized_at       :datetime
+#  fir_details        :text
 #  incident_types     :string           default([]), not null, is an Array
 #  location           :text
 #  occurred_at        :datetime
+#  report_type        :string           default("sir"), not null
 #  reported_at        :datetime
 #  sir_answers        :text
 #  sir_form_code      :string
@@ -29,6 +31,7 @@
 #  index_incident_reports_on_client_id           (client_id)
 #  index_incident_reports_on_doctor_id           (doctor_id)
 #  index_incident_reports_on_regional_center_id  (regional_center_id)
+#  index_incident_reports_on_report_type         (report_type)
 #  index_incident_reports_on_reported_by_id      (reported_by_id)
 #  index_incident_reports_on_reported_to_id      (reported_to_id)
 #

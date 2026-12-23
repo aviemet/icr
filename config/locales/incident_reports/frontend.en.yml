@@ -6,6 +6,7 @@ en:
         title: Incident Reports
         new: New Incident Report
         columns:
+          report_type: Type
           occurred_at: Occurred At
           reported_at: Reported At
           agency_notified_at: Agency Notified At
@@ -36,8 +37,53 @@ en:
         finalize_confirm_body: Finalizing locks this report. It cannot be edited or deleted afterward.
         finalize_confirm: Finalize
         finalize_cancel: Cancel
+        report_type: Report Type
+        escalate_to_sir: Escalate To SIR
+        escalate_confirm_title: Escalate FIR to SIR?
+        escalate_confirm_body: Escalating converts this Field Incident Report into a Regional Center Special Incident Report so you can complete SIR fields and export it.
+        escalate_confirm: Escalate To SIR
+        escalate_cancel: Cancel
+        fir_details: Field Incident Details
+        med_error_details: Medication Error Details
+        answer_yes: "Yes"
+        answer_no: "No"
+
+      report_types:
+        sir: SIR
+        fir: FIR
+        sir_full: Special Incident Report (SIR)
+        fir_full: Field Incident Report (FIR)
+
+      fir_categories:
+        medication_error: Medication Error
+        behavioral: Behavioral
+        fall_no_injury: Fall (No Injury)
+        property_damage: Property Damage
+        staff_concern: Staff Concern
+        other: Other
+
+      med_error_types:
+        missed_dose: Missed Dose
+        wrong_dose: Wrong Dose
+        wrong_time: Wrong Time
+        wrong_medication: Wrong Medication
+        count_discrepancy: Count Discrepancy
+        refused: Refused
+        other: Other
 
       form:
+        report_type: Report Type
+        fir_details: Field Incident Details
+        fir_category: Field Incident Category
+        immediate_action_taken: Immediate Action Taken
+        follow_up_required: Follow-Up Required
+        follow_up_notes: Follow-Up Notes
+        med_error_details: Medication Error Details
+        medication_name: Medication Name
+        med_error_type: Medication Error Type
+        prescriber_notified: Prescriber Notified
+        pharmacy_notified: Pharmacy Notified
+        family_notified: Family / Guardian Notified
         category: Category
         reported_by: Reported By
         reported_to: Reported To

@@ -24,9 +24,13 @@ class Mar::FileIncident
     ActiveRecord::Base.transaction do
       incident_report = IncidentReport.create!(
         client:,
+        report_type: "fir",
         occurred_at:,
         reported_at: Time.current,
         incident_types: [INCIDENT_TYPE],
+        fir_category: "medication_error",
+        medication_name:,
+        med_error_type:,
         description:,
         reported_by: reporter,
         reported_to: client.current_manager || Employees::DirectorRoster.call.first || reporter,
@@ -52,6 +56,10 @@ class Mar::FileIncident
 
   def medication_name
     source.prescription.medication&.name
+  end
+
+  def med_error_type
+    source.is_a?(Mar::Dose) ? "missed_dose" : "count_discrepancy"
   end
 
   def description

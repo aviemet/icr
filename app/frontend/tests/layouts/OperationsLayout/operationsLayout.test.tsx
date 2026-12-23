@@ -58,7 +58,7 @@ describe("OperationsLayout", () => {
 		)
 
 		expect(screen.getByRole("link", { name: "E-Pager Log" })).toHaveAttribute("data-active", "true")
-		expect(screen.getByRole("link", { name: "Caseloads" })).not.toHaveAttribute("data-active", "true")
+		expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute("data-active", "true")
 		expect(screen.queryByRole("link", { name: "Vendors" })).toBeNull()
 	})
 
@@ -78,9 +78,24 @@ describe("OperationsLayout", () => {
 			</MantineProvider>,
 		)
 
-		expect(screen.queryByRole("link", { name: "Caseloads" })).toBeNull()
 		expect(screen.queryByRole("link", { name: "Incident Reports" })).toBeNull()
 		expect(screen.getByRole("link", { name: "Doctors" })).toHaveAttribute("data-active", "true")
 		expect(screen.getByRole("link", { name: "Vendors" })).toBeInTheDocument()
+	})
+
+	it("omits the Overview tab when no operations tab is permitted", async () => {
+		mockCan.mockReturnValue(false)
+		mockPathname.mockReturnValue("/operations")
+		const { OperationsLayout } = await import("@/layouts/OperationsLayout")
+
+		render(
+			<MantineProvider theme={ theme } defaultColorScheme="light">
+				<OperationsLayout>
+					<div>content</div>
+				</OperationsLayout>
+			</MantineProvider>,
+		)
+
+		expect(screen.queryByRole("link", { name: "Overview" })).toBeNull()
 	})
 })

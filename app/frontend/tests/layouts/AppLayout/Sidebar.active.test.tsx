@@ -92,6 +92,7 @@ describe("Sidebar active nav", () => {
 
 		expect(navRow("Applicants")).toHaveClass("active")
 		expect(navRow("Employees")).not.toHaveClass("active")
+		expect(navRow("Operations")).not.toHaveClass("active")
 	})
 
 	it("highlights only Time Off on the time off page", () => {
@@ -121,10 +122,18 @@ describe("Sidebar active nav", () => {
 		expect(navRow("Reports")).toHaveClass("active")
 	})
 
-	it("highlights Doctors as a top-level link on the doctors page", () => {
+	it("highlights Operations on the doctors page", () => {
 		renderSidebar(["doctors"])
 
-		expect(navRow("Doctors")).toHaveClass("active")
+		expect(navRow("Operations")).toHaveClass("active")
 		expect(navRow("Clients")).not.toHaveClass("active")
+	})
+
+	it("highlights Caseloads under Clients on the caseloads page", () => {
+		renderSidebar(["caseloads"])
+
+		expect(navRow("Caseloads")).toHaveClass("active")
+		expect(navRow("Clients")).not.toHaveClass("active")
+		expect(navRow("Operations")).not.toHaveClass("active")
 	})
 })

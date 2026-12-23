@@ -6,9 +6,11 @@
 #  agency_notified_at :datetime
 #  description        :text
 #  finalized_at       :datetime
+#  fir_details        :text
 #  incident_types     :string           default([]), not null, is an Array
 #  location           :text
 #  occurred_at        :datetime
+#  report_type        :string           default("sir"), not null
 #  reported_at        :datetime
 #  sir_answers        :text
 #  sir_form_code      :string
@@ -29,6 +31,7 @@
 #  index_incident_reports_on_client_id           (client_id)
 #  index_incident_reports_on_doctor_id           (doctor_id)
 #  index_incident_reports_on_regional_center_id  (regional_center_id)
+#  index_incident_reports_on_report_type         (report_type)
 #  index_incident_reports_on_reported_by_id      (reported_by_id)
 #  index_incident_reports_on_reported_to_id      (reported_to_id)
 #
@@ -139,6 +142,55 @@ RSpec.describe IncidentReport do
       expect(report.destroy).to be(false)
       expect(report.errors[:base]).to include(I18n.t("incident_reports.finalized_locked"))
       expect(described_class.exists?(report.id)).to be(true)
+    end
+  end
+
+  describe "FIR support and #escalate_to_sir!" do
+    it "stores encrypted FIR details and validates select values" do
+      report = create(
+        :incident_report,
+        report_type: "fir",
+        fir_category: "medication_error",
+        medication_name: "Lisinopril",
+        med_error_type: "missed_dose",
+        prescriber_notified: true,
+        follow_up_required: true,
+      )
+
+      expect(report).to be_fir
+      expect(report.fir_category).to eq("medication_error")
+      expect(report.medication_name).to eq("Lisinopril")
+      expect(report.med_error_type).to eq("missed_dose")
+      expect(report.prescriber_notified).to be(true)
+      expect(report.pharmacy_notified).to be(false)
+
+      invalid = build(:incident_report, report_type: "fir", fir_category: "unknown_category")
+      expect(invalid).not_to be_valid
+      expect(invalid.errors[:fir_category]).to be_present
+    end
+
+    it "escalates an open FIR to SIR and stamps SIR form identity and defaults" do
+      report = create(:incident_report, report_type: "fir", fir_category: "behavioral")
+      user = create(:user, :admin)
+
+      report.escalate_to_sir!(user)
+      report.reload
+
+      expect(report).to be_sir
+      expect(report.sir_form_code).to eq("rceb")
+      expect(report.sir_form_revision).to eq("3.19.26")
+      expect(report.client_name).to eq(report.client.person.name)
+    end
+
+    it "raises when escalating an already-SIR or finalized FIR" do
+      user = create(:user, :admin)
+      sir = create(:incident_report, report_type: "sir")
+      expect { sir.escalate_to_sir!(user) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(sir.errors[:base]).to include(I18n.t("incident_reports.already_sir"))
+
+      finalized_fir = create(:incident_report, report_type: "fir", finalized_at: Time.current)
+      expect { finalized_fir.escalate_to_sir!(user) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(finalized_fir.errors[:base]).to include(I18n.t("incident_reports.finalized_locked"))
     end
   end
 end

@@ -1,15 +1,17 @@
 class IncidentReportsController < ApplicationController
   include Searchable
 
-  expose :incident_reports, -> { search(IncidentReport.includes_index) }
+  expose :incident_reports, -> { search(status_filtered(IncidentReport.includes_index)) }
   expose :incident_report, scope: ->{ IncidentReport }, find: ->(id, scope){ scope.includes_associated.find(id) }
 
   sortable_fields %w(occurred_at reported_by_id client_id reported_at agency_notified_at reported_to_id location)
 
   strong_params :incident_report, permit: [
+    :report_type,
     :occurred_at, :reported_by_id, :client_id, :reported_at, :agency_notified_at, :reported_to_id,
     :location, :description, :category_id, :doctor_id, :regional_center_id,
     *IncidentReports::SirForm.current.answer_keys.map(&:to_sym),
+    *IncidentReport::FIR_FIELDS.keys.map(&:to_sym),
     { incident_types: [] },
   ]
 
@@ -34,6 +36,7 @@ class IncidentReportsController < ApplicationController
     render inertia: "IncidentReports/Show", props: {
       incident_report: -> { incident_report.render(:show) },
       can_finalize: -> { policy(incident_report).finalize? },
+      can_escalate_to_sir: -> { policy(incident_report).escalate_to_sir? },
     }
   end
 
@@ -86,10 +89,26 @@ class IncidentReportsController < ApplicationController
     redirect_to incident_report, alert: incident_report.errors.full_messages.to_sentence
   end
 
+  # @route POST /incident_reports/:id/escalate_to_sir (escalate_to_sir_incident_report)
+  def escalate_to_sir
+    authorize incident_report, :escalate_to_sir?
+
+    incident_report.escalate_to_sir!(current_user)
+    redirect_to edit_incident_report_path(incident_report), notice: t("incident_reports.escalated_to_sir")
+  rescue ActiveRecord::RecordInvalid
+    redirect_to incident_report, alert: incident_report.errors.full_messages.to_sentence
+  end
+
   # @route DELETE /incident_reports/:id (incident_report)
   def destroy
     authorize incident_report
     incident_report.destroy!
     redirect_to incident_reports_url, notice: t("templates.controllers.notices.destroyed", model: "Incident report")
+  end
+
+  private
+
+  def status_filtered(relation)
+    params[:status] == "open" ? relation.unfinalized : relation
   end
 end

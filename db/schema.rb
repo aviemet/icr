@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_103000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_180107) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1112,10 +1112,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_103000) do
     t.datetime "finalized_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "report_type", default: "sir", null: false
+    t.text "fir_details"
     t.index ["category_id"], name: "index_incident_reports_on_category_id"
     t.index ["client_id"], name: "index_incident_reports_on_client_id"
     t.index ["doctor_id"], name: "index_incident_reports_on_doctor_id"
     t.index ["regional_center_id"], name: "index_incident_reports_on_regional_center_id"
+    t.index ["report_type"], name: "index_incident_reports_on_report_type"
     t.index ["reported_by_id"], name: "index_incident_reports_on_reported_by_id"
     t.index ["reported_to_id"], name: "index_incident_reports_on_reported_to_id"
   end

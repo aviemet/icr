@@ -37,6 +37,13 @@ class IncidentReportPolicy < ApplicationPolicy
     standard_auth(:update)
   end
 
+  def escalate_to_sir?
+    return false if record_finalized?
+    return false unless record.respond_to?(:fir?) && record.fir?
+
+    standard_auth(:update)
+  end
+
   private
 
   def record_finalized?

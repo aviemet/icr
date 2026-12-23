@@ -12,16 +12,16 @@ import {
 import { Routes } from "@/lib"
 import { usePermissions } from "@/lib/hooks"
 
-export interface DashboardMedications {
+export interface OversightCountsSummary {
 	counts: OversightCounts
 	caseload_only: boolean
 }
 
-interface MedicationsPanelProps {
-	medications: DashboardMedications
+interface CountsPanelProps {
+	medications: OversightCountsSummary
 }
 
-export function MedicationsPanel({ medications }: MedicationsPanelProps) {
+export function CountsPanel({ medications }: CountsPanelProps) {
 	const { t } = useTranslation()
 	const { can } = usePermissions()
 	const needsAttention = OVERSIGHT_TABS.some(tab => medications.counts[tab] > 0)

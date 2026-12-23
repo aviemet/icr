@@ -12,9 +12,10 @@ import { Routes } from "@/lib"
 interface ShowIncidentReportProps {
 	incident_report: Schema.IncidentReportsShow
 	can_finalize: boolean
+	can_escalate_to_sir: boolean
 }
 
-const ShowIncidentReport = ({ incident_report, can_finalize }: ShowIncidentReportProps) => {
+const ShowIncidentReport = ({ incident_report, can_finalize, can_escalate_to_sir }: ShowIncidentReportProps) => {
 	const { t } = useTranslation()
 	const modals = useModals()
 	const title = t("views.incident_reports.show.title")
@@ -38,6 +39,24 @@ const ShowIncidentReport = ({ incident_report, can_finalize }: ShowIncidentRepor
 		})
 	}
 
+	const handleEscalateToSir = () => {
+		confirmBusyAction({
+			modals,
+			title: t("views.incident_reports.show.escalate_confirm_title"),
+			children: (
+				<Text size="sm">
+					{ t("views.incident_reports.show.escalate_confirm_body") }
+				</Text>
+			),
+			confirmLabel: t("views.incident_reports.show.escalate_confirm"),
+			cancelLabel: t("views.incident_reports.show.escalate_cancel"),
+			confirmColor: "orange",
+			run: async () => {
+				router.post(Routes.escalateToSirIncidentReport(incident_report.id))
+			},
+		})
+	}
+
 	return (
 		<RecordFormPage
 			title={ title }
@@ -47,7 +66,14 @@ const ShowIncidentReport = ({ incident_report, can_finalize }: ShowIncidentRepor
 			] }
 			actions={ (
 				<>
-					<SirExportLinks exports={ incident_report.sir_exports ?? [] } />
+					{ incident_report.report_type !== "fir" && (
+						<SirExportLinks exports={ incident_report.sir_exports ?? [] } />
+					) }
+					{ can_escalate_to_sir && (
+						<Button variant="light" color="orange" onClick={ handleEscalateToSir }>
+							{ t("views.incident_reports.show.escalate_to_sir") }
+						</Button>
+					) }
 					{ can_finalize && (
 						<Button onClick={ handleFinalize }>
 							{ t("views.incident_reports.show.finalize") }

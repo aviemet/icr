@@ -33,10 +33,15 @@ declare global {
       dhs_contacted_on?: Date
       doctor: DoctorsPersisted
       doctor_id?: string
+      family_notified: boolean
       finalized_at?: Date
+      fir_category?: string
+      follow_up_notes?: string
+      follow_up_required: boolean
       hospital_name?: string
       hospital_type_other?: string
       immediate_action?: string
+      immediate_action_taken?: string
       incident_date_certainty?: string
       incident_time_certainty?: string
       incident_type_other?: string
@@ -48,7 +53,9 @@ declare global {
       ltco_contact_name?: string
       ltco_contacted: boolean
       ltco_contacted_on?: Date
+      med_error_type?: string
       medical_treatment?: string
+      medication_name?: string
       occurred_at?: Date
       optional_comments?: string
       other_agency_contact_name?: string
@@ -64,14 +71,17 @@ declare global {
       parent_guardian_contacted: boolean
       parent_guardian_contacted_on?: Date
       perpetrator_relationship?: string
+      pharmacy_notified: boolean
       police_badge?: string
       police_contact_name?: string
       police_contacted: boolean
       police_contacted_on?: Date
+      prescriber_notified: boolean
       prevention_plan?: string
       regional_center_id?: string
       regional_center_notified_person?: string
       report_date?: Date
+      report_type: string
       reported_at?: Date
       reported_by_id: string
       reported_to_id: string

@@ -4,6 +4,7 @@ class IncidentReports::IndexSerializer < ApplicationSerializer
   include Persisted
 
   attributes(
+    :report_type,
     :occurred_at,
     :reported_at,
     :agency_notified_at,

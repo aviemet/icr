@@ -12,6 +12,7 @@ class CreateServiceTypes < ActiveRecord::Migration[8.1]
       t.boolean :counts_toward_coverage, null: false, default: true
       t.boolean :requires_notes, null: false, default: false
       t.boolean :tracks_mileage, null: false, default: false
+      t.boolean :allows_shift_notes, null: false, default: false
       t.string :color, null: false, default: "#2F6FED"
       t.string :border_left_color
       t.string :bar_left_color

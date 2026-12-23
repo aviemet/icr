@@ -2,5 +2,7 @@
 en:
   incident_reports:
     already_finalized: This incident report is already finalized.
+    already_sir: This incident report is already an SIR.
+    escalated_to_sir: Incident report escalated to SIR.
     finalized: Incident report finalized.
     finalized_locked: This incident report is finalized and cannot be changed.

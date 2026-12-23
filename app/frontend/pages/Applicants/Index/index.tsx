@@ -46,4 +46,4 @@ const ApplicantsIndex = ({
 	)
 }
 
-export default withLayout(ApplicantsIndex, "operations")
+export default withLayout(ApplicantsIndex, "app")

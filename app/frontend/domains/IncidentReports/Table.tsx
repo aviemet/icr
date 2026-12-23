@@ -15,6 +15,20 @@ export function IncidentReportTable({ records, model }: IncidentReportTableProps
 
 	const columns: TableColumn<Schema.IncidentReportsIndex>[] = [
 		{
+			accessor: "report_type",
+			title: t("views.incident_reports.index.columns.report_type"),
+			sortable: false,
+			render: (incidentReport) => (
+				<Badge
+					variant="light"
+					color={ incidentReport.report_type === "fir" ? "orange" : "blue" }
+					size="sm"
+				>
+					{ t(`views.incident_reports.report_types.${incidentReport.report_type ?? "sir"}`) }
+				</Badge>
+			),
+		},
+		{
 			accessor: "occurred_at",
 			title: t("views.incident_reports.index.columns.occurred_at"),
 			sortable: true,

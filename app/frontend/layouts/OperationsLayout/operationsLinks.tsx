@@ -1,11 +1,10 @@
 import { type TFunction } from "i18next"
 
 import {
-	ApplicantIcon,
+	DashboardIcon,
 	DoctorIcon,
 	HelpingIcon,
 	MedicationIcon,
-	PeopleIcon,
 	PhoneIcon,
 	WarningTriangleIcon,
 } from "@/components/Icons"
@@ -27,26 +26,6 @@ export function buildOperationsLinks(
 	t: TFunction,
 ): OperationsLinkItem[] {
 	const links: OperationsLinkItem[] = []
-
-	if(can("clients_managers", "index")) {
-		links.push({
-			label: t("views.common.sidebar.caseloads"),
-			href: Routes.caseloads(),
-			icon: <PeopleIcon />,
-			matchPrefixes: ["/caseloads"],
-			isActive: paths => matchesAtPosition(paths, [0, "caseloads"]),
-		})
-	}
-
-	if(can("employees", "directory")) {
-		links.push({
-			label: t("views.common.sidebar.applicants"),
-			href: Routes.applicants(),
-			icon: <ApplicantIcon />,
-			matchPrefixes: ["/employees/applicants"],
-			isActive: paths => matchesAtPosition(paths, [0, "employees"]) && matchesAtPosition(paths, [1, "applicants"]),
-		})
-	}
 
 	if(can("incident_reports", "index")) {
 		links.push({
@@ -98,5 +77,16 @@ export function buildOperationsLinks(
 		})
 	}
 
-	return links
+	if(links.length === 0) return links
+
+	return [
+		{
+			label: t("views.operations.overview.tab"),
+			href: Routes.operations(),
+			icon: <DashboardIcon />,
+			matchPrefixes: ["/operations"],
+			isActive: paths => matchesAtPosition(paths, [0, "operations"]),
+		},
+		...links,
+	]
 }

@@ -2,11 +2,11 @@ import { useTranslation } from "react-i18next"
 
 import { Page } from "@/components"
 import { DashboardBoard } from "@/domains/Dashboard"
-import { type DashboardMedications } from "@/domains/Dashboard/MedicationsPanel"
+import { type OversightCountsSummary } from "@/domains/Mar/Oversight/CountsPanel"
 
 interface DashboardPageProps {
 	dashboard: Schema.DashboardStats
-	medications?: DashboardMedications | null
+	medications?: OversightCountsSummary | null
 }
 
 export default function Dashboard({ dashboard, medications }: DashboardPageProps) {

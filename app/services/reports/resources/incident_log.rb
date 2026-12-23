@@ -30,12 +30,18 @@ module Reports
             type: :select,
             options: -> { Category.type("IncidentReport").order(:name).map { |category| [category.id, category_label(category)] } },
           },
+          "report_type" => {
+            label: "Report Type",
+            type: :select,
+            options: -> { [["sir", "SIR"], ["fir", "FIR"]] },
+          },
           "late_only" => { label: "Only late notifications", type: :boolean, default: false },
         }
       end
 
       def self.columns
         {
+          "report_type" => { label: "Type", extractor: ->(report) { report.report_type.upcase } },
           "occurred_at" => { label: "Occurred", type: :datetime, extractor: ->(report) { report.occurred_at } },
           "client_name" => { label: "Client", extractor: ->(report) { report.client.name } },
           "client_number" => { label: "Client Number", extractor: ->(report) { report.client.number } },
@@ -79,6 +85,7 @@ module Reports
       end
 
       def self.late_notification?(report)
+        return false unless report.sir?
         return false if report.occurred_at.nil?
 
         notified_at = report.agency_notified_at || Time.current
@@ -100,6 +107,7 @@ module Reports
         relation = relation.where(occurred_at: range_start..range_end).order(:occurred_at)
         relation = relation.where(client_id: filters["client_id"]) if filters["client_id"]
         relation = relation.where(category_id: filters["category_id"]) if filters["category_id"]
+        relation = relation.where(report_type: filters["report_type"]) if filters["report_type"].present?
         records = relation.to_a
         filters.fetch("late_only") ? records.select { |report| late_notification?(report) } : records
       end

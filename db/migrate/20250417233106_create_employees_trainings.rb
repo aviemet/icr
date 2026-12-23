@@ -3,7 +3,7 @@ class CreateEmployeesTrainings < ActiveRecord::Migration[8.0]
     create_table :employees_trainings, id: :uuid do |t|
       t.references :employee, null: false, type: :uuid, foreign_key: true
       t.references :training, null: false, type: :uuid, foreign_key: true
-      t.datetime :started_at
+      t.date :due_on
       t.datetime :completed_at
 
       t.timestamps

@@ -10,6 +10,8 @@ class IncidentReports::ShowSerializer < IncidentReports::PersistedSerializer
 
   type "Array<{ label: string, href: string }>"
   def sir_exports
+    return [] if @object.fir?
+
     helpers = Rails.application.routes.url_helpers
     centers = []
     primary = @object.regional_center || @object.client&.regional_center || Company.instance.regional_center

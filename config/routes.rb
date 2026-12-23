@@ -365,6 +365,8 @@ Rails.application.routes.draw do
     end
   end
 
+  get "operations", to: "operations#show", as: :operations
+
   get "med_pass", to: "mar/med_passes#show", as: :med_pass
   get "mar", to: "mar/oversight#index", as: :mar_oversight
   namespace :mar do
@@ -392,6 +394,7 @@ Rails.application.routes.draw do
   resources :incident_reports do
     member do
       post :finalize
+      post :escalate_to_sir
       get :sir_export, to: "incident_reports/sir_exports#show"
     end
   end

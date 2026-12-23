@@ -14,4 +14,4 @@ function CaseloadsIndex(props: CaseloadsBoardProps) {
 	)
 }
 
-export default withLayout(CaseloadsIndex, "operations")
+export default withLayout(CaseloadsIndex, "app")

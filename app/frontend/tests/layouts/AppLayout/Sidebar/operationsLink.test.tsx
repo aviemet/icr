@@ -65,7 +65,7 @@ describe("Sidebar Operations link", () => {
 		})
 	})
 
-	it("links to the first permitted operations tab and marks active on operations routes", async () => {
+	it("marks Operations active on an operations tab route", async () => {
 		mockCan.mockImplementation((resource: string, action: string) => (
 			action === "index" && (resource === "on_call/log_entries" || resource === "doctors")
 		))
@@ -79,28 +79,7 @@ describe("Sidebar Operations link", () => {
 			</MantineProvider>,
 		)
 
-		const operationsLink = screen.getByRole("link", { name: "Operations" })
-		expect(operationsLink).toHaveAttribute("href", "/on_call/log")
-		expect(operationsLink.closest(".nav-link")).toHaveClass("active")
-		expect(screen.getByRole("link", { name: "Doctors" }).closest(".nav-link")).toHaveClass("active")
-		expect(screen.getByRole("link", { name: "E-Pager Log" }).closest(".nav-link")).not.toHaveClass("active")
-	})
-
-	it("marks Operations and Applicants active on /employees/applicants", async () => {
-		mockPaths.mockReturnValue(["employees", "applicants"])
-		const { Sidebar } = await import("@/layouts/AppLayout/Sidebar")
-
-		render(
-			<MantineProvider theme={ theme } defaultColorScheme="light">
-				<AppShell>
-					<Sidebar />
-				</AppShell>
-			</MantineProvider>,
-		)
-
 		expect(screen.getByRole("link", { name: "Operations" }).closest(".nav-link")).toHaveClass("active")
-		expect(screen.getByRole("link", { name: "Applicants" }).closest(".nav-link")).toHaveClass("active")
-		expect(screen.getByRole("link", { name: "Employees" }).closest(".nav-link")).not.toHaveClass("active")
 	})
 
 	it("omits Operations when no operations tabs are permitted", async () => {

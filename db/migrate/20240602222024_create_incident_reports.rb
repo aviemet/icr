@@ -1,6 +1,7 @@
 class CreateIncidentReports < ActiveRecord::Migration[8.0]
   def change
     create_table :incident_reports, id: :uuid do |t|
+      t.string :report_type, null: false, default: "sir", index: true
       t.datetime :occurred_at
       t.datetime :reported_at
       t.datetime :agency_notified_at
@@ -19,6 +20,7 @@ class CreateIncidentReports < ActiveRecord::Migration[8.0]
       t.string :sir_form_revision
       t.text :sir_answers
       t.text :sir_form_snapshot
+      t.text :fir_details
       t.datetime :finalized_at
 
       t.timestamps

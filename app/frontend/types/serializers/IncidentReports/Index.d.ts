@@ -10,6 +10,7 @@ declare global {
       finalized_at?: Date
       location?: string
       occurred_at?: Date
+      report_type: string
       reported_at?: Date
       updated_at?: Date
     }

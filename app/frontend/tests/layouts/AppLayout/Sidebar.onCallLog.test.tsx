@@ -27,7 +27,7 @@ vi.mock("@inertiajs/react", () => ({
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({
 		t: (key: string) => {
-			if(key === "views.common.sidebar.on_call_log") return "E-Pager Log"
+			if(key === "views.common.sidebar.operations") return "Operations"
 			if(key === "views.common.sidebar.dashboard") return "Dashboard"
 			if(key === "views.common.sidebar.settings") return "Settings"
 			return key
@@ -100,16 +100,16 @@ describe("Sidebar e-pager log visibility", () => {
 		cleanup()
 	})
 
-	it("shows the e-pager log link for users who can index log entries", () => {
+	it("shows Operations active on the log for users who can index log entries", () => {
 		renderSidebar()
 
-		expect(screen.getByRole("link", { name: "E-Pager Log" }).closest(".nav-link")).toHaveClass("active")
+		expect(screen.getByRole("link", { name: "Operations" }).closest(".nav-link")).toHaveClass("active")
 	})
 
-	it("hides the e-pager log link when the user cannot index log entries", () => {
+	it("hides Operations when the user cannot index log entries", () => {
 		permissionState.allowed = false
 		renderSidebar()
 
-		expect(screen.queryByRole("link", { name: "E-Pager Log" })).not.toBeInTheDocument()
+		expect(screen.queryByRole("link", { name: "Operations" })).not.toBeInTheDocument()
 	})
 })

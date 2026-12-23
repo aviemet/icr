@@ -82,4 +82,18 @@ RSpec.describe IncidentReportPolicy, type: :policy do
       expect(described_class.new(stub_admin_user, report)).not_to authorize(:finalize)
     end
   end
+
+  permissions :escalate_to_sir? do
+    it "allows admin on an open FIR" do
+      report = build_stubbed(:incident_report, report_type: "fir", finalized_at: nil)
+      expect(described_class.new(stub_admin_user, report)).to authorize(:escalate_to_sir)
+    end
+
+    it "denies escalation on an SIR or finalized FIR" do
+      sir = build_stubbed(:incident_report, report_type: "sir", finalized_at: nil)
+      finalized_fir = build_stubbed(:incident_report, report_type: "fir", finalized_at: Time.current)
+      expect(described_class.new(stub_admin_user, sir)).not_to authorize(:escalate_to_sir)
+      expect(described_class.new(stub_admin_user, finalized_fir)).not_to authorize(:escalate_to_sir)
+    end
+  end
 end

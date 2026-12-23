@@ -1,0 +1,22 @@
+---
+en:
+  views:
+    operations:
+      overview:
+        tab: Overview
+        title: Operations
+        empty: Nothing needs attention in the sections you can access.
+        incidents:
+          title: Incident Reports
+          open: Open reports
+          awaiting_agency: Agency not yet notified
+          view_all: View All Reports
+          view_all_hint: Open the incident report list
+          new: New Incident Report
+          new_hint: File a new report
+        on_call:
+          title: E-Pager Log
+          recent: Calls in the last 7 days
+          escalated: Escalated to incident reports
+          view_all: View Log
+          view_all_hint: Open the full call log

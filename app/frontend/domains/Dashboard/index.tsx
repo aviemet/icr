@@ -1,12 +1,12 @@
 import { Box } from "@/components"
 import { PendingTerminationsList } from "@/domains/Employees/PendingTermination"
+import { CountsPanel, type OversightCountsSummary } from "@/domains/Mar/Oversight/CountsPanel"
 import * as boardPrimitives from "@/features/RecordShow/BoardPrimitives.css"
 
 import { ActivityPanel } from "./ActivityPanel"
 import * as classes from "./Board.css"
 import { Chrome } from "./Chrome"
 import { ClientsPanel } from "./ClientsPanel"
-import { MedicationsPanel, type DashboardMedications } from "./MedicationsPanel"
 import { MySchedulePanel } from "./MySchedulePanel"
 import { OnCallPanel } from "./OnCallPanel"
 import { StaffingPanel } from "./StaffingPanel"
@@ -15,7 +15,7 @@ import { TimePanel } from "./TimePanel"
 
 interface DashboardBoardProps {
 	dashboard: Schema.DashboardStats
-	medications?: DashboardMedications | null
+	medications?: OversightCountsSummary | null
 }
 
 export function DashboardBoard({ dashboard, medications }: DashboardBoardProps) {
@@ -32,7 +32,7 @@ export function DashboardBoard({ dashboard, medications }: DashboardBoardProps) 
 					<TimePanel dashboard={ dashboard } />
 				</Box>
 
-				{ medications && <MedicationsPanel medications={ medications } /> }
+				{ medications && <CountsPanel medications={ medications } /> }
 
 				{ dashboard.pending_terminations.length > 0 && (
 					<PendingTerminationsList pendingTerminations={ dashboard.pending_terminations } />
