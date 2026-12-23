@@ -5,7 +5,7 @@ class ShiftsController < ApplicationController
   def show
     shift = Shift.includes(
       :service_type,
-      :shift_note,
+      :shift_notes,
       :occurrence_approvals,
       employee: :person,
       support_contact: :person,
@@ -15,15 +15,20 @@ class ShiftsController < ApplicationController
 
     authorize shift
 
-    if shift.shift_note&.persisted? && shift.employee_id != current_user.person&.employee&.id
-      SensitiveAccessEvent.record!(
-        user: current_user,
-        action: "shift_note_show",
-        record: shift.shift_note,
-        request: request,
-      )
+    payload = Shifts::ShowPayload.new(shift, user: current_user)
+    props = payload.call
+
+    if shift.employee_id != current_user.person&.employee&.id
+      payload.viewed_notes.each do |note|
+        SensitiveAccessEvent.record!(
+          user: current_user,
+          action: "shift_note_show",
+          record: note,
+          request: request,
+        )
+      end
     end
 
-    render inertia: "Shifts/Show", props: Shifts::ShowPayload.new(shift, user: current_user).call
+    render inertia: "Shifts/Show", props: props
   end
 end

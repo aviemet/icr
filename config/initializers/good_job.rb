@@ -1,5 +1,6 @@
 Rails.application.configure do
   config.good_job = {
+    dequeue_query_sort: :scheduled_at,
     on_thread_error: ->(exception) { Rails.error.report(exception) },
     shutdown_timeout: 60,
     dashboard_default_locale: :en,

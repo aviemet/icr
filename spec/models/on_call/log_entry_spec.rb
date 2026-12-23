@@ -12,21 +12,18 @@ require "rails_helper"
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #  caller_employee_id :uuid
-#  client_id          :uuid
 #  incident_report_id :uuid
 #  on_call_period_id  :uuid             not null
 #
 # Indexes
 #
 #  index_on_call_log_entries_on_caller_employee_id  (caller_employee_id)
-#  index_on_call_log_entries_on_client_id           (client_id)
 #  index_on_call_log_entries_on_incident_report_id  (incident_report_id)
 #  index_on_call_log_entries_on_on_call_period_id   (on_call_period_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (caller_employee_id => employees.id)
-#  fk_rails_...  (client_id => clients.id)
 #  fk_rails_...  (incident_report_id => incident_reports.id)
 #  fk_rails_...  (on_call_period_id => on_call_periods.id)
 #
@@ -107,5 +104,15 @@ RSpec.describe OnCall::LogEntry do
 
     expect(entry).not_to be_valid
     expect(entry.errors[:summary]).to be_present
+  end
+
+  it "associates multiple clients" do
+    first_client = create(:client)
+    second_client = create(:client)
+    entry = build_entry(occurred_at: pacific_time(2026, 12, 2, 9, 0))
+    entry.clients = [first_client, second_client]
+    entry.save!
+
+    expect(entry.reload.clients).to contain_exactly(first_client, second_client)
   end
 end

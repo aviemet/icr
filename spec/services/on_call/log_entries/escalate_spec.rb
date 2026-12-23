@@ -32,7 +32,24 @@ RSpec.describe OnCall::LogEntries::Escalate do
     expect(report.description).to eq("Client fell in the kitchen")
     expect(report.occurred_at).to eq(pacific_time(2026, 12, 2, 9, 0))
     expect(entry.reload.incident_report).to eq(report)
-    expect(entry.client).to eq(client)
+    expect(entry.clients).to include(client)
+  end
+
+  it "defaults to the sole client when the entry has one client" do
+    entry.clients << client
+    result = described_class.call(log_entry: entry, reporter: reporter, reported_to: reported_to, client: nil)
+
+    expect(result).to be_success
+    expect(result.incident_report.client).to eq(client)
+  end
+
+  it "requires an explicit client when the entry has multiple clients" do
+    second_client = create(:client)
+    entry.clients = [client, second_client]
+    result = described_class.call(log_entry: entry, reporter: reporter, reported_to: reported_to, client: nil)
+
+    expect(result).not_to be_success
+    expect(result.errors).to include("Choose a client for this incident")
   end
 
   it "returns the existing report instead of filing a second one" do

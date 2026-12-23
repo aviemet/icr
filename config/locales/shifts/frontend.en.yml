@@ -2,25 +2,35 @@ en:
   views:
     shifts:
       note:
-        title: Shift Note
+        title: Service Note
         no_client: Team Shift
         status_missing: Missing
         status_draft: Draft
         status_submitted: Submitted
-        finalized_notice: This pay period is finalized. Shift notes are read-only.
-        body_label: Shift Notes
-        body_placeholder: Describe activities, observations, and any follow-up items from this shift...
+        finalized_notice: This pay period is finalized. Service notes are read-only.
+        body_label: Services Provided
+        body_placeholder: Describe the services and activities provided during this shift...
+        client_response_label: Client Response
+        client_response_placeholder: How did the client respond, participate, or progress?
+        concern_label: Concerns or follow-up needed
+        follow_up_label: Concerns and Follow-Up
+        follow_up_placeholder: Describe the concern and the follow-up needed...
+        attestation_label: I attest that this note accurately describes the services I provided during this shift.
+        late: Late
+        locked: Submitted notes are locked. Contact an administrator for corrections.
+        legacy_label: Shared note recorded before per-client notes
+        required_missing: Note Required
         save_draft: Save Draft
         submit: Submit Note
-        empty: No shift note recorded.
+        empty: No service note recorded.
         view_note: View Note
         add_note: Add Note
         edit_note: Edit Note
         cancel: Cancel
         back: Back
-        loading: Loading shift note...
-        unavailable: This shift note is unavailable.
-        save_failed: The shift note could not be saved.
+        loading: Loading service note...
+        unavailable: This service note is unavailable.
+        save_failed: The service note could not be saved.
       show:
         title: Shift Details
         details_link: Shift details

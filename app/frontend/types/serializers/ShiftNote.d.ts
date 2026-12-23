@@ -6,9 +6,14 @@ declare global {
     interface ShiftNote {
       id: string
       body?: string
+      client_id?: string
+      client_response?: string
+      concern_reported: boolean
+      follow_up_notes?: string
       shift_id: string
       status: string
       submitted_at?: Date
+      submitted_late: boolean
       updated_at: Date
     }
   }

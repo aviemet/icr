@@ -126,7 +126,7 @@ class Calendar::Event < ApplicationRecord
     end
   end
 
-  scope :includes_associated, -> { includes([:category, { shift: [:service_type, :shift_note, { employee: [:person] }] }]) }
+  scope :includes_associated, -> { includes([:category, { shift: [:service_type, :shift_notes, { employee: [:person] }] }]) }
 
   scope :before, ->(time) { where(starts_at: ...time) }
   scope :after, ->(time) { where("ends_at > ?", time) }
@@ -186,7 +186,7 @@ class Calendar::Event < ApplicationRecord
         ],
         shift: [
           :service_type,
-          :shift_note,
+          :shift_notes,
           {
             employee: [
               :person,

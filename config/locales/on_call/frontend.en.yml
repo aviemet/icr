@@ -24,6 +24,7 @@ en:
           actions: Actions
           caller: Caller
           client: Client
+          clients: Clients
           created_at: Logged At
           holder: On-call holder
           incident: Incident
@@ -47,9 +48,13 @@ en:
           caller_is_employee: Caller Is An Employee
           caller_name: Caller Name
           client: Client (Optional)
+          clients: Clients (Optional)
           create: Log Call
           details: Call Details
           details_description: Time, caller, client, and what happened on the call.
+          facilitator_label: "Facilitator: %{names}"
+          facilitators_label: "Facilitators: %{names}"
+          no_facilitator: "No facilitator assigned: %{names}"
           occurred_at: Call Time
           other_employees: Other
           save: Save Entry

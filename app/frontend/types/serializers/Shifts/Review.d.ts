@@ -26,7 +26,9 @@ declare global {
       service_type: ServiceType
       service_type_id: string
       shift_id: string
+      shift_note_required_missing: boolean
       shift_note_status: string
+      shift_note_submitted_late: boolean
       shift_notes_allowed: boolean
       starts_at: Date
       support_contact_id?: string

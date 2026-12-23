@@ -6,8 +6,13 @@ import { assertStatus, HTTP_STATUS, Routes } from "@/lib"
 import { type ReactMutationFunction } from ".."
 
 export interface UpdateShiftNoteVariables {
+	client_id: string | null
 	body: string
-	status: string
+	client_response: string
+	concern_reported: boolean
+	follow_up_notes: string
+	status: "draft" | "submitted"
+	attestation: boolean
 }
 
 export interface UpdateShiftNoteResponse {

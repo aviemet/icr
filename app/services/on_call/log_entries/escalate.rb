@@ -19,7 +19,8 @@ class OnCall::LogEntries::Escalate
   def call
     return Result.new(incident_report: @log_entry.incident_report, errors: []) if @log_entry.escalated?
 
-    resolved_client = @client || @log_entry.client
+    entry_clients = @log_entry.clients.to_a
+    resolved_client = @client || (entry_clients.size == 1 ? entry_clients.first : nil)
     return Result.new(incident_report: nil, errors: ["Choose a client for this incident"]) if resolved_client.nil?
     return Result.new(incident_report: nil, errors: ["Choose who receives the incident report"]) if @reported_to.nil?
     return Result.new(incident_report: nil, errors: ["Your user needs an employee record to file an incident report"]) if @reporter.nil?
@@ -35,7 +36,8 @@ class OnCall::LogEntries::Escalate
         reported_by: @reporter,
         reported_to: @reported_to,
       )
-      @log_entry.update!(client: resolved_client, incident_report: incident_report)
+      @log_entry.clients << resolved_client unless @log_entry.clients.exists?(resolved_client.id)
+      @log_entry.update!(incident_report: incident_report)
     end
 
     Result.new(incident_report: incident_report, errors: [])

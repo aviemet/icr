@@ -33,8 +33,8 @@ export function LogEntryShowDetails({ logEntry }: LogEntryShowDetailsProps) {
 						value={ logEntry.holder_name }
 					/>
 					<DefinitionItem
-						label={ t("views.on_call.log.columns.client") }
-						value={ logEntry.client_name ?? "-" }
+						label={ t("views.on_call.log.columns.clients") }
+						value={ logEntry.client_names.length > 0 ? logEntry.client_names.join(", ") : "-" }
 					/>
 				</DefinitionList>
 			</FormBand>

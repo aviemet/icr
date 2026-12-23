@@ -92,10 +92,10 @@ export function LogEntriesTable({
 			render: entry => entry.holder_name,
 		},
 		{
-			accessor: "client_name",
-			title: t("views.on_call.log.columns.client"),
+			accessor: "client_names",
+			title: t("views.on_call.log.columns.clients"),
 			sortable: false,
-			render: entry => entry.client_name ?? "-",
+			render: entry => entry.client_names.length > 0 ? entry.client_names.join(", ") : "-",
 		},
 		{
 			accessor: "summary",

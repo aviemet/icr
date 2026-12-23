@@ -1,8 +1,11 @@
 import { useTranslation } from "react-i18next"
 
-import { Button, DangerousHtml, Group, Link, Stack, Text } from "@/components"
+import { Button, Group, Link, Stack, Text } from "@/components"
 import { Routes } from "@/lib"
-import { useShiftNote } from "@/queries/shifts"
+import { useShiftNotes } from "@/queries/shifts"
+
+import { ServiceNoteEntryPanel } from "./ServiceNoteEntryPanel"
+import { ServiceNoteTabs } from "./ServiceNoteTabs"
 
 interface NotePopoverViewerProps {
 	shiftId: string
@@ -11,15 +14,12 @@ interface NotePopoverViewerProps {
 
 export function NotePopoverViewer({ shiftId, onBack }: NotePopoverViewerProps) {
 	const { t } = useTranslation()
-	const { data, isLoading, isError } = useShiftNote({ shiftId })
-
-	const body = data?.shift_note.body ?? ""
-	const isHtml = body.includes("<")
+	const { data, isLoading, isError } = useShiftNotes({ shiftId })
 
 	return (
 		<Stack gap="xs">
 			<Group justify="space-between">
-				<Text fw={ 600 } size="sm">{ t("views.shifts.note.body_label") }</Text>
+				<Text fw={ 600 } size="sm">{ t("views.shifts.note.title") }</Text>
 				<Group gap="xs">
 					<Link href={ Routes.shift(shiftId) } size="xs">
 						{ t("views.shifts.show.details_link") }
@@ -31,12 +31,10 @@ export function NotePopoverViewer({ shiftId, onBack }: NotePopoverViewerProps) {
 			</Group>
 			{ isLoading && <Text size="sm" c="dimmed">{ t("views.shifts.note.loading") }</Text> }
 			{ isError && <Text size="sm" c="dimmed">{ t("views.shifts.note.unavailable") }</Text> }
-			{ !isLoading && !isError && (
-				body
-					? isHtml
-						? <DangerousHtml>{ body }</DangerousHtml>
-						: <Text size="sm" style={ { whiteSpace: "pre-wrap" } }>{ body }</Text>
-					: <Text size="sm" c="dimmed">{ t("views.shifts.note.empty") }</Text>
+			{ data && (
+				<ServiceNoteTabs entries={ data.notes }>
+					{ entry => <ServiceNoteEntryPanel shiftId={ shiftId } entry={ entry } editable={ false } /> }
+				</ServiceNoteTabs>
 			) }
 		</Stack>
 	)

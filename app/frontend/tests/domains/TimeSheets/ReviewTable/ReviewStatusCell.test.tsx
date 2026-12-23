@@ -61,6 +61,8 @@ function reviewShift(overrides: Partial<Schema.ShiftsReview> = {}): Schema.Shift
 		updated_at: new Date("2024-03-18T12:00:00Z"),
 		...overrides,
 		shift_notes_allowed: overrides.shift_notes_allowed ?? false,
+		shift_note_required_missing: overrides.shift_note_required_missing ?? false,
+		shift_note_submitted_late: overrides.shift_note_submitted_late ?? false,
 	}
 }
 

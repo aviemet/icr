@@ -1,7 +1,7 @@
 class ShiftNotePolicy < ApplicationPolicy
   def show?
     return true if admin?
-    return true if client_attached_to_shift?
+    return true if client_attached_to_note?
     return false unless current_employee
     return true if assigned_employee?
     return true if TimesheetPolicy.new(user, timesheet_record).show?
@@ -16,6 +16,8 @@ class ShiftNotePolicy < ApplicationPolicy
   def update?
     return false unless shift&.service_type&.allows_shift_notes?
     return true if admin?
+    return false if record.status_in_database == "submitted"
+    return false if record.persisted? && record.client_id.nil? && shift_client_ids.any?
 
     assigned_employee?
   end
@@ -30,11 +32,15 @@ class ShiftNotePolicy < ApplicationPolicy
     current_employee.present? && shift&.employee_id.present? && shift.employee_id == current_employee.id
   end
 
-  def client_attached_to_shift?
-    client = user&.person&.client
-    return false unless client && shift&.calendar_event
+  def shift_client_ids
+    shift&.note_client_ids || []
+  end
 
-    shift.calendar_event.clients.exists?(id: client.id)
+  def client_attached_to_note?
+    client = user&.person&.client
+    return false unless client && shift_client_ids.include?(client.id)
+
+    record.client_id.nil? || record.client_id == client.id
   end
 
   def timesheet_record

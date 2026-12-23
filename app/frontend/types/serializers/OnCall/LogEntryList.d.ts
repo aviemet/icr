@@ -8,8 +8,8 @@ declare global {
       action_taken?: string
       caller_employee_id?: string
       caller_name: string
-      client_id?: string
-      client_name?: string
+      client_ids: string[]
+      client_names: string[]
       created_at: string
       escalated: boolean
       holder_name: string

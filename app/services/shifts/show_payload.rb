@@ -7,11 +7,9 @@ class Shifts::ShowPayload
   end
 
   def call
-    shift_note = shift.shift_note || shift.build_shift_note(status: "draft")
     {
       shift: shift_props,
-      shift_note: ShiftNoteSerializer.render(shift_note),
-      can_edit_note: Pundit.policy!(user, shift_note).update?,
+      shift_notes: notes_payload.call,
       notes_allowed: shift.service_type&.allows_shift_notes? == true,
       incidents: incidents_payload,
       hospital_visits: hospital_visits_payload,
@@ -20,9 +18,15 @@ class Shifts::ShowPayload
     }
   end
 
+  delegate :viewed_notes, to: :notes_payload
+
   private
 
   attr_reader :shift, :user
+
+  def notes_payload
+    @notes_payload ||= Shifts::NotesPayload.new(shift, user: user)
+  end
 
   def calendar_event
     shift.calendar_event

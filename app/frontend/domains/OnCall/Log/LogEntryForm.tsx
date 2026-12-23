@@ -4,19 +4,19 @@ import { useTranslation } from "react-i18next"
 import { Box, Grid, Group } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { DateTimeInput, RichText } from "@/components/Inputs"
-import { ClientsDropdown } from "@/components/Inputs/Dropdowns"
 import { pageChrome } from "@/components/PageChrome"
 import { FormBand, FormBandStack } from "@/features"
 import { type HTTPVerb } from "@/lib"
 
 import { CallerFields, type CallerEmployeeGroup } from "./CallerFields"
+import { ClientFacilitatorField, type LogEntryClientOption } from "./ClientFacilitatorField"
 
 type LogEntryFormData = {
 	log_entry: {
 		occurred_at: string
 		caller_name: string
 		caller_employee_id: string
-		client_id: string
+		client_ids: string[]
 		summary: string
 		action_taken: string
 	}
@@ -27,6 +27,7 @@ export interface LogEntryFormProps {
 	method: HTTPVerb
 	logEntry?: Schema.OnCallLogEntry
 	callerEmployeeGroups?: CallerEmployeeGroup[]
+	clientOptions?: LogEntryClientOption[]
 }
 
 export function LogEntryForm({
@@ -34,6 +35,7 @@ export function LogEntryForm({
 	method,
 	logEntry,
 	callerEmployeeGroups = [],
+	clientOptions = [],
 }: LogEntryFormProps) {
 	const { t } = useTranslation()
 	const defaultOccurredAt = logEntry?.occurred_at ?? new Date().toISOString()
@@ -53,7 +55,7 @@ export function LogEntryForm({
 					occurred_at: defaultOccurredAt,
 					caller_name: logEntry?.caller_name ?? "",
 					caller_employee_id: logEntry?.caller_employee_id ?? "",
-					client_id: logEntry?.client_id ?? "",
+					client_ids: logEntry?.client_ids ?? [],
 					summary: logEntry?.summary ?? "",
 					action_taken: logEntry?.action_taken ?? "",
 				},
@@ -83,10 +85,7 @@ export function LogEntryForm({
 						</Grid.Col>
 						<Grid.Col span={ 12 }>
 							<Box maw={ { base: "100%", sm: "50%" } }>
-								<ClientsDropdown
-									name="log_entry.client_id"
-									label={ t("views.on_call.log.form.client") }
-								/>
+								<ClientFacilitatorField options={ clientOptions } />
 							</Box>
 						</Grid.Col>
 						<Grid.Col span={ 12 }>

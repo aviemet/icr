@@ -46,6 +46,8 @@ function baseLogEntry(overrides: Partial<Schema.OnCallLogEntry> = {}): Schema.On
 	return {
 		id: "entry-1",
 		caller_name: "Attendant Jones",
+		client_ids: [],
+		client_names: [],
 		created_at: "2026-12-02T09:00:00-08:00",
 		escalated: false,
 		holder_name: "Alpha Holder",
@@ -94,19 +96,30 @@ describe("EscalateForm", () => {
 	})
 
 	it("asks for a client when the call has none", () => {
-		renderForm(baseLogEntry({ client_id: undefined }))
+		renderForm(baseLogEntry({ client_ids: [], client_names: [] }))
 
 		expect(screen.getByText("Client Picker")).toBeInTheDocument()
 	})
 
-	it("uses the client already on the call without asking again", () => {
-		renderForm(baseLogEntry({ client_id: "client-1", client_name: "Client One" }))
+	it("uses the sole client already on the call without asking again", () => {
+		renderForm(baseLogEntry({ client_ids: ["client-1"], client_names: ["Client One"] }))
 
 		expect(screen.queryByText("Client Picker")).not.toBeInTheDocument()
 	})
 
+	it("asks which client to escalate when the call has multiple clients", () => {
+		renderForm(baseLogEntry({
+			client_ids: ["client-1", "client-2"],
+			client_names: ["Client One", "Client Two"],
+		}))
+
+		expect(screen.getByText("Client Picker")).toBeInTheDocument()
+		expect(screen.getByText("Client One")).toBeInTheDocument()
+		expect(screen.getByText("Client Two")).toBeInTheDocument()
+	})
+
 	it("offers only the eligible reported-to options from the page props", () => {
-		renderForm(baseLogEntry({ client_id: "client-1" }))
+		renderForm(baseLogEntry({ client_ids: ["client-1"], client_names: ["Client One"] }))
 
 		expect(screen.queryByTestId("employees-dropdown")).not.toBeInTheDocument()
 	})

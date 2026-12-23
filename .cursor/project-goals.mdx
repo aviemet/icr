@@ -117,7 +117,14 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
   - [x] Automated reminders for approvals
   - [x] Deadline tracking
 - [x] Overtime and overtime exception customization and options
-- [x] Shift notes (per shift / occurrence narrative capture and review)
+- [ ] Daily service notes: one note per shift per client, written by the attendant on the day of service
+  - [x] Per-shift note capture with draft/submit, reviewed from calendar, dashboard, and payroll
+  - [x] One note per client on shared household shifts
+  - [x] Structured documentation: services provided, client response, concerns and follow-up, submit attestation
+  - [x] Submitted notes lock; admin corrections audited
+  - [x] Late submission flag and required-notes signal from service type
+  - [ ] Service note status and detail reports
+  - [ ] Client signature, configurable by service type
 
 ### Phase 7: IHSS Hours Management
 - [x] IHSS hours tracking system
@@ -164,7 +171,6 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 - [x] Med administration and notification reports
 
 ### Phase 12: Forms, Notes, and Reports Engine
-- [ ] Daily service notes (same Compliance::Form engine; separate template; ship after hazard assessment)
 - [x] Compliance form engine (FormTemplate / Section / Item / Submission / Answer / CorrectiveAction; household-or-client subject; paper_trail)
 - [x] Hazard Assessment and Correction Record (seeded home-safety checklist; submission capture; Client and Household Show Compliance tabs when flagged on)
 - [ ] Compliance form builder UI (Settings CRUD for sections/items; system templates stay seed-owned; SurveyJS Creator is a later licensed option, not the default path)
@@ -192,8 +198,8 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 - [x] On-call rotation, overrides, and call log
   - [x] button in the e-pager section on dashboard to show the e-pager schedule
   - [x] current e-pager details panel in the e-pager log page, also with a button to show the schedule
-  - [ ] multi-client dropdown on log form
-  - [ ] detect facilitator of clients when a client is chosen, show them near the client input. send a notification to the facilitators when an e-pager log is saved for one of their clients
+  - [x] multi-client dropdown on log form
+  - [x] detect facilitator of clients when a client is chosen, show them near the client input. send a notification to the facilitators when an e-pager log is saved for one of their clients
 - [x] Vendors (flag-gated)
 
 ### Phase 14: Clock and EVV (back burner)
@@ -201,4 +207,5 @@ Phased product backlog for ICR. Checkboxes are the source of truth for what is d
 - [ ] Geofence / location and revision-reason settings (GPS and device sensor integrations)
 - [ ] Aggregator credentials, service-code mapping, unverified/pending/history queues
 - [ ] Daily clock and EVV dashboards
+- [ ] Service notes gated by clock: require clock-in to start, completion before clock-out
 - [ ] After EVV: attest work category on a shift/occurrence so hours can satisfy Wage Order 15 overtime-exemption criteria (match attested category to exemption `category` / service-type slug; client and facilitator sign-off that acknowledges how time was categorized; gate payroll treat-as-exempt on that record). Depends on EVV identity and the sign-off workflow; do not build earlier.

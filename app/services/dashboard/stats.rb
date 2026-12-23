@@ -188,11 +188,11 @@ class Dashboard::Stats
       .joins(:calendar_event)
       .where("calendar_events.ends_at > ? AND calendar_events.starts_at < ?", 7.days.ago.beginning_of_day, 14.days.from_now)
       .order("calendar_events.starts_at ASC")
-      .includes(:service_type, :shift_note, calendar_event: { clients: :person })
+      .includes(:service_type, :shift_notes, calendar_event: { clients: :person })
       .to_a
 
     past_needing_notes = shifts.select do |shift|
-      shift.ends_at <= now && shift.service_type&.allows_shift_notes? && !shift.shift_note&.submitted?
+      shift.ends_at <= now && shift.service_type&.allows_shift_notes? && shift.service_note_status != "submitted"
     end
     current_and_upcoming = shifts.select { |shift| shift.ends_at > now }
 
@@ -212,7 +212,7 @@ class Dashboard::Stats
       starts_at: shift.starts_at.iso8601,
       ends_at: shift.ends_at.iso8601,
       shift_notes_allowed: shift.service_type&.allows_shift_notes? == true,
-      note_status: shift.shift_note&.status || "missing",
+      note_status: shift.service_note_status,
     )
   end
 

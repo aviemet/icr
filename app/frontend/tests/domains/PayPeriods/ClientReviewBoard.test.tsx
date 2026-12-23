@@ -103,6 +103,8 @@ function reviewShift(): Schema.ShiftsReview {
 		is_recurring: false,
 		shift_note_status: "missing",
 		shift_notes_allowed: false,
+		shift_note_required_missing: false,
+		shift_note_submitted_late: false,
 		service_type: {
 			id: "st-1",
 			active: true,

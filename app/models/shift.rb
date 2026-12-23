@@ -63,7 +63,7 @@ class Shift < ApplicationRecord
     dependent: :nullify,
     inverse_of: :shift
 
-  has_one :shift_note,
+  has_many :shift_notes,
     dependent: :destroy,
     inverse_of: :shift
 
@@ -107,6 +107,37 @@ class Shift < ApplicationRecord
   scope :without_occurrence_approval, -> {
     where.not(id: ShiftOccurrenceApproval.select(:shift_id))
   }
+
+  def note_client_ids
+    calendar_event&.clients&.map(&:id) || []
+  end
+
+  def note_for(client_id)
+    notes = shift_notes.to_a
+    notes.find { |note| note.client_id.present? && note.client_id == client_id } ||
+      notes.find { |note| note.client_id.nil? }
+  end
+
+  def service_note_status
+    notes = shift_notes.to_a
+    return "missing" if notes.empty?
+
+    client_ids = note_client_ids
+    return notes.any?(&:submitted?) ? "submitted" : "draft" if client_ids.empty?
+
+    client_ids.all? { |client_id| note_for(client_id)&.submitted? } ? "submitted" : "draft"
+  end
+
+  def service_note_required_missing?(now = Time.current)
+    return false unless service_type&.requires_notes?
+
+    event_ends_at = calendar_event&.ends_at
+    event_ends_at.present? && event_ends_at <= now && service_note_status != "submitted"
+  end
+
+  def service_note_submitted_late?
+    shift_notes.to_a.any?(&:submitted_late?)
+  end
 
   def facilitator_approved?
     occurrence_approvals.exists?

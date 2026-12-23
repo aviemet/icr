@@ -67,6 +67,8 @@ function baseLogEntry(overrides: Partial<Schema.OnCallLogEntry> = {}): Schema.On
 	return {
 		id: "entry-1",
 		caller_name: "Attendant Jones",
+		client_ids: [],
+		client_names: [],
 		created_at: "2026-12-02T09:00:00-08:00",
 		escalated: false,
 		holder_name: "Alpha Holder",

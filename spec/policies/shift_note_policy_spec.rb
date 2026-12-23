@@ -24,13 +24,17 @@ RSpec.describe ShiftNotePolicy do
       expect(described_class.new(other_user, shift_note).show?).to be(false)
     end
 
-    it "permits a client user attached to a client on the shift, while denying edit" do
+    it "shows a client user only their own note on a shared shift, while denying edit" do
       client = create(:client)
-      shift.calendar_event.clients << client
+      other_client = create(:client)
+      shift.calendar_event.clients << [client, other_client]
       client_user = create(:user, person: client.person)
+      own_note = build(:shift_note, shift: shift, client: client)
+      other_note = build(:shift_note, shift: shift, client: other_client)
 
-      expect(described_class.new(client_user, shift_note).show?).to be(true)
-      expect(described_class.new(client_user, shift_note).update?).to be(false)
+      expect(described_class.new(client_user, own_note).show?).to be(true)
+      expect(described_class.new(client_user, own_note).update?).to be(false)
+      expect(described_class.new(client_user, other_note).show?).to be(false)
     end
 
     it "denies a client user outside the shift" do
@@ -41,7 +45,7 @@ RSpec.describe ShiftNotePolicy do
   end
 
   describe "#update?" do
-    it "permits the assigned employee when pay period is open" do
+    it "permits the assigned employee on a draft" do
       expect(described_class.new(assigned_user, shift_note).update?).to be(true)
     end
 
@@ -49,11 +53,17 @@ RSpec.describe ShiftNotePolicy do
       expect(described_class.new(other_user, shift_note).update?).to be(false)
     end
 
-    it "allows the assigned employee and admin to edit when pay period is finalized" do
+    it "locks a submitted note for the attendant and leaves admin amendment open" do
+      submitted = create(:shift_note, :submitted, shift: shift)
+
+      expect(described_class.new(assigned_user, submitted).update?).to be(false)
+      expect(described_class.new(admin_user, submitted).update?).to be(true)
+    end
+
+    it "allows the attendant to finish a draft after the pay period is finalized" do
       shift.reload.timesheet.pay_period.update!(status: "finalized", finalized_at: Time.current)
 
       expect(described_class.new(assigned_user, shift_note).update?).to be(true)
-      expect(described_class.new(admin_user, shift_note).update?).to be(true)
     end
 
     it "denies writing a note when the service type does not allow shift notes" do

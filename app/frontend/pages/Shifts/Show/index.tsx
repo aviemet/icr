@@ -10,11 +10,11 @@ import {
 	type ShiftShowOverlappingEvent,
 } from "@/domains/Shifts/ShiftShowBoard"
 import { Routes } from "@/lib"
+import { type ShiftNoteEntry } from "@/queries/shifts"
 
 interface ShiftShowPageProps {
 	shift: ShiftShowDetails
-	shift_note: Schema.ShiftNote
-	can_edit_note: boolean
+	shift_notes: ShiftNoteEntry[]
 	notes_allowed: boolean
 	incidents: ShiftShowIncident[]
 	hospital_visits: ShiftShowHospitalVisit[]
@@ -24,8 +24,7 @@ interface ShiftShowPageProps {
 
 export default function ShiftShowPage({
 	shift,
-	shift_note,
-	can_edit_note,
+	shift_notes,
 	notes_allowed,
 	incidents,
 	hospital_visits,
@@ -45,8 +44,7 @@ export default function ShiftShowPage({
 		<Page title={ t("views.shifts.show.title") } breadcrumbs={ breadcrumbs }>
 			<ShiftShowBoard
 				shift={ shift }
-				shiftNote={ shift_note }
-				canEditNote={ can_edit_note }
+				shiftNotes={ shift_notes }
 				notesAllowed={ notes_allowed }
 				incidents={ incidents }
 				hospitalVisits={ hospital_visits }

@@ -1,9 +1,13 @@
-import { useForm } from "@inertiajs/react"
-import { Badge, Button, Group, Stack, Text } from "@mantine/core"
+import { router } from "@inertiajs/react"
+import { Badge, Group, Stack, Text } from "@mantine/core"
 import { useTranslation } from "react-i18next"
 
-import { DangerousHtml, RichTextEditor, Section, Title } from "@/components"
-import { formatter, Routes } from "@/lib"
+import { Section, Title } from "@/components"
+import { formatter } from "@/lib"
+import { type ShiftNoteEntry } from "@/queries/shifts"
+
+import { ServiceNoteEntryPanel } from "./ServiceNoteEntryPanel"
+import { ServiceNoteTabs } from "./ServiceNoteTabs"
 
 export interface ShiftNoteContext {
 	id: string
@@ -17,35 +21,14 @@ export interface ShiftNoteContext {
 
 interface ShiftNoteViewProps {
 	shift: ShiftNoteContext
-	shiftNote: Schema.ShiftNote
-	canEdit: boolean
+	entries: ShiftNoteEntry[]
 }
 
-export function ShiftNoteView({ shift, shiftNote, canEdit }: ShiftNoteViewProps) {
+export function ShiftNoteView({ shift, entries }: ShiftNoteViewProps) {
 	const { t } = useTranslation()
-	const form = useForm({
-		shift_note: {
-			body: shiftNote.body ?? "",
-			status: shiftNote.status || "draft",
-		},
-	})
-
-	const submitWithStatus = (status: "draft" | "submitted") => {
-		form.transform(data => ({
-			shift_note: {
-				...data.shift_note,
-				status,
-			},
-		}))
-		form.patch(Routes.shiftNote(shift.id), {
-			preserveScroll: true,
-		})
-	}
 
 	const clientNames = shift.clients.map(client => client.name).join(", ")
-	const isSubmitted = shiftNote.status === "submitted"
-	const body = shiftNote.body ?? ""
-	const isHtmlBody = body.includes("<")
+	const allSubmitted = entries.length > 0 && entries.every(entry => entry.shift_note.status === "submitted")
 
 	return (
 		<Stack gap="md">
@@ -53,7 +36,7 @@ export function ShiftNoteView({ shift, shiftNote, canEdit }: ShiftNoteViewProps)
 				<Group justify="space-between" align="flex-start">
 					<Stack gap={ 4 }>
 						<Title order={ 3 }>
-							{ clientNames || t("views.shifts.note.no_client") }
+							{ t("views.shifts.note.title") }: { clientNames || t("views.shifts.note.no_client") }
 						</Title>
 						<Text size="sm" c="dimmed">
 							{ shift.starts_at ? formatter.datetime.dateShort(shift.starts_at) : "" }
@@ -70,8 +53,8 @@ export function ShiftNoteView({ shift, shiftNote, canEdit }: ShiftNoteViewProps)
 							) }
 						</Group>
 					</Stack>
-					<Badge color={ isSubmitted ? "green" : "yellow" } variant="light">
-						{ isSubmitted
+					<Badge color={ allSubmitted ? "green" : "yellow" } variant="light">
+						{ allSubmitted
 							? t("views.shifts.note.status_submitted")
 							: t("views.shifts.note.status_draft") }
 					</Badge>
@@ -79,52 +62,16 @@ export function ShiftNoteView({ shift, shiftNote, canEdit }: ShiftNoteViewProps)
 			</Section>
 
 			<Section variant="panel">
-				{ canEdit
-					? (
-						<Stack gap="md">
-							<Stack gap="xs">
-								<Text fw={ 600 } size="sm">{ t("views.shifts.note.body_label") }</Text>
-								<RichTextEditor
-									onChange={ (value) => form.setData("shift_note", {
-										...form.data.shift_note,
-										body: value,
-									}) }
-								>
-									{ form.data.shift_note.body }
-								</RichTextEditor>
-								{ form.errors["shift_note.body"] && (
-									<Text size="xs" c="red">{ form.errors["shift_note.body"] }</Text>
-								) }
-							</Stack>
-							<Group justify="flex-end" gap="sm">
-								<Button
-									variant="default"
-									loading={ form.processing }
-									onClick={ () => submitWithStatus("draft") }
-								>
-									{ t("views.shifts.note.save_draft") }
-								</Button>
-								<Button
-									loading={ form.processing }
-									onClick={ () => submitWithStatus("submitted") }
-								>
-									{ t("views.shifts.note.submit") }
-								</Button>
-							</Group>
-						</Stack>
-					)
-					: (
-						<Stack gap="xs">
-							<Text fw={ 600 } size="sm">{ t("views.shifts.note.body_label") }</Text>
-							{ body
-								? isHtmlBody
-									? <DangerousHtml>{ body }</DangerousHtml>
-									: <Text size="sm" style={ { whiteSpace: "pre-wrap" } }>{ body }</Text>
-								: (
-									<Text size="sm" c="dimmed">{ t("views.shifts.note.empty") }</Text>
-								) }
-						</Stack>
+				<ServiceNoteTabs entries={ entries }>
+					{ entry => (
+						<ServiceNoteEntryPanel
+							shiftId={ shift.id }
+							entry={ entry }
+							editable
+							onSaved={ () => router.reload({ only: ["shift_notes"] }) }
+						/>
 					) }
+				</ServiceNoteTabs>
 			</Section>
 		</Stack>
 	)

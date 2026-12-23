@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 
 import { type CallerEmployeeGroup } from "@/domains/OnCall/Log/CallerFields"
+import { type LogEntryClientOption } from "@/domains/OnCall/Log/ClientFacilitatorField"
 import { LogEntryForm } from "@/domains/OnCall/Log/LogEntryForm"
 import { RecordFormPage } from "@/features"
 import { useOperationsCrumb } from "@/layouts/OperationsLayout/useOperationsCrumb"
@@ -8,9 +9,13 @@ import { Routes, withLayout } from "@/lib"
 
 interface OnCallLogNewProps {
 	caller_employee_groups: CallerEmployeeGroup[]
+	client_options: LogEntryClientOption[]
 }
 
-const OnCallLogNew = ({ caller_employee_groups = [] }: OnCallLogNewProps) => {
+const OnCallLogNew = ({
+	caller_employee_groups = [],
+	client_options = [],
+}: OnCallLogNewProps) => {
 	const { t } = useTranslation()
 	const operationsCrumb = useOperationsCrumb()
 	const title = t("views.on_call.log.new.title")
@@ -29,6 +34,7 @@ const OnCallLogNew = ({ caller_employee_groups = [] }: OnCallLogNewProps) => {
 				to={ Routes.onCallLogEntries() }
 				method="post"
 				callerEmployeeGroups={ caller_employee_groups }
+				clientOptions={ client_options }
 			/>
 		</RecordFormPage>
 	)

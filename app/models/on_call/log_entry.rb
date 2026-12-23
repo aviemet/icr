@@ -10,21 +10,18 @@
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #  caller_employee_id :uuid
-#  client_id          :uuid
 #  incident_report_id :uuid
 #  on_call_period_id  :uuid             not null
 #
 # Indexes
 #
 #  index_on_call_log_entries_on_caller_employee_id  (caller_employee_id)
-#  index_on_call_log_entries_on_client_id           (client_id)
 #  index_on_call_log_entries_on_incident_report_id  (incident_report_id)
 #  index_on_call_log_entries_on_on_call_period_id   (on_call_period_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (caller_employee_id => employees.id)
-#  fk_rails_...  (client_id => clients.id)
 #  fk_rails_...  (incident_report_id => incident_reports.id)
 #  fk_rails_...  (on_call_period_id => on_call_periods.id)
 #
@@ -39,9 +36,15 @@ class OnCall::LogEntry < ApplicationRecord
   resourcify
 
   belongs_to :on_call_period, class_name: "OnCall::Period", optional: true
-  belongs_to :client, optional: true
   belongs_to :incident_report, optional: true
   belongs_to :caller_employee, class_name: "Employee", optional: true
+
+  has_many :log_entry_clients,
+    class_name: "OnCall::LogEntryClient",
+    foreign_key: :on_call_log_entry_id,
+    dependent: :destroy,
+    inverse_of: :on_call_log_entry
+  has_many :clients, through: :log_entry_clients
 
   before_validation :assign_caller_from_employee
   before_validation :assign_on_call_period, if: -> { new_record? || will_save_change_to_occurred_at? }
@@ -56,7 +59,7 @@ class OnCall::LogEntry < ApplicationRecord
   scope :includes_associated, -> {
     includes(
       :incident_report,
-      { client: :person },
+      { clients: :person },
       { caller_employee: :person },
       { on_call_period: { employee: :person } },
     )
@@ -64,7 +67,7 @@ class OnCall::LogEntry < ApplicationRecord
 
   scope :includes_index, -> {
     includes(
-      { client: :person },
+      { clients: :person },
       { on_call_period: { employee: :person } },
     )
   }

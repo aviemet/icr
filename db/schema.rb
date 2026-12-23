@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_180107) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -884,10 +884,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_180107) do
   create_table "employees_trainings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "employee_id", null: false
     t.uuid "training_id", null: false
+    t.date "due_on"
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.date "due_on"
     t.index ["employee_id", "training_id"], name: "index_employees_trainings_on_employee_id_and_training_id", unique: true
     t.index ["employee_id"], name: "index_employees_trainings_on_employee_id"
     t.index ["training_id"], name: "index_employees_trainings_on_training_id"
@@ -1093,6 +1093,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_180107) do
   end
 
   create_table "incident_reports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "report_type", default: "sir", null: false
     t.datetime "occurred_at"
     t.datetime "reported_at"
     t.datetime "agency_notified_at"
@@ -1109,11 +1110,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_180107) do
     t.string "sir_form_revision"
     t.text "sir_answers"
     t.text "sir_form_snapshot"
+    t.text "fir_details"
     t.datetime "finalized_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "report_type", default: "sir", null: false
-    t.text "fir_details"
     t.index ["category_id"], name: "index_incident_reports_on_category_id"
     t.index ["client_id"], name: "index_incident_reports_on_client_id"
     t.index ["doctor_id"], name: "index_incident_reports_on_doctor_id"
@@ -1388,7 +1388,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_180107) do
   create_table "on_call_log_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "occurred_at", null: false
     t.uuid "on_call_period_id", null: false
-    t.uuid "client_id"
     t.uuid "incident_report_id"
     t.uuid "caller_employee_id"
     t.string "caller_name", null: false
@@ -1397,9 +1396,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_180107) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["caller_employee_id"], name: "index_on_call_log_entries_on_caller_employee_id"
-    t.index ["client_id"], name: "index_on_call_log_entries_on_client_id"
     t.index ["incident_report_id"], name: "index_on_call_log_entries_on_incident_report_id"
     t.index ["on_call_period_id"], name: "index_on_call_log_entries_on_on_call_period_id"
+  end
+
+  create_table "on_call_log_entry_clients", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "on_call_log_entry_id", null: false
+    t.uuid "client_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id"], name: "index_on_call_log_entry_clients_on_client_id"
+    t.index ["on_call_log_entry_id", "client_id"], name: "index_on_call_log_entry_clients_uniqueness", unique: true
+    t.index ["on_call_log_entry_id"], name: "index_on_call_log_entry_clients_on_on_call_log_entry_id"
   end
 
   create_table "on_call_overrides", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1529,6 +1537,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_180107) do
     t.date "ends_at"
     t.uuid "doctor_id", null: false
     t.uuid "dosage_id", null: false
+    t.decimal "units_per_dose", default: "1.0", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "administration_mode", default: 0, null: false
@@ -1544,7 +1553,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_180107) do
     t.datetime "discontinued_at"
     t.text "discontinued_reason"
     t.uuid "replaces_id"
-    t.decimal "units_per_dose", default: "1.0", null: false
     t.index ["client_id"], name: "index_prescriptions_on_client_id"
     t.index ["doctor_id"], name: "index_prescriptions_on_doctor_id"
     t.index ["dosage_id"], name: "index_prescriptions_on_dosage_id"
@@ -1674,13 +1682,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_180107) do
     t.boolean "counts_toward_coverage", default: true, null: false
     t.boolean "requires_notes", default: false, null: false
     t.boolean "tracks_mileage", default: false, null: false
+    t.boolean "allows_shift_notes", default: false, null: false
     t.string "color", default: "#2F6FED", null: false
     t.string "border_left_color"
     t.string "bar_left_color"
     t.string "bar_right_color"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.boolean "allows_shift_notes", default: false, null: false
     t.index ["active"], name: "index_service_types_on_active"
     t.index ["name"], name: "index_service_types_on_name", unique: true
     t.index ["position"], name: "index_service_types_on_position"
@@ -1702,7 +1710,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_180107) do
     t.datetime "submitted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["shift_id"], name: "index_shift_notes_on_shift_id", unique: true
+    t.uuid "client_id"
+    t.text "client_response"
+    t.boolean "concern_reported", default: false, null: false
+    t.text "follow_up_notes"
+    t.index ["client_id"], name: "index_shift_notes_on_client_id"
+    t.index ["shift_id", "client_id"], name: "index_shift_notes_on_shift_id_and_client_id", unique: true
+    t.index ["shift_id"], name: "index_shift_notes_on_shift_id"
+    t.index ["shift_id"], name: "index_shift_notes_on_shift_id_without_client", unique: true, where: "(client_id IS NULL)"
     t.index ["status"], name: "index_shift_notes_on_status"
   end
 
@@ -2121,10 +2136,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_180107) do
   add_foreign_key "mar_inventory_entries", "prescriptions"
   add_foreign_key "mar_schedules", "prescriptions"
   add_foreign_key "notifications", "users"
-  add_foreign_key "on_call_log_entries", "clients"
   add_foreign_key "on_call_log_entries", "employees", column: "caller_employee_id"
   add_foreign_key "on_call_log_entries", "incident_reports"
   add_foreign_key "on_call_log_entries", "on_call_periods"
+  add_foreign_key "on_call_log_entry_clients", "clients"
+  add_foreign_key "on_call_log_entry_clients", "on_call_log_entries"
   add_foreign_key "on_call_overrides", "employees"
   add_foreign_key "on_call_periods", "employees"
   add_foreign_key "on_call_periods", "on_call_overrides", column: "override_id", on_delete: :cascade
@@ -2148,6 +2164,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_180107) do
   add_foreign_key "requirement_items", "requirements"
   add_foreign_key "requirements", "requirement_types"
   add_foreign_key "sensitive_access_events", "users"
+  add_foreign_key "shift_notes", "clients"
   add_foreign_key "shift_notes", "shifts"
   add_foreign_key "shift_occurrence_approvals", "shifts"
   add_foreign_key "shift_occurrence_overrides", "service_types"

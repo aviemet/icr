@@ -31,6 +31,23 @@ RSpec.describe Dashboard::Stats do
       expect(rows.map(&:shift_notes_allowed)).to eq([true, true])
     end
 
+    it "keeps a shared shift in the needing-notes list until every covered client is noted" do
+      employee = create(:employee)
+      user = create(:user, person: employee.person)
+      notes_type = create(:service_type, :allows_shift_notes)
+      client = create(:client)
+      other_client = create(:client)
+      shared = shift_at(employee: employee, starts_at: 2.days.ago, ends_at: 2.days.ago + 4.hours, service_type: notes_type, client: client)
+      shared.calendar_event.clients << other_client
+      create(:shift_note, :submitted, shift: shared, client: client)
+
+      rows = described_class.new(user).payload.my_shifts
+
+      expect(rows.map(&:shift_id)).to eq([shared.id])
+      expect(rows.map(&:note_status)).to eq([shared.reload.service_note_status])
+      expect(rows.first.note_status).to eq("draft")
+    end
+
     it "caps the list at six rows" do
       employee = create(:employee)
       user = create(:user, person: employee.person)

@@ -352,6 +352,8 @@ export function ReviewRow({
 						noteStatus={ shift.shift_note_status }
 						notesAllowed={ shift.shift_notes_allowed }
 						canWrite={ false }
+						requiredMissing={ shift.shift_note_required_missing }
+						submittedLate={ shift.shift_note_submitted_late }
 					/>
 					{ clientScheduleHref && (
 						<Tooltip label={ clientCalendarLabel } withArrow>

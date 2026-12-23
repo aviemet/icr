@@ -5,20 +5,27 @@ import { assertStatus, HTTP_STATUS, Routes } from "@/lib"
 
 import { type ReactQueryFunction } from ".."
 
-export interface ShiftNotePayload {
+export interface ShiftNoteEntry {
+	client_id: string | null
+	client_name: string | null
 	shift_note: Schema.ShiftNote
+	legacy_note: Schema.ShiftNote | null
 	can_edit: boolean
 }
 
-export const useShiftNote: ReactQueryFunction<ShiftNotePayload, { shiftId: string }> = (params, options) => {
+export interface ShiftNotesPayload {
+	notes: ShiftNoteEntry[]
+}
+
+export const useShiftNotes: ReactQueryFunction<ShiftNotesPayload, { shiftId: string }> = (params, options) => {
 	return useQuery({
 		queryKey: ["shifts", params.shiftId, "note"],
 		queryFn: async () => {
-			const res = await axios.get<ShiftNotePayload>(Routes.shiftNote(params.shiftId), {
+			const res = await axios.get<ShiftNotesPayload>(Routes.shiftNote(params.shiftId), {
 				headers: { Accept: "application/json" },
 			})
 			assertStatus(res, HTTP_STATUS.OK)
-			if(!res.data?.shift_note) throw new Error("Shift note unavailable")
+			if(!res.data?.notes) throw new Error("Service notes unavailable")
 			return res.data
 		},
 		...options,

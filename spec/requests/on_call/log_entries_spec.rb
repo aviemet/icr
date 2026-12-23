@@ -35,11 +35,21 @@ RSpec.describe "/on_call/log" do
     end
 
     it "renders the dedicated log event form" do
+      client = create(:client)
+      create(:clients_manager, client: client, manager: facilitator, starts_at: 1.month.ago)
+
       get new_on_call_log_entry_url
 
       expect(response).to have_http_status(:ok)
       expect(inertia.component).to eq("Operations/OnCall/Log/New")
       expect(inertia.props[:caller_employee_groups]).to be_present
+      expect(inertia.props[:client_options]).to include(
+        hash_including(
+          value: client.id.to_s,
+          label: client.person.name,
+          facilitator_name: facilitator.person.name,
+        ),
+      )
     end
 
     it "creates an entry linked to the covering handoff" do
@@ -48,6 +58,23 @@ RSpec.describe "/on_call/log" do
       entry = OnCall::LogEntry.sole
       expect(response).to redirect_to(on_call_log_entry_path(entry))
       expect(entry.on_call_period.employee).to eq(facilitator)
+    end
+
+    it "creates an entry with multiple clients and notifies their facilitators" do
+      first_client = create(:client)
+      second_client = create(:client)
+      create(:clients_manager, client: first_client, manager: facilitator, starts_at: 1.month.ago)
+
+      expect {
+        post on_call_log_entries_url, params: {
+          log_entry: entry_attributes.merge(client_ids: [first_client.id, second_client.id]),
+        }
+      }.to change(Notification, :count).by(1)
+
+      entry = OnCall::LogEntry.sole
+      expect(entry.clients).to contain_exactly(first_client, second_client)
+      expect(Notification.sole.user).to eq(facilitator_user)
+      expect(Notification.sole.subject).to eq(entry)
     end
 
     it "creates an entry from a selected employee caller" do

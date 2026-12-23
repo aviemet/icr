@@ -1,8 +1,17 @@
 en:
+  activerecord:
+    errors:
+      models:
+        shift_note:
+          attributes:
+            client_id:
+              not_on_shift: must be a client on this shift
+            attestation:
+              accepted: must be confirmed before submitting
   shifts:
     notes:
-      saved: Shift note draft saved.
-      submitted: Shift note submitted.
+      saved: Service note draft saved.
+      submitted: Service note submitted.
     scheduling_notices:
       explanation_required: A short explanation is required when this schedule increases overtime or double time.
       acknowledged: Overtime scheduling notice acknowledged.

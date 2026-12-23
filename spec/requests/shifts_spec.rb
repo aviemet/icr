@@ -46,6 +46,20 @@ RSpec.describe "Shifts" do
       expect(response).to have_http_status(:ok)
     end
 
+    it "ships one note entry per covered client, keyed to the same clients as the shift props" do
+      second_client = create(:client)
+      calendar_event.clients << second_client
+      note = create(:shift_note, :submitted, shift: shift, client: client)
+      sign_in admin_user
+
+      get shift_path(shift)
+
+      entries = inertia.props[:shift_notes]
+      expect(entries.pluck(:client_id)).to match_array(inertia.props[:shift][:clients].pluck(:id))
+      expect(entries.find { |entry| entry[:client_id] == client.id }[:shift_note][:id]).to eq(note.id)
+      expect(entries.find { |entry| entry[:client_id] == second_client.id }[:shift_note][:id]).to be_nil
+    end
+
     it "includes time-overlapping incidents, hospital visits, and client events while excluding non-overlapping ones" do
       overlapping_incident = create(:incident_report, client: client, occurred_at: starts_at + 2.hours)
       create(:incident_report, client: client, occurred_at: ends_at + 3.hours)

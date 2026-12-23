@@ -11,7 +11,7 @@ class OnCall::LogEntriesController < ApplicationController
     :caller_employee_id,
     :summary,
     :action_taken,
-    :client_id,
+    { client_ids: [] },
   ]
 
   # @route GET /on_call/log (on_call_log_entries)
@@ -62,6 +62,7 @@ class OnCall::LogEntriesController < ApplicationController
 
     render inertia: "Operations/OnCall/Log/New", props: {
       caller_employee_groups: -> { caller_employee_groups },
+      client_options: -> { client_options },
     }
   end
 
@@ -73,6 +74,7 @@ class OnCall::LogEntriesController < ApplicationController
     render inertia: "Operations/OnCall/Log/Edit", props: {
       log_entry: -> { OnCall::LogEntrySerializer.one(entry) },
       caller_employee_groups: -> { caller_employee_groups },
+      client_options: -> { client_options },
     }
   end
 
@@ -83,6 +85,7 @@ class OnCall::LogEntriesController < ApplicationController
     entry = OnCall::LogEntry.new(log_entry_params)
 
     if entry.save
+      OnCall::LogEntries::NotifyFacilitators.call(log_entry: entry)
       redirect_to on_call_log_entry_path(entry), notice: t("templates.controllers.notices.created", model: "Log entry")
     else
       redirect_to new_on_call_log_entry_path, inertia: { errors: entry.errors }
@@ -96,6 +99,7 @@ class OnCall::LogEntriesController < ApplicationController
     authorize entry
 
     if entry.update(log_entry_params)
+      OnCall::LogEntries::NotifyFacilitators.call(log_entry: entry)
       redirect_to on_call_log_entry_path(entry), notice: t("templates.controllers.notices.updated", model: "Log entry")
     else
       redirect_to edit_on_call_log_entry_path(entry), inertia: { errors: entry.errors }
@@ -148,6 +152,19 @@ class OnCall::LogEntriesController < ApplicationController
         changed_fields: version.changeset&.keys || [],
       }
     end
+  end
+
+  def client_options
+    Client.includes(:person, current_manager: :person)
+      .joins(:person)
+      .order("people.last_name ASC, people.first_name ASC")
+      .map { |client|
+        {
+          value: client.id.to_s,
+          label: client.person.name,
+          facilitator_name: client.current_manager&.person&.name,
+        }
+      }
   end
 
   def reported_to_employee_options

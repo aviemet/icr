@@ -31,11 +31,25 @@ const shiftNoteState = vi.hoisted(() => ({
 }))
 
 vi.mock("@/queries/shifts", () => ({
-	useShiftNote: () => ({
+	useShiftNotes: () => ({
 		data: {
-			shift_note: { id: "shift-1", body: shiftNoteState.body, status: shiftNoteState.status },
-			can_edit: shiftNoteState.canEdit,
-			finalized: false,
+			notes: [{
+				client_id: "client-id",
+				client_name: "Client Name",
+				shift_note: {
+					id: "note-1",
+					shift_id: "shift-1",
+					client_id: "client-id",
+					body: shiftNoteState.body,
+					client_response: "",
+					concern_reported: false,
+					follow_up_notes: "",
+					status: shiftNoteState.status,
+					submitted_late: false,
+				},
+				legacy_note: null,
+				can_edit: shiftNoteState.canEdit,
+			}],
 		},
 		isLoading: false,
 		isError: false,
@@ -369,9 +383,16 @@ describe("EventPopoverContent", () => {
 		expect(await screen.findByRole("button", { name: "views.shifts.note.submit" })).toBeInTheDocument()
 		expect(screen.queryByText("views.clients.schedule.popover.hours:")).not.toBeInTheDocument()
 
+		expect(screen.getByRole("button", { name: "views.shifts.note.submit" })).toBeDisabled()
+
+		await user.click(screen.getByRole("checkbox", { name: "views.shifts.note.attestation_label" }))
 		await user.click(screen.getByRole("button", { name: "views.shifts.note.submit" }))
 
-		expect(shiftNoteState.mutate).toHaveBeenCalledWith(expect.objectContaining({ status: "submitted" }))
+		expect(shiftNoteState.mutate).toHaveBeenCalledWith(expect.objectContaining({
+			client_id: "client-id",
+			status: "submitted",
+			attestation: true,
+		}))
 	})
 
 	it("copies the shift from the actions menu when copying is allowed", async () => {

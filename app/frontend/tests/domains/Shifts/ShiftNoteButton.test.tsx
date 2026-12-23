@@ -78,6 +78,27 @@ describe("ShiftNoteButton", () => {
 		expect(screen.queryByRole("link")).toBeNull()
 	})
 
+	it("flags a missing required note to readers who cannot write it", () => {
+		renderButton({ shiftId: "shift-1", noteStatus: "missing", notesAllowed: true, canWrite: false, requiredMissing: true })
+
+		expect(screen.getByRole("link", { name: "views.shifts.note.required_missing" }))
+			.toHaveAttribute("href", "/shifts/shift-1")
+	})
+
+	it("marks a late submission beside the note control", () => {
+		const { rerender } = renderButton({ shiftId: "shift-1", noteStatus: "submitted", notesAllowed: true, canWrite: false })
+
+		expect(screen.queryByText("views.shifts.note.late")).toBeNull()
+
+		rerender(
+			<MantineProvider theme={ theme }>
+				<ShiftNoteButton shiftId="shift-1" noteStatus="submitted" notesAllowed canWrite={ false } submittedLate />
+			</MantineProvider>,
+		)
+
+		expect(screen.getByText("views.shifts.note.late")).toBeInTheDocument()
+	})
+
 	it("keeps an existing note viewable after its type stops allowing notes", () => {
 		renderButton({ shiftId: "shift-1", noteStatus: "submitted", notesAllowed: false })
 

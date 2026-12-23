@@ -95,7 +95,7 @@ if Rails.env.development?
           occurred_at: occurred_at,
           summary: sample[:summary],
           action_taken: sample[:action_taken],
-          client: sample[:client],
+          clients: Array(sample[:client]),
           caller_name: sample[:caller_name],
         }
         attributes[:caller_employee] = sample[:caller_employee] if sample[:caller_employee].present?

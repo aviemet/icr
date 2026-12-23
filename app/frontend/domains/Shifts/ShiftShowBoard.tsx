@@ -7,6 +7,7 @@ import { ShiftMedicationPanel, type ShiftMedicationActivity } from "@/domains/Sh
 import { ShiftNoteView, type ShiftNoteContext } from "@/domains/Shifts/ShiftNoteView"
 import { MetricLine, MetricTile, TeamMemberList, TeamMemberRow } from "@/features"
 import { formatter, Routes } from "@/lib"
+import { type ShiftNoteEntry } from "@/queries/shifts"
 
 export interface ShiftShowDetails extends ShiftNoteContext {
 	duration_hours: number
@@ -48,8 +49,7 @@ export interface ShiftShowOverlappingEvent {
 
 export interface ShiftShowBoardProps {
 	shift: ShiftShowDetails
-	shiftNote: Schema.ShiftNote
-	canEditNote: boolean
+	shiftNotes: ShiftNoteEntry[]
 	notesAllowed: boolean
 	incidents: ShiftShowIncident[]
 	hospitalVisits: ShiftShowHospitalVisit[]
@@ -59,8 +59,7 @@ export interface ShiftShowBoardProps {
 
 export function ShiftShowBoard({
 	shift,
-	shiftNote,
-	canEditNote,
+	shiftNotes,
 	notesAllowed,
 	incidents,
 	hospitalVisits,
@@ -178,12 +177,8 @@ export function ShiftShowBoard({
 				</MetricTile>
 			</SimpleGrid>
 
-			{ (notesAllowed || Boolean(shiftNote.body)) && (
-				<ShiftNoteView
-					shift={ shift }
-					shiftNote={ shiftNote }
-					canEdit={ canEditNote }
-				/>
+			{ (notesAllowed || shiftNotes.some(entry => Boolean(entry.shift_note.id) || Boolean(entry.legacy_note))) && (
+				<ShiftNoteView shift={ shift } entries={ shiftNotes } />
 			) }
 
 			{ medicationActivity && <ShiftMedicationPanel activity={ medicationActivity } /> }

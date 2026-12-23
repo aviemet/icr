@@ -3,7 +3,6 @@ class OnCall::LogEntryListSerializer < BaseSerializer
     id: { type: :string },
     caller_name: { type: :string },
     caller_employee_id: { type: :string, optional: true },
-    client_id: { type: :string, optional: true },
     incident_report_id: { type: :string, optional: true },
     summary: { type: :string },
     action_taken: { type: :string, optional: true },
@@ -24,9 +23,14 @@ class OnCall::LogEntryListSerializer < BaseSerializer
     @object.updated_at&.iso8601
   end
 
-  type :string, optional: true
-  def client_name
-    @object.client&.person&.name
+  type "string[]"
+  def client_ids
+    ordered_clients.map(&:id)
+  end
+
+  type "string[]"
+  def client_names
+    ordered_clients.map { |client| client.person.name }
   end
 
   type :string
@@ -36,5 +40,11 @@ class OnCall::LogEntryListSerializer < BaseSerializer
 
   attribute :escalated, type: :boolean do
     @object.escalated?
+  end
+
+  private
+
+  def ordered_clients
+    @object.clients.sort_by { |client| [client.person.last_name.to_s.downcase, client.person.first_name.to_s.downcase] }
   end
 end
