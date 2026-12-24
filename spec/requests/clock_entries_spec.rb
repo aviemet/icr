@@ -41,6 +41,23 @@ RSpec.describe "/clock" do
     expect(entry.reload.clocked_out_at - entry.clocked_in_at).to eq(20.minutes)
   end
 
+  it "answers 401 to a clock-out after the session times out, and accepts it once signed in again" do
+    post clock_entries_url, params: { shift_id: shift.id }, as: :json
+    entry = shift.reload.clock_entry
+    travel_to(4.hours.from_now)
+
+    patch clock_out_clock_entry_url(entry), as: :json
+    expect(response).to have_http_status(:unauthorized)
+    expect(response.parsed_body["error"]).to eq(I18n.t("devise.failure.timeout"))
+    expect(entry.reload).to be_clocked_in
+
+    punched_at = 1.hour.ago
+    sign_in User.find_by!(person: employee.person)
+    patch clock_out_clock_entry_url(entry), params: { timestamp: punched_at.iso8601 }, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(entry.reload.clocked_out_at).to eq(punched_at)
+  end
+
   it "rejects clocking in to another employee's shift" do
     other_shift = shift_for(create(:employee, :employed), starts_at: Time.current, ends_at: 2.hours.from_now)
 

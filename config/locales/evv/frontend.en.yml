@@ -21,6 +21,8 @@ en:
         pending_sync: "%{count} Pending Offline Sync"
         synced: "Synced %{count} offline punch(es)."
         saved_offline: Saved offline. It will sync when the connection returns.
+        session_expired_saved: Your session ended before this punch was sent. It is saved on this device with its original time. Sign in and open this page to send it.
+        session_expired: Your session ended. Sign in and try again.
         punch_failed: Unable to save clock punch.
         note_saved: Explanation saved.
         note_failed: Unable to save note.

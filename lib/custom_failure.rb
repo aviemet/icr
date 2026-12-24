@@ -27,6 +27,16 @@ class CustomFailure < Devise::FailureApp
     elsif message == :unauthenticated
       self.headers["x-inertia"] = true
       redirect_to new_user_session_path
+    # Expired session, locked account, and any other reason: page visits go to
+    # login, and fetch callers get a status they cannot mistake for success.
+    elsif request.headers["X-Inertia"].present?
+      flash[:alert] = i18n_message
+      self.headers["x-inertia"] = true
+      redirect_to new_user_session_path, status: :see_other
+    else
+      self.status = 401
+      self.content_type = "application/json"
+      self.response_body = { error: i18n_message }.to_json
     end
   end
 

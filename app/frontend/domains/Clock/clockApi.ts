@@ -52,11 +52,35 @@ function csrfToken(): string {
 	return meta?.content ?? ""
 }
 
-export async function postClockPunch(punch: OfflinePunch): Promise<{ ok: boolean, error?: string }> {
+/**
+ * `undelivered` means the server never confirmed the write, so the caller must
+ * keep the punch. `rejected` is a final answer from the clock rules.
+ */
+export type ClockWriteResult =
+	| { status: "saved" }
+	| { status: "rejected", error: string }
+	| { status: "undelivered", sessionExpired: boolean }
+
+async function readClockWrite(response: Response): Promise<ClockWriteResult> {
+	// An ended session answers 401, or a redirect that fetch follows to a 200 page.
+	if(response.status === 401 || response.redirected) {
+		return { status: "undelivered", sessionExpired: true }
+	}
+
+	const body: unknown = await response.json().catch(() => null)
+	if(typeof body === "object" && body !== null) {
+		if(response.ok && "clock_entry" in body && body.clock_entry) return { status: "saved" }
+		if("error" in body && typeof body.error === "string") return { status: "rejected", error: body.error }
+	}
+
+	return { status: "undelivered", sessionExpired: false }
+}
+
+export async function postClockPunch(punch: OfflinePunch): Promise<ClockWriteResult> {
 	const isClockIn = punch.action === "clock_in"
 	const clockOutUrl = punch.clockEntryId ? Routes.clockOutClockEntry(punch.clockEntryId) : null
 	const url = isClockIn ? Routes.clockEntries() : clockOutUrl
-	if(!url) return { ok: false, error: i18n.t("views.evv.clock.punch_failed") }
+	if(!url) return { status: "rejected", error: i18n.t("views.evv.clock.punch_failed") }
 	const method = isClockIn ? "POST" : "PATCH"
 
 	const response = await fetch(url, {
@@ -77,15 +101,10 @@ export async function postClockPunch(punch: OfflinePunch): Promise<{ ok: boolean
 		}),
 	})
 
-	if(response.ok) {
-		return { ok: true }
-	}
-
-	const body = await response.json().catch(() => ({}))
-	return { ok: false, error: typeof body.error === "string" ? body.error : i18n.t("views.evv.clock.punch_failed") }
+	return readClockWrite(response)
 }
 
-export async function saveEmployeeNote(clockEntryId: string, employeeNote: string): Promise<{ ok: boolean, error?: string }> {
+export async function saveEmployeeNote(clockEntryId: string, employeeNote: string): Promise<ClockWriteResult> {
 	const response = await fetch(Routes.noteClockEntry(clockEntryId), {
 		method: "PATCH",
 		headers: {
@@ -96,12 +115,7 @@ export async function saveEmployeeNote(clockEntryId: string, employeeNote: strin
 		body: JSON.stringify({ employee_note: employeeNote }),
 	})
 
-	if(response.ok) {
-		return { ok: true }
-	}
-
-	const body = await response.json().catch(() => ({}))
-	return { ok: false, error: typeof body.error === "string" ? body.error : i18n.t("views.evv.clock.note_failed") }
+	return readClockWrite(response)
 }
 
 export function registerClockServiceWorker(): void {

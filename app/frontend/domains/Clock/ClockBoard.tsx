@@ -33,11 +33,16 @@ export function ClockBoard({ todayShifts, activeEntry, flaggedEntries, geofenceR
 
 	const syncOfflineQueue = useCallback(async () => {
 		try {
+			let sessionExpired = false
 			const result = await flushPendingPunches(async (punch) => {
 				const response = await postClockPunch(punch)
-				return response.ok
+				if(response.status === "undelivered" && response.sessionExpired) sessionExpired = true
+				return response.status === "saved"
 			})
 			setPendingCount(result.remaining)
+			if(sessionExpired) {
+				setFeedback({ tone: "error", message: t("views.evv.clock.session_expired_saved") })
+			}
 			if(result.synced > 0) {
 				setFeedback({ tone: "info", message: t("views.evv.clock.synced", { count: result.synced }) })
 				router.reload()
@@ -63,6 +68,17 @@ export function ClockBoard({ todayShifts, activeEntry, flaggedEntries, geofenceR
 		}
 	}, [syncOfflineQueue])
 
+	const keepPunch = async (punch: OfflinePunch, feedbackWhenKept: { tone: "info" | "error", message: string }) => {
+		try {
+			await enqueuePunch(punch)
+			const pending = await listPendingPunches()
+			setPendingCount(pending.length)
+			setFeedback(feedbackWhenKept)
+		} catch{
+			setFeedback({ tone: "error", message: t("views.evv.clock.punch_failed") })
+		}
+	}
+
 	const submitPunch = async (action: "clock_in" | "clock_out", shiftId: string, clockEntryId?: string) => {
 		setSubmittingShiftId(shiftId)
 		setFeedback(null)
@@ -86,17 +102,18 @@ export function ClockBoard({ todayShifts, activeEntry, flaggedEntries, geofenceR
 
 		try {
 			const response = await postClockPunch(punch)
-			if(response.ok) {
+			if(response.status === "saved") {
 				setFallbackNote("")
 				router.reload()
+			} else if(response.status === "rejected") {
+				setFeedback({ tone: "error", message: response.error })
 			} else {
-				setFeedback({ tone: "error", message: response.error ?? t("views.evv.clock.punch_failed") })
+				await keepPunch(punch, response.sessionExpired
+					? { tone: "error", message: t("views.evv.clock.session_expired_saved") }
+					: { tone: "info", message: t("views.evv.clock.saved_offline") })
 			}
 		} catch{
-			await enqueuePunch(punch)
-			const pending = await listPendingPunches()
-			setPendingCount(pending.length)
-			setFeedback({ tone: "info", message: t("views.evv.clock.saved_offline") })
+			await keepPunch(punch, { tone: "info", message: t("views.evv.clock.saved_offline") })
 		} finally {
 			setSubmittingShiftId(null)
 		}
@@ -105,11 +122,16 @@ export function ClockBoard({ todayShifts, activeEntry, flaggedEntries, geofenceR
 	const handleSaveNote = async (entryId: string) => {
 		const draft = noteDrafts[entryId] ?? ""
 		const response = await saveEmployeeNote(entryId, draft)
-		if(response.ok) {
+		if(response.status === "saved") {
 			setFeedback({ tone: "info", message: t("views.evv.clock.note_saved") })
 			router.reload()
+		} else if(response.status === "rejected") {
+			setFeedback({ tone: "error", message: response.error })
 		} else {
-			setFeedback({ tone: "error", message: response.error ?? t("views.evv.clock.note_failed") })
+			setFeedback({
+				tone: "error",
+				message: t(response.sessionExpired ? "views.evv.clock.session_expired" : "views.evv.clock.note_failed"),
+			})
 		}
 	}
 

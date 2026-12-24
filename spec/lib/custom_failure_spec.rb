@@ -14,6 +14,17 @@ RSpec.describe CustomFailure, type: :request do
       expect(response).to redirect_to(new_user_session_path)
     end
 
+    it "sends an Inertia visit to login when the session has timed out" do
+      sign_in create(:user, :admin)
+      get settings_general_path
+      travel_to((Devise.timeout_in + 1.minute).from_now)
+
+      get settings_general_path, headers: { "X-Inertia" => "true", "X-Requested-With" => "XMLHttpRequest" }
+
+      expect(response).to redirect_to(new_user_session_path)
+      expect(flash[:alert]).to include(message: I18n.t("devise.failure.timeout"))
+    end
+
     it "redirects with invalid credentials message when posting bad password as JSON" do
       post user_session_path, params: { user: { email: "nobody@example.com", password: "wrong" } }, headers: { "Accept" => "application/json" }
       expect(response).to redirect_to(new_user_session_path)
