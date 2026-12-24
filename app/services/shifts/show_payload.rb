@@ -55,10 +55,23 @@ class Shifts::ShowPayload
       pay_period_slug: pay_period&.slug,
       pay_period_starts_at: pay_period&.starts_at&.iso8601,
       pay_period_ends_at: pay_period&.ends_at&.iso8601,
+      pay_period_access: pay_period_access_for(pay_period),
       approved: shift.facilitator_approved?,
       ihss: shift.ihss,
       mileage: shift.mileage&.to_f,
     }
+  end
+
+  def pay_period_access_for(pay_period)
+    return nil if pay_period.blank?
+    return "period" if Pundit.policy!(user, pay_period).show?
+
+    if shift.employee.present?
+      timesheet = shift.timesheet || Timesheet.new(employee_id: shift.employee_id)
+      return "employee_review" if Pundit.policy!(user, timesheet).show?
+    end
+
+    nil
   end
 
   def incidents_payload

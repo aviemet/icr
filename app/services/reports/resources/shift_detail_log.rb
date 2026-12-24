@@ -70,10 +70,7 @@ module Reports
       end
 
       def self.records(user, filters)
-        visible_clients = visible_client_ids(user)
-        visible_employees = visible_employee_ids(user)
-        shifts = scoped_shifts(filters, visible_clients:, visible_employees:)
-        shifts = shifts.where(employee_id: own_employee_id(user)) if own_scope?(user)
+        shifts = visible_shifts(user, filters)
 
         date_range = filters.fetch("date_range")
         rules = Payroll::ServiceTypeRules.for_range(*ShiftOccurrenceWindow.bounds(date_range))
@@ -83,20 +80,6 @@ module Reports
           true
         end
         occurrences.map { |occurrence| Row.new(occurrence, rules) }
-      end
-
-      def self.scoped_shifts(filters, visible_clients:, visible_employees:)
-        shifts = Shift.left_joins(calendar_event: :clients)
-        employee_ids = visible_employees.to_a
-        employee_ids &= [filters["employee_id"]] if filters["employee_id"]
-        client_ids = visible_clients.to_a
-        client_ids &= [filters["client_id"]] if filters["client_id"]
-
-        shifts.where(
-          "(clients.id IS NULL AND shifts.employee_id IN (:employee_ids)) OR clients.id IN (:client_ids)",
-          employee_ids: employee_ids.presence || [nil],
-          client_ids: client_ids.presence || [nil],
-        ).distinct
       end
     end
   end

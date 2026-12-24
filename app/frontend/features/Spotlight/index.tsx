@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next"
 
 import { SearchIcon, DashboardIcon, ClientIcon, DoctorIcon, EmployeeIcon, SettingsIcon, ClockIcon, HelpingIcon, PeopleIcon, ReportIcon, WarningTriangleIcon, CalendarIcon, UserSettingsIcon, MedicationIcon, NotificationIcon } from "@/components/Icons"
 import { employeeShowPath } from "@/domains/Employees/employeeRecordPaths"
+import { payrollNavHref } from "@/domains/PayPeriods/payrollNavHref"
 import { Routes } from "@/lib"
 import { useDebouncedValue, useFeatures, usePermissions } from "@/lib/hooks"
 import { i18n } from "@/lib/i18n"
@@ -38,13 +39,13 @@ export function SpotlightComponent() {
 			},
 		]
 
-		if(enabled("medication_administration") && can("mar/administrations", "med_pass")) {
+		if(enabled("evv_clock") && can("clock_entries", "create")) {
 			spotlightStaticActions.push({
-				id: "med_pass",
-				label: "Med Pass",
-				description: "Record medication administration",
-				onClick: () => router.visit(Routes.medPass()),
-				leftSection: <MedicationIcon />,
+				id: "clock",
+				label: t("views.common.sidebar.clock"),
+				description: t("views.evv.clock.spotlight_description"),
+				onClick: () => router.visit(Routes.clock()),
+				leftSection: <ClockIcon />,
 			})
 		}
 
@@ -115,12 +116,13 @@ export function SpotlightComponent() {
 			})
 		}
 
-		if(can("timesheets", "index")) {
+		const payrollHref = payrollNavHref(can)
+		if(payrollHref) {
 			spotlightStaticActions.push({
 				id: "payroll",
 				label: "Payroll",
 				description: "View payroll",
-				onClick: () => router.visit(Routes.payrollPeriods()),
+				onClick: () => router.visit(payrollHref),
 				leftSection: <ClockIcon />,
 			})
 		}

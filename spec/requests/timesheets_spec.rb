@@ -36,9 +36,42 @@ RSpec.describe "/timesheets", type: :request do
       expect(response).to have_http_status(:success)
       expect_inertia.to render_component "Timesheets/EmployeeReview"
       expect(inertia.props[:can_approve]).to be(true)
+      expect(inertia.props[:can_view_payroll]).to be(true)
+      expect(inertia.props[:can_edit_shifts]).to be(true)
       expect(inertia.props[:finalized]).to be(false)
       expect(inertia.props[:timesheet][:id]).to eq(timesheet.id.to_s)
       expect(inertia.props[:unreviewed_shifts]).to eq([])
+    end
+
+    it "allows an attendant to view their own pay period without payroll management controls" do
+      pay_period = create(:pay_period, finalized_at: nil, approved_at: nil)
+      attendant = create(:employee, :employed)
+      attendant_user = create(:user, person: attendant.person)
+      create(:timesheet, pay_period: pay_period, employee: attendant, approved_at: nil)
+
+      sign_in attendant_user
+      get period_employee_review_path(period_slug: pay_period.slug, employee_slug: attendant.slug)
+
+      expect(response).to have_http_status(:success)
+      expect_inertia.to render_component "Timesheets/EmployeeReview"
+      expect(inertia.props[:can_view_payroll]).to be(false)
+      expect(inertia.props[:can_edit_shifts]).to be(false)
+      expect(inertia.props[:can_approve]).to be(false)
+      expect(inertia.props[:ihss_month_usage]).to eq({})
+      expect(inertia.props[:ihss_client_names]).to eq({})
+    end
+
+    it "denies an attendant from viewing another employee's pay period" do
+      pay_period = create(:pay_period, finalized_at: nil, approved_at: nil)
+      attendant = create(:employee, :employed)
+      attendant_user = create(:user, person: attendant.person)
+      other_employee = create(:employee)
+      create(:timesheet, pay_period: pay_period, employee: other_employee, approved_at: nil)
+
+      sign_in attendant_user
+      get period_employee_review_path(period_slug: pay_period.slug, employee_slug: other_employee.slug)
+
+      expect(response).to have_http_status(:redirect)
     end
 
     it "skips sync_shifts! on Inertia partial reloads used by Mark IHSS" do

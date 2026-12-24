@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -78,6 +78,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_020000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "contact_id"
+    t.decimal "latitude", precision: 10, scale: 7
+    t.decimal "longitude", precision: 10, scale: 7
+    t.datetime "geocoded_at"
     t.index ["category_id"], name: "index_addresses_on_category_id"
     t.index ["contact_id"], name: "index_addresses_on_contact_id"
   end
@@ -500,6 +503,40 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_020000) do
     t.index ["client_id", "training_id"], name: "index_clients_trainings_on_client_id_and_training_id", unique: true
     t.index ["client_id"], name: "index_clients_trainings_on_client_id"
     t.index ["training_id"], name: "index_clients_trainings_on_training_id"
+  end
+
+  create_table "clock_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "shift_id", null: false
+    t.uuid "employee_id", null: false
+    t.datetime "clocked_in_at"
+    t.datetime "clock_in_recorded_at"
+    t.decimal "clock_in_lat", precision: 10, scale: 7
+    t.decimal "clock_in_lng", precision: 10, scale: 7
+    t.decimal "clock_in_accuracy_m", precision: 10, scale: 2
+    t.decimal "clock_in_distance_m", precision: 10, scale: 2
+    t.string "clock_in_source", default: "gps", null: false
+    t.string "clock_in_geofence_status", default: "unavailable", null: false
+    t.datetime "clocked_out_at"
+    t.datetime "clock_out_recorded_at"
+    t.decimal "clock_out_lat", precision: 10, scale: 7
+    t.decimal "clock_out_lng", precision: 10, scale: 7
+    t.decimal "clock_out_accuracy_m", precision: 10, scale: 2
+    t.decimal "clock_out_distance_m", precision: 10, scale: 2
+    t.string "clock_out_source"
+    t.string "clock_out_geofence_status"
+    t.string "status", default: "clocked_in", null: false
+    t.integer "variance_minutes"
+    t.text "employee_note"
+    t.string "revision_reason_code"
+    t.datetime "reconciled_starts_at"
+    t.datetime "reconciled_ends_at"
+    t.datetime "verified_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_id", "clocked_in_at"], name: "index_clock_entries_on_employee_id_and_clocked_in_at"
+    t.index ["employee_id"], name: "index_clock_entries_on_employee_id"
+    t.index ["shift_id"], name: "index_clock_entries_on_shift_id", unique: true
+    t.index ["status"], name: "index_clock_entries_on_status"
   end
 
   create_table "companies", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -2043,6 +2080,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_020000) do
   add_foreign_key "clients_managers", "employees", column: "manager_id"
   add_foreign_key "clients_trainings", "clients"
   add_foreign_key "clients_trainings", "trainings"
+  add_foreign_key "clock_entries", "employees"
+  add_foreign_key "clock_entries", "shifts"
   add_foreign_key "companies", "regional_centers"
   add_foreign_key "compliance_corrective_actions", "compliance_form_submissions", column: "form_submission_id"
   add_foreign_key "compliance_corrective_actions", "incident_reports"

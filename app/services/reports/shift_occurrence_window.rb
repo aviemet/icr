@@ -4,6 +4,7 @@ module Reports
   class ShiftOccurrenceWindow
     PRELOADS = [
       :service_type,
+      :shift_notes,
       { employee: :person },
       { calendar_event: [:recurring_patterns, :event_exceptions, { clients: [:person, :regional_center, { current_manager: :person }] }] },
     ].freeze

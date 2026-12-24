@@ -1,10 +1,11 @@
 import { useTranslation } from "react-i18next"
 
 import { Page } from "@/components"
-import { type EmployeeHoursMap, type UnreviewedShiftRow } from "@/domains/PayPeriods/periodTypes"
+import { periodRangeLabel, type EmployeeHoursMap, type UnreviewedShiftRow } from "@/domains/PayPeriods/periodTypes"
 import { EmployeeReviewBoard } from "@/domains/TimeSheets/EmployeeReviewBoard"
 import { type IhssMonthUsage } from "@/features"
 import { Routes } from "@/lib"
+import { usePageProps } from "@/lib/hooks"
 
 interface TimesheetsEmployeeReviewProps {
 	employee: Schema.EmployeesIndex
@@ -13,6 +14,8 @@ interface TimesheetsEmployeeReviewProps {
 	period_dates: [Date, Date]
 	approval_window_open: boolean
 	finalized: boolean
+	can_view_payroll?: boolean
+	can_edit_shifts?: boolean
 	can_approve: boolean
 	timesheet: Schema.TimesheetsShow | null
 	shifts: Schema.ShiftsReview[]
@@ -34,6 +37,8 @@ export default function TimesheetsEmployeeReview({
 	pay_period_slug,
 	period_dates,
 	finalized,
+	can_view_payroll = true,
+	can_edit_shifts = !finalized,
 	can_approve,
 	timesheet,
 	shifts,
@@ -49,15 +54,27 @@ export default function TimesheetsEmployeeReview({
 	can_edit_ihss = false,
 }: TimesheetsEmployeeReviewProps) {
 	const { t } = useTranslation()
+	const { auth } = usePageProps()
+	const employeeName = employee.full_name ?? employee.name ?? "-"
+	const periodRange = periodRangeLabel(period_dates)
+	const viewingOwnPayroll = auth.own_employee_slug === employee.slug
+	const breadcrumbs = can_view_payroll
+		? [
+			{ title: t("views.pay_periods.index.title"), href: Routes.payrollPeriods() },
+			{ title: t("views.pay_periods.show.title"), href: Routes.period(pay_period_slug) },
+			{ title: t("views.timesheets.employee_review.title") },
+		]
+		: [
+			viewingOwnPayroll
+				? { title: t("views.pay_periods.mine.title"), href: Routes.myPayrollPeriods() }
+				: { title: employeeName, href: Routes.scheduleEmployee(employee.slug) },
+			{ title: periodRange || t("views.timesheets.employee_review.title") },
+		]
 
 	return (
 		<Page
 			title={ t("views.timesheets.employee_review.title") }
-			breadcrumbs={ [
-				{ title: t("views.pay_periods.index.title"), href: Routes.payrollPeriods() },
-				{ title: t("views.pay_periods.show.title"), href: Routes.period(pay_period_slug) },
-				{ title: t("views.timesheets.employee_review.title") },
-			] }
+			breadcrumbs={ breadcrumbs }
 		>
 			<EmployeeReviewBoard
 				employee={ employee }
@@ -65,6 +82,8 @@ export default function TimesheetsEmployeeReview({
 				payPeriodSlug={ pay_period_slug }
 				periodDates={ period_dates }
 				finalized={ finalized }
+				canViewPayroll={ can_view_payroll }
+				canEditShifts={ can_edit_shifts }
 				canApprove={ can_approve }
 				timesheet={ timesheet }
 				shifts={ shifts }

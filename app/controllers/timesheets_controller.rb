@@ -12,11 +12,11 @@ class TimesheetsController < ApplicationController
 
   # @route GET /payroll/periods/:period_slug/employees/:employee_slug (period_employee_review)
   def employee_review
-    authorize_pay_period!
     pay_period.sync_shifts! unless pay_period.finalized? || inertia_partial_data_request?
     @review_timesheet = Timesheet.find_by(employee_id: employee.id, pay_period_id: pay_period.id)
     record_to_authorize = @review_timesheet || Timesheet.new(employee_id: employee.id)
     authorize record_to_authorize, :show?
+    can_view_payroll = policy(pay_period).show?
 
     render inertia: "Timesheets/EmployeeReview", props: {
       employee: -> { employee.render(:index) },
@@ -27,6 +27,8 @@ class TimesheetsController < ApplicationController
         !pay_period.finalized? && Payroll::Period.approval_window_open?(pay_period.ends_at.to_date)
       },
       finalized: -> { pay_period.finalized? },
+      can_view_payroll: -> { can_view_payroll },
+      can_edit_shifts: -> { !pay_period.finalized? && policy(record_to_authorize).update? },
       can_approve: -> {
         @review_timesheet.present? && !pay_period.finalized? && policy(@review_timesheet).final_approve?
       },
@@ -41,8 +43,8 @@ class TimesheetsController < ApplicationController
       unreviewed_shifts: -> {
         @review_timesheet.present? ? Payroll::UnreviewedShifts.call(@review_timesheet, occurrences: employee_review_shifts) : []
       },
-      ihss_month_usage: -> { employee_review_ihss[:month_usage] },
-      ihss_client_names: -> { employee_review_ihss[:client_names] },
+      ihss_month_usage: -> { can_view_payroll ? employee_review_ihss[:month_usage] : {} },
+      ihss_client_names: -> { can_view_payroll ? employee_review_ihss[:client_names] : {} },
       ihss_applied_hours_by_occurrence: -> { employee_review_ihss[:applied] },
       ihss_assignment_mode: -> { Setting.ihss_assignment_mode },
       ihss_co_employer: -> { Setting.ihss_co_employer },
@@ -171,10 +173,6 @@ class TimesheetsController < ApplicationController
   end
 
   private
-
-  def authorize_pay_period!
-    authorize pay_period, :show?
-  end
 
   def employee_review_shifts
     @employee_review_shifts ||= begin

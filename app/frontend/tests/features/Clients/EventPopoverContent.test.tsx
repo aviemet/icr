@@ -20,6 +20,8 @@ vi.mock("@/lib/hooks", async (importOriginal) => {
 	return {
 		...actual,
 		usePageProps: () => ({ auth: { own_employee_id: pagePropsState.ownEmployeeId } }),
+		useFeatures: () => ({ enabled: () => false }),
+		usePermissions: () => ({ can: () => false }),
 	}
 })
 

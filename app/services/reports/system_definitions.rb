@@ -23,6 +23,16 @@ module Reports
         description: "Every shift in a date range with clients, service type, IHSS hours, mileage, and review status.",
         resource_key: "shift_detail_log",
       },
+      "service-note-status" => {
+        name: "Service Note Status",
+        description: "Missing, draft, submitted, and late service notes per shift and client, with required-notes and review status.",
+        resource_key: "service_note_status",
+      },
+      "service-note-detail" => {
+        name: "Service Note Detail",
+        description: "Structured service note documentation per shift and client, with services provided, client response, and follow-up.",
+        resource_key: "service_note_detail",
+      },
       "open-shifts" => {
         name: "Open Shifts",
         description: "Upcoming windows where a client who needs 24-hour coverage has no coverage scheduled.",

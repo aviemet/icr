@@ -33,6 +33,7 @@ module Payroll
           .includes(
             :service_type,
             :time_off_request,
+            :clock_entry,
             calendar_event: [:clients, :recurring_patterns, :event_exceptions],
           )
       end
@@ -51,6 +52,7 @@ module Payroll
           .includes(
             :service_type,
             :time_off_request,
+            :clock_entry,
             calendar_event: [:clients, :recurring_patterns, :event_exceptions],
           )
       end
@@ -75,12 +77,16 @@ module Payroll
         if request&.hours_per_day.present?
           leave_day_intervals(row, request, leave_kind, range_start, range_end)
         else
+          clock_entry = row.clock_entry
+          interval_starts_at = clock_entry&.complete_interval? ? clock_entry.effective_starts_at : row.starts_at
+          interval_ends_at = clock_entry&.complete_interval? ? clock_entry.effective_ends_at : row.ends_at
+
           [
             WorkInterval.new(
               id: row.id,
               employee_id: row.employee_id,
-              starts_at: row.starts_at,
-              ends_at: row.ends_at,
+              starts_at: interval_starts_at,
+              ends_at: interval_ends_at,
               service_type: row.service_type,
               ihss: row.ihss,
               ihss_hours: row.ihss_hours,

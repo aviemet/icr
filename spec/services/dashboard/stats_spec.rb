@@ -58,5 +58,29 @@ RSpec.describe Dashboard::Stats do
 
       expect(described_class.new(user).payload.my_shifts.size).to eq(6)
     end
+
+    it "offers Med Pass only for attended clients with an active prescription while MAR is on" do
+      user, employee = mar_staff
+      medicated = create(:client)
+      unmedicated = create(:client)
+      unattended = create(:client)
+      [medicated, unmedicated].each { |client| attend!(employee, client) }
+      [medicated, unattended].each { |client| create(:prescription, :active, client:) }
+      shifts = [medicated, unmedicated, unattended].each_with_index.map do |client, index|
+        starts_at = (index + 1).hours.from_now
+        shift_at(employee: employee, starts_at: starts_at, ends_at: starts_at + 1.hour, client: client)
+      end
+      Flipper.enable(:medication_administration)
+
+      rows = described_class.new(user).payload.my_shifts.index_by(&:shift_id)
+
+      expect(rows.fetch(shifts[0].id).med_pass_client_slug).to eq(medicated.slug)
+      expect(rows.fetch(shifts[1].id).med_pass_client_slug).to be_nil
+      expect(rows.fetch(shifts[2].id).med_pass_client_slug).to be_nil
+
+      Flipper.disable(:medication_administration)
+
+      expect(described_class.new(user).payload.my_shifts.filter_map(&:med_pass_client_slug)).to be_empty
+    end
   end
 end

@@ -15,6 +15,7 @@ export interface ShiftShowDetails extends ShiftNoteContext {
 	pay_period_slug: string | null
 	pay_period_starts_at: string | null
 	pay_period_ends_at: string | null
+	pay_period_access?: "period" | "employee_review" | null
 	approved: boolean
 	ihss: boolean
 	mileage: number | null
@@ -79,6 +80,15 @@ export function ShiftShowBoard({
 		: (shift.employee_slug
 			? `${Routes.scheduleEmployee(shift.employee_slug)}${dateParam ? `?date=${dateParam}&shift_id=${shift.id}` : ""}`
 			: undefined)
+
+	const payPeriodHref = (() => {
+		if(!shift.pay_period_slug) return undefined
+		if(shift.pay_period_access === "period") return Routes.period(shift.pay_period_slug)
+		if(shift.pay_period_access === "employee_review" && shift.employee_slug) {
+			return Routes.periodEmployeeReview(shift.pay_period_slug, shift.employee_slug)
+		}
+		return undefined
+	})()
 
 	return (
 		<Stack gap="md">
@@ -159,7 +169,7 @@ export function ShiftShowBoard({
 										: shift.pay_period_slug }
 								</Text>
 							) }
-							href={ Routes.period(shift.pay_period_slug) }
+							href={ payPeriodHref }
 						/>
 					) }
 					{ shift.ihss && (

@@ -1,4 +1,5 @@
 import { router } from "@inertiajs/react"
+import { SimpleGrid } from "@mantine/core"
 import { useModals } from "@mantine/modals"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -11,6 +12,7 @@ import {
 	Group,
 	Link,
 	Modal,
+	Presence,
 	Section,
 	Stack,
 	Text,
@@ -18,7 +20,12 @@ import {
 } from "@/components"
 import { PlusIcon, PreviousIcon } from "@/components/Icons"
 import { finalApproveWithWarning } from "@/domains/PayPeriods/finalApproveWithWarning"
-import { periodRangeLabel, type EmployeeHoursMap, type UnreviewedShiftRow } from "@/domains/PayPeriods/periodTypes"
+import {
+	employeeTotalHours,
+	periodRangeLabel,
+	type EmployeeHoursMap,
+	type UnreviewedShiftRow,
+} from "@/domains/PayPeriods/periodTypes"
 import {
 	authorizationRowsFromUsage,
 	budgetForClient,
@@ -26,6 +33,7 @@ import {
 	type IhssMonthUsage,
 	MetricTile,
 	SummaryReadout,
+	SummaryReadoutBlock,
 	SummaryReadoutHero,
 	SummaryReadoutRow,
 	SummarySplit,
@@ -48,6 +56,8 @@ export interface EmployeeReviewBoardProps {
 	payPeriodSlug: string
 	periodDates: [Date, Date]
 	finalized: boolean
+	canViewPayroll?: boolean
+	canEditShifts?: boolean
 	canApprove: boolean
 	timesheet: Schema.TimesheetsShow | null
 	shifts: Schema.ShiftsReview[]
@@ -69,6 +79,8 @@ export function EmployeeReviewBoard({
 	payPeriodSlug,
 	periodDates,
 	finalized,
+	canViewPayroll = true,
+	canEditShifts = !finalized,
 	canApprove,
 	timesheet,
 	shifts,
@@ -80,7 +92,6 @@ export function EmployeeReviewBoard({
 	ihssClientNames = {},
 	ihssAppliedHoursByOccurrence = {},
 	ihssAssignmentMode = "shift",
-	ihssCoEmployer = true,
 	canEditIhss = false,
 }: EmployeeReviewBoardProps) {
 	const { t } = useTranslation()
@@ -129,7 +140,7 @@ export function EmployeeReviewBoard({
 	const ptoHours = reviewEmployeeHours.pto_hours ?? 0
 	const sickHours = reviewEmployeeHours.sick_hours ?? 0
 	const holidayHours = reviewEmployeeHours.holiday_hours ?? 0
-	const totalHours = ihssHours + companyHours + ptoHours + sickHours + holidayHours
+	const totalHours = employeeTotalHours(reviewEmployeeHours)
 	const showIhssToggle = canEditIhss && ihssAssignmentMode === "shift"
 	const isApproved = Boolean(timesheet?.approved_at)
 	const noValue = t("views.timesheets.index.no_value")
@@ -143,50 +154,56 @@ export function EmployeeReviewBoard({
 		reviewMonthUsage,
 		reviewClientNames,
 	)
-	const hoursLabel = (value: number) => `${formatter.number.decimal(value, 2)} hrs`
+	const hoursValue = (value: number) => (
+		<Presence>{ value > 0 ? `${formatter.number.decimal(value, 2)} hrs` : null }</Presence>
+	)
 	const hoursSummaryPanel = (
 		<MetricTile title={ t("views.timesheets.employee_review.hours_summary") }>
 			<SummaryReadout>
 				<SummaryReadoutHero
 					label={ t("views.timesheets.employee_review.total") }
-					value={ hoursLabel(totalHours) }
+					value={ hoursValue(totalHours) }
 				/>
-				<SummaryReadoutRow
-					label={ t("views.timesheets.employee_review.regular_hours") }
-					value={ hoursLabel(regularHours) }
-				/>
-				<SummaryReadoutRow
-					label={ ihssCoEmployer
-						? t("views.timesheets.employee_review.ot_hours_co_employer_on")
-						: t("views.timesheets.employee_review.ot_hours_co_employer_off") }
-					value={ hoursLabel(otHours) }
-					alert={ otHours > 0 }
-				/>
-				<SummaryReadoutRow
-					label={ t("views.timesheets.employee_review.footer_double_time") }
-					value={ hoursLabel(doubleTimeHours) }
-					alert={ doubleTimeHours > 0 }
-				/>
-				<SummaryReadoutRow
-					label={ t("views.timesheets.employee_review.ihss_hours") }
-					value={ hoursLabel(ihssHours) }
-				/>
-				<SummaryReadoutRow
-					label={ t("views.timesheets.employee_review.company_hours") }
-					value={ hoursLabel(companyHours) }
-				/>
-				<SummaryReadoutRow
-					label={ t("views.timesheets.employee_review.pto_hours") }
-					value={ hoursLabel(ptoHours) }
-				/>
-				<SummaryReadoutRow
-					label={ t("views.timesheets.employee_review.sick_hours") }
-					value={ hoursLabel(sickHours) }
-				/>
-				<SummaryReadoutRow
-					label={ t("views.timesheets.employee_review.holiday_hours") }
-					value={ hoursLabel(holidayHours) }
-				/>
+				<SimpleGrid cols={ { base: 1, sm: 2 } } spacing="lg">
+					<SummaryReadoutBlock heading={ t("views.timesheets.employee_review.pay_hours") }>
+						<SummaryReadoutRow
+							label={ t("views.timesheets.employee_review.regular_hours") }
+							value={ hoursValue(regularHours) }
+						/>
+						<SummaryReadoutRow
+							label={ t("views.timesheets.employee_review.overtime") }
+							value={ hoursValue(otHours) }
+							alert={ otHours > 0 }
+						/>
+						<SummaryReadoutRow
+							label={ t("views.timesheets.employee_review.footer_double_time") }
+							value={ hoursValue(doubleTimeHours) }
+							alert={ doubleTimeHours > 0 }
+						/>
+						<SummaryReadoutRow
+							label={ t("views.timesheets.employee_review.pto_hours") }
+							value={ hoursValue(ptoHours) }
+						/>
+						<SummaryReadoutRow
+							label={ t("views.timesheets.employee_review.sick_hours") }
+							value={ hoursValue(sickHours) }
+						/>
+						<SummaryReadoutRow
+							label={ t("views.timesheets.employee_review.holiday_hours") }
+							value={ hoursValue(holidayHours) }
+						/>
+					</SummaryReadoutBlock>
+					<SummaryReadoutBlock heading={ t("views.timesheets.employee_review.funding") }>
+						<SummaryReadoutRow
+							label={ t("views.timesheets.employee_review.agency_hours") }
+							value={ hoursValue(companyHours) }
+						/>
+						<SummaryReadoutRow
+							label={ t("views.timesheets.employee_review.ihss_hours") }
+							value={ hoursValue(ihssHours) }
+						/>
+					</SummaryReadoutBlock>
+				</SimpleGrid>
 			</SummaryReadout>
 		</MetricTile>
 	)
@@ -217,17 +234,17 @@ export function EmployeeReviewBoard({
 							{ initials(employeeName) ?? "?" }
 						</Avatar>
 						<Box className={ classes.identity }>
-							<Group gap="sm" wrap="wrap" align="center">
-								<Title order={ 2 }>{ employeeName }</Title>
+							<Title order={ 2 }>{ employeeName }</Title>
+							<Group gap="xs" wrap="wrap" align="center">
+								{ periodRange && (
+									<span className={ classes.subtitle }>{ periodRange }</span>
+								) }
 								<Badge variant="light" color={ isApproved ? "green" : "yellow" }>
 									{ isApproved
 										? t("views.timesheets.employee_review.status_approved")
 										: t("views.timesheets.employee_review.status_pending") }
 								</Badge>
 							</Group>
-							{ periodRange && (
-								<span className={ classes.subtitle }>{ periodRange }</span>
-							) }
 						</Box>
 					</Group>
 					<Group gap="sm" wrap="wrap">
@@ -269,7 +286,7 @@ export function EmployeeReviewBoard({
 								{ t("views.timesheets.employee_review.unapprove") }
 							</Button>
 						) }
-						{ !finalized && (
+						{ canEditShifts && (
 							<Modal
 								title={ t("views.timesheets.employee_review.add_shift") }
 								styles={ { content: { overflow: "visible" } } }
@@ -308,7 +325,7 @@ export function EmployeeReviewBoard({
 						shifts={ reviewShifts }
 						shiftExceptionReasons={ shiftExceptionReasons }
 						shiftOtHours={ reviewShiftOtHours }
-						canEditTimes={ !finalized }
+						canEditTimes={ canEditShifts }
 						employeeId={ employee.id }
 						employeeSlug={ employee.slug }
 						payPeriodId={ payPeriodId }
@@ -321,16 +338,18 @@ export function EmployeeReviewBoard({
 					/>
 				</Section>
 
-				<Group>
-					<Link
-						as="button"
-						href={ Routes.period(payPeriodSlug) }
-						variant="default"
-						leftSection={ <PreviousIcon size={ 16 } /> }
-					>
-						{ t("views.timesheets.employee_review.back") }
-					</Link>
-				</Group>
+				{ canViewPayroll && (
+					<Group>
+						<Link
+							as="button"
+							href={ Routes.period(payPeriodSlug) }
+							variant="default"
+							leftSection={ <PreviousIcon size={ 16 } /> }
+						>
+							{ t("views.timesheets.employee_review.back") }
+						</Link>
+					</Group>
+				) }
 			</Box>
 		</Box>
 	)

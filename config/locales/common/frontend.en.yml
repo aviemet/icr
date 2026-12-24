@@ -122,12 +122,14 @@ en:
         training: Trainings
         caseloads: Caseloads
         payroll: Payroll
+        pay_periods: Pay Periods
+        clock: Clock
+        evv_review: EVV Review
         reports: Reports
         operations: Operations
         vendors: Vendors
         incident_reports: Incident Reports
         on_call_log: E-Pager Log
-        med_pass: Med Pass
         mar_oversight: Medication
         doctors: Doctors
         settings: Settings

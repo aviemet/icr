@@ -92,6 +92,7 @@ class Prescription < ApplicationRecord
     )
   }
   scope :active, -> { active_on(Date.current) }
+  scope :med_pass_eligible_on, ->(date) { active_on(date).where(discontinued_at: nil) }
   scope :historical, -> { where(ends_at: ...Date.current) }
 
   scope :includes_associated, -> { includes([:medication, :client, :doctor, :dosage]) }

@@ -47,6 +47,7 @@ vi.mock("@/lib/hooks", () => ({
 	usePermissions: () => ({
 		can: (resource: string, action: string) => permissionsState.can(resource, action),
 	}),
+	useFeatures: () => ({ enabled: () => false }),
 }))
 
 function buildDashboard(overrides: Partial<Schema.DashboardStats> = {}): Schema.DashboardStats {

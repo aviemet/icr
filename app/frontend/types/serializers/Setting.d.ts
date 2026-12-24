@@ -10,6 +10,10 @@ declare global {
       default_currency: string
       default_language: string
       default_timezone: string
+      evv_early_clock_in_minutes: integer
+      evv_geofence_radius_meters: integer
+      evv_revision_reasons: array
+      evv_variance_threshold_minutes: integer
       first_day_of_week: integer
       ihss_assignment_mode: string
       ihss_co_employer: boolean

@@ -120,3 +120,11 @@ en:
             less_than: Less than
             greater_than_equal: Greater than or equal
             less_than_equal: Less than or equal
+        evv:
+          title: Clock and EVV
+          description: Configure GPS geofence radius, clock-in windows, and schedule variance thresholds.
+          band_title: Geofencing and variance
+          band_description: Punches outside the geofence or beyond the variance threshold are flagged for supervisor review.
+          geofence_radius: Geofence Radius (Meters)
+          early_clock_in: Early Clock-In Window (Minutes)
+          variance_threshold: Variance Review Threshold (Minutes)

@@ -305,6 +305,9 @@
       }
     },
     "ends_at": "Ends At",
+    "evv": {
+      "reconciled": "Clock entry reconciled."
+    },
     "flash": {
       "actions": {
         "create": {
@@ -1892,15 +1895,17 @@
           "applicants": "Applicants",
           "caseloads": "Caseloads",
           "clients": "Clients",
+          "clock": "Clock",
           "dashboard": "Dashboard",
           "doctors": "Doctors",
           "employees": "Employees",
+          "evv_review": "EVV Review",
           "households": "Households",
           "incident_reports": "Incident Reports",
           "mar_oversight": "Medication",
-          "med_pass": "Med Pass",
           "on_call_log": "E-Pager Log",
           "operations": "Operations",
+          "pay_periods": "Pay Periods",
           "payroll": "Payroll",
           "reports": "Reports",
           "settings": "Settings",
@@ -2019,8 +2024,6 @@
         },
         "command_center": "%{company} Command Center",
         "medications": {
-          "open_med_pass": "Med Pass",
-          "open_med_pass_hint": "Record doses for your clients",
           "open_oversight": "Medication Oversight",
           "open_oversight_hint": "Review overdue, missed, and discrepant records",
           "title": "Medications",
@@ -2601,6 +2604,67 @@
           "termination_reason": "Termination Reason"
         }
       },
+      "evv": {
+        "clock": {
+          "active": "Active",
+          "actual": "Actual: %{start} - %{end} (%{status})",
+          "clients": "Clients: %{names}",
+          "clock_in": "Clock In",
+          "clock_out": "Clock Out",
+          "clocked_in_at": "Clocked in at %{time} (%{geofence})",
+          "currently_clocked_in": "Currently Clocked In",
+          "discrepancies": "Discrepancies Needing Explanation",
+          "explanation": "Explanation",
+          "geo_denied": "Location permission was denied. You can still clock in with a note.",
+          "geo_timeout": "Location request timed out. You can still clock in with a note.",
+          "geo_unavailable": "Location is currently unavailable. You can still clock in with a note.",
+          "geo_unsupported": "Location services are not supported in this browser.",
+          "geofence_radius": "GPS geofence radius: %{meters}m",
+          "no_shifts": "No shifts scheduled for today.",
+          "note_failed": "Unable to save note.",
+          "note_saved": "Explanation saved.",
+          "open_clock": "Clock",
+          "optional_note": "Optional Note",
+          "optional_note_placeholder": "Add context if GPS is unavailable or the schedule changed",
+          "pending_sync": "%{count} Pending Offline Sync",
+          "punch_failed": "Unable to save clock punch.",
+          "save_explanation": "Save Explanation",
+          "saved_offline": "Saved offline. It will sync when the connection returns.",
+          "shift": "Shift",
+          "spotlight_description": "Clock in and out of your shifts",
+          "synced": "Synced %{count} offline punch(es).",
+          "team_unassigned": "Team / Unassigned",
+          "title": "Shift Clock",
+          "today": "Today's Shifts"
+        },
+        "geofence": {
+          "in_range": "In Range",
+          "out_of_range": "Out of Range",
+          "unavailable": "No GPS"
+        },
+        "no_client": "No Client",
+        "review": {
+          "clock_in_geofence": "In: %{status}",
+          "clock_out_geofence": "Out: %{status}",
+          "description": "Review open clock entries, geofence exceptions, and schedule variances before payroll.",
+          "employee": "Employee",
+          "employee_note": "Employee Note: %{note}",
+          "empty": "No clock entries currently need review.",
+          "reconciled_end": "Reconciled End",
+          "reconciled_start": "Reconciled Start",
+          "revision_reason": "Revision Reason",
+          "title": "EVV Review Queue",
+          "variance": "(%{minutes} min)",
+          "verify": "Verify Entry"
+        },
+        "scheduled_actual": "Scheduled: %{scheduled} | Actual: %{actual}",
+        "statuses": {
+          "clocked_in": "Clocked In",
+          "completed": "Completed",
+          "needs_review": "Needs Review",
+          "verified": "Verified"
+        }
+      },
       "home": {
         "title": "Home"
       },
@@ -3018,6 +3082,7 @@
           "occurred_at_hint": "Entries can be backdated up to %{hours} hours.",
           "off_shift_warning": "You are not on a scheduled shift with this client. A reason is required.",
           "on_shift": "On Shift",
+          "open_for_client": "Med Pass",
           "other_clients": "Other Clients",
           "outcome": "Outcome",
           "prn_count": "%{count} given today",
@@ -3633,6 +3698,17 @@
           },
           "title": "Payroll"
         },
+        "mine": {
+          "columns": {
+            "double_time": "Double Time",
+            "overtime": "Overtime",
+            "regular": "Regular",
+            "timesheet": "Timesheet",
+            "total": "Total"
+          },
+          "empty": "No pay periods yet.",
+          "title": "My Payroll"
+        },
         "show": {
           "adjustment_approved_at": "Approved at (ISO date or blank to clear)",
           "adjustment_reason": "Reason",
@@ -4197,6 +4273,15 @@
           "title": "Notifications"
         },
         "payroll": {
+          "evv": {
+            "band_description": "Punches outside the geofence or beyond the variance threshold are flagged for supervisor review.",
+            "band_title": "Geofencing and variance",
+            "description": "Configure GPS geofence radius, clock-in windows, and schedule variance thresholds.",
+            "early_clock_in": "Early Clock-In Window (Minutes)",
+            "geofence_radius": "Geofence Radius (Meters)",
+            "title": "Clock and EVV",
+            "variance_threshold": "Variance Review Threshold (Minutes)"
+          },
           "ihss": {
             "assignment_mode_label": "How to assign IHSS hours",
             "assignment_mode_period": "Assign by period",
@@ -4579,6 +4664,7 @@
           "actions": "Actions",
           "add_shift": "Add shift",
           "add_shift_submit": "Add shift",
+          "agency_hours": "Agency Hours",
           "approve": "Approve timesheet",
           "back": "Back",
           "back_to_payroll": "Back to Payroll",
@@ -4607,6 +4693,7 @@
           "footer_double_time": "Double Time",
           "footer_overtime": "Overtime",
           "footer_regular": "Regular",
+          "funding": "Funding",
           "holiday_hours": "Holiday",
           "hours": "Hours",
           "hours_summary": "Period Hours",
@@ -4623,6 +4710,7 @@
           "ot_hours_co_employer_off": "Agency OT (company hours only)",
           "ot_hours_co_employer_on": "Agency OT (IHSS hours count)",
           "overtime": "Overtime",
+          "pay_hours": "Pay Hours",
           "period_label": "Period",
           "pto_hours": "PTO Hours",
           "regular_hours": "Regular Hours",

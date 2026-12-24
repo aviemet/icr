@@ -72,6 +72,7 @@
 - Service notes (`ShiftNote`, labeled Service Note in the UI) are one per shift per covered client (unique on `shift_id` + `client_id`; a client-less shift gets one note with nil client). Pre-split shared notes on multi-client shifts keep a nil client and show read-only on every client tab. `Shift#service_note_status` is the one status rule for the dashboard prompt, calendar popover, and payroll review. Submitted notes lock for attendants; only `:admin` amends. The authenticated submit is the e-signature (actor via PaperTrail, `submitted_at`); the extra attestation checkbox appears and is validated only when `Setting.service_note_attestation_required` is on (default off). `ServiceType.requires_notes` is an advisory review signal and never blocks approval.
 - Semi-monthly with "last day of month": first period 1st-14th, second 15th-last day. Monthly with last day: last day of prior month through second-to-last day of current month.
 - OT exemption criteria field is `service_type` and matches `shift.service_type.slug`.
+- Clock and EVV (Flipper `evv_clock`): a `ClockEntry` records actual times beside the scheduled shift and never edits the schedule; payroll pays `effective_starts_at`/`effective_ends_at` (reconciled over clocked) once the entry is complete. Clock and EVV Review are children of the Payroll sidebar parent (`buildPayrollLinks`), and the calendar popover and dashboard My Schedule offer Clock on the user's own shifts that overlap today (`isWithinClockWindow`, same overlap rule as the `/clock` query). Settings live at `/settings/payroll/evv`.
 
 ### Regional Center SIR
 
@@ -113,6 +114,7 @@
 ### Medication administration (MAR)
 
 - Flipper key `medication_administration` gates every MAR route, prop, nav entry, and report.
+- Med Pass is client-scoped: entry points are the client Medications and MAR panels and the dashboard My Schedule row (`med_pass_client_slug`, set for attended clients with a `Prescription.med_pass_eligible_on` today). It has no Sidebar or Spotlight entry.
 - `Mar::Administration`, `Mar::InventoryEntry`, `Mar::Count`, and resolved `Mar::CountLine` rows are append-only. A correction voids the record with a reason, then records it again with `replaces_id`; one voided record takes one replacement. Voiding a stock-affecting record writes a `void_reversal` ledger entry and reopens the dose.
 - `Prescription#on_hand` is the sum of ledger quantities. `balance_after` is the running balance in write order (`ledger_order`); `occurred_at` can be backdated, so do not order by it when reading balances.
 - Schedules are effective-dated: `Mar::UpdateSchedule` closes the current `Mar::Schedule` and opens a new one once the current one has recorded doses. `Mar::EnsureDoses` materializes doses from today through +3 days and deletes only future pending doses without administrations. `times_of_day` are agency wall-clock strings resolved in `Mar.time_zone` (`Setting.default_timezone`); request `Time.zone` is the user's zone, so the frontend posts ISO UTC and renders MAR times with `useAgencyTime`.

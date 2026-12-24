@@ -7,6 +7,7 @@ declare global {
       client_name: string
       client_slug?: string
       ends_at: string
+      med_pass_client_slug?: string
       note_status: string
       service_type_name: string
       shift_id: string

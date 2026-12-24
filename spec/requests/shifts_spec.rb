@@ -91,5 +91,34 @@ RSpec.describe "Shifts" do
       expect(inertia.props[:hospital_visits].pluck(:id)).to eq([overlapping_visit.id])
       expect(inertia.props[:overlapping_events].pluck(:id)).to eq([doctor_event.id])
     end
+
+    it "links the shift's attendant to their own pay period review" do
+      attendant = create(:employee, :employed)
+      shift = attached_shift_for(attendant)
+      sign_in create(:user, person: attendant.person)
+
+      get shift_path(shift)
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia.props[:shift][:pay_period_access]).to eq("employee_review")
+    end
+
+    it "links payroll staff to the full pay period" do
+      shift = attached_shift_for(create(:employee, :employed))
+      sign_in admin_user
+
+      get shift_path(shift)
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia.props[:shift][:pay_period_access]).to eq("period")
+    end
+  end
+
+  def attached_shift_for(employee)
+    event = create(:calendar_event, starts_at: starts_at, ends_at: ends_at)
+    event.clients << client
+    shift = create(:shift, employee: employee, calendar_event: event)
+    PayPeriod.attach_shift!(shift)
+    shift.reload
   end
 end

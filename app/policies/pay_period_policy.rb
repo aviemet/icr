@@ -40,6 +40,10 @@ class PayPeriodPolicy < ApplicationPolicy
     timesheet_queue_access? || timesheet_review_access?
   end
 
+  def own_index?
+    user.person&.employee? || false
+  end
+
   def finalize?
     update?
   end

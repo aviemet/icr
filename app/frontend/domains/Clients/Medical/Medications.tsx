@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next"
 
-import { Stack } from "@/components"
+import { Group, Stack } from "@/components"
 import { DeleteButton } from "@/components/Button"
+import { MedPassClientButton } from "@/domains/Mar/MedPassClientButton"
 import {
 	CollectionAddModal,
 	CollectionPanel,
@@ -71,17 +72,22 @@ export function MedicalMedications({
 				title={ t("views.clients.show.medical.active_prescriptions") }
 				emptyLabel={ t("views.clients.show.medical.empty_active_prescriptions") }
 				actions={ (
-					<CollectionAddModal
-						canUpdate={ canAdd }
-						label={ t("views.clients.show.medical.add_prescription") }
-					>
-						<AddPrescriptionForm
-							clientSlug={ client.slug }
-							defaultDoctorId={ defaultDoctorId }
-							marEnabled={ marEnabled }
-							pharmacyOptions={ pharmacy_options }
-						/>
-					</CollectionAddModal>
+					<Group gap="xs" wrap="nowrap">
+						{ marEnabled && access.med_pass && active.length > 0 && (
+							<MedPassClientButton clientSlug={ client.slug } size="xs" />
+						) }
+						<CollectionAddModal
+							canUpdate={ canAdd }
+							label={ t("views.clients.show.medical.add_prescription") }
+						>
+							<AddPrescriptionForm
+								clientSlug={ client.slug }
+								defaultDoctorId={ defaultDoctorId }
+								marEnabled={ marEnabled }
+								pharmacyOptions={ pharmacy_options }
+							/>
+						</CollectionAddModal>
+					</Group>
 				) }
 			>
 				{ active.map(prescription => (

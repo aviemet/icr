@@ -141,7 +141,7 @@ const ShowClient = ({
 								{
 									id: "mar",
 									label: t("views.clients.show.medical.sections.mar"),
-									panel: <MedicalMar clientSlug={ client.slug } board={ mar_board } />,
+									panel: <MedicalMar clientSlug={ client.slug } board={ mar_board } canMedPass={ medicationAccess.med_pass } />,
 								},
 								{
 									id: "controlled",

@@ -104,6 +104,8 @@ Rails.application.routes.draw do
       match "overtime", to: "payrolls#update_overtime", via: [:patch, :put]
       get "ihss", to: "payrolls#ihss"
       match "ihss", to: "payrolls#update_ihss", via: [:patch, :put]
+      get "evv", to: "evv#show"
+      match "evv", to: "evv#update", via: [:patch, :put]
     end
     get "notifications", to: "notifications#show"
     match "notifications", to: "notifications#update", via: [:patch, :put]
@@ -309,6 +311,7 @@ Rails.application.routes.draw do
 
   scope path: "payroll" do
     get "/", to: "pay_periods#index", as: :payroll_periods
+    get "mine", to: "pay_periods#mine", as: :my_payroll_periods
 
     resources :periods, controller: "pay_periods", only: [:show], param: :slug do
       member do
@@ -422,6 +425,14 @@ Rails.application.routes.draw do
       get :download
     end
   end
+
+  get "clock", to: "clock_entries#index", as: :clock
+  post "clock/entries", to: "clock_entries#create", as: :clock_entries
+  patch "clock/entries/:id/clock_out", to: "clock_entries#clock_out", as: :clock_out_clock_entry
+  patch "clock/entries/:id/note", to: "clock_entries#update_note", as: :note_clock_entry
+
+  get "evv", to: "evv/review#index", as: :evv_review
+  patch "evv/:id/reconcile", to: "evv/review#reconcile", as: :reconcile_evv_entry
 
   resources :doctors, param: :slug
 

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 
 import { ActionIcon, Button, Group, Stack, Text, Title } from "@/components"
 import { DownloadIcon, NextIcon, PreviousIcon } from "@/components/Icons"
+import { MedPassClientButton } from "@/domains/Mar/MedPassClientButton"
 import { Routes } from "@/lib"
 
 import { monthLabel, shiftMonth, type MarBoardPayload } from "./marBoard"
@@ -11,9 +12,10 @@ import { MarMonthGrid } from "./MarMonthGrid"
 interface MedicalMarProps {
 	clientSlug: string
 	board: MarBoardPayload | null | undefined
+	canMedPass?: boolean
 }
 
-export function MedicalMar({ clientSlug, board }: MedicalMarProps) {
+export function MedicalMar({ clientSlug, board, canMedPass = false }: MedicalMarProps) {
 	const { t } = useTranslation()
 
 	if(!board) {
@@ -39,15 +41,18 @@ export function MedicalMar({ clientSlug, board }: MedicalMarProps) {
 						<NextIcon />
 					</ActionIcon>
 				</Group>
-				<Button
-					component="a"
-					href={ Routes.marPdfClient(clientSlug, { month: board.month }) }
-					target="_blank"
-					variant="light"
-					leftSection={ <DownloadIcon size={ 16 } /> }
-				>
-					{ t("views.medications.mar.download_pdf") }
-				</Button>
+				<Group gap="xs" wrap="nowrap">
+					{ canMedPass && <MedPassClientButton clientSlug={ clientSlug } size="sm" /> }
+					<Button
+						component="a"
+						href={ Routes.marPdfClient(clientSlug, { month: board.month }) }
+						target="_blank"
+						variant="light"
+						leftSection={ <DownloadIcon size={ 16 } /> }
+					>
+						{ t("views.medications.mar.download_pdf") }
+					</Button>
+				</Group>
 			</Group>
 			<MarMonthGrid board={ board } />
 		</Stack>

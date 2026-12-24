@@ -10,7 +10,6 @@ import {
 	MetricTile,
 } from "@/features"
 import { Routes } from "@/lib"
-import { usePermissions } from "@/lib/hooks"
 
 export interface OversightCountsSummary {
 	counts: OversightCounts
@@ -23,7 +22,6 @@ interface CountsPanelProps {
 
 export function CountsPanel({ medications }: CountsPanelProps) {
 	const { t } = useTranslation()
-	const { can } = usePermissions()
 	const needsAttention = OVERSIGHT_TABS.some(tab => medications.counts[tab] > 0)
 
 	return (
@@ -46,13 +44,6 @@ export function CountsPanel({ medications }: CountsPanelProps) {
 					title={ t("views.dashboard.medications.open_oversight") }
 					hint={ t("views.dashboard.medications.open_oversight_hint") }
 				/>
-				{ can("mar/administrations", "med_pass") && (
-					<BoardActionTile
-						href={ Routes.medPass() }
-						title={ t("views.dashboard.medications.open_med_pass") }
-						hint={ t("views.dashboard.medications.open_med_pass_hint") }
-					/>
-				) }
 			</BoardActionGrid>
 		</MetricTile>
 	)

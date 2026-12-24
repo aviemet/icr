@@ -30,6 +30,15 @@ en:
           due_in_days: Due in %{count} days
           overdue_by_days: Overdue by %{count} days
           finalized_on: Finalized %{date}
+      mine:
+        title: My Payroll
+        empty: No pay periods yet.
+        columns:
+          timesheet: Timesheet
+          regular: Regular
+          overtime: Overtime
+          double_time: Double Time
+          total: Total
       clients:
         title: Clients
         help: >-

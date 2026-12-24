@@ -9,6 +9,7 @@ module InertiaShare::Features
         compliance_forms: Flipper.enabled?(:compliance_forms, current_user),
         medication_administration: Flipper.enabled?(:medication_administration, current_user),
         vendors: Flipper.enabled?(:vendors, current_user),
+        evv_clock: Flipper.enabled?(:evv_clock, current_user),
       }
     }
   end

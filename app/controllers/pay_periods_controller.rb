@@ -12,6 +12,12 @@ class PayPeriodsController < ApplicationController
 
   # @route GET /payroll (payroll_periods)
   def index
+    unless policy(PayPeriod).index?
+      authorize PayPeriod, :own_index?
+      redirect_to my_payroll_periods_path
+      return
+    end
+
     authorize PayPeriod
     period_start, period_end = Payroll::Period.period_dates
     current_period = PayPeriod.where(starts_at: period_start.in_time_zone.all_day).order(:created_at).first
@@ -38,6 +44,19 @@ class PayPeriodsController < ApplicationController
       periods: -> {
         recent_periods.map { |period| Payroll::PeriodSummary.home_row(period) }
       },
+    }
+  end
+
+  # @route GET /payroll/mine (my_payroll_periods)
+  def mine
+    authorize PayPeriod, :own_index?
+    employee = current_user.person.employee
+    paginated_timesheets = paginate(Payroll::EmployeePeriodHistory.timesheets_for(employee), :my_pay_periods)
+
+    render inertia: "PayPeriods/Mine", props: {
+      employee: -> { employee.render(:index) },
+      periods: -> { Payroll::EmployeePeriodHistory.call(employee, paginated_timesheets) },
+      pagination: -> { pagination_data(paginated_timesheets) },
     }
   end
 

@@ -12,6 +12,7 @@ import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { CopyIcon, DotsIcon, EditIcon, TrashIcon, ViewIcon } from "@/components/Icons"
 import { EventForm, type EventFormClient } from "@/domains/Clients/schedule/EventForm"
 import { OpenShiftPopoverContent } from "@/domains/Clients/schedule/OpenShiftPopoverContent"
+import { ClockShiftButton } from "@/domains/Clock/ClockShiftButton"
 import { NotePopoverEditor } from "@/domains/Shifts/NotePopoverEditor"
 import { NotePopoverViewer } from "@/domains/Shifts/NotePopoverViewer"
 import { ShiftNoteButton } from "@/domains/Shifts/ShiftNoteButton"
@@ -100,7 +101,8 @@ export function EventPopoverContent({
 
 	const details = eventPopoverDetails(event.resources)
 	const shiftNote = details.shiftNote
-	const shiftNoteWritable = Boolean(shiftNote && auth.own_employee_id && shiftNote.employee_id === auth.own_employee_id)
+	const ownShift = Boolean(shiftNote && auth.own_employee_id && shiftNote.employee_id === auth.own_employee_id)
+	const shiftNoteWritable = ownShift
 	const color = event.color || "#000000"
 	const isOpenShift = event.open === true
 	const recordLabel = isShiftPopoverEvent(event)
@@ -372,6 +374,7 @@ export function EventPopoverContent({
 
 			{ isShiftPopoverEvent(event) && shiftNote && (
 				<Group>
+					{ ownShift && <ClockShiftButton startsAt={ event.start } endsAt={ event.end } /> }
 					<ShiftNoteButton
 						shiftId={ shiftNote.id }
 						noteStatus={ shiftNote.shift_note_status }

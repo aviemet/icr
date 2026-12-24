@@ -28,8 +28,6 @@ en:
         title_caseload: Medications - My Caseload
         open_oversight: Medication Oversight
         open_oversight_hint: Review overdue, missed, and discrepant records
-        open_med_pass: Med Pass
-        open_med_pass_hint: Record doses for your clients
       my_schedule:
         empty: No upcoming shifts on your schedule.
         title: My Schedule

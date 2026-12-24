@@ -7,6 +7,9 @@
 #  address_2   :string
 #  city        :string
 #  country     :integer
+#  geocoded_at :datetime
+#  latitude    :decimal(10, 7)
+#  longitude   :decimal(10, 7)
 #  name        :string
 #  notes       :text
 #  postal      :string

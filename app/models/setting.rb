@@ -121,6 +121,17 @@ class Setting < RailsSettings::Base
     notifications_mar_prn_follow_up: true,
     notifications_mar_low_supply: true,
     service_note_attestation_required: false,
+    evv_geofence_radius_meters: 200,
+    evv_early_clock_in_minutes: 15,
+    evv_variance_threshold_minutes: 10,
+    evv_revision_reasons: [
+      "Forgot to clock in",
+      "Forgot to clock out",
+      "GPS unavailable or inaccurate",
+      "Client requested schedule change",
+      "Emergency or incident",
+      "Device or connectivity issue",
+    ],
   }.freeze
 
   IHSS_ASSIGNMENT_MODES = {
@@ -357,6 +368,21 @@ class Setting < RailsSettings::Base
   field :notifications_mar_low_supply, type: :boolean, default: DEFAULT_SETTINGS[:notifications_mar_low_supply]
 
   field :service_note_attestation_required, type: :boolean, default: DEFAULT_SETTINGS[:service_note_attestation_required]
+
+  field :evv_geofence_radius_meters, type: :integer, default: DEFAULT_SETTINGS[:evv_geofence_radius_meters], validates: {
+    presence: true,
+    numericality: { only_integer: true, greater_than_or_equal_to: 25, less_than_or_equal_to: 5000 },
+  }
+  field :evv_early_clock_in_minutes, type: :integer, default: DEFAULT_SETTINGS[:evv_early_clock_in_minutes], validates: {
+    presence: true,
+    numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 120 },
+  }
+  field :evv_variance_threshold_minutes, type: :integer, default: DEFAULT_SETTINGS[:evv_variance_threshold_minutes],
+    validates: {
+      presence: true,
+      numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 240 },
+    }
+  field :evv_revision_reasons, type: :array, default: DEFAULT_SETTINGS[:evv_revision_reasons]
 
   def self.calendar_week_start_day
     first_day_of_week.to_i == 1 ? :monday : :sunday

@@ -1,6 +1,7 @@
 class Settings::IspTemplatesController < ApplicationController
   include SettingsAccess
 
+  # @route GET /settings/isp_templates (settings_isp_templates)
   def index
     authorize IspTemplate
 
@@ -15,12 +16,14 @@ class Settings::IspTemplatesController < ApplicationController
     }
   end
 
+  # @route GET /settings/isp_templates/new (new_settings_isp_template)
   def new
     authorize IspTemplate
 
     render inertia: "Settings/IspTemplates/New"
   end
 
+  # @route GET /settings/isp_templates/:slug/edit (edit_settings_isp_template)
   def edit
     isp_template = find_isp_template
     authorize isp_template
@@ -30,6 +33,7 @@ class Settings::IspTemplatesController < ApplicationController
     }
   end
 
+  # @route POST /settings/isp_templates (settings_isp_templates)
   def create
     authorize IspTemplate
 
@@ -45,6 +49,8 @@ class Settings::IspTemplatesController < ApplicationController
     end
   end
 
+  # @route PATCH /settings/isp_templates/:slug (settings_isp_template)
+  # @route PUT /settings/isp_templates/:slug (settings_isp_template)
   def update
     isp_template = find_isp_template
     authorize isp_template
@@ -56,6 +62,7 @@ class Settings::IspTemplatesController < ApplicationController
     end
   end
 
+  # @route DELETE /settings/isp_templates/:slug (settings_isp_template)
   def destroy
     isp_template = find_isp_template
     authorize isp_template

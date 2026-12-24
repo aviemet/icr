@@ -44,6 +44,14 @@ export interface PayrollIndexSummary {
 	run_status?: string
 }
 
+export function employeeTotalHours(hours: EmployeeHoursMap) {
+	return (hours.ihss_hours ?? 0) +
+		(hours.company_hours ?? 0) +
+		(hours.pto_hours ?? 0) +
+		(hours.sick_hours ?? 0) +
+		(hours.holiday_hours ?? 0)
+}
+
 export function periodRangeLabel(periodDates: [string | Date, string | Date] | undefined) {
 	const periodStart = periodDates?.[0]
 	const periodEnd = periodDates?.[1]

@@ -33,6 +33,7 @@ class Dashboard::Stats
     :ends_at,
     :shift_notes_allowed,
     :note_status,
+    :med_pass_client_slug,
     keyword_init: true,
   ) do
     def to_h
@@ -45,6 +46,7 @@ class Dashboard::Stats
         ends_at: ends_at,
         shift_notes_allowed: shift_notes_allowed,
         note_status: note_status,
+        med_pass_client_slug: med_pass_client_slug,
       }
     end
   end
@@ -196,14 +198,30 @@ class Dashboard::Stats
     end
     current_and_upcoming = shifts.select { |shift| shift.ends_at > now }
 
-    (past_needing_notes + current_and_upcoming)
-      .first(MY_SHIFTS_LIMIT)
-      .map { |shift| serialize_my_shift(shift) }
+    listed = (past_needing_notes + current_and_upcoming).first(MY_SHIFTS_LIMIT)
+    med_pass_ids = med_pass_client_ids(listed)
+    listed.map { |shift| serialize_my_shift(shift, med_pass_ids) }
   end
 
-  def serialize_my_shift(shift)
+  def med_pass_client_ids(shifts)
+    return Set.new unless Flipper.enabled?(:medication_administration, user)
+    return Set.new unless Pundit.policy(user, Mar::Administration).med_pass?
+
+    client_ids = shifts.flat_map { |shift| shift.calendar_event&.clients&.map(&:id) || [] }.uniq
+    return Set.new if client_ids.empty?
+
+    access = Mar::Access.new(user)
+    medicated_ids = Prescription.med_pass_eligible_on(Mar.time_zone.today).where(client_id: client_ids).distinct.pluck(:client_id)
+    shifts.flat_map { |shift| shift.calendar_event&.clients || [] }
+      .uniq(&:id)
+      .select { |client| medicated_ids.include?(client.id) && access.record_for?(client) }
+      .to_set(&:id)
+  end
+
+  def serialize_my_shift(shift, med_pass_ids = Set.new)
     clients = shift.calendar_event&.clients || []
     client_names = clients.filter_map { |client| client.person&.name.presence }
+    med_pass_client = clients.find { |client| med_pass_ids.include?(client.id) }
     MyShift.new(
       shift_id: shift.id,
       client_name: client_names.presence&.join(", ") || shift.calendar_event&.name.presence || shift.service_type&.name.to_s,
@@ -213,6 +231,7 @@ class Dashboard::Stats
       ends_at: shift.ends_at.iso8601,
       shift_notes_allowed: shift.service_type&.allows_shift_notes? == true,
       note_status: shift.service_note_status,
+      med_pass_client_slug: med_pass_client&.slug,
     )
   end
 

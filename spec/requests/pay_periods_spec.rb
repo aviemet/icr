@@ -75,6 +75,67 @@ RSpec.describe "/payroll", type: :request do
     end
   end
 
+  describe "GET /payroll/mine (mine)" do
+    it "redirects an employee without payroll access from the payroll index to their own periods" do
+      attendant = create(:employee, :employed)
+      sign_in create(:user, person: attendant.person)
+
+      get payroll_periods_url
+
+      expect(response).to redirect_to(my_payroll_periods_path)
+    end
+
+    it "lists only the employee's own started periods with their hours" do
+      attendant = create(:employee, :employed)
+      other_employee = create(:employee)
+      worked_day = 3.days.ago.beginning_of_day
+      shift = create(
+        :shift,
+        employee: attendant,
+        calendar_event: create(:calendar_event, starts_at: worked_day + 9.hours, ends_at: worked_day + 17.hours),
+      )
+      PayPeriod.attach_shift!(shift)
+      worked_period = shift.reload.timesheet.pay_period
+      future_period = create(
+        :pay_period,
+        starts_at: 60.days.from_now.beginning_of_day,
+        ends_at: 74.days.from_now.end_of_day,
+        finalized_at: nil,
+      )
+      other_period = create(
+        :pay_period,
+        starts_at: 120.days.ago.beginning_of_day,
+        ends_at: 106.days.ago.end_of_day,
+        finalized_at: nil,
+      )
+      create(:timesheet, pay_period: future_period, employee: attendant, approved_at: nil)
+      create(:timesheet, pay_period: other_period, employee: other_employee, approved_at: nil)
+      expected_ids = Timesheet.where(employee_id: attendant.id).joins(:pay_period)
+        .where(pay_periods: { starts_at: ..Time.current })
+        .order("pay_periods.starts_at DESC").pluck(:pay_period_id).map(&:to_s)
+      sign_in create(:user, person: attendant.person)
+
+      get my_payroll_periods_url
+
+      expect(response).to be_successful
+      expect_inertia.to render_component "PayPeriods/Mine"
+      expect(inertia.props[:employee][:slug]).to eq(attendant.slug)
+      expect(inertia.props[:periods].pluck(:id)).to eq(expected_ids)
+      expect(inertia.props[:periods].pluck(:id)).to include(worked_period.id.to_s)
+      expect(inertia.props[:periods].pluck(:id)).not_to include(future_period.id.to_s, other_period.id.to_s)
+      worked_row = inertia.props[:periods].find { |row| row[:id] == worked_period.id.to_s }
+      expect(worked_row[:hours][:regular_hours]).to eq(8.0)
+      expect(worked_row[:timesheet_approved]).to be(false)
+    end
+
+    it "rejects a user who is not an employee" do
+      get my_payroll_periods_url
+
+      expect(response).to have_http_status(:redirect)
+      expect(response).not_to redirect_to(my_payroll_periods_path)
+    end
+  end
+
   describe "GET /payroll/periods/:id (show)" do
     it "renders the period employee list with summary" do
       Setting.payroll_period_type = Setting::PAY_PERIOD_TYPES[:bi_weekly]

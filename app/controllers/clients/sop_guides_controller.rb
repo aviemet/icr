@@ -10,6 +10,8 @@ class Clients::SopGuidesController < Clients::BaseController
     :additional_notes,
   ]
 
+  # @route PATCH /clients/:client_slug/sop_guide (client_sop_guide)
+  # @route PUT /clients/:client_slug/sop_guide (client_sop_guide)
   def update
     sop_guide = client.sop_guide || client.build_sop_guide
 

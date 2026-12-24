@@ -195,6 +195,7 @@ en:
         time: Right Time
       med_pass:
         title: Med Pass
+        open_for_client: Med Pass
         description: Record medications for the clients you support.
         no_clients: You have no clients with medication orders.
         choose_client: Choose Client

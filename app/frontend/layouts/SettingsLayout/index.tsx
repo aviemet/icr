@@ -23,7 +23,16 @@ export interface SettingsLayoutProps {
 	children: React.ReactNode
 }
 
-function buildSettingsLinks(complianceFormsEnabled: boolean, medicationsEnabled: boolean): SectionNavLinkItem[] {
+function buildSettingsLinks(complianceFormsEnabled: boolean, medicationsEnabled: boolean, evvEnabled: boolean): SectionNavLinkItem[] {
+	const payrollChildren: SectionNavChild[] = [
+		{ label: "Pay Schedule", href: Routes.settingsPayrollSchedule() },
+		{ label: "Overtime", href: Routes.settingsPayrollOvertime() },
+		{ label: "IHSS", href: Routes.settingsPayrollIhss() },
+	]
+	if(evvEnabled) {
+		payrollChildren.push({ label: "Clock and EVV", href: Routes.settingsPayrollEvv() })
+	}
+
 	const companyMatchPrefixes = [
 		"/settings/company",
 		"/settings/job_titles",
@@ -77,11 +86,7 @@ function buildSettingsLinks(complianceFormsEnabled: boolean, medicationsEnabled:
 			href: Routes.settingsPayrollSchedule(),
 			icon: <ClockIcon />,
 			matchPrefixes: ["/settings/payroll"],
-			children: [
-				{ label: "Pay Schedule", href: Routes.settingsPayrollSchedule() },
-				{ label: "Overtime", href: Routes.settingsPayrollOvertime() },
-				{ label: "IHSS", href: Routes.settingsPayrollIhss() },
-			],
+			children: payrollChildren,
 		},
 		...(medicationsEnabled
 			? [{ label: "Medications", href: Routes.settingsMedications(), icon: <MedicationIcon /> }]
@@ -118,7 +123,7 @@ export function SettingsLayout({ children }: SettingsLayoutProps) {
 	const { can } = usePermissions()
 	const canManageSettings = can("settings", "index")
 	const links = useMemo(
-		() => canManageSettings ? buildSettingsLinks(enabled("compliance_forms"), enabled("medication_administration")) : [],
+		() => canManageSettings ? buildSettingsLinks(enabled("compliance_forms"), enabled("medication_administration"), enabled("evv_clock")) : [],
 		[canManageSettings, enabled],
 	)
 

@@ -21,6 +21,7 @@ class Clients::AppointmentsController < Clients::BaseController
     :follow_up_instructions,
   ]
 
+  # @route POST /clients/:client_slug/appointments (client_appointments)
   def create
     appointment.assign_attributes(appointment_params)
     if appointment.save
@@ -30,6 +31,8 @@ class Clients::AppointmentsController < Clients::BaseController
     end
   end
 
+  # @route PATCH /clients/:client_slug/appointments/:id (client_appointment)
+  # @route PUT /clients/:client_slug/appointments/:id (client_appointment)
   def update
     if appointment.update(appointment_params)
       redirect_to_client_tab("medical", section: "appointments", notice: t("templates.controllers.notices.updated", model: "Appointment"))
@@ -38,6 +41,7 @@ class Clients::AppointmentsController < Clients::BaseController
     end
   end
 
+  # @route DELETE /clients/:client_slug/appointments/:id (client_appointment)
   def destroy
     appointment.destroy!
     redirect_to_client_tab("medical", section: "appointments", notice: t("templates.controllers.notices.destroyed", model: "Appointment"))

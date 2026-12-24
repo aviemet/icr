@@ -1,6 +1,9 @@
 import { useTranslation } from "react-i18next"
 
+import { Group } from "@/components"
 import { CalendarIcon } from "@/components/Icons"
+import { ClockShiftButton } from "@/domains/Clock/ClockShiftButton"
+import { MedPassClientButton } from "@/domains/Mar/MedPassClientButton"
 import { ShiftNoteButton } from "@/domains/Shifts/ShiftNoteButton"
 import { MetricTile } from "@/features"
 import { formatter, Routes } from "@/lib"
@@ -35,11 +38,15 @@ export function MySchedulePanel({ dashboard }: MySchedulePanelProps) {
 					return `${basePath}?date=${formatter.datetime.dateUrl(shift.starts_at)}&shift_id=${shift.shift_id}`
 				} }
 				renderAction={ (shift) => (
-					<ShiftNoteButton
-						shiftId={ shift.shift_id }
-						noteStatus={ shift.note_status }
-						notesAllowed={ shift.shift_notes_allowed }
-					/>
+					<Group gap={ 4 } wrap="nowrap">
+						<ClockShiftButton startsAt={ shift.starts_at } endsAt={ shift.ends_at } />
+						{ shift.med_pass_client_slug && <MedPassClientButton clientSlug={ shift.med_pass_client_slug } /> }
+						<ShiftNoteButton
+							shiftId={ shift.shift_id }
+							noteStatus={ shift.note_status }
+							notesAllowed={ shift.shift_notes_allowed }
+						/>
+					</Group>
 				) }
 			/>
 		</MetricTile>

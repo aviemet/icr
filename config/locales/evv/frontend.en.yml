@@ -1,0 +1,59 @@
+---
+en:
+  views:
+    evv:
+      statuses:
+        clocked_in: Clocked In
+        completed: Completed
+        needs_review: Needs Review
+        verified: Verified
+      geofence:
+        in_range: In Range
+        out_of_range: Out of Range
+        unavailable: No GPS
+      no_client: No Client
+      scheduled_actual: "Scheduled: %{scheduled} | Actual: %{actual}"
+      clock:
+        open_clock: Clock
+        spotlight_description: Clock in and out of your shifts
+        title: Shift Clock
+        geofence_radius: "GPS geofence radius: %{meters}m"
+        pending_sync: "%{count} Pending Offline Sync"
+        synced: "Synced %{count} offline punch(es)."
+        saved_offline: Saved offline. It will sync when the connection returns.
+        punch_failed: Unable to save clock punch.
+        note_saved: Explanation saved.
+        note_failed: Unable to save note.
+        currently_clocked_in: Currently Clocked In
+        active: Active
+        clients: "Clients: %{names}"
+        team_unassigned: Team / Unassigned
+        clocked_in_at: "Clocked in at %{time} (%{geofence})"
+        optional_note: Optional Note
+        optional_note_placeholder: Add context if GPS is unavailable or the schedule changed
+        clock_in: Clock In
+        clock_out: Clock Out
+        today: Today's Shifts
+        no_shifts: No shifts scheduled for today.
+        actual: "Actual: %{start} - %{end} (%{status})"
+        discrepancies: Discrepancies Needing Explanation
+        shift: Shift
+        explanation: Explanation
+        save_explanation: Save Explanation
+        geo_unsupported: Location services are not supported in this browser.
+        geo_denied: Location permission was denied. You can still clock in with a note.
+        geo_timeout: Location request timed out. You can still clock in with a note.
+        geo_unavailable: Location is currently unavailable. You can still clock in with a note.
+      review:
+        title: EVV Review Queue
+        description: Review open clock entries, geofence exceptions, and schedule variances before payroll.
+        empty: No clock entries currently need review.
+        employee: Employee
+        clock_in_geofence: "In: %{status}"
+        clock_out_geofence: "Out: %{status}"
+        variance: "(%{minutes} min)"
+        employee_note: "Employee Note: %{note}"
+        reconciled_start: Reconciled Start
+        reconciled_end: Reconciled End
+        revision_reason: Revision Reason
+        verify: Verify Entry

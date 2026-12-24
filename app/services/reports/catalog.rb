@@ -7,6 +7,8 @@ module Reports
       Reports::Resources::OvertimeDetail,
       Reports::Resources::TimesheetApprovalStatus,
       Reports::Resources::ShiftDetailLog,
+      Reports::Resources::ServiceNoteStatus,
+      Reports::Resources::ServiceNoteDetail,
       Reports::Resources::OpenShifts,
       Reports::Resources::MileageLog,
       Reports::Resources::TimeOffRequests,

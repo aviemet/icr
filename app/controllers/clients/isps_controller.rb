@@ -18,6 +18,7 @@ class Clients::IspsController < Clients::BaseController
     { reviews_attributes: [:id, :reviewed_on, :quarter_label, :status, :next_review_on, :summary, :attendees, :_destroy] },
   ]
 
+  # @route POST /clients/:client_slug/isps (client_isps)
   def create
     isp.assign_attributes(isp_params)
     if isp.save
@@ -27,6 +28,8 @@ class Clients::IspsController < Clients::BaseController
     end
   end
 
+  # @route PATCH /clients/:client_slug/isps/:id (client_isp)
+  # @route PUT /clients/:client_slug/isps/:id (client_isp)
   def update
     if isp.update(isp_params)
       redirect_to_client_tab("care", section: "isp", notice: t("templates.controllers.notices.updated", model: "ISP"))
@@ -35,6 +38,7 @@ class Clients::IspsController < Clients::BaseController
     end
   end
 
+  # @route DELETE /clients/:client_slug/isps/:id (client_isp)
   def destroy
     isp.destroy!
     redirect_to_client_tab("care", section: "isp", notice: t("templates.controllers.notices.destroyed", model: "ISP"))

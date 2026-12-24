@@ -10,5 +10,6 @@ class Dashboard::Stats::MyShiftSerializer < BaseSerializer
     ends_at: { type: :string },
     shift_notes_allowed: { type: :boolean },
     note_status: { type: :string },
+    med_pass_client_slug: { type: :string, optional: true },
   )
 end

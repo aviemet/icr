@@ -12,12 +12,13 @@ import {
 import {
 	ApplicantIcon,
 	BuildingIcon,
+	CalendarIcon,
+	CheckIcon,
 	ClientIcon,
 	ClockIcon,
 	DashboardIcon,
 	EmployeeIcon,
 	HomeIcon,
-	MedicationIcon,
 	PeopleIcon,
 	ReportIcon,
 	SettingsIcon,
@@ -34,7 +35,14 @@ import { useStore } from "@/lib/store"
 import { ToggleSidebarButton } from "../ToggleSidebarButton"
 import { MenuLink } from "./MenuLink"
 import * as classes from "../AppLayout.css"
+import { buildPayrollLinks, type PayrollNavLink } from "./payrollLinks"
 import { UserMenu } from "./UserMenu"
+
+const payrollChildIcons: Record<PayrollNavLink["key"], React.ReactNode> = {
+	periods: <CalendarIcon />,
+	clock: <ClockIcon />,
+	evv_review: <CheckIcon />,
+}
 
 export function Sidebar() {
 	const { t } = useTranslation()
@@ -52,6 +60,7 @@ export function Sidebar() {
 		? Routes.client(own_client_slug)
 		: null
 	const profileHref = ownEmployeeHref || ownClientHref
+	const payrollNav = buildPayrollLinks(can, enabled, t)
 
 	return (
 		<IconProvider size="1.2rem">
@@ -108,14 +117,6 @@ export function Sidebar() {
 							leftSection={ <DashboardIcon /> }
 							active={ matchesAtPosition(paths, [0, ""]) }
 						/>
-						{ enabled("medication_administration") && can("mar/administrations", "med_pass") && (
-							<MenuLink
-								label={ t("views.common.sidebar.med_pass") }
-								href={ Routes.medPass() }
-								leftSection={ <MedicationIcon /> }
-								active={ matchesAtPosition(paths, [0, "med_pass"]) }
-							/>
-						) }
 						{ can("clients", "index") && (
 							<MenuLink
 								label={ t("views.common.sidebar.clients") }
@@ -180,13 +181,24 @@ export function Sidebar() {
 								) }
 							</MenuLink>
 						) }
-						{ can("timesheets", "index") && (
+						{ payrollNav && (
 							<MenuLink
 								label={ t("views.common.sidebar.payroll") }
-								href={ Routes.payrollPeriods() }
+								href={ payrollNav.href }
 								leftSection={ <ClockIcon /> }
-								active={ matchesAtPosition(paths, [0, "payroll"]) }
-							/>
+								menuKey="payroll"
+								active={ payrollNav.isActive(paths) }
+							>
+								{ payrollNav.children.map(link => (
+									<MenuLink
+										key={ link.key }
+										label={ link.label }
+										href={ link.href }
+										leftSection={ payrollChildIcons[link.key] }
+										active={ link.isActive(paths) }
+									/>
+								)) }
+							</MenuLink>
 						) }
 						{ can("report_definitions", "index") && (
 							<MenuLink

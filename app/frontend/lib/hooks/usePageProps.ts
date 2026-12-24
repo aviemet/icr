@@ -38,6 +38,7 @@ export interface SharedInertiaProps extends PageProps {
 		compliance_forms: boolean
 		medication_administration: boolean
 		vendors: boolean
+		evv_clock: boolean
 	}
 	can_update?: boolean
 	can_updates?: Record<string, boolean>

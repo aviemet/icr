@@ -65,6 +65,9 @@ en:
         sick_hours: Sick
         holiday_hours: Holiday
         hours_summary: Period Hours
+        pay_hours: Pay Hours
+        funding: Funding
+        agency_hours: Agency Hours
         status_approved: Approved
         status_pending: Pending
         status_submitted: Submitted

@@ -96,8 +96,7 @@ class Mar::MedPassPayload
 
     referenced_ids = (doses.map(&:prescription_id) + prn_administrations.map(&:prescription_id)).uniq
     @prescriptions = selected_client.prescriptions
-      .active_on(today)
-      .where(discontinued_at: nil)
+      .med_pass_eligible_on(today)
       .or(selected_client.prescriptions.where(id: referenced_ids))
       .includes(:medication, :dosage, :mar_schedules, :pharmacy)
       .order(:created_at)
