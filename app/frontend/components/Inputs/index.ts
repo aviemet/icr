@@ -2,6 +2,7 @@ import { type DateValue, type DatesRangeValue } from "@mantine/dates"
 
 export { AutocompleteInput, type AutocompleteProps } from "./AutocompleteInput"
 export { Checkbox, type CheckboxProps } from "./Checkbox"
+export { CheckboxGroup, type CheckboxGroupOption, type CheckboxGroupProps } from "./CheckboxGroup"
 export { ColorPickerInput, type ColorPickerDropdownApi, type ColorPickerInputProps } from "./ColorPickerInput"
 export { FullColorInput, type FullColorInputProps } from "./FullColorInput"
 export { CurrencyInput, type CurrencyInputProps } from "./CurrencyInput"

@@ -6,34 +6,49 @@ module Payroll
       new.call
     end
 
+    RULE_KEY = "payroll_approval_reminder"
+
     def call
-      return unless Setting.notifications_payroll_approval_reminders
+      rule = NotificationRule.for(RULE_KEY)
+      return unless rule.enabled?
 
       candidate_periods.find_each do |pay_period|
-        due_date = Period.payroll_due_date(pay_period.ends_at.to_date)
-        period_url = Rails.application.routes.url_helpers.period_url(
-          pay_period,
-          host: default_host,
-          port: default_port,
-          protocol: default_protocol,
-        )
-
-        recipients_for(pay_period).each do |user, pending_count|
+        recipients_for(pay_period, rule).each do |user, (channels, pending_count)|
           next if pending_count < 1
-          next if user.email.blank?
 
-          PayrollMailer.with(
-            user: user,
-            pay_period: pay_period,
-            pending_count: pending_count,
-            due_date: due_date,
-            period_url: period_url,
-          ).approval_reminder.deliver_later
+          publish(pay_period, user, channels, pending_count)
         end
       end
     end
 
     private
+
+    def publish(pay_period, user, channels, pending_count)
+      due_date = Period.payroll_due_date(pay_period.ends_at.to_date)
+      url_helpers = Rails.application.routes.url_helpers
+      period_url = url_helpers.period_url(pay_period, host: default_host, port: default_port, protocol: default_protocol)
+      period_label = [Formatters.date_long(pay_period.starts_at), Formatters.date_long(pay_period.ends_at)].join(" - ")
+
+      Notifications::Publish.call(
+        rule: RULE_KEY,
+        recipients: { user => channels },
+        kind: RULE_KEY,
+        severity: "warning",
+        title: I18n.t("payroll_mailer.approval_reminder.subject", count: pending_count, period: period_label),
+        href: url_helpers.period_path(pay_period),
+        subject: pay_period,
+        dedupe_key: "#{RULE_KEY}_#{pay_period.id}_#{Date.current.iso8601}",
+        mailer: ->(notification) {
+          PayrollMailer.with(
+            user: notification.user,
+            pay_period: pay_period,
+            pending_count: pending_count,
+            due_date: due_date,
+            period_url: period_url,
+          ).approval_reminder
+        },
+      )
+    end
 
     def candidate_periods
       PayPeriod
@@ -44,34 +59,24 @@ module Payroll
         )
     end
 
-    def recipients_for(pay_period)
-      results = {}
+    def recipients_for(pay_period, rule)
       director_pending_ids = director_pending_employee_ids(pay_period)
-      return results if director_pending_ids.empty?
+      return {} if director_pending_ids.empty?
 
-      admin_users.find_each do |user|
-        results[user] = director_pending_ids.size
-      end
+      Notifications::Audience.call(rule).to_h { |user, channels|
+        [user, [channels, pending_count_for(user, pay_period, director_pending_ids)]]
+      }
+    end
 
-      Employee.where(id: approver_employee_ids).includes(:person, :job_title, :managed_employees_managers, :active_clients_managers).find_each do |employee|
-        user = employee.person&.user
-        next if user.blank?
-        next if results.key?(user)
+    def pending_count_for(user, pay_period, director_pending_ids)
+      return director_pending_ids.size if user.admin?
 
-        job_title = employee.job_title
-        next if job_title.blank?
-        next unless job_title.has_role?(:update, Timesheet)
+      employee = user.person&.employee
+      job_title = employee&.job_title
+      return director_pending_ids.size unless job_title&.has_role?(:update, Timesheet)
+      return director_pending_ids.size if job_title.has_role?(:index, Timesheet)
 
-        pending_count = if job_title.has_role?(:index, Timesheet)
-                          director_pending_ids.size
-                        else
-                          facilitator_pending_shift_count(pay_period, employee, director_pending_ids)
-                        end
-
-        results[user] = pending_count
-      end
-
-      results
+      facilitator_pending_shift_count(pay_period, employee, director_pending_ids)
     end
 
     def director_pending_employee_ids(pay_period)
@@ -98,21 +103,6 @@ module Payroll
         .to_a
 
       pay_period.shift_occurrences(shifts).count { |occurrence| !occurrence.facilitator_approved? }
-    end
-
-    def admin_users
-      User.with_role(:admin)
-    end
-
-    def approver_employee_ids
-      job_title_ids = Employee::JobTitle.with_role(:update, Timesheet).select(:id)
-
-      Employee
-        .actively_employed
-        .joins(:active_employees_job_title)
-        .where(employees_job_titles: { job_title_id: job_title_ids })
-        .distinct
-        .pluck(:id)
     end
 
     def default_host

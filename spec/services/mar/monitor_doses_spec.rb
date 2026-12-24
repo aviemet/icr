@@ -6,7 +6,8 @@ RSpec.describe Mar::MonitorDoses do
   let(:client) { create(:client) }
   let(:attendant) { mar_staff }
   let(:facilitator) { mar_staff(title: "Facilitator") }
-  let(:on_call_user) { mar_staff(title: "Facilitator").first }
+  let(:on_call_staff) { mar_staff(title: "Facilitator") }
+  let(:on_call_user) { on_call_staff.first }
   let(:prescription) { scheduled_prescription(client:) }
   let!(:dose) do
     create(:mar_dose, schedule: prescription.mar_schedules.first, due_at: at(8), window_starts_at: at(7), window_ends_at: at(9))
@@ -27,10 +28,11 @@ RSpec.describe Mar::MonitorDoses do
   before do
     Setting.mar_missed_after_minutes = 60
     Setting.mar_escalate_on_call_minutes = 30
-    %i[due overdue missed].each { |kind| Setting.public_send(:"notifications_mar_#{kind}=", true) }
     create_shift_event(employee: attendant.last, client:, starts_at: at(6), ends_at: at(14))
     manage!(facilitator.last, client)
-    allow(Mar::Recipients).to receive_messages(on_call: [on_call_user], directors: [])
+    set_notification_recipients("mar_overdue_escalation", { relationship: "on_call", channels: %w[bell email] })
+    allow(OnCall::CurrentAssignment).to receive(:call)
+      .and_return(OnCall::CurrentAssignment::Assignment.new(employee: on_call_staff.last))
   end
 
   it "warns the attendant on shift when the window closes" do
@@ -80,6 +82,26 @@ RSpec.describe Mar::MonitorDoses do
 
     expect(dose.reload).to have_attributes(status: "client_away", hospital_visit_id: visit.id)
     expect(Notification.where(subject: dose)).to be_empty
+  end
+
+  it "sends the escalation step to the job titles the agency chose" do
+    nurse_title = create(:job_title, name: "Nurse Lead", slug: "nurse-lead")
+    nurse = create(:employee, :employed, employment_job_title: nurse_title)
+    nurse_user = create(:user, person: nurse.person)
+    set_notification_recipients("mar_overdue_escalation", { job_title: nurse_title, channels: ["bell"] })
+    monitor_at(at(10, 0))
+    monitor_at(at(10, 31))
+
+    expect(notified_users("mar_overdue")).to include(nurse_user)
+    expect(notified_users("mar_overdue")).not_to include(on_call_user)
+  end
+
+  it "skips a step the agency disabled" do
+    NotificationRule.for("mar_overdue_attendant").update!(enabled: false)
+    monitor_at(at(9, 5))
+
+    expect(dose.reload.escalation_level).to eq(Mar::Dose::ESCALATION_LEVELS[:attendant])
+    expect(notified_users("mar_overdue")).to be_empty
   end
 
   it "deduplicates notifications across runs" do

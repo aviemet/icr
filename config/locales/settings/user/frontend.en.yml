@@ -9,6 +9,12 @@ en:
         appearance_band_description: Choose how the application looks for you.
         security_title: Security
         security_description: Password, passkeys, and sign-in protection for your account.
+        notifications:
+          title: Notifications
+          description: Choose how you receive the notifications your agency sends you.
+          band_title: Delivery
+          band_description: Turn email or text messages on or off for each notification your agency delivers that way.
+          empty: Your agency has not turned on email or text delivery for any notifications.
         color_scheme:
           label: Color scheme
           description: Switch between light and dark mode.

@@ -558,9 +558,6 @@
           "body": "%{medication} is due at %{due_at}.",
           "title": "Medication due for %{client}"
         },
-        "email_action": "View Alert",
-        "email_body": "You have a medication alert that needs attention. Sign in to view it.",
-        "email_subject": "%{company}: medication alert",
         "low_supply": {
           "body": "%{medication} has about %{days} days remaining (%{on_hand} on hand).",
           "title": "Low supply for %{client}"
@@ -584,6 +581,13 @@
       }
     },
     "member": "Member",
+    "notifications": {
+      "email": {
+        "action": "View Notification",
+        "body": "You have a notification that needs attention. Sign in to view it.",
+        "subject": "%{company}: new notification"
+      }
+    },
     "number": {
       "currency": {
         "format": {
@@ -3255,23 +3259,18 @@
             "mar_void_grace_minutes": "Self-Void Grace Period (minutes)",
             "mar_window_after_minutes": "Window After Due (minutes)",
             "mar_window_before_minutes": "Window Before Due (minutes)",
-            "mar_witness_controlled_administration": "Witness Controlled Administration",
-            "notifications_mar_discrepancy": "Count Discrepancy",
-            "notifications_mar_due": "Dose Due",
-            "notifications_mar_low_supply": "Low Supply",
-            "notifications_mar_missed": "Dose Missed",
-            "notifications_mar_overdue": "Dose Overdue",
-            "notifications_mar_prn_follow_up": "As-Needed Follow-Up Due"
+            "mar_witness_controlled_administration": "Witness Controlled Administration"
           },
           "hints": {
             "mar_require_active_shift": "Staff without a shift with the client must give a reason when recording.",
             "mar_requirement_ids": "Staff must have these requirements met before passing medications.",
             "mar_witness_controlled_administration": "A second employee confirms each controlled dose given."
           },
+          "notifications_link": "Manage Notifications",
           "save": "Save Settings",
           "sections": {
             "notifications": {
-              "description": "Which medication events send in-app and email notifications.",
+              "description": "Who receives medication notifications and how they are delivered is managed on the Notifications settings page.",
               "title": "Notifications"
             },
             "safeguards": {
@@ -4259,16 +4258,86 @@
           "title": "Matching Tags"
         },
         "notifications": {
-          "description": "Choose which email notifications the system sends.",
-          "email_band_description": "Automated messages sent to staff with approval access.",
-          "email_band_title": "Email",
-          "payroll_approval_reminders": {
-            "description": "Daily email when a closed pay period still has timesheets waiting for approval.",
-            "label": "Payroll approval reminders"
+          "add_recipient": "Add Recipient",
+          "channels": {
+            "bell": "Bell",
+            "email": "Email",
+            "sms": "SMS"
           },
-          "schedule_alerts": {
-            "description": "Email directors when a facilitator saves a shift with a gap or overtime explanation.",
-            "label": "Schedule gap and overtime alerts"
+          "description": "Choose who receives each notification and how it is delivered.",
+          "enabled": "Enabled",
+          "groups": {
+            "medication": {
+              "description": "Dose reminders, escalations, counts, and supply warnings.",
+              "title": "Medication"
+            },
+            "on_call": {
+              "description": "Calls logged by the on-call contact.",
+              "title": "On-Call"
+            },
+            "payroll": {
+              "description": "Closed pay periods that still have timesheets waiting for approval.",
+              "title": "Payroll"
+            },
+            "scheduling": {
+              "description": "Shifts saved with a short drive gap or added overtime.",
+              "title": "Scheduling"
+            }
+          },
+          "job_titles": "Job Titles",
+          "locked_bell": "Bell stays on because this notification must be acknowledged.",
+          "no_recipients": "Nobody receives this notification yet.",
+          "relationships": {
+            "acting_employee": "Employee Involved",
+            "admins": "Administrators",
+            "attendant_on_shift": "Attendant on Shift",
+            "client_facilitator": "Client's Facilitator",
+            "on_call": "On-Call Contact",
+            "timesheet_approvers": "Timesheet Approvers"
+          },
+          "relationships_group": "Relationships",
+          "remove_recipient": "Remove %{recipient}",
+          "rules": {
+            "mar_discrepancy": {
+              "description": "A controlled-substance count does not match the expected quantity.",
+              "label": "Count Discrepancy"
+            },
+            "mar_due": {
+              "description": "A scheduled dose window opens.",
+              "label": "Dose Due"
+            },
+            "mar_low_supply": {
+              "description": "A prescription is running below the refill warning threshold.",
+              "label": "Low Supply"
+            },
+            "mar_missed": {
+              "description": "The dose is marked missed and needs review.",
+              "label": "Dose Missed - Step 2"
+            },
+            "mar_overdue_attendant": {
+              "description": "The dose window closes without a recorded administration.",
+              "label": "Dose Overdue - Step 1"
+            },
+            "mar_overdue_escalation": {
+              "description": "The missed dose is still unacknowledged after the escalation delay.",
+              "label": "Dose Escalation - Step 3"
+            },
+            "mar_prn_follow_up": {
+              "description": "An as-needed dose is ready for its effectiveness follow-up.",
+              "label": "As-Needed Follow-Up Due"
+            },
+            "on_call_log_entry": {
+              "description": "An on-call log entry is saved for a client.",
+              "label": "On-Call Log Entry"
+            },
+            "payroll_approval_reminder": {
+              "description": "Daily reminder while a closed pay period has unapproved timesheets.",
+              "label": "Payroll Approval Reminders"
+            },
+            "scheduling_alert": {
+              "description": "A shift is saved with a gap or overtime explanation.",
+              "label": "Schedule Gap and Overtime Alerts"
+            }
           },
           "title": "Notifications"
         },
@@ -4443,6 +4512,13 @@
           "dyslexia_font": {
             "description": "Use OpenDyslexic for easier reading.",
             "label": "Dyslexia-friendly font"
+          },
+          "notifications": {
+            "band_description": "Turn email or text messages on or off for each notification your agency delivers that way.",
+            "band_title": "Delivery",
+            "description": "Choose how you receive the notifications your agency sends you.",
+            "empty": "Your agency has not turned on email or text delivery for any notifications.",
+            "title": "Notifications"
           },
           "security_description": "Password, passkeys, and sign-in protection for your account.",
           "security_title": "Security",

@@ -304,6 +304,7 @@ en:
         title: Medications
         description: Dose windows, escalation, safeguards, and notifications for medication administration.
         save: Save Settings
+        notifications_link: Manage Notifications
         sections:
           timing:
             title: Timing
@@ -313,7 +314,7 @@ en:
             description: Who may record medications and how controlled substances are protected.
           notifications:
             title: Notifications
-            description: Which medication events send in-app and email notifications.
+            description: Who receives medication notifications and how they are delivered is managed on the Notifications settings page.
         fields:
           mar_window_before_minutes: Window Before Due (minutes)
           mar_window_after_minutes: Window After Due (minutes)
@@ -327,12 +328,6 @@ en:
           mar_void_grace_minutes: Self-Void Grace Period (minutes)
           mar_reauthentication_minutes: Re-Authentication Lasts (minutes)
           mar_requirement_ids: Required Qualifications
-          notifications_mar_due: Dose Due
-          notifications_mar_overdue: Dose Overdue
-          notifications_mar_missed: Dose Missed
-          notifications_mar_discrepancy: Count Discrepancy
-          notifications_mar_prn_follow_up: As-Needed Follow-Up Due
-          notifications_mar_low_supply: Low Supply
         hints:
           mar_require_active_shift: Staff without a shift with the client must give a reason when recording.
           mar_witness_controlled_administration: A second employee confirms each controlled dose given.

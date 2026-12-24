@@ -89,6 +89,7 @@ class User < ApplicationRecord
   has_one :totp_credential, dependent: :destroy
   has_many :two_factor_recovery_codes, dependent: :destroy
   has_many :magic_link_tokens, dependent: :destroy
+  has_many :notification_preferences, dependent: :delete_all
 
   validates :time_zone, inclusion: { in: TZInfo::Timezone.all_data_zone_identifiers }
   password_complexity_regex = /\A(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-.]).{8,70}\z/

@@ -16,12 +16,6 @@ class Settings::MedicationsController < ApplicationController
     mar_refill_threshold_days
     mar_void_grace_minutes
     mar_reauthentication_minutes
-    notifications_mar_due
-    notifications_mar_overdue
-    notifications_mar_missed
-    notifications_mar_discrepancy
-    notifications_mar_prn_follow_up
-    notifications_mar_low_supply
   ].freeze
 
   # @route GET /settings/medications (settings_medications)

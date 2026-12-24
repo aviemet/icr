@@ -13,7 +13,6 @@ RSpec.describe Payroll::SendApprovalReminders do
     ActiveJob::Base.queue_adapter = :test
     clear_enqueued_jobs
     ActionMailer::Base.deliveries.clear
-    Setting.notifications_payroll_approval_reminders = true
     Setting.payroll_due_date_rule_type = Setting::PAYROLL_DUE_DATE_RULE_TYPES[:days_after_period_end]
     Setting.payroll_due_date_days = 5
   end
@@ -44,8 +43,8 @@ RSpec.describe Payroll::SendApprovalReminders do
   end
 
   describe ".call" do
-    it "sends nothing when notifications are disabled" do
-      Setting.notifications_payroll_approval_reminders = false
+    it "sends nothing when the reminder rule is disabled" do
+      NotificationRule.for("payroll_approval_reminder").update!(enabled: false)
       pay_period = create_closed_period
       create(:timesheet, pay_period: pay_period, approved_at: nil)
       create(:user).tap { |user| user.add_role(:admin) }
@@ -174,6 +173,38 @@ RSpec.describe Payroll::SendApprovalReminders do
 
       expect(delivered_to).to eq([user.email])
       expect(ActionMailer::Base.deliveries.last.subject).to include("1 timesheet")
+    end
+
+    it "emails employees added through a job title with the full pending count" do
+      job_title = create(:job_title)
+      office_manager = create(:employee, :employed)
+      office_manager.assign_job_title(job_title)
+      user = link_user(office_manager.reload)
+      set_notification_recipients("payroll_approval_reminder", { job_title:, channels: ["email"] })
+
+      pay_period = create_closed_period
+      create(:timesheet, pay_period: pay_period, approved_at: nil)
+      create(:timesheet, pay_period: pay_period, approved_at: nil)
+
+      perform_enqueued_jobs { described_class.call }
+
+      expect(delivered_to).to eq([user.email])
+      expect(ActionMailer::Base.deliveries.last.subject).to include("2 timesheets")
+    end
+
+    it "skips email for a user who muted it and sends one reminder per period per day" do
+      admin = create(:user).tap { |user| user.add_role(:admin) }
+      muted_admin = create(:user).tap { |user| user.add_role(:admin) }
+      muted_admin.notification_preferences.create!(rule_key: "payroll_approval_reminder", muted_channels: ["email"])
+      pay_period = create_closed_period
+      create(:timesheet, pay_period: pay_period, approved_at: nil)
+
+      perform_enqueued_jobs do
+        described_class.call
+        described_class.call
+      end
+
+      expect(delivered_to).to eq([admin.email])
     end
 
     it "skips facilitators with no pending caseload shifts" do

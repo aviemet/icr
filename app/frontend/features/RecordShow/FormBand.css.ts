@@ -11,8 +11,9 @@ export const band = css`
 
 export const header = css`
 	display: flex;
-	flex-direction: column;
-	gap: 4px;
+	align-items: center;
+	justify-content: space-between;
+	gap: ${ vars.spacing.sm };
 	padding-bottom: ${ vars.spacing.sm };
 	border-bottom: 2px solid light-dark(
 		color-mix(in srgb, ${ vars.colors.primaryColors.filled } 35%, ${ vars.colors.gray[3] }),
@@ -22,9 +23,8 @@ export const header = css`
 
 export const titleRow = css`
 	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: ${ vars.spacing.sm };
+	flex-direction: column;
+	gap: 4px;
 	min-width: 0;
 `
 

@@ -23,15 +23,15 @@ export function FormBand({ title, description, icon, actions, children, classNam
 						{ icon && <span className={ pageChrome.iconBadge }>{ icon }</span> }
 						<Box className={ clsx(classes.title) }>{ title }</Box>
 					</Box>
-					{ actions }
+					{ description && (
+						<Box className={ clsx(classes.description, {
+							[classes.descriptionIndented]: icon,
+						}) }>
+							{ description }
+						</Box>
+					) }
 				</Box>
-				{ description && (
-					<Box className={ clsx(classes.description, {
-						[classes.descriptionIndented]: icon,
-					}) }>
-						{ description }
-					</Box>
-				) }
+				{ actions }
 			</Box>
 			<Box className={ clsx(classes.fields) }>{ children }</Box>
 		</section>

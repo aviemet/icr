@@ -66,9 +66,6 @@ en:
       missed_description: "Scheduled dose of %{medication} due %{due_at} was not recorded as given (status: %{status})."
       discrepancy_description: "Controlled count for %{medication} on %{counted_at}: expected %{expected}, counted %{counted}. Explanation: %{explanation}"
     notifications:
-      email_subject: "%{company}: medication alert"
-      email_body: You have a medication alert that needs attention. Sign in to view it.
-      email_action: View Alert
       due:
         title: "Medication due for %{client}"
         body: "%{medication} is due at %{due_at}."

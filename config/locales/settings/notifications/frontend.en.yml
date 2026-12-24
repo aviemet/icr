@@ -4,12 +4,66 @@ en:
     settings:
       notifications:
         title: Notifications
-        description: Choose which email notifications the system sends.
-        email_band_title: Email
-        email_band_description: Automated messages sent to staff with approval access.
-        payroll_approval_reminders:
-          label: Payroll approval reminders
-          description: Daily email when a closed pay period still has timesheets waiting for approval.
-        schedule_alerts:
-          label: Schedule gap and overtime alerts
-          description: Email directors when a facilitator saves a shift with a gap or overtime explanation.
+        description: Choose who receives each notification and how it is delivered.
+        enabled: Enabled
+        job_titles: Job Titles
+        relationships_group: Relationships
+        add_recipient: Add Recipient
+        remove_recipient: Remove %{recipient}
+        no_recipients: Nobody receives this notification yet.
+        locked_bell: Bell stays on because this notification must be acknowledged.
+        groups:
+          medication:
+            title: Medication
+            description: Dose reminders, escalations, counts, and supply warnings.
+          scheduling:
+            title: Scheduling
+            description: Shifts saved with a short drive gap or added overtime.
+          on_call:
+            title: On-Call
+            description: Calls logged by the on-call contact.
+          payroll:
+            title: Payroll
+            description: Closed pay periods that still have timesheets waiting for approval.
+        relationships:
+          attendant_on_shift: Attendant on Shift
+          client_facilitator: Client's Facilitator
+          on_call: On-Call Contact
+          acting_employee: Employee Involved
+          timesheet_approvers: Timesheet Approvers
+          admins: Administrators
+        channels:
+          bell: Bell
+          email: Email
+          sms: SMS
+        rules:
+          mar_due:
+            label: Dose Due
+            description: A scheduled dose window opens.
+          mar_overdue_attendant:
+            label: Dose Overdue - Step 1
+            description: The dose window closes without a recorded administration.
+          mar_missed:
+            label: Dose Missed - Step 2
+            description: The dose is marked missed and needs review.
+          mar_overdue_escalation:
+            label: Dose Escalation - Step 3
+            description: The missed dose is still unacknowledged after the escalation delay.
+          mar_discrepancy:
+            label: Count Discrepancy
+            description: A controlled-substance count does not match the expected quantity.
+          mar_prn_follow_up:
+            label: As-Needed Follow-Up Due
+            description: An as-needed dose is ready for its effectiveness follow-up.
+          mar_low_supply:
+            label: Low Supply
+            description: A prescription is running below the refill warning threshold.
+          scheduling_alert:
+            label: Schedule Gap and Overtime Alerts
+            description: A shift is saved with a gap or overtime explanation.
+          on_call_log_entry:
+            label: On-Call Log Entry
+            description: An on-call log entry is saved for a client.
+          payroll_approval_reminder:
+            label: Payroll Approval Reminders
+            description: Daily reminder while a closed pay period has unapproved timesheets.

@@ -87,7 +87,7 @@ module Shifts
       end
       notice.save!
 
-      deliver_email!(notice, shift) if Setting.notifications_schedule_alerts
+      publish_notice!(notice, shift)
       notice
     end
 
@@ -153,28 +153,40 @@ module Shifts
       alert.is_a?(Hash) ? alert[key] : alert.public_send(key)
     end
 
-    def deliver_email!(notice, shift)
+    def publish_notice!(notice, shift)
       attendant = shift.employee
       event = shift.calendar_event
-      client = event&.clients&.first
-      schedule_url = if client
-                       Rails.application.routes.url_helpers.schedule_client_url(
-                         client,
-                         **url_options,
-                       )
-                     end
+      clients = event&.clients.to_a
+      client = clients.first
+      url_helpers = Rails.application.routes.url_helpers
+      schedule_url = client ? url_helpers.schedule_client_url(client, **url_options) : nil
 
-      Notifications::Deliver.call(recipients: Notifications::Recipients.directors) do |user|
-        ScheduleMailer.with(
-          user: user,
-          attendant_name: attendant&.name,
-          shift_window: window_label(event),
-          alert_kinds: notice.kinds,
-          explanation: notice.explanation,
-          schedule_url: schedule_url,
-          client_names: event&.clients&.map(&:name) || [],
-        ).scheduling_alert
-      end
+      Notifications::Publish.call(
+        rule: "scheduling_alert",
+        context: { clients:, employee: attendant },
+        kind: "scheduling_alert",
+        severity: notice.kinds.include?("overtime") ? "warning" : "info",
+        title: I18n.t(
+          "schedule_mailer.scheduling_alert.subject",
+          attendant: attendant&.name,
+          kinds: notice.kinds.map { |kind| I18n.t("schedule_mailer.scheduling_alert.kinds.#{kind}") }.to_sentence,
+        ),
+        body: notice.explanation.presence,
+        href: client ? url_helpers.schedule_client_path(client) : nil,
+        subject: notice,
+        dedupe_key: "scheduling_alert_#{notice.id}_#{notice.updated_at.to_i}",
+        mailer: ->(notification) {
+          ScheduleMailer.with(
+            user: notification.user,
+            attendant_name: attendant&.name,
+            shift_window: window_label(event),
+            alert_kinds: notice.kinds,
+            explanation: notice.explanation,
+            schedule_url: schedule_url,
+            client_names: clients.map(&:name),
+          ).scheduling_alert
+        },
+      )
     end
 
     def window_label(event)

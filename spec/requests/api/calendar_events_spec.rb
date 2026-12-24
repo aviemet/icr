@@ -141,7 +141,7 @@ RSpec.describe "Api::CalendarEvents", type: :request do
     it "saves a gap alert shift when a scheduling explanation is provided" do
       Setting.schedule_gap_alerts_enabled = true
       Setting.schedule_gap_alert_minutes = 120
-      Setting.notifications_schedule_alerts = false
+      NotificationRule.for("scheduling_alert").update!(enabled: false)
       client = create(:client)
       employee = create(:employee, :employed)
       neighbor_client = create(:client)
@@ -181,7 +181,6 @@ RSpec.describe "Api::CalendarEvents", type: :request do
       expect(ShiftSchedulingNotice.order(:created_at).last.explanation).to eq("Client requested continuity")
     ensure
       Setting.schedule_gap_alerts_enabled = false
-      Setting.notifications_schedule_alerts = true
     end
 
     it "persists nested shift service_type_id from slug" do

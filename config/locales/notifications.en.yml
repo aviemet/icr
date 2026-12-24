@@ -1,0 +1,16 @@
+---
+en:
+  activerecord:
+    errors:
+      models:
+        notification_rule_recipient:
+          attributes:
+            base:
+              one_target: must name either a relationship or a job title
+            channels:
+              bell_required: must include Bell because this notification requires acknowledgement
+  notifications:
+    email:
+      subject: "%{company}: new notification"
+      body: You have a notification that needs attention. Sign in to view it.
+      action: View Notification

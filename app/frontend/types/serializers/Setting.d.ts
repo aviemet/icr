@@ -33,14 +33,6 @@ declare global {
       non_shift_event_bar_left_color: string
       non_shift_event_bar_right_color: string
       non_shift_event_border_left_color: string
-      notifications_mar_discrepancy: boolean
-      notifications_mar_due: boolean
-      notifications_mar_low_supply: boolean
-      notifications_mar_missed: boolean
-      notifications_mar_overdue: boolean
-      notifications_mar_prn_follow_up: boolean
-      notifications_payroll_approval_reminders: boolean
-      notifications_schedule_alerts: boolean
       on_call_auto_add_members: boolean
       on_call_duration_days: integer
       on_call_enabled: boolean

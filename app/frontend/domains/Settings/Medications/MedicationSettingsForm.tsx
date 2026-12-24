@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 
-import { Grid } from "@/components"
+import { Grid, Link } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { MultiSelect, NumberInput, Switch } from "@/components/Inputs"
 import { FormBandSection } from "@/features"
@@ -16,15 +16,6 @@ const MINUTE_FIELDS = [
 	"mar_window_after_minutes",
 	"mar_missed_after_minutes",
 	"mar_escalate_on_call_minutes",
-] as const
-
-const NOTIFICATION_FIELDS = [
-	"notifications_mar_due",
-	"notifications_mar_overdue",
-	"notifications_mar_missed",
-	"notifications_mar_discrepancy",
-	"notifications_mar_prn_follow_up",
-	"notifications_mar_low_supply",
 ] as const
 
 interface MedicationSettingsFormProps {
@@ -53,12 +44,6 @@ export function MedicationSettingsForm({ settings, requirementOptions }: Medicat
 					mar_void_grace_minutes: settings.mar_void_grace_minutes,
 					mar_reauthentication_minutes: settings.mar_reauthentication_minutes,
 					mar_requirement_ids: settings.mar_requirement_ids,
-					notifications_mar_due: settings.notifications_mar_due,
-					notifications_mar_overdue: settings.notifications_mar_overdue,
-					notifications_mar_missed: settings.notifications_mar_missed,
-					notifications_mar_discrepancy: settings.notifications_mar_discrepancy,
-					notifications_mar_prn_follow_up: settings.notifications_mar_prn_follow_up,
-					notifications_mar_low_supply: settings.notifications_mar_low_supply,
 				},
 			} }
 		>
@@ -165,11 +150,9 @@ export function MedicationSettingsForm({ settings, requirementOptions }: Medicat
 				description={ t("views.medications.settings.sections.notifications.description") }
 			>
 				<Grid>
-					{ NOTIFICATION_FIELDS.map(field => (
-						<Grid.Col key={ field } span={ { xs: 12, sm: 6, md: 4 } }>
-							<Switch name={ `settings.${field}` } label={ t(`views.medications.settings.fields.${field}`) } />
-						</Grid.Col>
-					)) }
+					<Grid.Col span={ 12 }>
+						<Link href={ Routes.settingsNotifications() }>{ t("views.medications.settings.notifications_link") }</Link>
+					</Grid.Col>
 					<Grid.Col span={ 12 }>
 						<Submit>{ t("views.medications.settings.save") }</Submit>
 					</Grid.Col>

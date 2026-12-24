@@ -1,31 +1,26 @@
 class Mar::Notify
-  def self.due(dose)
-    return unless Setting.notifications_mar_due
+  OVERDUE_RULES = {
+    attendant: "mar_overdue_attendant",
+    on_call: "mar_overdue_escalation",
+  }.freeze
 
+  def self.due(dose)
     publish(
       dose,
+      rule: "mar_due",
       kind: "mar_due",
       severity: "info",
-      users: Mar::Recipients.on_shift(dose.client),
       dedupe_key: "mar_due_#{dose.id}",
       escalation_level: Mar::Dose::ESCALATION_LEVELS[:none],
-      email: false,
     )
   end
 
   def self.overdue(dose, level)
-    return unless Setting.notifications_mar_overdue
-
-    users = case level
-            when :attendant then Mar::Recipients.on_shift(dose.client)
-            when :facilitators then Mar::Recipients.facilitators(dose.client)
-            else Mar::Recipients.on_call + Mar::Recipients.directors
-            end
     publish(
       dose,
+      rule: OVERDUE_RULES.fetch(level),
       kind: "mar_overdue",
       severity: level == :attendant ? "warning" : "critical",
-      users:,
       dedupe_key: "mar_overdue_#{dose.id}_#{level}",
       escalation_level: Mar::Dose::ESCALATION_LEVELS.fetch(level),
       requires_acknowledgement: level != :attendant,
@@ -33,13 +28,11 @@ class Mar::Notify
   end
 
   def self.missed(dose)
-    return unless Setting.notifications_mar_missed
-
     publish(
       dose,
+      rule: "mar_missed",
       kind: "mar_missed",
       severity: "critical",
-      users: Mar::Recipients.facilitators(dose.client),
       dedupe_key: "mar_missed_#{dose.id}",
       escalation_level: dose.escalation_level,
       requires_acknowledgement: true,
@@ -47,11 +40,10 @@ class Mar::Notify
   end
 
   def self.discrepancy(line)
-    return unless Setting.notifications_mar_discrepancy
-
     client = line.count.client
     Notifications::Publish.call(
-      users: Mar::Recipients.facilitators(client) + Mar::Recipients.directors,
+      rule: "mar_discrepancy",
+      context: { client: },
       kind: "mar_discrepancy",
       severity: "critical",
       title: I18n.t("medications.notifications.discrepancy.title", client: client.name),
@@ -69,10 +61,9 @@ class Mar::Notify
   end
 
   def self.prn_follow_up(administration)
-    return unless Setting.notifications_mar_prn_follow_up
-
     Notifications::Publish.call(
-      users: Mar::Recipients.users_for(Employee.where(id: administration.administered_by_id)),
+      rule: "mar_prn_follow_up",
+      context: { client: administration.client, employee: administration.administered_by },
       kind: "mar_prn_follow_up",
       severity: "warning",
       title: I18n.t("medications.notifications.prn_follow_up.title", client: administration.client.name),
@@ -84,15 +75,13 @@ class Mar::Notify
       href: med_pass_path(administration.client),
       subject: administration,
       dedupe_key: "mar_prn_follow_up_#{administration.id}",
-      email: false,
     )
   end
 
   def self.low_supply(prescription, days_remaining)
-    return unless Setting.notifications_mar_low_supply
-
     Notifications::Publish.call(
-      users: Mar::Recipients.facilitators(prescription.client),
+      rule: "mar_low_supply",
+      context: { client: prescription.client },
       kind: "mar_low_supply",
       severity: "info",
       title: I18n.t("medications.notifications.low_supply.title", client: prescription.client.name),
@@ -108,11 +97,11 @@ class Mar::Notify
     )
   end
 
-  def self.publish(dose, kind:, severity:, users:, dedupe_key:, escalation_level:, requires_acknowledgement: false,
-                   email: true)
+  def self.publish(dose, rule:, kind:, severity:, dedupe_key:, escalation_level:, requires_acknowledgement: false)
     type = kind.delete_prefix("mar_")
     Notifications::Publish.call(
-      users:,
+      rule:,
+      context: { client: dose.client },
       kind:,
       severity:,
       title: I18n.t("medications.notifications.#{type}.title", client: dose.client.name),
@@ -126,7 +115,6 @@ class Mar::Notify
       dedupe_key:,
       escalation_level:,
       requires_acknowledgement:,
-      email:,
     )
   end
 

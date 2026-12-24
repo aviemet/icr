@@ -6,7 +6,7 @@ class NotificationMailer < ApplicationMailer
 
     mail(
       to: @user.email,
-      subject: I18n.t("medications.notifications.email_subject", company: Setting.company_name),
+      subject: I18n.t("notifications.email.subject", company: Setting.company_name),
     )
   end
 end

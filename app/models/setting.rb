@@ -90,8 +90,6 @@ class Setting < RailsSettings::Base
     schedule_gap_alerts_enabled: false,
     schedule_gap_alert_minutes: 120,
     schedule_overtime_alerts_enabled: false,
-    notifications_payroll_approval_reminders: true,
-    notifications_schedule_alerts: true,
     ihss_co_employer: true,
     ihss_assignment_mode: "shift",
     ihss_overnight_service_type_slugs: [],
@@ -114,12 +112,6 @@ class Setting < RailsSettings::Base
     mar_refill_threshold_days: 7,
     mar_void_grace_minutes: 15,
     mar_reauthentication_minutes: 15,
-    notifications_mar_due: true,
-    notifications_mar_overdue: true,
-    notifications_mar_missed: true,
-    notifications_mar_discrepancy: true,
-    notifications_mar_prn_follow_up: true,
-    notifications_mar_low_supply: true,
     service_note_attestation_required: false,
     evv_geofence_radius_meters: 200,
     evv_early_clock_in_minutes: 15,
@@ -284,9 +276,6 @@ class Setting < RailsSettings::Base
   }
   field :schedule_overtime_alerts_enabled, type: :boolean, default: DEFAULT_SETTINGS[:schedule_overtime_alerts_enabled]
 
-  field :notifications_payroll_approval_reminders, type: :boolean, default: DEFAULT_SETTINGS[:notifications_payroll_approval_reminders]
-  field :notifications_schedule_alerts, type: :boolean, default: DEFAULT_SETTINGS[:notifications_schedule_alerts]
-
   field :ihss_co_employer, type: :boolean, default: DEFAULT_SETTINGS[:ihss_co_employer]
   field :ihss_assignment_mode, type: :string, default: DEFAULT_SETTINGS[:ihss_assignment_mode], validates: {
     presence: true,
@@ -359,13 +348,6 @@ class Setting < RailsSettings::Base
     presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 120 },
   }
   field :mar_requirement_ids, type: :array, default: []
-
-  field :notifications_mar_due, type: :boolean, default: DEFAULT_SETTINGS[:notifications_mar_due]
-  field :notifications_mar_overdue, type: :boolean, default: DEFAULT_SETTINGS[:notifications_mar_overdue]
-  field :notifications_mar_missed, type: :boolean, default: DEFAULT_SETTINGS[:notifications_mar_missed]
-  field :notifications_mar_discrepancy, type: :boolean, default: DEFAULT_SETTINGS[:notifications_mar_discrepancy]
-  field :notifications_mar_prn_follow_up, type: :boolean, default: DEFAULT_SETTINGS[:notifications_mar_prn_follow_up]
-  field :notifications_mar_low_supply, type: :boolean, default: DEFAULT_SETTINGS[:notifications_mar_low_supply]
 
   field :service_note_attestation_required, type: :boolean, default: DEFAULT_SETTINGS[:service_note_attestation_required]
 

@@ -12,7 +12,6 @@ RSpec.describe Mar::RecordCount do
   before do
     Setting.mar_require_active_shift = false
     Setting.mar_requirement_ids = []
-    Setting.notifications_mar_discrepancy = true
     attend!(employee, client)
     Mar::Inventory.record!(prescription:, kind: :received, quantity: 20, performed_by: employee)
     manage!(facilitator.last, client)

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1399,6 +1399,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "notification_preferences", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "rule_key", null: false
+    t.string "muted_channels", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "rule_key"], name: "index_notification_preferences_on_user_id_and_rule_key", unique: true
+    t.index ["user_id"], name: "index_notification_preferences_on_user_id"
+  end
+
+  create_table "notification_rule_recipients", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "notification_rule_id", null: false
+    t.string "relationship"
+    t.uuid "job_title_id"
+    t.string "channels", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["job_title_id"], name: "index_notification_rule_recipients_on_job_title_id"
+    t.index ["notification_rule_id", "job_title_id"], name: "index_notification_rule_recipients_on_job_title", unique: true, where: "(job_title_id IS NOT NULL)"
+    t.index ["notification_rule_id", "relationship"], name: "index_notification_rule_recipients_on_relationship", unique: true, where: "(relationship IS NOT NULL)"
+    t.index ["notification_rule_id"], name: "index_notification_rule_recipients_on_notification_rule_id"
+    t.check_constraint "(relationship IS NULL) <> (job_title_id IS NULL)", name: "notification_rule_recipients_one_target"
+  end
+
+  create_table "notification_rules", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "key", null: false
+    t.boolean "enabled", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_notification_rules_on_key", unique: true
+  end
+
   create_table "notifications", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.string "kind", null: false
@@ -2174,6 +2206,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
   add_foreign_key "mar_inventory_entries", "mar_count_lines", column: "count_line_id"
   add_foreign_key "mar_inventory_entries", "prescriptions"
   add_foreign_key "mar_schedules", "prescriptions"
+  add_foreign_key "notification_preferences", "users", on_delete: :cascade
+  add_foreign_key "notification_rule_recipients", "job_titles", on_delete: :cascade
+  add_foreign_key "notification_rule_recipients", "notification_rules", on_delete: :cascade
   add_foreign_key "notifications", "users"
   add_foreign_key "on_call_log_entries", "employees", column: "caller_employee_id"
   add_foreign_key "on_call_log_entries", "incident_reports"

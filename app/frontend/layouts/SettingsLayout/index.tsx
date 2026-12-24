@@ -115,6 +115,7 @@ const userSettingsLink: SectionNavLinkItem = {
 		{ label: "Appearance", href: Routes.settingsUserAppearance() },
 		{ label: "Security", href: Routes.settingsUserSecurity() },
 		{ label: "Sessions", href: Routes.settingsUserSessions() },
+		{ label: "Notifications", href: Routes.settingsUserNotifications() },
 	],
 }
 

@@ -123,6 +123,8 @@ Rails.application.routes.draw do
       get "appearance", to: "users#appearance"
       get "security", to: "users#security"
       get "sessions", to: "users#sessions"
+      get "notifications", to: "users#notifications"
+      match "notifications", to: "users#update_notifications", via: [:patch, :put]
     end
     resource :user_password, only: [:update], controller: "passwords", path: "user/password", as: :account_password
     get "user/force_password", to: "force_passwords#edit", as: :edit_force_password
