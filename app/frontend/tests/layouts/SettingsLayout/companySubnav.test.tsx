@@ -28,19 +28,6 @@ describe("SettingsLayout company subnav", () => {
 		cleanup()
 		mockCan.mockReturnValue(true)
 		mockPathname.mockReturnValue("/settings/company")
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("marks Company and Details active on the company settings page", async () => {

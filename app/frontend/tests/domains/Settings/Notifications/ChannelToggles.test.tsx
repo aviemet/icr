@@ -27,19 +27,6 @@ function renderToggles(channels: string[], lockedBell: boolean) {
 describe("ChannelToggles", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	afterEach(() => {

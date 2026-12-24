@@ -31,17 +31,6 @@ describe("TrainingAvailabilityButton", () => {
 	beforeEach(() => {
 		cleanup()
 		put.mockReset()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				addListener: () => undefined,
-				removeListener: () => undefined,
-				addEventListener: () => undefined,
-				removeEventListener: () => undefined,
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("retires an active training", () => {

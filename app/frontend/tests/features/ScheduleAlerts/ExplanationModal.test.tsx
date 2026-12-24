@@ -32,19 +32,6 @@ const gapAlert: ScheduleGapAlert = {
 describe("ExplanationModal", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("confirms a gap alert without an explanation", async () => {

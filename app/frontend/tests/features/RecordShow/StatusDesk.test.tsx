@@ -26,19 +26,6 @@ const options = [
 describe("StatusDesk", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: vi.fn(),
-				removeListener: vi.fn(),
-				addEventListener: vi.fn(),
-				removeEventListener: vi.fn(),
-				dispatchEvent: vi.fn(),
-			}),
-		})
 	})
 
 	it("hides the form until an action is selected", () => {

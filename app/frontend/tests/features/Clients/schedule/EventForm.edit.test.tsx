@@ -115,19 +115,6 @@ const client = {
 
 beforeEach(() => {
 	cleanup()
-	Object.defineProperty(window, "matchMedia", {
-		writable: true,
-		value: () => ({
-			matches: false,
-			media: "",
-			onchange: null,
-			addListener: () => {},
-			removeListener: () => {},
-			addEventListener: () => {},
-			removeEventListener: () => {},
-			dispatchEvent: () => false,
-		}),
-	})
 	class ResizeObserverMock {
 		observe() {}
 		unobserve() {}
@@ -184,7 +171,6 @@ beforeEach(() => {
 		}),
 	)
 })
-
 
 function renderEditForm(onSuccess?: () => void) {
 	const queryClient = new QueryClient({

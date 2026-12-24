@@ -111,11 +111,11 @@ RSpec.describe "Settings security", type: :request do
     it "keeps grace stamps when enforcement is already on" do
       Setting.two_factor_required = true
       stamped = create(:user)
-      Auth::TwoFactor.restart_grace!(stamped)
+      travel_to(2.days.ago) { Auth::TwoFactor.restart_grace!(stamped) }
 
-      patch settings_security_authentication_path, params: { settings: { two_factor_required: true } }
-
-      expect(stamped.reload.two_factor_grace_started_at).not_to be_nil
+      expect {
+        patch settings_security_authentication_path, params: { settings: { two_factor_required: true } }
+      }.not_to(change { stamped.reload.two_factor_grace_started_at })
     ensure
       Setting.two_factor_required = false
     end

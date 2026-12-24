@@ -1,7 +1,7 @@
 import { MantineProvider } from "@mantine/core"
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { ReviewRowTimes } from "@/domains/TimeSheets/ReviewTable/ReviewRowTimes"
 import { theme } from "@/lib/theme"
@@ -38,22 +38,6 @@ vi.mock("@/components/Inputs", () => ({
 }))
 
 describe("ReviewRowTimes", () => {
-	beforeEach(() => {
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
-	})
-
 	afterEach(() => {
 		cleanup()
 	})

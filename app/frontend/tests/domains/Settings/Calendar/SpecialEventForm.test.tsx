@@ -3,7 +3,7 @@ import { ModalsProvider } from "@mantine/modals"
 import { cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { ContextMenuProvider } from "mantine-contextmenu"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { SpecialEventForm } from "@/domains/Settings/Calendar/ServiceTypes/SpecialEventForm"
 import { type SpecialEventPrefix } from "@/features/CalendarSchedule"
@@ -50,22 +50,6 @@ function previewWrapper(title: string) {
 }
 
 describe("SpecialEventForm", () => {
-	beforeEach(() => {
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
-	})
-
 	afterEach(() => {
 		cleanup()
 	})

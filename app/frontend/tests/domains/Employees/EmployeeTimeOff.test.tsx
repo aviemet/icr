@@ -45,17 +45,6 @@ function renderTimeOff({ requests = [], ...props }: Omit<React.ComponentProps<ty
 describe("EmployeeTimeOff", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				addListener: () => undefined,
-				removeListener: () => undefined,
-				addEventListener: () => undefined,
-				removeEventListener: () => undefined,
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("links Record Leave to the new request page preselected for this employee", () => {

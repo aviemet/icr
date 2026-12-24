@@ -1,6 +1,6 @@
 import { MantineProvider } from "@mantine/core"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { ShiftNoteButton } from "@/domains/Shifts/ShiftNoteButton"
 import { theme } from "@/lib/theme"
@@ -27,22 +27,6 @@ function renderButton(props: React.ComponentProps<typeof ShiftNoteButton>) {
 }
 
 describe("ShiftNoteButton", () => {
-	beforeEach(() => {
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
-	})
-
 	afterEach(() => cleanup())
 
 	it("renders nothing when notes are not allowed and no note exists", () => {

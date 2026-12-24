@@ -53,19 +53,6 @@ describe("MenuLink", () => {
 			sidebarOpen: true,
 			collapsedMenus: {},
 		})
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("shows children under the parent when the sidebar is open", () => {

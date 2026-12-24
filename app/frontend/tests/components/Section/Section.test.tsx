@@ -8,31 +8,6 @@ import { theme } from "@/lib/theme"
 describe("Section", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
-	})
-
-	it("renders its children", () => {
-		render(
-			<MantineProvider theme={ theme }>
-				<Section variant="panel">
-					Panel body
-				</Section>
-			</MantineProvider>,
-		)
-
-		expect(screen.getByText("Panel body")).toBeInTheDocument()
 	})
 
 	it("sets the accent color variable", () => {

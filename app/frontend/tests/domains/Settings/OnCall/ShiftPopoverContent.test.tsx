@@ -1,6 +1,6 @@
 import { MantineProvider } from "@mantine/core"
 import { cleanup, render, screen } from "@testing-library/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { ShiftPopoverContent } from "@/domains/Settings/OnCall/ShiftPopoverContent"
 import { theme } from "@/lib/theme"
@@ -49,22 +49,6 @@ const assignedPeriod: Schema.OnCallPeriod = {
 }
 
 describe("ShiftPopoverContent", () => {
-	beforeEach(() => {
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
-	})
-
 	afterEach(() => {
 		cleanup()
 	})

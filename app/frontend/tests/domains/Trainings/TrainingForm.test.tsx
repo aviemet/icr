@@ -21,17 +21,6 @@ vi.mock("@inertiajs/react", async importOriginal => ({
 describe("TrainingForm", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				addListener: () => undefined,
-				removeListener: () => undefined,
-				addEventListener: () => undefined,
-				removeEventListener: () => undefined,
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("loads selected clients into the clients multiselect", async () => {

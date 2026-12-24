@@ -12,19 +12,6 @@ import { theme } from "@/lib/theme"
 describe("RecordShow board primitives", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("renders metrics as links when given an href", () => {

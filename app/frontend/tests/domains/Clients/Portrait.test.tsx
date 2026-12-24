@@ -66,19 +66,6 @@ describe("ClientPortrait", () => {
 		cleanup()
 		canUpdateState.value = true
 		vi.clearAllMocks()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("keeps remove off the header until the portrait modal is open", async () => {

@@ -79,19 +79,6 @@ describe("EmployeeOverview", () => {
 	beforeEach(() => {
 		cleanup()
 		canUpdateState.value = false
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("renders assignment data and quick action links", () => {

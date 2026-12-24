@@ -73,19 +73,6 @@ beforeEach(() => {
 	shiftNoteState.canEdit = false
 	shiftNoteState.attestationRequired = false
 	shiftNoteState.mutate.mockClear()
-	Object.defineProperty(window, "matchMedia", {
-		writable: true,
-		value: () => ({
-			matches: false,
-			media: "",
-			onchange: null,
-			addListener: () => {},
-			removeListener: () => {},
-			addEventListener: () => {},
-			removeEventListener: () => {},
-			dispatchEvent: () => false,
-		}),
-	})
 })
 
 function TestWrapper({ children }: TestWrapperProps) {

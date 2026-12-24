@@ -40,19 +40,6 @@ function buildCompany(overrides: Partial<Schema.CompaniesShow> = {}): Schema.Com
 describe("CompanyForm", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("opens add address modal instead of inline dynamic fields", async () => {
@@ -91,5 +78,4 @@ describe("CompanyForm", () => {
 		await user.click(screen.getByLabelText("Regional Center"))
 		expect(await screen.findByText("100 Main Street, Oakland")).toBeTruthy()
 	})
-
 })

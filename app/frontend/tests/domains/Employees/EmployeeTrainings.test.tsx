@@ -91,17 +91,6 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 describe("EmployeeTrainings", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				addListener: () => undefined,
-				removeListener: () => undefined,
-				addEventListener: () => undefined,
-				removeEventListener: () => undefined,
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("shows mark complete when canCompleteTrainings is true and submits completed_at", async () => {

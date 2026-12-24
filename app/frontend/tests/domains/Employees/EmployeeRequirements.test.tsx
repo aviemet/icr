@@ -14,17 +14,6 @@ vi.mock("react-i18next", () => ({
 describe("EmployeeRequirements", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				addListener: () => undefined,
-				removeListener: () => undefined,
-				addEventListener: () => undefined,
-				removeEventListener: () => undefined,
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("renders requirement items", () => {

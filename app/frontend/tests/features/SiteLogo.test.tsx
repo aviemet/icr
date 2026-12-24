@@ -20,19 +20,6 @@ describe("SiteLogo", () => {
 	beforeEach(() => {
 		cleanup()
 		pageProps.settings.square_logo_url = "/rails/active_storage/blobs/square.png"
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("renders the square logo image when present", () => {

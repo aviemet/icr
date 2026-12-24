@@ -90,19 +90,6 @@ describe("ApplyTemplateModal", () => {
 	beforeEach(() => {
 		cleanup()
 		vi.mocked(router.post).mockClear()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	afterEach(() => {

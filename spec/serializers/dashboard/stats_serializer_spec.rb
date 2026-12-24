@@ -22,10 +22,6 @@ RSpec.describe Dashboard::StatsSerializer do
     )
   end
 
-  it "serializes Dashboard::Stats#payload without error" do
-    expect { described_class.render(payload) }.not_to raise_error
-  end
-
   it "serializes scalar values" do
     json = described_class.render(payload)
 

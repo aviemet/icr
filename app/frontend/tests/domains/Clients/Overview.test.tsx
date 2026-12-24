@@ -123,19 +123,6 @@ function buildClient(overrides: Partial<Schema.ClientsShow> = {}): Schema.Client
 describe("ClientOverview", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("renders identity, funding, and care team links", () => {

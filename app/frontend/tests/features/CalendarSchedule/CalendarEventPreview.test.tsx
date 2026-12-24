@@ -1,7 +1,7 @@
 import { MantineProvider } from "@mantine/core"
 import { cleanup, render, screen } from "@testing-library/react"
 import { ContextMenuProvider } from "mantine-contextmenu"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { CalendarEventPreview } from "@/features/CalendarSchedule"
 import { theme } from "@/lib/theme"
@@ -36,22 +36,6 @@ const baseEvent = {
 }
 
 describe("CalendarEventPreview", () => {
-	beforeEach(() => {
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
-	})
-
 	afterEach(() => {
 		cleanup()
 	})

@@ -74,19 +74,6 @@ describe("DashboardBoard", () => {
 	beforeEach(() => {
 		cleanup()
 		permissionsState.can = () => true
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("renders tracked hours and activity for payroll viewers", () => {

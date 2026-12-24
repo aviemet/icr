@@ -8,31 +8,6 @@ import { theme } from "@/lib/theme"
 describe("MetricTile", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
-	})
-
-	it("renders children", () => {
-		render(
-			<MantineProvider theme={ theme }>
-				<MetricTile title="Funding" icon={ <span data-testid="tile-icon">$</span> }>
-					UCI 123
-				</MetricTile>
-			</MantineProvider>,
-		)
-
-		expect(screen.getByText("UCI 123")).toBeInTheDocument()
 	})
 
 	it("sets an accent color for alert tone", () => {

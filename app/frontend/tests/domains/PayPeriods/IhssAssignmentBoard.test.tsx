@@ -2,8 +2,7 @@ import { MantineProvider } from "@mantine/core"
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import axios from "axios"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { Form } from "@/components/Form"
 import { IhssAssignmentBoard } from "@/domains/PayPeriods/IhssAssignmentBoard"
@@ -59,22 +58,6 @@ vi.mock("axios", () => ({
 }))
 
 describe("IhssAssignmentBoard", () => {
-	beforeEach(() => {
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
-	})
-
 	afterEach(() => {
 		cleanup()
 	})

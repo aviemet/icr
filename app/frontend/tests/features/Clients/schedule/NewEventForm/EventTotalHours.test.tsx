@@ -8,26 +8,12 @@ import { Form, useFormField } from "@/components/Form"
 import { EventTotalHours } from "@/domains/Clients/schedule/EventForm/EventTotalHours"
 import { parseTimeString } from "@/lib/dates"
 
-
 function TestWrapper({ children }: { children: React.ReactNode }) {
 	return <MantineProvider>{ children }</MantineProvider>
 }
 
 beforeEach(() => {
 	cleanup()
-	Object.defineProperty(window, "matchMedia", {
-		writable: true,
-		value: () => ({
-			matches: false,
-			media: "",
-			onchange: null,
-			addListener: () => {},
-			removeListener: () => {},
-			addEventListener: () => {},
-			removeEventListener: () => {},
-			dispatchEvent: () => false,
-		}),
-	})
 })
 
 function UpdateTimesButton() {

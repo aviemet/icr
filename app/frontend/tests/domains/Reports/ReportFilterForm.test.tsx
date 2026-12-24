@@ -81,19 +81,6 @@ describe("ReportFilterForm", () => {
 		cleanup()
 		inertia.post.mockReset()
 		inertia.errors = {}
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("posts each filter in its typed shape along with the chosen format", async () => {

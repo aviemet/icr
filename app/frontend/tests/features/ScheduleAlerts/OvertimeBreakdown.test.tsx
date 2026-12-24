@@ -53,19 +53,6 @@ function renderBreakdown(value: OvertimeExplanation) {
 describe("OvertimeBreakdown", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("renders one line per triggering rule with its hours and threshold", () => {

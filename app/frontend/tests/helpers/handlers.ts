@@ -20,6 +20,9 @@ export const handlers = [
 	http.post(/\/clients\/.+\/shift_templates\/.+\/preview/, () => {
 		return HttpResponse.json({ alerts: [], requires_explanation: false })
 	}),
+	http.get(/\/api\/clients\/[^/]+\/schedule$/, () => {
+		return HttpResponse.json([])
+	}),
 	http.get(Routes.apiEmployeesOptions(), () => {
 		return HttpResponse.json([])
 	}),

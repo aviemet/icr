@@ -51,19 +51,6 @@ describe("RecentRunsPanel", () => {
 		poll.stop.mockReset()
 		poll.usePoll.mockReset()
 		poll.usePoll.mockReturnValue({ start: poll.start, stop: poll.stop, polling: false })
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("offers Download only for complete runs", () => {

@@ -11,19 +11,6 @@ describe("LanguageInput", () => {
 	beforeEach(() => {
 		cleanup()
 		Element.prototype.scrollIntoView = vi.fn()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("offers supported languages and an other write-in", async () => {

@@ -105,19 +105,6 @@ function buildApplicant(overrides: Partial<Schema.EmployeesApplicantShow> = {}):
 describe("ApplicantOverview", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("surfaces interviews, documents, and unmet requirements", () => {

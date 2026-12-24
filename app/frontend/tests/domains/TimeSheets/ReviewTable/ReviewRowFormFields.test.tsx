@@ -1,7 +1,7 @@
 import { MantineProvider } from "@mantine/core"
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { Form } from "@/components/Form"
 import { ReviewRowFormFields } from "@/domains/TimeSheets/ReviewTable/ReviewRowFormFields"
@@ -59,22 +59,6 @@ function renderFields(initialData = { start_time: "12:00", end_time: "18:00" }) 
 }
 
 describe("ReviewRowFormFields", () => {
-	beforeEach(() => {
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
-	})
-
 	afterEach(() => {
 		cleanup()
 	})

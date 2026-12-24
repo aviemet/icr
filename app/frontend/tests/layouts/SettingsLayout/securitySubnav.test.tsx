@@ -28,19 +28,6 @@ describe("SettingsLayout security subnav", () => {
 		cleanup()
 		mockCan.mockReturnValue(true)
 		mockPathname.mockReturnValue("/settings/security/authentication")
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("marks Security active on the authentication page", async () => {

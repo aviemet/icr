@@ -46,19 +46,6 @@ describe("AppearanceSettings", () => {
 		cleanup()
 		mutateMock.mockReset()
 		reloadMock.mockReset()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("updates dyslexia font preference on toggle", async () => {

@@ -50,19 +50,6 @@ function renderForm(onSave: (entry: unknown) => void) {
 describe("PatternEntryForm", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("saves the selected employee and clock times as a local draft", async () => {

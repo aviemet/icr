@@ -2,6 +2,8 @@ require "rails_helper"
 require_relative "../../support/devise"
 
 RSpec.describe "Medication administration screens" do
+  include_context "with frozen time"
+
   let(:zone) { ActiveSupport::TimeZone["America/Los_Angeles"] }
   let(:facilitator) { mar_staff(title: "Facilitator") }
   let(:caseload_client) { create(:client) }

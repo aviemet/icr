@@ -63,19 +63,6 @@ function renderTable(tableRecords: Schema.EmployeeJobTitlesIndex[]) {
 describe("JobTitleTable", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("renders job title rows grouped by department", () => {

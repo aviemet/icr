@@ -35,14 +35,6 @@ function renderSwitch({
 describe("HighlightOpenShiftsSwitch", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				addEventListener: vi.fn(),
-				removeEventListener: vi.fn(),
-			}),
-		})
 	})
 
 	it("hides the highlight switch when open shifts are not shown", () => {

@@ -50,19 +50,6 @@ describe("Sidebar Operations link", () => {
 		mockCan.mockReturnValue(true)
 		mockEnabled.mockReturnValue(false)
 		mockPaths.mockReturnValue(["doctors"])
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("marks Operations active on an operations tab route", async () => {

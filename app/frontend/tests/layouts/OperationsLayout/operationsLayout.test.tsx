@@ -30,19 +30,6 @@ describe("OperationsLayout", () => {
 		mockCan.mockReturnValue(true)
 		mockEnabled.mockReturnValue(false)
 		mockPathname.mockReturnValue("/caseloads")
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("marks the matching operations tab active and hides vendors when the feature flag is off", async () => {

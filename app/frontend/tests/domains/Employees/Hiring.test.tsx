@@ -107,19 +107,6 @@ function buildEmployee(overrides: Partial<Schema.EmployeesShow> = {}): Schema.Em
 describe("EmployeeHiring", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("renders application data and document links", () => {
@@ -144,5 +131,4 @@ describe("EmployeeHiring", () => {
 
 		expect(screen.queryByRole("button", { name: "views.employees.show.hiring.make_offer" })).not.toBeInTheDocument()
 	})
-
 })

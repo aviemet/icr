@@ -26,19 +26,6 @@ function ShowEditPanelHarness({ canUpdate }: { canUpdate: boolean }) {
 describe("ShowEditPanel", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("reveals the edit fields from the panel edit control and restores the view on cancel", async () => {

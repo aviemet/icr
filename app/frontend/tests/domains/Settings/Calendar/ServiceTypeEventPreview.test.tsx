@@ -52,19 +52,6 @@ function previewInner() {
 
 describe("Service type form preview", () => {
 	beforeEach(() => {
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 		render(
 			<MantineProvider theme={ theme }>
 				<ModalsProvider>

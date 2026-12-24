@@ -66,19 +66,6 @@ describe("SupportNetworkPanel", () => {
 	beforeEach(() => {
 		cleanup()
 		canUpdate.value = true
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("links each natural support row to that person's page", () => {

@@ -81,19 +81,6 @@ describe("Sidebar e-pager log visibility", () => {
 		localStorage.clear()
 		permissionState.allowed = true
 		useStore.setState({ sidebarOpen: true, collapsedMenus: {} })
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	afterEach(() => {

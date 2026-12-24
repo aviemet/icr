@@ -11,19 +11,6 @@ describe("InertiaLink", () => {
 	beforeEach(() => {
 		cleanup()
 		vi.restoreAllMocks()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("sends non-get methods through router.visit", async () => {

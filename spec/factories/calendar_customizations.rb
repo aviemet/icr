@@ -16,7 +16,7 @@
 #  index_calendar_customizations_on_customizer      (customizer_type,customizer_id)
 #
 FactoryBot.define do
-  factory :calendar_customization do
+  factory :calendar_customization, class: "Calendar::Customization" do
     customizer { nil }
     color_mappings { "" }
   end

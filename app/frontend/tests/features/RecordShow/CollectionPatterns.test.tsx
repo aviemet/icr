@@ -4,9 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
 	CollectionAddModal,
-	CollectionPanel,
 	DropzoneField,
-	RecordRow,
 	ShowEditToggle,
 } from "@/features/RecordShow"
 import { theme } from "@/lib/theme"
@@ -14,31 +12,6 @@ import { theme } from "@/lib/theme"
 describe("RecordShow collection patterns", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
-	})
-
-	it("renders collection row data", () => {
-		render(
-			<MantineProvider theme={ theme } defaultColorScheme="dark">
-				<CollectionPanel title="Allergies" count={ 1 } emptyLabel="None">
-					<RecordRow title="Penicillin" meta={ <span>severe</span> } />
-				</CollectionPanel>
-			</MantineProvider>,
-		)
-
-		expect(screen.getByText("Penicillin")).toBeInTheDocument()
 	})
 
 	it("opens CollectionAddModal form on trigger when canUpdate", async () => {

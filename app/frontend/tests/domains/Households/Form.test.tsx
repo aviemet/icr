@@ -40,19 +40,6 @@ function buildHousehold(overrides: Partial<Schema.HouseholdsFormData> = {}): Sch
 describe("HouseholdForm", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("uses create submit for a new household", () => {

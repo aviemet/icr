@@ -3,6 +3,9 @@ import path from "path"
 import react from "@vitejs/plugin-react"
 import { defineConfig, type Plugin } from "vitest/config"
 
+// CI runs in UTC; pin the agency zone so date assertions match local runs.
+process.env.TZ = "America/Los_Angeles"
+
 const frontendRoot = path.resolve(import.meta.dirname, "app", "frontend")
 
 function stubLinariaCssModules(): Plugin {

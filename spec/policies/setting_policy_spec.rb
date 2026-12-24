@@ -16,24 +16,30 @@ RSpec.describe SettingPolicy, type: :policy do
     end
 
     it "returns all settings for admin" do
-      scope = Pundit.policy_scope(@admin_user, Setting)
-      expect(scope).to be_a(ActiveRecord::Relation)
+      Setting.company_name = "Visible"
+
+      expect(Pundit.policy_scope(@admin_user, Setting).pluck(:var)).to include("company_name")
     end
 
     it "returns all settings for employee with index permission" do
+      Setting.company_name = "Visible"
       @job_title.add_role(:index, Setting)
       @employee_with_permission.reload
 
       scope = Pundit.policy_scope(@employee_user_with_permission, Setting)
-      expect(scope).to be_a(ActiveRecord::Relation)
+      expect(scope.pluck(:var)).to include("company_name")
     end
 
     it "returns none for employee without permission" do
+      Setting.company_name = "Hidden"
+
       scope = Pundit.policy_scope(@employee_user, Setting)
       expect(scope.count).to eq(0)
     end
 
     it "returns none for client" do
+      Setting.company_name = "Hidden"
+
       scope = Pundit.policy_scope(@client_user, Setting)
       expect(scope.count).to eq(0)
     end

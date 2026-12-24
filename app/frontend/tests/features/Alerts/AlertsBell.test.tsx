@@ -31,19 +31,6 @@ describe("AlertsBell", () => {
 	beforeEach(() => {
 		cleanup()
 		pageProps.alerts = []
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("shows the alert count and lists every alert with its link", async () => {

@@ -34,7 +34,7 @@ FactoryBot.define do
     name { generate(:category_name) }
     description { Faker::Lorem.paragraph }
 
-    categorizable_type { Category::CATEGORIZABLE_TYPES.sample }
+    categorizable_type { "Vendor" }
 
     Category::CATEGORIZABLE_TYPES.each do |type|
       trait type.underscore.to_sym do

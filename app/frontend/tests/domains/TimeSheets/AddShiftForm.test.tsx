@@ -81,19 +81,6 @@ describe("AddShiftForm", () => {
 		mutateAsync.mockReset()
 		routerGet.mockReset()
 		mutateAsync.mockResolvedValue({ id: "event-1" })
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	afterEach(() => {

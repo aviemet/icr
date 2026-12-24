@@ -41,19 +41,6 @@ describe("Security authentication page", () => {
 		cleanup()
 		patch.mockClear()
 		pageProps.security.current_user_two_factor_enrolled = false
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("blocks enabling enforcement when they have no second factor", async () => {

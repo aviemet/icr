@@ -10,19 +10,6 @@ import { theme } from "@/lib/theme"
 describe("RadioGroup", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("updates the form field when a radio is selected", async () => {
@@ -53,5 +40,4 @@ describe("RadioGroup", () => {
 		await user.click(screen.getByRole("radio", { name: "Salary" }))
 		expect(screen.getByRole("radio", { name: "Salary" })).toBeChecked()
 	})
-
 })

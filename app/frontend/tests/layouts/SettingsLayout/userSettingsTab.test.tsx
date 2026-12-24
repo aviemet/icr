@@ -35,19 +35,6 @@ describe("SettingsLayout user settings tab", () => {
 		cleanup()
 		mockCan.mockReturnValue(true)
 		mockPathname.mockReturnValue("/settings/user/appearance")
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("marks User Settings active instead of the company tabs", async () => {

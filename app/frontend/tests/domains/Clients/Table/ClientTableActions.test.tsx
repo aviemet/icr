@@ -47,19 +47,6 @@ function buildClient(overrides: Partial<Schema.ClientsIndex> = {}): Schema.Clien
 describe("ClientTableActions", () => {
 	beforeEach(() => {
 		cleanup()
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				media: "",
-				onchange: null,
-				addListener: () => {},
-				removeListener: () => {},
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("links a household member to the All household schedule", () => {

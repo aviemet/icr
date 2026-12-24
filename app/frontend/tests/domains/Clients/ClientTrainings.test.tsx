@@ -116,17 +116,6 @@ describe("ClientTrainings", () => {
 	beforeEach(() => {
 		cleanup()
 		canCreateTraining = false
-		Object.defineProperty(window, "matchMedia", {
-			writable: true,
-			value: () => ({
-				matches: false,
-				addListener: () => undefined,
-				removeListener: () => undefined,
-				addEventListener: () => undefined,
-				removeEventListener: () => undefined,
-				dispatchEvent: () => false,
-			}),
-		})
 	})
 
 	it("renders associated training data", () => {
