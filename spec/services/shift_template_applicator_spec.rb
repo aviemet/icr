@@ -96,6 +96,20 @@ RSpec.describe ShiftTemplateApplicator do
       expect(described_class.apply(template, week_starts: nil)).to be(false)
     end
 
+    it "runs the overtime engine once per employee and period when previewing gaps" do
+      Setting.schedule_gap_alerts_enabled = true
+      Setting.schedule_overtime_alerts_enabled = true
+      (1..3).each do |day|
+        create(:shift_template_entry, shift_template: template, employee: employee, day_of_week: day, starts_at: "08:00:00", ends_at: "10:00:00")
+      end
+      allow(Payroll::Hours::Engine).to receive(:analyze).and_call_original
+      period_count = (monday..(monday + 2.days)).map { |date| Payroll::Period.period_dates(date) }.uniq.size
+
+      described_class.preview(template, week_starts: [monday])
+
+      expect(Payroll::Hours::Engine).to have_received(:analyze).exactly(period_count * 2).times
+    end
+
     it "applies a gap-alert week without an explanation" do
       Setting.schedule_gap_alerts_enabled = true
       Setting.schedule_gap_alert_minutes = 120

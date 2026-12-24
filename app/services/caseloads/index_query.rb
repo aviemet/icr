@@ -68,19 +68,10 @@ class Caseloads::IndexQuery
                             ClientsManager.current.where(manager_id: facilitator_ids).select(:client_id)
                           end
 
-    active_clients
+    Client.active
       .where.not(id: assigned_client_ids)
       .joins(:person)
       .includes(:person)
       .order("people.last_name ASC", "people.first_name ASC")
-  end
-
-  def active_clients
-    today = Date.current
-
-    Client.where(
-      "clients.active_at IS NOT NULL AND (clients.inactive_at IS NULL OR clients.inactive_at > ?)",
-      today,
-    )
   end
 end

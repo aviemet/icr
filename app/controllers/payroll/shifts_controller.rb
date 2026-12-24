@@ -67,6 +67,7 @@ class Payroll::ShiftsController < ApplicationController
       client_id: params[:client_id],
     )
     period.invalidate_calculation!
+    shift.invalidate_period_calculations!
     render json: delta
   end
 
@@ -131,6 +132,7 @@ class Payroll::ShiftsController < ApplicationController
       service_type: service_type,
     )
     period.invalidate_calculation!
+    shift.invalidate_period_calculations!
     redirect_back_or_to(fallback_period_path(period), notice: t("shifts.service_type_updated"))
   end
 

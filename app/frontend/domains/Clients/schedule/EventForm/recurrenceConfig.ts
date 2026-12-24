@@ -58,7 +58,7 @@ export type RecurrencePatternSource = {
 	max_occurrences?: number | null
 }
 
-function isRecurrenceFrequency(value: string | null | undefined): value is RecurrenceFrequency {
+export function isRecurrenceFrequency(value: string | null | undefined): value is RecurrenceFrequency {
 	return value === "daily" || value === "weekly" || value === "monthly" || value === "yearly"
 }
 

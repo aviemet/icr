@@ -165,10 +165,15 @@ class Shift < ApplicationRecord
     ShiftOccurrenceOverride.where(shift_id: id).delete_all
   end
 
+  def invalidate_period_calculations!
+    PayPeriod.invalidate_calculations_between!(start_time, end_time)
+  end
+
   def invalidate_approvals!
     clear_facilitator_approval!
     clear_occurrence_overrides!
     timesheet&.pay_period&.invalidate_calculation!
+    invalidate_period_calculations!
     return if timesheet.blank?
     return if timesheet.approved_at.blank?
 

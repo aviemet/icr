@@ -1,4 +1,6 @@
 class Clients::HealthPassportsController < Clients::BaseController
+  include ReportExportDelivery
+
   strong_params :health_passport, permit: [
     :adls,
     :adaptive_supports,
@@ -39,24 +41,7 @@ class Clients::HealthPassportsController < Clients::BaseController
 
   # @route GET /clients/:slug/health_passport (health_passport_pdf_client)
   def show_pdf
-    report_request = Reports::SyncExport.call(
-      definition_slug: "client-health-passport",
-      user: current_user,
-      params: { "client_id" => client.id },
-    )
-
-    unless report_request.status == "complete" && report_request.file.attached?
-      redirect_to client_path(client), alert: t("reports.export_failed")
-      return
-    end
-
-    report_request.record_download!(user: current_user, request: request)
-    send_data(
-      report_request.file.download,
-      filename: report_request.file.filename.to_s,
-      type: report_request.file.content_type,
-      disposition: "attachment",
-    )
+    deliver_report_export("client-health-passport", params: { "client_id" => client.id }, failure_path: client_path(client))
   end
 
   private

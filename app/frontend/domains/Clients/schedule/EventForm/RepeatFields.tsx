@@ -7,15 +7,11 @@ import { DateInput, NumberInput, Select, Switch } from "@/components/Inputs"
 import { formatter } from "@/lib"
 
 import {
+	isRecurrenceFrequency,
 	type RecurrenceConfig,
 	type RecurrenceEnds,
-	type RecurrenceFrequency,
 	WEEKDAY_VALUES,
 } from "./recurrenceConfig"
-
-function isRecurrenceFrequency(value: string | null): value is RecurrenceFrequency {
-	return value === "daily" || value === "weekly" || value === "monthly" || value === "yearly"
-}
 
 function isRecurrenceEnds(value: string | null): value is RecurrenceEnds {
 	return value === "never" || value === "on_date" || value === "after"

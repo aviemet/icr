@@ -131,17 +131,11 @@ class Dashboard::Stats
   end
 
   def active_client_count
-    clients_scope.where(
-      "clients.active_at IS NOT NULL AND (clients.inactive_at IS NULL OR clients.inactive_at > ?)",
-      today,
-    ).count
+    clients_scope.active.count
   end
 
   def inactive_client_count
-    clients_scope.where(
-      "NOT (clients.active_at IS NOT NULL AND (clients.inactive_at IS NULL OR clients.inactive_at > ?))",
-      today,
-    ).count
+    clients_scope.where.not(id: Client.active.select(:id)).count
   end
 
   def active_team_count

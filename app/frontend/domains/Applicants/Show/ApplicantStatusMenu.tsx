@@ -4,12 +4,11 @@ import { useTranslation } from "react-i18next"
 
 import { Button, Menu } from "@/components"
 import { DownArrowIcon } from "@/components/Icons"
+import { openOfferFor } from "@/domains/Employees/openOffers"
 import { CloseApplicationForm } from "@/domains/Employees/StatusChange/CloseApplicationForm"
 import { MakeOfferForm } from "@/domains/Employees/StatusChange/MakeOfferForm"
 import { ProcessOfferForm } from "@/domains/Employees/StatusChange/ProcessOfferForm"
 import { ReconsiderForm } from "@/domains/Employees/StatusChange/ReconsiderForm"
-
-const OPEN_OFFER_STATUSES = new Set(["draft", "extended", "negotiating"])
 
 type StatusAction =
 	| "make_offer"
@@ -20,10 +19,6 @@ type StatusAction =
 
 interface ApplicantStatusMenuProps {
 	employee: Schema.EmployeesApplicantShow
-}
-
-function openOfferFor(employee: Schema.EmployeesApplicantShow) {
-	return employee.offers.find(offer => OPEN_OFFER_STATUSES.has(offer.status)) ?? null
 }
 
 export function ApplicantStatusMenu({ employee }: ApplicantStatusMenuProps) {

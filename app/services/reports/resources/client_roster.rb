@@ -48,8 +48,8 @@ module Reports
 
       def self.apply_filters(relation, filters)
         relation = case filters["status"]
-                   when "active" then only_active(relation)
-                   when "inactive" then relation.where.not(id: only_active(Client.all).select(:id))
+                   when "active" then relation.active
+                   when "inactive" then relation.where.not(id: Client.active.select(:id))
                    else relation
                    end
         relation.to_a.sort_by { |client| client.name.to_s.downcase }

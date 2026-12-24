@@ -67,19 +67,21 @@ module Requirement
       end
     end
 
-    def self.call(employee, requirements: nil)
-      new(employee, requirements: requirements).call
+    def self.call(employee, **preloaded)
+      new(employee, **preloaded).call
     end
 
-    def initialize(employee, requirements: nil)
+    def initialize(employee, requirements: nil, completed_training_ids: nil, valid_credential_types: nil)
       @employee = employee
       @requirements = requirements
+      @completed_training_ids = completed_training_ids
+      @valid_credential_types = valid_credential_types
     end
 
     def call
       requirements = load_requirements
-      completed_training_ids = completed_training_id_set
-      valid_credential_types = valid_credential_type_set
+      completed_training_ids = @completed_training_ids || completed_training_id_set
+      valid_credential_types = @valid_credential_types || valid_credential_type_set
 
       statuses = requirements.map { |requirement|
         build_requirement_status(requirement, completed_training_ids, valid_credential_types)

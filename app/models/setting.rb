@@ -366,6 +366,10 @@ class Setting < RailsSettings::Base
     }
   field :evv_revision_reasons, type: :array, default: DEFAULT_SETTINGS[:evv_revision_reasons]
 
+  def self.ihss_period_mode?
+    ihss_assignment_mode == IHSS_ASSIGNMENT_MODES[:period]
+  end
+
   def self.calendar_week_start_day
     first_day_of_week.to_i == 1 ? :monday : :sunday
   end

@@ -17,8 +17,8 @@
 #
 # Indexes
 #
-#  index_timesheets_on_employee_id    (employee_id)
-#  index_timesheets_on_pay_period_id  (pay_period_id)
+#  index_timesheets_on_employee_id                    (employee_id)
+#  index_timesheets_on_pay_period_id_and_employee_id  (pay_period_id,employee_id) UNIQUE
 #
 # Foreign Keys
 #
@@ -38,6 +38,13 @@ RSpec.describe Timesheet do
     it "is invalid with missing pay_period" do
       expect(build(:timesheet, pay_period: nil)).not_to be_valid
     end
+  end
+
+  it "allows one timesheet per employee in a pay period" do
+    timesheet = create(:timesheet)
+    duplicate = build(:timesheet, employee: timesheet.employee, pay_period: timesheet.pay_period)
+
+    expect { duplicate.save! }.to raise_error(ActiveRecord::RecordNotUnique)
   end
 
   describe "Associations" do

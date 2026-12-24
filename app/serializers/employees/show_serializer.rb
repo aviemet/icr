@@ -71,9 +71,7 @@ class Employees::ShowSerializer < Employees::PersistedSerializer
   def current_pay_period
     memo.fetch(:current_pay_period) do
       period_start_date, = Payroll::Period.period_dates
-      PayPeriod.where(starts_at: period_start_date.in_time_zone.beginning_of_day.all_day)
-        .order(:created_at, :starts_at)
-        .first
+      PayPeriod.starting_on(period_start_date)
     end
   end
 end

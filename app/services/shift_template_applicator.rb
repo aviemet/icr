@@ -2,7 +2,7 @@ class ShiftTemplateApplicator
   Preview = Struct.new(:alerts, :requires_explanation, keyword_init: true)
 
   class << self
-    def apply(shift_template, week_starts:, scheduling_explanation: nil, created_by: nil)
+    def apply(shift_template, week_starts:, scheduling_explanation: nil, created_by: nil, preview_result: nil)
       return false unless shift_template
       return false if week_starts.blank?
       return false if shift_template.check_conflicts.any?
@@ -10,7 +10,7 @@ class ShiftTemplateApplicator
       dates = Array(week_starts).map { |value| value.to_date.beginning_of_week(Setting.calendar_week_start_day) }.uniq
       return false if dates.any? { |week_start| week_blocked?(shift_template, week_start) }
 
-      preview_result = preview(shift_template, week_starts: dates)
+      preview_result ||= preview(shift_template, week_starts: dates)
       if preview_result.requires_explanation && scheduling_explanation.to_s.strip.blank?
         return false
       end
@@ -184,14 +184,12 @@ class ShiftTemplateApplicator
     end
 
     def gap_alerts_for(draft)
-      Shifts::SchedulingNotices.preview(
+      Shifts::SchedulingNotices.gap_alerts(
         employee_id: draft[:employee].id,
         starts_at: draft[:starts_at],
         ends_at: draft[:ends_at],
-        service_type_id: draft[:service_type]&.id,
         client_ids: draft[:client_ids],
-        ihss: false,
-      ).alerts.select { |alert| alert[:kind] == "gap" }.map do |alert|
+      ).map do |alert|
         alert.merge(
           employee_id: draft[:employee].id,
           employee_name: draft[:employee].name,

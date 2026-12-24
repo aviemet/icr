@@ -6,6 +6,14 @@ module Payroll
       new(shifts).call
     end
 
+    def self.counts_by_employee(shifts, employee_ids)
+      shifts_by_employee = shifts.group_by(&:employee_id)
+      employee_ids.to_h do |employee_id|
+        exceptions = new(shifts_by_employee.fetch(employee_id, [])).call
+        [employee_id.to_s, exceptions.slice(:exception_count)]
+      end
+    end
+
     def initialize(shifts)
       @shifts = shifts.to_a
     end

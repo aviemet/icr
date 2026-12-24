@@ -59,6 +59,7 @@ module ShiftTemplates::OwnerActions
       week_starts:,
       scheduling_explanation: params[:scheduling_explanation],
       created_by: current_user,
+      preview_result:,
     )
       session[:combine_offer] = combine_offer_payload
       redirect_to_schedule(notice: t("views.shift_templates.apply.success"))

@@ -19,8 +19,7 @@ RSpec.describe ShiftOccurrenceApproval do
           employee: employee,
           starts: [first_starts, second_starts],
         )
-        pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
-        create(:timesheet, pay_period: pay_period, employee: employee)
+        PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
 
         described_class.approve!(
           shift: first_shift,
@@ -63,7 +62,6 @@ RSpec.describe ShiftOccurrenceApproval do
         ]
         shifts = create_discrete_shifts(employee: employee, starts: starts)
         pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
-        create(:timesheet, pay_period: pay_period, employee: employee)
 
         described_class.approve!(
           shift: shifts.first,

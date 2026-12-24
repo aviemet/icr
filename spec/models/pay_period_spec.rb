@@ -77,7 +77,7 @@ RSpec.describe PayPeriod, type: :model do
       expect(pay_period.timesheets.count).to eq(0)
     end
 
-    it "includes shifts whose event starts before the period and ends within it" do
+    it "creates a timesheet for a shift that starts before the period and leaves its assignment to the earlier period" do
       period_start = Time.zone.local(2024, 5, 1).beginning_of_day
       period_end = Time.zone.local(2024, 5, 14).end_of_day
       employee = create(:employee)
@@ -87,7 +87,7 @@ RSpec.describe PayPeriod, type: :model do
       pay_period = described_class.create!(starts_at: period_start, ends_at: period_end)
 
       expect(pay_period.timesheets.count).to eq(1)
-      expect(shift.reload.timesheet_id).to eq(pay_period.timesheets.find_by(employee: employee).id)
+      expect(shift.reload.timesheet_id).to be_nil
     end
 
     it "includes shifts whose event starts within the period and ends after it" do
@@ -342,6 +342,31 @@ RSpec.describe PayPeriod, type: :model do
       pay_period.sync_shifts!
 
       expect(shift.reload.timesheet.pay_period_id).to eq(pay_period.id)
+    end
+
+    it "keeps the query count flat as correctly attached employees are added" do
+      period_start = 1.day.from_now.beginning_of_day
+      pay_period = create(:pay_period, starts_at: period_start, ends_at: 14.days.from_now.end_of_day)
+      add_employee_shift = lambda do
+        event = create(:calendar_event, starts_at: period_start + 1.day, ends_at: period_start + 1.day + 8.hours)
+        create(:shift, employee: create(:employee), calendar_event: event)
+      end
+      count_queries = lambda do
+        period = described_class.find(pay_period.id)
+        count = 0
+        counter = ->(*, payload) { count += 1 unless payload[:name] == "SCHEMA" }
+        ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { period.sync_shifts! }
+        count
+      end
+
+      add_employee_shift.call
+      pay_period.sync_shifts!
+      baseline = count_queries.call
+      3.times { add_employee_shift.call }
+      pay_period.reload.sync_shifts!
+
+      expect(count_queries.call).to eq(baseline)
+      expect(pay_period.timesheets.count).to eq(4)
     end
 
     it "is a no-op when no shifts overlap the period" do

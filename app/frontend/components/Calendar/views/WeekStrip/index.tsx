@@ -2,8 +2,6 @@ import clsx from "clsx"
 import { type CSSProperties, useMemo, useState } from "react"
 
 import { useCalendarContext, EventResources } from "@/components/Calendar"
-import { calculateDailyHours, calculateDailyHoursByGroup } from "@/components/Calendar/lib/calculateDailyHours"
-import { calculateOpenDays, calculateOpenDaysByGroup } from "@/components/Calendar/lib/calculateOpenDays"
 import {
 	useDisplayStrategy,
 	GridDisplayProperties,
@@ -14,10 +12,12 @@ import {
 	NAVIGATION,
 	VIEWS,
 } from "@/components/Calendar/views"
-import { DailyTotals, type DailyTotalLine } from "@/components/Calendar/views/Month/components/DailyTotals"
+import { DailyTotals } from "@/components/Calendar/views/Month/components/DailyTotals"
 import { DaysHeading } from "@/components/Calendar/views/Month/components/DaysHeading"
 import { buildDayEventCells } from "@/components/Calendar/views/Month/components/Event"
 import * as monthClasses from "@/components/Calendar/views/Month/MonthView.css"
+import { useBackgroundCellClick } from "@/components/Calendar/views/Month/useBackgroundCellClick"
+import { useDailyTotalLines } from "@/components/Calendar/views/Month/useDailyTotalLines"
 import { useDynamicHoverStyles } from "@/components/Calendar/views/Month/useDynamicHoverStyles"
 
 interface WeekStripViewProps<TEventResources extends EventResources> extends BaseViewProps<TEventResources, "weekStrip"> {
@@ -33,7 +33,7 @@ function WeekStripViewComponent<TEventResources extends EventResources>({
 	dailyTotalGroups,
 	stickyWeekdays = true,
 }: WeekStripViewProps<TEventResources>) {
-	const { date, localizer, events, maxEvents, onClick, getEventTitle } = useCalendarContext()
+	const { date, localizer, maxEvents, getEventTitle } = useCalendarContext()
 
 	const eventsByDay = useDisplayStrategy<TEventResources, "weekStrip", GridDisplayProperties>(
 		VIEWS.weekStrip,
@@ -46,36 +46,9 @@ function WeekStripViewComponent<TEventResources extends EventResources>({
 	const weekdays = useMemo(() => localizer.weekdays(), [localizer])
 	const week = useMemo(() => localizer.visibleDays(date, VIEWS.weekStrip), [date, localizer])
 
-	const dailyTotals = useMemo(() => {
-		return calculateDailyHours(events, localizer)
-	}, [events, localizer])
+	const { linesForDay, footerLines } = useDailyTotalLines({ dailyTotalGroups, flagIncompleteDailyTotals })
 
-	const openDays = useMemo(() => {
-		return calculateOpenDays(events, localizer)
-	}, [events, localizer])
-
-	const dailyTotalsByGroup = useMemo(() => {
-		if(!dailyTotalGroups || dailyTotalGroups.length === 0) return undefined
-		return calculateDailyHoursByGroup(events, localizer, dailyTotalGroups)
-	}, [dailyTotalGroups, events, localizer])
-
-	const openDaysByGroup = useMemo(() => {
-		if(!dailyTotalGroups || dailyTotalGroups.length === 0) return undefined
-		return calculateOpenDaysByGroup(events, localizer, dailyTotalGroups)
-	}, [dailyTotalGroups, events, localizer])
-
-	const footerLines = dailyTotalGroups && dailyTotalGroups.length > 0 ? dailyTotalGroups.length : 1
-
-	const handleClickBackground = (e: React.MouseEvent<HTMLDivElement>) => {
-		if(!(e.target instanceof HTMLElement)) return
-
-		const cell = e.target.closest<HTMLDivElement>(`.${monthClasses.dateCellBackground}`)
-
-		if(cell && cell.dataset.date && onClick) {
-			const clickedDate = new Date(cell.dataset.date)
-			onClick({ type: "background", date: clickedDate, element: cell })
-		}
-	}
+	const handleClickBackground = useBackgroundCellClick()
 
 	const minRows = { value: maxEvents === Infinity ? 0 : maxEvents }
 
@@ -109,23 +82,9 @@ function WeekStripViewComponent<TEventResources extends EventResources>({
 		}
 
 		if(showDailyTotals) {
-			const totalLines: DailyTotalLine[] = dailyTotalGroups && dailyTotalsByGroup && openDaysByGroup
-				? dailyTotalGroups.map(group => ({
-					id: group.id,
-					label: group.label,
-					color: group.color,
-					minutes: dailyTotalsByGroup.get(group.id)?.get(dayMapKey) ?? 0,
-					isIncomplete: group.flagIncomplete === true && openDaysByGroup.get(group.id)?.has(dayMapKey) === true,
-				}))
-				: [{
-					id: "total",
-					label: "Total Hours",
-					minutes: dailyTotals.get(dayMapKey) || 0,
-					isIncomplete: flagIncompleteDailyTotals && openDays.has(dayMapKey),
-				}]
 			acc.totalCells.push(
 				<div key={ `total_${dayMapKey}` } className={ clsx(monthClasses.dateCellFooter) }>
-					<DailyTotals lines={ totalLines } />
+					<DailyTotals lines={ linesForDay(dayMapKey) } />
 				</div>
 			)
 		}

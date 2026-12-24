@@ -6,7 +6,7 @@ export const PATTERN_ANCHOR_MONDAY = dayjs("2024-01-01").startOf("day").toDate()
 
 const CLOCK_TIME_PATTERN = /^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/
 
-function clockParts(time: Date | string): { hour: number, minute: number } {
+export function clockParts(time: Date | string | undefined): { hour: number, minute: number } {
 	if(typeof time === "string") {
 		const match = CLOCK_TIME_PATTERN.exec(time.trim())
 		if(match) {

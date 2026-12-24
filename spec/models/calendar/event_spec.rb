@@ -15,8 +15,9 @@
 #
 # Indexes
 #
-#  index_calendar_events_on_category_id  (category_id)
-#  index_calendar_events_on_parent_id    (parent_id)
+#  index_calendar_events_on_category_id            (category_id)
+#  index_calendar_events_on_parent_id              (parent_id)
+#  index_calendar_events_on_starts_at_and_ends_at  (starts_at,ends_at)
 #
 # Foreign Keys
 #
@@ -215,6 +216,26 @@ RSpec.describe Calendar::Event do
         expect(event.save).to be(false)
         expect(event.errors[:base]).to include(I18n.t("pay_periods.finalized_locked"))
       end
+    end
+
+    it "stays locked after the payroll schedule setting changes" do
+      period = PayPeriod.for_period_dates(Date.new(2024, 3, 16), Date.new(2024, 3, 31))
+      shift = create(
+        :shift,
+        employee: create(:employee),
+        calendar_event: create(
+          :calendar_event,
+          starts_at: Time.zone.local(2024, 3, 27, 9),
+          ends_at: Time.zone.local(2024, 3, 27, 17),
+        ),
+      )
+      period.update!(finalized_at: Time.current)
+      Setting.payroll_period_type = Setting::PAY_PERIOD_TYPES[:weekly]
+
+      event = described_class.find(shift.calendar_event_id)
+
+      expect(event.update(ends_at: event.ends_at + 1.hour)).to be(false)
+      expect(event.errors[:base]).to include(I18n.t("pay_periods.finalized_locked"))
     end
 
     it "rejects update when the linked pay period is finalized" do

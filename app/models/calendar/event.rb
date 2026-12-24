@@ -15,8 +15,9 @@
 #
 # Indexes
 #
-#  index_calendar_events_on_category_id  (category_id)
-#  index_calendar_events_on_parent_id    (parent_id)
+#  index_calendar_events_on_category_id            (category_id)
+#  index_calendar_events_on_parent_id              (parent_id)
+#  index_calendar_events_on_starts_at_and_ends_at  (starts_at,ends_at)
 #
 # Foreign Keys
 #
@@ -253,9 +254,7 @@ class Calendar::Event < ApplicationRecord
   end
 
   def mutation_locked?(at)
-    period_start_date, = Payroll::Period.period_dates(at.to_date)
-    period = PayPeriod.where(starts_at: period_start_date.in_time_zone.beginning_of_day.all_day).first
-    period&.finalized? || false
+    PayPeriod.finalized_covering?(at)
   end
 
   def set_shift_category_when_shift_present
@@ -280,7 +279,11 @@ class Calendar::Event < ApplicationRecord
   def invalidate_shift_approvals_on_time_change
     return unless saved_change_to_starts_at? || saved_change_to_ends_at?
 
-    Shift.find_by(calendar_event_id: id)&.invalidate_approvals!
+    changed_shift = Shift.find_by(calendar_event_id: id)
+    return if changed_shift.blank?
+
+    changed_shift.invalidate_approvals!
+    PayPeriod.invalidate_calculations_between!(starts_at_before_last_save, ends_at_before_last_save)
   end
 
   def assignee_eligible_for_schedule

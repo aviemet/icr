@@ -6,8 +6,7 @@ import { DateTimeFormatter } from "@/components/Formatters"
 import { DateInput, Textarea } from "@/components/Inputs"
 import { DefinitionItem, DefinitionList, ShowEditPanel } from "@/features"
 import { Routes } from "@/lib"
-
-import { dateValue } from "./healthPassportDrafts"
+import { dateValue } from "@/lib/dates"
 
 const NOTE_FIELDS = [
 	"distress_signs",

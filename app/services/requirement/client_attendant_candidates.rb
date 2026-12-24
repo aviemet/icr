@@ -149,10 +149,15 @@ module Requirement
       completed_training_ids_by_employee,
       valid_credential_types_by_employee
     )
-      fulfillment = FulfillmentForEmployee.call(employee, requirements: requirements)
       employee_key = employee.id.to_s
       completed_training_ids = completed_training_ids_by_employee[employee_key]
       valid_credential_types = valid_credential_types_by_employee[employee_key]
+      fulfillment = FulfillmentForEmployee.call(
+        employee,
+        requirements: requirements,
+        completed_training_ids: completed_training_ids,
+        valid_credential_types: valid_credential_types,
+      )
 
       {
         id: employee_key,

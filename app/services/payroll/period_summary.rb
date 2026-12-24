@@ -36,12 +36,12 @@ module Payroll
       new(pay_period, employee_ids: employee_ids).current_summary
     end
 
-    def initialize(pay_period, employee_ids: nil, hours: nil, exception_counts: nil, shifts: nil)
+    def initialize(pay_period, employee_ids: nil, hours: nil, exception_counts: nil, occurrences: nil)
       @pay_period = pay_period
       @employee_ids = employee_ids
       @hours = hours
       @exception_counts = exception_counts
-      @shifts = shifts
+      @occurrences = occurrences
     end
 
     def call
@@ -180,13 +180,16 @@ module Payroll
     end
 
     def facilitator_pending_shift_count
-      shifts = @shifts || PayPeriod.shifts_overlapping_period(@pay_period)
-        .where(employee_id: employee_ids)
-        .includes(calendar_event: [:recurring_patterns, :event_exceptions])
-        .to_a
-      scoped = shifts.select { |shift| employee_ids.include?(shift.employee_id) }
+      occurrences.count { |occurrence| occurrence.facilitator_approved_at.blank? }
+    end
 
-      @pay_period.shift_occurrences(scoped).count { |occurrence| occurrence.facilitator_approved_at.blank? }
+    def occurrences
+      @occurrences ||= begin
+        shifts = PayPeriod.shifts_overlapping_period(@pay_period)
+          .where(employee_id: employee_ids)
+          .includes(calendar_event: [:recurring_patterns, :event_exceptions])
+        @pay_period.shift_occurrences(shifts)
+      end
     end
 
     def sum_hour_totals(hours)
@@ -219,21 +222,10 @@ module Payroll
       return @exception_counts if @exception_counts
       return {} if employee_ids.empty?
 
-      if @shifts
-        return employee_ids.each_with_object({}) do |employee_id, hash|
-          employee_shifts = @shifts.select { |shift| shift.employee_id == employee_id }
-          data = ShiftExceptions.call(employee_shifts)
-          hash[employee_id.to_s] = { exception_count: data[:exception_count] }
-        end
-      end
-
-      Timesheet
-        .where(pay_period_id: @pay_period.id, employee_id: employee_ids)
-        .includes(shifts: :calendar_event)
-        .each_with_object({}) do |timesheet, hash|
-          data = ShiftExceptions.call(timesheet.shifts)
-          hash[timesheet.employee_id.to_s] = { exception_count: data[:exception_count] }
-        end
+      shifts = PayPeriod.shifts_overlapping_period(@pay_period)
+        .where(employee_id: employee_ids)
+        .includes(:calendar_event)
+      ShiftExceptions.counts_by_employee(shifts, employee_ids)
     end
 
     def workflow_status(period_end, approved_count, total_count)

@@ -30,6 +30,27 @@ RSpec.describe Shifts::CombineOffers do
     expect(offers.map { |offer| [offer.earlier_shift_id, offer.later_shift_id] }).to eq([[earlier.id, later.id]])
   end
 
+  it "offers an abutting pair when another attendant's shift starts between them" do
+    other_employee = create(:employee, :employed)
+    create(:clients_attendant, client: client, attendant: other_employee)
+    earlier = create_assigned_shift(
+      starts_at: Time.zone.local(2030, 1, 7, 8),
+      ends_at: Time.zone.local(2030, 1, 7, 12),
+    )
+    create_assigned_shift(
+      starts_at: Time.zone.local(2030, 1, 7, 9),
+      ends_at: Time.zone.local(2030, 1, 7, 13),
+      employee: other_employee,
+    )
+    later = create_assigned_shift(
+      starts_at: Time.zone.local(2030, 1, 7, 12),
+      ends_at: Time.zone.local(2030, 1, 7, 16),
+    )
+
+    offers = described_class.for_clients([client])
+    expect(offers.map { |offer| [offer.earlier_shift_id, offer.later_shift_id] }).to eq([[earlier.id, later.id]])
+  end
+
   it "does not offer a combine when the shift type differs" do
     overnight = ServiceType.find_by(slug: "overnight") || create(:service_type, slug: "overnight", name: "Overnight")
     earlier = create_assigned_shift(

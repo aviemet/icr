@@ -15,8 +15,9 @@
 #
 # Indexes
 #
-#  index_calendar_events_on_category_id  (category_id)
-#  index_calendar_events_on_parent_id    (parent_id)
+#  index_calendar_events_on_category_id            (category_id)
+#  index_calendar_events_on_parent_id              (parent_id)
+#  index_calendar_events_on_starts_at_and_ends_at  (starts_at,ends_at)
 #
 # Foreign Keys
 #

@@ -20,11 +20,10 @@ class PayPeriodsController < ApplicationController
 
     authorize PayPeriod
     period_start, period_end = Payroll::Period.period_dates
-    current_period = PayPeriod.where(starts_at: period_start.in_time_zone.all_day).order(:created_at).first
+    current_period = PayPeriod.starting_on(period_start)
     if current_period.blank?
       Payroll::EnsurePeriods.call
-      current_period = PayPeriod.where(starts_at: period_start.in_time_zone.all_day).order(:created_at).first ||
-        PayPeriod.for_period_dates(period_start, period_end)
+      current_period = PayPeriod.for_period_dates(period_start, period_end)
     end
 
     current_summary = Payroll::PeriodSummary.current_summary(current_period)
@@ -98,7 +97,7 @@ class PayPeriodsController < ApplicationController
       finalize_blocked_reason: -> { eligibility[:finalize_blocked_reason] },
       can_export: -> { eligibility[:can_export] },
       can_view_clients: -> { true },
-      can_view_ihss: -> { policy(pay_period).director_access? && Setting.ihss_assignment_mode == Setting::IHSS_ASSIGNMENT_MODES[:period] },
+      can_view_ihss: -> { policy(pay_period).director_access? && Setting.ihss_period_mode? },
       calculation_invalidated: -> { pay_period.calculation_invalidated? },
       summary: -> {
         display_summary.slice(
@@ -138,7 +137,7 @@ class PayPeriodsController < ApplicationController
       finalized: -> { pay_period.finalized? },
       can_facilitator_approve: -> { !pay_period.finalized? && policy(pay_period).facilitator_approve? },
       can_view_employees: -> { director_access },
-      can_view_ihss: -> { director_access && Setting.ihss_assignment_mode == Setting::IHSS_ASSIGNMENT_MODES[:period] },
+      can_view_ihss: -> { director_access && Setting.ihss_period_mode? },
       can_calculate: -> { eligibility[:can_calculate] && director_access },
       can_finalize: -> { eligibility[:can_finalize] && director_access },
       can_export: -> { eligibility[:can_export] && director_access },
@@ -188,10 +187,7 @@ class PayPeriodsController < ApplicationController
   def ihss
     authorize pay_period, :update?
 
-    if Setting.ihss_assignment_mode != Setting::IHSS_ASSIGNMENT_MODES[:period]
-      redirect_to period_path(pay_period), alert: t("pay_periods.ihss_period_mode_required")
-      return
-    end
+    return redirect_to_period_for_ihss_mode unless Setting.ihss_period_mode?
 
     board = Payroll::IhssPeriodAssignmentBoard.call(period: pay_period)
     context = period_context
@@ -221,10 +217,7 @@ class PayPeriodsController < ApplicationController
   def ihss_client
     authorize pay_period, :update?
 
-    if Setting.ihss_assignment_mode != Setting::IHSS_ASSIGNMENT_MODES[:period]
-      redirect_to period_path(pay_period), alert: t("pay_periods.ihss_period_mode_required")
-      return
-    end
+    return redirect_to_period_for_ihss_mode unless Setting.ihss_period_mode?
 
     client = ihss_assignment_client
     board = Payroll::IhssPeriodAssignmentBoard.call(period: pay_period, client_id: client.id)
@@ -264,7 +257,7 @@ class PayPeriodsController < ApplicationController
   def preview_ihss_weekly
     authorize pay_period, :update?
 
-    if Setting.ihss_assignment_mode != Setting::IHSS_ASSIGNMENT_MODES[:period]
+    unless Setting.ihss_period_mode?
       render json: { hours: {} }, status: :unprocessable_content
       return
     end
@@ -290,10 +283,7 @@ class PayPeriodsController < ApplicationController
       return
     end
 
-    if Setting.ihss_assignment_mode != Setting::IHSS_ASSIGNMENT_MODES[:period]
-      redirect_to period_path(pay_period), alert: t("pay_periods.ihss_period_mode_required")
-      return
-    end
+    return redirect_to_period_for_ihss_mode unless Setting.ihss_period_mode?
 
     rows = params.permit(assignments: [:employee_id, :client_id, :hours]).fetch(:assignments, [])
     Payroll::ReplaceIhssPeriodAssignments.call(
@@ -437,6 +427,10 @@ class PayPeriodsController < ApplicationController
   end
 
   private
+
+  def redirect_to_period_for_ihss_mode
+    redirect_to period_path(pay_period), alert: t("pay_periods.ihss_period_mode_required")
+  end
 
   def client_review_client
     @client_review_client ||= Payroll::ClientScopeForUser

@@ -58,6 +58,18 @@ RSpec.describe Payroll::PeriodContext do
     expect(employee).to be_present
   end
 
+  it "counts pending facilitator reviews from the occurrences on the page" do
+    pay_period, _employee, _client, _timesheet, shift = period_with_shift
+    summary = described_class.for(pay_period).live_summary
+    expect(summary[:facilitator_pending_shift_count]).to eq(1)
+    expect(summary[:facilitator_pending_shift_count])
+      .to eq(Payroll::PeriodSummary.call(pay_period)[:facilitator_pending_shift_count])
+
+    ShiftOccurrenceApproval.approve!(shift: shift, occurrence_starts_at: shift.starts_at)
+
+    expect(described_class.for(pay_period).live_summary[:facilitator_pending_shift_count]).to eq(0)
+  end
+
   it "keeps unreviewed rows aligned with facilitator-progress occurrences" do
     pay_period, employee, _client, timesheet, shift = period_with_shift
     context = described_class.for(pay_period)

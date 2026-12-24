@@ -8,7 +8,7 @@ import { BaseCalendarEvent } from "@/components/Calendar"
 import { Form, Submit, FormConsumer, type FormConsumerState } from "@/components/Form"
 import { TextInput, SplitDateTimeInput } from "@/components/Inputs"
 import { CategoriesDropdown, ServiceTypesDropdown } from "@/components/Inputs/Dropdowns"
-import { type ExpandablePattern, type ScheduleRecurrenceResources } from "@/features/CalendarSchedule"
+import { getRecurrenceResources } from "@/features/CalendarSchedule"
 import {
 	ExplanationModal,
 	previewScheduleAlerts,
@@ -86,36 +86,6 @@ function getShiftIdFromResources(resources: BaseCalendarEvent["resources"]): str
 	const shift = resources.shift
 	if(typeof shift !== "object" || shift === null || !("id" in shift)) return ""
 	return typeof shift.id === "string" ? shift.id : ""
-}
-
-function getRecurrenceResources(
-	resources: BaseCalendarEvent["resources"],
-): ScheduleRecurrenceResources | undefined {
-	if(typeof resources !== "object" || resources === null || !("recurrence" in resources)) return undefined
-	const recurrence = resources.recurrence
-	if(typeof recurrence !== "object" || recurrence === null) return undefined
-	if(!("masterId" in recurrence) || !("occurrenceStartsAt" in recurrence) || !("isRecurring" in recurrence)) {
-		return undefined
-	}
-	if(typeof recurrence.masterId !== "string") return undefined
-	if(typeof recurrence.occurrenceStartsAt !== "string") return undefined
-	if(typeof recurrence.isRecurring !== "boolean") return undefined
-
-	const patterns: ExpandablePattern[] = []
-	if("patterns" in recurrence && Array.isArray(recurrence.patterns)) {
-		for(const pattern of recurrence.patterns) {
-			if(typeof pattern === "object" && pattern !== null) {
-				patterns.push(pattern)
-			}
-		}
-	}
-
-	return {
-		masterId: recurrence.masterId,
-		occurrenceStartsAt: recurrence.occurrenceStartsAt,
-		isRecurring: recurrence.isRecurring,
-		patterns,
-	}
 }
 
 function isAbortError(error: unknown) {

@@ -4,6 +4,7 @@ import { Stack } from "@/components"
 import { Form, Submit } from "@/components/Form"
 import { FormBandStack } from "@/features"
 import { Routes } from "@/lib"
+import { dateValue } from "@/lib/dates"
 
 import { EmergencyPlanAbilityFields } from "./EmergencyPlanAbilityFields"
 import { EmergencyPlanContactFields } from "./EmergencyPlanContactFields"
@@ -14,12 +15,6 @@ import { EmergencyPlanReviewFields } from "./EmergencyPlanReviewFields"
 
 interface EmergencyPlanFormProps {
 	client: Schema.ClientsShow
-}
-
-function dateValue(value: Date | string | null | undefined): string {
-	if(!value) return ""
-	if(typeof value === "string") return value.slice(0, 10)
-	return value.toISOString().slice(0, 10)
 }
 
 export function EmergencyPlanForm({ client }: EmergencyPlanFormProps) {

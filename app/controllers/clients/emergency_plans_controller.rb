@@ -1,4 +1,6 @@
 class Clients::EmergencyPlansController < Clients::BaseController
+  include ReportExportDelivery
+
   NULLABLE_BOOLEANS = %i[
     ambulatory
     verbal
@@ -89,23 +91,6 @@ class Clients::EmergencyPlansController < Clients::BaseController
   end
 
   def send_plan_pdf(definition_slug)
-    report_request = Reports::SyncExport.call(
-      definition_slug: definition_slug,
-      user: current_user,
-      params: { "client_id" => client.id },
-    )
-
-    unless report_request.status == "complete" && report_request.file.attached?
-      redirect_to client_path(client), alert: t("reports.export_failed")
-      return
-    end
-
-    report_request.record_download!(user: current_user, request: request)
-    send_data(
-      report_request.file.download,
-      filename: report_request.file.filename.to_s,
-      type: report_request.file.content_type,
-      disposition: "attachment",
-    )
+    deliver_report_export(definition_slug, params: { "client_id" => client.id }, failure_path: client_path(client))
   end
 end

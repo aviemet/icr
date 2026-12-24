@@ -2,8 +2,12 @@
 
 module Reports
   module Resources
-    class ServiceNoteStatus < PayrollBase
+    class ServiceNoteStatus < ServiceNoteBase
       Row = Data.define(:occurrence, :client, :note, :service_type_name) do
+        def client_name
+          client&.name
+        end
+
         def note_status
           return "missing" if note.nil?
 
@@ -27,20 +31,9 @@ module Reports
         "service_note_status"
       end
 
-      def self.self_service?
-        true
-      end
-
       def self.filters
         {
-          "date_range" => { label: "Dates", type: :date_range, default: :previous_month },
-          "client_id" => { label: "Client", type: :client },
-          "employee_id" => { label: "Employee", type: :employee },
-          "service_type_id" => {
-            label: "Service type",
-            type: :select,
-            options: -> { ServiceType.ordered.pluck(:id, :name) },
-          },
+          **SHIFT_FILTERS,
           "status" => {
             label: "Note Status",
             type: :select,
@@ -57,18 +50,7 @@ module Reports
 
       def self.columns
         {
-          "date" => { label: "Date", type: :date, extractor: ->(row) { local_date(row.occurrence.starts_at) } },
-          "starts_at" => { label: "Start", type: :datetime, extractor: ->(row) { row.occurrence.starts_at } },
-          "ends_at" => { label: "End", type: :datetime, extractor: ->(row) { row.occurrence.ends_at } },
-          "hours" => {
-            label: "Hours",
-            type: :hours,
-            total: true,
-            extractor: ->(row) { row.occurrence.duration_hours },
-          },
-          "employee_name" => { label: "Employee", extractor: ->(row) { row.occurrence.employee&.name } },
-          "client_name" => { label: "Client", extractor: ->(row) { row.client&.name } },
-          "service_type" => { label: "Service Type", extractor: ->(row) { row.service_type_name } },
+          **SHIFT_COLUMNS,
           "requires_notes" => {
             label: "Requires Notes",
             type: :boolean,
@@ -94,19 +76,7 @@ module Reports
         }
       end
 
-      def self.records(user, filters)
-        shifts = visible_shifts(user, filters)
-        date_range = filters.fetch("date_range")
-        rules = Payroll::ServiceTypeRules.for_range(*ShiftOccurrenceWindow.bounds(date_range))
-        occurrences = ShiftOccurrenceWindow.call(date_range, shifts:)
-        rows = occurrences.flat_map { |occurrence| rows_for_occurrence(occurrence, rules, filters) }
-        rows.select { |row| matches_filters?(row, filters) }
-      end
-
-      def self.rows_for_occurrence(occurrence, rules, filters)
-        return [] if filters["service_type_id"] && occurrence.service_type_id.to_s != filters["service_type_id"]
-
-        service_type_name = rules.name(occurrence)
+      def self.rows_for_occurrence(occurrence, service_type_name)
         client_ids = occurrence.note_client_ids
         return [Row.new(occurrence: occurrence, client: nil, note: occurrence.note_for(nil), service_type_name: service_type_name)] if client_ids.empty?
 

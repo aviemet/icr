@@ -4,6 +4,16 @@ module Reports
   module Resources
     class PayrollBase < Base
       PAY_PERIOD_FILTER = { "pay_period" => { label: "Pay period", type: :pay_period } }.freeze
+      SHIFT_FILTERS = {
+        "date_range" => { label: "Dates", type: :date_range, default: :previous_month },
+        "client_id" => { label: "Client", type: :client },
+        "employee_id" => { label: "Employee", type: :employee },
+        "service_type_id" => {
+          label: "Service type",
+          type: :select,
+          options: -> { ServiceType.ordered.pluck(:id, :name) },
+        },
+      }.freeze
 
       def self.category
         "payroll"
@@ -62,6 +72,18 @@ module Reports
           visible_clients: visible_client_ids(user),
           visible_employees: visible_employee_ids(user),
         )
+      end
+
+      def self.visible_occurrences(user, filters)
+        occurrences = ShiftOccurrenceWindow.call(filters.fetch("date_range"), shifts: visible_shifts(user, filters))
+        service_type_id = filters["service_type_id"]
+        return occurrences if service_type_id.blank?
+
+        occurrences.select { |occurrence| occurrence.service_type_id.to_s == service_type_id }
+      end
+
+      def self.service_type_rules(filters)
+        Payroll::ServiceTypeRules.for_range(*ShiftOccurrenceWindow.bounds(filters.fetch("date_range")))
       end
 
       def self.own_shifts(user, filters)

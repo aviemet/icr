@@ -2,16 +2,12 @@ import { useTranslation } from "react-i18next"
 
 import { Badge, DangerousHtml, Link } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
-import { plainTextFromHtml } from "@/domains/Trainings/plainTextFromHtml"
+import { hasRichText } from "@/domains/Trainings/plainTextFromHtml"
 import { CollectionPanel, DateRangeMeta, DefinitionItem, DefinitionList, FormBandSection, MetricTile, RecordRow } from "@/features"
 import { Routes } from "@/lib"
 
 import * as classes from "./Show.css"
 import { sirAnswer, sirOptionLabel, sirTypeLabel, type SirAgency, type SirTypeOption } from "./sirTypeGroups"
-
-function hasRichText(html?: string | null) {
-	return plainTextFromHtml(html).length > 0
-}
 
 function catalogLabel(value: string | null | undefined, options: SirTypeOption[]) {
 	if(!value) return null

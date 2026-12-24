@@ -3,8 +3,6 @@ import { chunk } from "es-toolkit"
 import { type CSSProperties, useMemo, useRef, useState } from "react"
 
 import { useCalendarContext, EventResources } from "@/components/Calendar"
-import { calculateDailyHours, calculateDailyHoursByGroup } from "@/components/Calendar/lib/calculateDailyHours"
-import { calculateOpenDays, calculateOpenDaysByGroup } from "@/components/Calendar/lib/calculateOpenDays"
 import {
 	BaseViewProps,
 	createViewComponent,
@@ -12,10 +10,12 @@ import {
 	VIEWS,
 } from "@/components/Calendar/views"
 
-import { DailyTotals, type DailyTotalLine } from "./components/DailyTotals"
+import { DailyTotals } from "./components/DailyTotals"
 import { DaysHeading } from "./components/DaysHeading"
 import { buildDayEventCells } from "./components/Event"
 import * as classes from "./MonthView.css"
+import { useBackgroundCellClick } from "./useBackgroundCellClick"
+import { useDailyTotalLines } from "./useDailyTotalLines"
 import { useDynamicHoverStyles } from "./useDynamicHoverStyles"
 import { CalendarTransitionContainer } from "../../lib/CalendarTransitionContainer"
 import {
@@ -36,7 +36,7 @@ function MonthViewComponent<TEventResources extends EventResources>({
 	dailyTotalGroups,
 	stickyWeekdays = true,
 }: MonthViewProps<TEventResources>) {
-	const { date, localizer, events, maxEvents, onClick, getEventTitle } = useCalendarContext()
+	const { date, localizer, maxEvents, getEventTitle } = useCalendarContext()
 
 	const eventsByDay = useDisplayStrategy<TEventResources, "month", GridDisplayProperties>(
 		VIEWS.month,
@@ -46,26 +46,7 @@ function MonthViewComponent<TEventResources extends EventResources>({
 	const [hoverId, setHoverId] = useState<string>("")
 	const dynamicHoverStyles = useDynamicHoverStyles(hoverId)
 
-	// Calculate daily totals once for all days
-	const dailyTotals = useMemo(() => {
-		return calculateDailyHours(events, localizer)
-	}, [events, localizer])
-
-	const openDays = useMemo(() => {
-		return calculateOpenDays(events, localizer)
-	}, [events, localizer])
-
-	const dailyTotalsByGroup = useMemo(() => {
-		if(!dailyTotalGroups || dailyTotalGroups.length === 0) return undefined
-		return calculateDailyHoursByGroup(events, localizer, dailyTotalGroups)
-	}, [dailyTotalGroups, events, localizer])
-
-	const openDaysByGroup = useMemo(() => {
-		if(!dailyTotalGroups || dailyTotalGroups.length === 0) return undefined
-		return calculateOpenDaysByGroup(events, localizer, dailyTotalGroups)
-	}, [dailyTotalGroups, events, localizer])
-
-	const footerLines = dailyTotalGroups && dailyTotalGroups.length > 0 ? dailyTotalGroups.length : 1
+	const { linesForDay, footerLines } = useDailyTotalLines({ dailyTotalGroups, flagIncompleteDailyTotals })
 
 	// Split the month into weeks for grid layout
 	const weekdays = useMemo(() => localizer.weekdays(), [localizer])
@@ -73,16 +54,7 @@ function MonthViewComponent<TEventResources extends EventResources>({
 		return chunk(localizer.visibleDays(date, VIEWS.month), weekdays.length)
 	}, [date, localizer, weekdays.length])
 
-	const handleClickBackground = (e: React.MouseEvent<HTMLDivElement>) => {
-		if(!(e.target instanceof HTMLElement)) return
-
-		const cell = e.target.closest<HTMLDivElement>(`.${classes.dateCellBackground}`)
-
-		if(cell && cell.dataset.date && onClick) {
-			const clickedDate = new Date(cell.dataset.date)
-			onClick({ type: "background", date: clickedDate, element: cell })
-		}
-	}
+	const handleClickBackground = useBackgroundCellClick()
 
 	// Find the max rows displayed in a week
 	const minRows = { value: maxEvents === Infinity ? 0 : maxEvents }
@@ -166,23 +138,9 @@ function MonthViewComponent<TEventResources extends EventResources>({
 							 * DAILY TOTALS LAYER
 							 */
 							if(showDailyTotals) {
-								const totalLines: DailyTotalLine[] = dailyTotalGroups && dailyTotalsByGroup && openDaysByGroup
-									? dailyTotalGroups.map(group => ({
-										id: group.id,
-										label: group.label,
-										color: group.color,
-										minutes: dailyTotalsByGroup.get(group.id)?.get(dayMapKey) ?? 0,
-										isIncomplete: group.flagIncomplete === true && openDaysByGroup.get(group.id)?.has(dayMapKey) === true,
-									}))
-									: [{
-										id: "total",
-										label: "Total Hours",
-										minutes: dailyTotals.get(dayMapKey) || 0,
-										isIncomplete: flagIncompleteDailyTotals && openDays.has(dayMapKey),
-									}]
 								acc.totalCells.push(
 									<div key={ `total_${dayMapKey}` } className={ clsx(classes.dateCellFooter) }>
-										<DailyTotals lines={ totalLines } />
+										<DailyTotals lines={ linesForDay(dayMapKey) } />
 									</div>
 								)
 							}

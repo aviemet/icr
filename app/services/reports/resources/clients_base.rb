@@ -20,12 +20,7 @@ module Reports
       end
 
       def self.active_clients(user)
-        only_active(client_scope(user))
-      end
-
-      def self.only_active(relation)
-        today = Date.current
-        relation.where(active_at: ..today).where("clients.inactive_at IS NULL OR clients.inactive_at > ?", today)
+        client_scope(user).active
       end
     end
   end

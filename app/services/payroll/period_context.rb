@@ -70,11 +70,7 @@ module Payroll
     end
 
     def exception_counts
-      @exception_counts ||= employee_ids.each_with_object({}) do |employee_id, hash|
-        employee_shifts = assigned_shifts.select { |shift| shift.employee_id == employee_id }
-        data = ShiftExceptions.call(employee_shifts)
-        hash[employee_id.to_s] = { exception_count: data[:exception_count] }
-      end
+      @exception_counts ||= ShiftExceptions.counts_by_employee(assigned_shifts, employee_ids)
     end
 
     def live_summary
@@ -126,7 +122,7 @@ module Payroll
         employee_ids: employee_ids,
         hours: hours,
         exception_counts: exception_counts,
-        shifts: assigned_shifts,
+        occurrences: occurrences,
       )
     end
 

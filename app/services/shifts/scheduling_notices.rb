@@ -8,6 +8,10 @@ module Shifts
       new(**attrs).preview
     end
 
+    def self.gap_alerts(**attrs)
+      new(**attrs).gap_alerts
+    end
+
     def self.gate!(**attrs)
       new(**attrs).gate!
     end
@@ -53,6 +57,16 @@ module Shifts
     def preview
       alerts = collect_alerts
       Result.new(alerts: alerts, requires_explanation: overtime_alerts?(alerts))
+    end
+
+    def gap_alerts
+      Shifts::ConsecutiveGap.call(
+        employee_id: employee_id,
+        starts_at: starts_at,
+        ends_at: ends_at,
+        client_ids: client_ids,
+        exclude_event_id: exclude_event_id,
+      ).map { |warning| serialize_gap(warning) }
     end
 
     def gate!
@@ -103,14 +117,7 @@ module Shifts
     end
 
     def collect_alerts
-      alerts = Shifts::ConsecutiveGap.call(
-        employee_id: employee_id,
-        starts_at: starts_at,
-        ends_at: ends_at,
-        client_ids: client_ids,
-        exclude_event_id: exclude_event_id,
-      ).map { |warning| serialize_gap(warning) }
-
+      alerts = gap_alerts
       overtime = Shifts::OvertimeImpact.call(
         employee_id: employee_id,
         starts_at: starts_at,

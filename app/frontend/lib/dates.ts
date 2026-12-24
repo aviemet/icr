@@ -55,3 +55,9 @@ export function parseTimeString(timeString: string) {
 	}
 	return null
 }
+
+export function dateValue(value: Date | string | null | undefined): string {
+	if(!value) return ""
+	if(typeof value === "string") return value.slice(0, 10)
+	return value.toISOString().slice(0, 10)
+}

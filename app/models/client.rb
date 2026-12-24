@@ -206,6 +206,8 @@ class Client < ApplicationRecord
   accepts_nested_attributes_for :allergies, allow_destroy: true
   accepts_nested_attributes_for :diagnoses, allow_destroy: true
 
+  scope :active, -> { where.not(active_at: nil).where(inactive_at: [nil, Date.tomorrow..]) }
+
   scope :includes_associated, -> {
     includes(
       :calendar_customization,

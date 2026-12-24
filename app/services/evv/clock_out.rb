@@ -1,5 +1,7 @@
 module Evv
   class ClockOut
+    include PayrollGuard
+
     Result = Data.define(:success?, :clock_entry, :error)
 
     def self.call(clock_entry:, employee:, latitude: nil, longitude: nil, accuracy_m: nil, timestamp: nil, source: "gps",
@@ -30,7 +32,7 @@ module Evv
     def call
       return failure("Clock entry does not belong to this employee.") unless @clock_entry.employee_id == @employee.id
       return failure("Shift is not currently clocked in.") unless @clock_entry.clocked_in?
-      return failure("Pay period is finalized and locked.") if finalized_period?
+      return failure("Pay period is finalized and locked.") if finalized_period?(@clock_entry.shift)
 
       recorded_at = Time.current
       clocked_out_at = @timestamp.present? ? Time.zone.parse(@timestamp.to_s) : recorded_at
@@ -54,7 +56,7 @@ module Evv
       )
 
       if @clock_entry.save
-        invalidate_payroll!
+        invalidate_payroll!(@clock_entry.shift)
         Result.new(success?: true, clock_entry: @clock_entry, error: nil)
       else
         failure(@clock_entry.errors.full_messages.to_sentence)
@@ -62,10 +64,6 @@ module Evv
     end
 
     private
-
-    def finalized_period?
-      @clock_entry.shift.timesheet&.pay_period&.finalized? == true
-    end
 
     def compute_variance_minutes(clocked_out_at)
       event = @clock_entry.shift.calendar_event
@@ -89,12 +87,6 @@ module Evv
       return @note if @clock_entry.employee_note.blank?
 
       "#{@clock_entry.employee_note}\n#{@note}"
-    end
-
-    def invalidate_payroll!
-      pay_period = @clock_entry.shift.timesheet&.pay_period
-      pay_period&.invalidate_calculation!
-      @clock_entry.shift.invalidate_approvals! if @clock_entry.shift.respond_to?(:invalidate_approvals!)
     end
 
     def failure(message)

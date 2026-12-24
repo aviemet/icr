@@ -195,14 +195,30 @@ class PayPeriod < ApplicationRecord
     end
   end
 
+  def self.starting_on(date)
+    where(starts_at: date.in_time_zone.all_day).order(:created_at, :starts_at).first
+  end
+
+  # Reads stored dates so a later change to the payroll schedule keeps finalized periods locked.
+  def self.finalized_covering?(time)
+    where.not(finalized_at: nil).exists?(["starts_at <= :time AND ends_at >= :time", { time: time }])
+  end
+
   def self.for_period_dates(period_start_date, period_end_date)
-    start_t = period_start_date.in_time_zone.beginning_of_day
-    end_t = period_end_date.in_time_zone.end_of_day
+    starting_on(period_start_date) || create!(
+      starts_at: period_start_date.in_time_zone.beginning_of_day,
+      ends_at: period_end_date.in_time_zone.end_of_day,
+    )
+  end
 
-    existing = where(starts_at: start_t.all_day).order(:created_at, :starts_at).first
-    return existing if existing
+  # A shift that crosses a boundary is paid from both periods, so its hours sit in both snapshots.
+  def self.invalidate_calculations_between!(range_start, range_end)
+    return if range_start.blank? || range_end.blank?
 
-    create!(starts_at: start_t, ends_at: end_t)
+    calculated
+      .where(starts_at: ...range_end)
+      .where("pay_periods.ends_at > ?", range_start)
+      .find_each(&:invalidate_calculation!)
   end
 
   def self.shifts_overlapping_period(pay_period)
@@ -242,6 +258,7 @@ class PayPeriod < ApplicationRecord
     timesheet.update!(approved_at: nil) if timesheet.approved_at.present?
     shift.clear_facilitator_approval! if shift.facilitator_approved?
     pay_period.invalidate_calculation!
+    shift.invalidate_period_calculations!
     return pay_period if shift.timesheet_id == timesheet.id
 
     shift.update_column(:timesheet_id, timesheet.id) # rubocop:disable Rails/SkipsModelValidations
@@ -249,28 +266,22 @@ class PayPeriod < ApplicationRecord
   end
 
   def sync_shifts!
-    shifts_in_range = self.class.shifts_overlapping_period(self)
-    return if shifts_in_range.empty?
+    shifts_in_range = assigned_shifts
+    in_range_employee_ids = shifts_in_range.distinct.pluck(:employee_id)
+    return if in_range_employee_ids.empty?
 
-    recurring_event_ids = Calendar::Event.joins(:recurring_patterns).select(:id)
     timesheets_by_employee_id = timesheets.index_by(&:employee_id)
-    attached = false
-
-    shifts_in_range.distinct.pluck(:employee_id).compact.each do |employee_id|
-      timesheet = timesheets_by_employee_id[employee_id] ||= timesheets.create!(employee_id: employee_id)
-      employee_shifts = shifts_in_range.where(employee_id: employee_id)
-      attachable = employee_shifts.where.not(calendar_event_id: recurring_event_ids)
-      misplaced = attachable.left_outer_joins(:timesheet).where(
-        "shifts.timesheet_id IS NULL OR timesheets.pay_period_id IS DISTINCT FROM ?",
-        id,
-      )
-      next if misplaced.empty?
-
-      misplaced.update_all(timesheet_id: timesheet.id) # rubocop:disable Rails/SkipsModelValidations
-      attached = true
+    in_range_employee_ids.each do |employee_id|
+      timesheets_by_employee_id[employee_id] ||= timesheets.find_or_create_by!(employee_id: employee_id)
     end
 
-    invalidate_calculation! if attached
+    misplaced = misplaced_shift_ids_by_employee(shifts_in_range)
+    return if misplaced.empty?
+
+    misplaced.each do |employee_id, shift_ids|
+      Shift.where(id: shift_ids).update_all(timesheet_id: timesheets_by_employee_id.fetch(employee_id).id) # rubocop:disable Rails/SkipsModelValidations
+    end
+    invalidate_calculation!
   end
 
   def reattach_out_of_range_shifts!
@@ -286,6 +297,19 @@ class PayPeriod < ApplicationRecord
   end
 
   private
+
+  # A shift belongs to the period it starts in, the same rule as attach_shift!. A crossing shift
+  # keeps that one owner, so syncing the neighboring period leaves it in place.
+  def misplaced_shift_ids_by_employee(shifts)
+    shifts
+      .where(calendar_event_id: Calendar::Event.where(starts_at: starts_at..ends_at).select(:id))
+      .where.not(calendar_event_id: Calendar::Event.joins(:recurring_patterns).select(:id))
+      .left_outer_joins(:timesheet)
+      .where("shifts.timesheet_id IS NULL OR timesheets.pay_period_id IS DISTINCT FROM ?", id)
+      .pluck(:employee_id, :id)
+      .group_by(&:first)
+      .transform_values { |rows| rows.map(&:last) }
+  end
 
   def snapshot_hash
     (config_snapshot.presence || {}).deep_stringify_keys

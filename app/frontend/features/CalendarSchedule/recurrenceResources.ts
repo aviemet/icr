@@ -1,3 +1,4 @@
+import { type BaseCalendarEvent } from "@/components/Calendar"
 import { ensureDate } from "@/lib/dates"
 
 export type ExpandablePattern = {
@@ -34,5 +35,35 @@ export function recurrenceResources(event: ScheduleEventRecurrenceFields): Sched
 		occurrenceStartsAt: ensureDate(occurrenceStartsAt).toISOString(),
 		isRecurring: event.is_recurring === true,
 		patterns: event.recurring_patterns ?? [],
+	}
+}
+
+export function getRecurrenceResources(
+	resources: BaseCalendarEvent["resources"],
+): ScheduleRecurrenceResources | undefined {
+	if(typeof resources !== "object" || resources === null || !("recurrence" in resources)) return undefined
+	const recurrence = resources.recurrence
+	if(typeof recurrence !== "object" || recurrence === null) return undefined
+	if(!("masterId" in recurrence) || !("occurrenceStartsAt" in recurrence) || !("isRecurring" in recurrence)) {
+		return undefined
+	}
+	if(typeof recurrence.masterId !== "string") return undefined
+	if(typeof recurrence.occurrenceStartsAt !== "string") return undefined
+	if(typeof recurrence.isRecurring !== "boolean") return undefined
+
+	const patterns: ExpandablePattern[] = []
+	if("patterns" in recurrence && Array.isArray(recurrence.patterns)) {
+		for(const pattern of recurrence.patterns) {
+			if(typeof pattern === "object" && pattern !== null) {
+				patterns.push(pattern)
+			}
+		}
+	}
+
+	return {
+		masterId: recurrence.masterId,
+		occurrenceStartsAt: recurrence.occurrenceStartsAt,
+		isRecurring: recurrence.isRecurring,
+		patterns,
 	}
 }

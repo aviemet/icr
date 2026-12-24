@@ -12,6 +12,11 @@ module Shifts
       keyword_init: true,
     )
 
+    PRELOADS = [
+      :occurrence_approvals,
+      { employee: :person, timesheet: :pay_period, calendar_event: :clients },
+    ].freeze
+
     def self.for_shift(shift)
       new(shifts: neighbor_shifts(shift)).offers.select do |offer|
         [offer.earlier_shift_id, offer.later_shift_id].include?(shift.id)
@@ -38,30 +43,34 @@ module Shifts
     end
 
     def offers
-      ordered = @shifts.sort_by { |shift| shift.calendar_event.starts_at }
-      ordered.each_cons(2).filter_map do |earlier, later|
-        next unless self.class.combinable?(earlier, later)
-
-        serialize(earlier, later)
-      end
+      @shifts
+        .group_by { |shift| self.class.assignment_key(shift) }
+        .flat_map { |_key, shifts| offers_within(shifts) }
+        .sort_by(&:starts_at)
     end
 
     class << self
+      def assignment_key(shift)
+        [shift.employee_id, shift.service_type_id, shift.calendar_event.clients.map(&:id).sort]
+      end
+
       private
 
       def neighbor_shifts(shift)
         event = shift.calendar_event
-        return [] if event.blank?
+        return [] if event.blank? || shift.employee_id.blank?
 
-        client_ids = event.clients.map(&:id)
-        scope = Shift.joins(:calendar_event).includes(calendar_event: :clients).where(employee_id: shift.employee_id)
-        scope = scope.where(service_type_id: shift.service_type_id)
-        candidates = scope.select do |candidate|
-          candidate.calendar_event.clients.map(&:id).sort == client_ids.sort
-        end
-        candidates.select do |candidate|
-          candidate.id == shift.id || abutting?(shift, candidate) || abutting?(candidate, shift)
-        end
+        Shift
+          .joins(:calendar_event)
+          .where(employee_id: shift.employee_id, service_type_id: shift.service_type_id)
+          .where(
+            "shifts.id = :id OR calendar_events.ends_at = :starts_at OR calendar_events.starts_at = :ends_at",
+            id: shift.id,
+            starts_at: event.starts_at,
+            ends_at: event.ends_at,
+          )
+          .preload(PRELOADS)
+          .to_a
       end
 
       def shifts_for_clients(clients)
@@ -69,7 +78,12 @@ module Shifts
         return [] if client_ids.empty?
 
         event_ids = EventParticipant.where(participant_type: "Client", participant_id: client_ids).select(:calendar_event_id)
-        Shift.joins(:calendar_event).includes(calendar_event: :clients).where(calendar_event_id: event_ids).to_a
+        Shift
+          .left_joins(:timesheet)
+          .where(calendar_event_id: event_ids, timesheets: { approved_at: nil })
+          .where.not(employee_id: nil)
+          .preload(PRELOADS)
+          .to_a
       end
 
       def abutting?(earlier, later)
@@ -78,14 +92,12 @@ module Shifts
 
       def same_assignment?(earlier, later)
         earlier.employee_id.present? &&
-          earlier.employee_id == later.employee_id &&
-          earlier.service_type_id == later.service_type_id &&
-          earlier.calendar_event.clients.map(&:id).sort == later.calendar_event.clients.map(&:id).sort
+          assignment_key(earlier) == assignment_key(later)
       end
 
       def unapproved?(shift)
         return false if shift.timesheet&.approved_at.present?
-        return false if shift.occurrence_approvals.exists?
+        return false if shift.occurrence_approvals.any?
 
         true
       end
@@ -93,16 +105,19 @@ module Shifts
       def finalized_period?(shift)
         return true if shift.timesheet&.pay_period&.finalized?
 
-        event = shift.calendar_event
-        return false if event&.starts_at.blank?
-
-        period_start_date, = Payroll::Period.period_dates(event.starts_at.to_date)
-        period = PayPeriod.where(starts_at: period_start_date.in_time_zone.beginning_of_day.all_day).first
-        period&.finalized? || false
+        starts_at = shift.calendar_event&.starts_at
+        starts_at.present? && PayPeriod.finalized_covering?(starts_at)
       end
     end
 
     private
+
+    def offers_within(shifts)
+      shifts
+        .sort_by { |shift| shift.calendar_event.starts_at }
+        .each_cons(2)
+        .filter_map { |earlier, later| serialize(earlier, later) if self.class.combinable?(earlier, later) }
+    end
 
     def serialize(earlier, later)
       Offer.new(

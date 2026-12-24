@@ -85,6 +85,26 @@ RSpec.describe Client do
     end
   end
 
+  describe ".active" do
+    it "selects the same clients as #active?" do
+      today = Time.zone.today
+      dates = [
+        [nil, nil],
+        [today - 30, nil],
+        [today + 30, nil],
+        [today - 30, today - 1],
+        [today - 30, today],
+        [today - 30, today + 1],
+      ]
+      clients = dates.map do |active_at, inactive_at|
+        create(:client).tap { |client| client.update!(active_at:, inactive_at:) }
+      end
+
+      expect(described_class.active.where(id: clients)).to match_array(clients.select(&:active?))
+      expect(clients.map(&:active?)).to eq([false, true, true, false, false, true])
+    end
+  end
+
   describe "#referral_label" do
     it "returns the regional center name when present" do
       regional_center = create(:regional_center, name: "Regional Center of the East Bay")

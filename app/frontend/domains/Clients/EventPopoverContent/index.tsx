@@ -16,7 +16,7 @@ import { ClockShiftButton } from "@/domains/Clock/ClockShiftButton"
 import { NotePopoverEditor } from "@/domains/Shifts/NotePopoverEditor"
 import { NotePopoverViewer } from "@/domains/Shifts/NotePopoverViewer"
 import { ShiftNoteButton } from "@/domains/Shifts/ShiftNoteButton"
-import { copiedShiftFromEvent, type CopiedShift, type ScheduleRecurrenceResources } from "@/features/CalendarSchedule"
+import { copiedShiftFromEvent, getRecurrenceResources, type CopiedShift } from "@/features/CalendarSchedule"
 import { formatter, Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
 import { useDeleteClientCalendarEvent } from "@/queries/clients"
@@ -55,31 +55,6 @@ function isShiftPopoverEvent(event: BaseCalendarEvent): boolean {
 	if(isEmployeeResource(event.resources?.employee)) return true
 	const supportContact = event.resources?.support_contact
 	return typeof supportContact === "object" && supportContact !== null
-}
-
-function getRecurrenceResources(
-	resources: BaseCalendarEvent["resources"],
-): ScheduleRecurrenceResources | undefined {
-	if(typeof resources !== "object" || resources === null || !("recurrence" in resources)) return undefined
-	const recurrence = resources.recurrence
-	if(typeof recurrence !== "object" || recurrence === null) return undefined
-	if(!("masterId" in recurrence) || !("occurrenceStartsAt" in recurrence) || !("isRecurring" in recurrence)) {
-		return undefined
-	}
-	if(typeof recurrence.masterId !== "string") return undefined
-	if(typeof recurrence.occurrenceStartsAt !== "string") return undefined
-	if(typeof recurrence.isRecurring !== "boolean") return undefined
-	const patterns = ("patterns" in recurrence && Array.isArray(recurrence.patterns))
-		? recurrence.patterns.filter((pattern): pattern is NonNullable<typeof pattern> => {
-			return typeof pattern === "object" && pattern !== null
-		})
-		: []
-	return {
-		masterId: recurrence.masterId,
-		occurrenceStartsAt: recurrence.occurrenceStartsAt,
-		isRecurring: recurrence.isRecurring,
-		patterns,
-	}
 }
 
 export function EventPopoverContent({

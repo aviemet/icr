@@ -31,6 +31,7 @@ export {
 	type PasteShiftContext,
 } from "./pasteShift"
 export { usePasteShift } from "./usePasteShift"
+export { useScheduleShiftActions } from "./useScheduleShiftActions"
 export {
 	processedClientScheduleEvents,
 	type ClientScheduleResources,
@@ -46,6 +47,7 @@ export {
 export { HighlightOpenShiftsSwitch } from "./HighlightOpenShiftsSwitch"
 export { useOpenShiftHighlight } from "./useOpenShiftHighlight"
 export {
+	getRecurrenceResources,
 	recurrenceResources,
 	type ExpandablePattern,
 	type ScheduleRecurrenceResources,

@@ -21,7 +21,6 @@ RSpec.describe ShiftOccurrenceOverride do
           starts: [first_starts, second_starts],
         )
         pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
-        create(:timesheet, pay_period: pay_period, employee: employee)
 
         described_class.set_ihss!(
           shift: first_shift,
@@ -70,7 +69,6 @@ RSpec.describe ShiftOccurrenceOverride do
         )
         first_shift.calendar_event.event_participants.create!(participant: client)
         pay_period = PayPeriod.for_period_dates(Date.new(2024, 3, 11), Date.new(2024, 3, 17))
-        create(:timesheet, pay_period: pay_period, employee: employee)
 
         described_class.set_ihss!(
           shift: first_shift,

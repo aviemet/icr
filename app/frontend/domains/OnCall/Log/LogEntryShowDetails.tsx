@@ -2,15 +2,11 @@ import { useTranslation } from "react-i18next"
 
 import { DangerousHtml } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
-import { plainTextFromHtml } from "@/domains/Trainings/plainTextFromHtml"
+import { hasRichText } from "@/domains/Trainings/plainTextFromHtml"
 import { DefinitionItem, DefinitionList, FormBand, FormBandStack } from "@/features"
 
 interface LogEntryShowDetailsProps {
 	logEntry: Schema.OnCallLogEntry
-}
-
-function hasRichText(html?: string | null) {
-	return plainTextFromHtml(html).length > 0
 }
 
 export function LogEntryShowDetails({ logEntry }: LogEntryShowDetailsProps) {

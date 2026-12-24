@@ -17,8 +17,8 @@
 #
 # Indexes
 #
-#  index_timesheets_on_employee_id    (employee_id)
-#  index_timesheets_on_pay_period_id  (pay_period_id)
+#  index_timesheets_on_employee_id                    (employee_id)
+#  index_timesheets_on_pay_period_id_and_employee_id  (pay_period_id,employee_id) UNIQUE
 #
 # Foreign Keys
 #

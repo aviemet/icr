@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_030000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -134,6 +134,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_020000) do
     t.datetime "updated_at", null: false
     t.index ["category_id"], name: "index_calendar_events_on_category_id"
     t.index ["parent_id"], name: "index_calendar_events_on_parent_id"
+    t.index ["starts_at", "ends_at"], name: "index_calendar_events_on_starts_at_and_ends_at"
   end
 
   create_table "calendar_recurring_patterns", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1919,7 +1920,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_020000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["employee_id"], name: "index_timesheets_on_employee_id"
-    t.index ["pay_period_id"], name: "index_timesheets_on_pay_period_id"
+    t.index ["pay_period_id", "employee_id"], name: "index_timesheets_on_pay_period_id_and_employee_id", unique: true
   end
 
   create_table "totp_credentials", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

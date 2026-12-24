@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import {
@@ -9,7 +9,7 @@ import {
 	Title,
 } from "@/components"
 import { Breadcrumb } from "@/components/Breadcrumbs"
-import { BaseCalendarEvent, type CalendarClickTarget, DailyTotalGroup } from "@/components/Calendar"
+import { BaseCalendarEvent, DailyTotalGroup } from "@/components/Calendar"
 import { type PopoverContentMap } from "@/components/Calendar/components/CalendarPopover"
 import { CalendarLocalizer } from "@/components/Calendar/lib/localizers"
 import { DateRange } from "@/components/Calendar/views"
@@ -22,14 +22,13 @@ import { HouseholdScheduleScopeControl } from "@/domains/Households/schedule/Hou
 import { isEventInScope } from "@/domains/Households/schedule/resolveScheduleScope"
 import { useHouseholdScheduleScope } from "@/domains/Households/schedule/useHouseholdScheduleScope"
 import {
-	findEventIdForShift,
 	householdCoverageGapEvents,
 	isScheduleResources,
 	PasteShiftBanner,
 	processedHouseholdScheduleEvents,
 	type HouseholdScheduleResources,
 	useOpenShiftHighlight,
-	usePasteShift,
+	useScheduleShiftActions,
 	useSpecialEventAdornments,
 	scheduleEventTitle,
 	SchedulePage,
@@ -73,35 +72,15 @@ const Schedule = ({
 		handleViewChange,
 	} = useCalendarUrlState()
 	const [highlightOpenShifts, setHighlightOpenShifts] = useState(false)
-	const [combineShiftId, setCombineShiftId] = useState<string | null>(null)
-	const [pasteFocusShiftId, setPasteFocusShiftId] = useState<string | undefined>(undefined)
-	const pendingPasteFocusShiftIdRef = useRef<string | null>(null)
-
-	const handleShiftPasted = useCallback((shiftId: string) => {
-		pendingPasteFocusShiftIdRef.current = shiftId
-		setCombineShiftId(shiftId)
-	}, [])
-
-	const handleCombineOfferConsumed = useCallback(() => {
-		setCombineShiftId(null)
-		const pendingShiftId = pendingPasteFocusShiftIdRef.current
-		pendingPasteFocusShiftIdRef.current = null
-		if(pendingShiftId) setPasteFocusShiftId(pendingShiftId)
-	}, [])
-
-	const pasteShift = usePasteShift({
-		slug: scheduleClients[0]?.slug ?? "",
-		householdSlug: household.slug,
-		onShiftPasted: handleShiftPasted,
-	})
-
-	const handleCalendarClick = useCallback((target: CalendarClickTarget) => {
-		if(pasteShift.copiedShift && target.type === "background") {
-			void pasteShift.pasteAt({ date: target.date, time: target.time })
-			return true
-		}
-		return undefined
-	}, [pasteShift])
+	const {
+		combineShiftId,
+		setCombineShiftId,
+		pasteShift,
+		handleCalendarClick,
+		handleCombineOfferConsumed,
+		clearPasteFocus,
+		pasteFocusEventIdFor,
+	} = useScheduleShiftActions({ slug: scheduleClients[0]?.slug ?? "", householdSlug: household.slug })
 
 	const { scope, selectScope } = useHouseholdScheduleScope(household.current_memberships)
 
@@ -154,7 +133,7 @@ const Schedule = ({
 		showOpenShifts && highlightOpenShifts,
 	)
 
-	const pasteFocusEventId = findEventIdForShift(highlightedEvents, pasteFocusShiftId)
+	const pasteFocusEventId = pasteFocusEventIdFor(highlightedEvents)
 
 	const openShiftTitle = t("views.clients.schedule.popover.open_shift")
 
@@ -231,7 +210,7 @@ const Schedule = ({
 					defaultView={ calendarView }
 					events={ highlightedEvents }
 					focusEventId={ pasteFocusEventId }
-					onFocusEventHandled={ () => setPasteFocusShiftId(undefined) }
+					onFocusEventHandled={ clearPasteFocus }
 					deriveRangeEvents={ deriveOpenShifts }
 					{ ...(scope.kind === "all"
 						? { dailyTotalGroups }

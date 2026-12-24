@@ -1,5 +1,7 @@
 module Evv
   class Reconcile
+    include PayrollGuard
+
     Result = Data.define(:success?, :clock_entry, :error)
 
     def self.call(clock_entry:, reconciled_starts_at: nil, reconciled_ends_at: nil, revision_reason_code: nil,
@@ -24,7 +26,7 @@ module Evv
     end
 
     def call
-      return failure("Pay period is finalized and locked.") if finalized_period?
+      return failure("Pay period is finalized and locked.") if finalized_period?(@clock_entry.shift)
 
       times_changed = @reconciled_starts_at.present? || @reconciled_ends_at.present?
       if times_changed && @revision_reason_code.blank?
@@ -48,7 +50,7 @@ module Evv
       end
 
       if @clock_entry.save
-        invalidate_payroll! if times_changed || @verify
+        invalidate_payroll!(@clock_entry.shift) if times_changed || @verify
         Result.new(success?: true, clock_entry: @clock_entry, error: nil)
       else
         failure(@clock_entry.errors.full_messages.to_sentence)
@@ -56,16 +58,6 @@ module Evv
     end
 
     private
-
-    def finalized_period?
-      @clock_entry.shift.timesheet&.pay_period&.finalized? == true
-    end
-
-    def invalidate_payroll!
-      pay_period = @clock_entry.shift.timesheet&.pay_period
-      pay_period&.invalidate_calculation!
-      @clock_entry.shift.invalidate_approvals! if @clock_entry.shift.respond_to?(:invalidate_approvals!)
-    end
 
     def failure(message)
       Result.new(success?: false, clock_entry: @clock_entry, error: message)

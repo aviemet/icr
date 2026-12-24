@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { Text } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { employeeShowPath, isPipelineStatus } from "@/domains/Employees/employeeRecordPaths"
+import { openOfferFor } from "@/domains/Employees/openOffers"
 import { StatusDesk } from "@/features"
 import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
@@ -24,12 +25,6 @@ interface EmployeeStatusDeskProps {
 type StatusPageErrors = {
 	base?: string | string[]
 	event?: string | string[]
-}
-
-const OPEN_OFFER_STATUSES = new Set(["draft", "extended", "negotiating"])
-
-function openOfferFor(employee: Schema.EmployeesShow) {
-	return employee.offers.find(offer => OPEN_OFFER_STATUSES.has(offer.status)) ?? null
 }
 
 function errorMessages(errors: StatusPageErrors | undefined) {

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Badge, Stack, Text } from "@/components"
 import { DateTimeFormatter } from "@/components/Formatters"
 import { type EmployeeShowRecord } from "@/domains/Employees/employeeShowRecord"
+import { isOpenOffer, openOfferFor } from "@/domains/Employees/openOffers"
 import {
 	CollectionAddModal,
 	CollectionPanel,
@@ -17,8 +18,6 @@ import { OfferForm } from "./OfferForm"
 import { OfferStatusForm } from "./OfferStatusForm"
 import { ProcessOfferForm } from "../StatusChange/ProcessOfferForm"
 
-const OPEN_OFFER_STATUSES = new Set(["draft", "extended", "negotiating"])
-
 export interface OfferPanelProps {
 	employee: EmployeeShowRecord
 }
@@ -26,9 +25,9 @@ export interface OfferPanelProps {
 export function OfferPanel({ employee }: OfferPanelProps) {
 	const { t } = useTranslation()
 	const canUpdate = useRecordCanUpdate()
-	const openOffer = employee.offers.find(offer => OPEN_OFFER_STATUSES.has(offer.status))
+	const openOffer = openOfferFor(employee)
 	const pastOffers = [...employee.offers]
-		.filter(offer => !OPEN_OFFER_STATUSES.has(offer.status))
+		.filter(offer => !isOpenOffer(offer))
 		.sort((left, right) => new Date(right.created_at ?? 0).getTime() - new Date(left.created_at ?? 0).getTime())
 
 	return (

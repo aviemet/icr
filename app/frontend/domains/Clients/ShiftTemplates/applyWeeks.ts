@@ -4,6 +4,8 @@ import { ensureDate } from "@/lib/dates"
 import { type FirstDayOfWeek } from "@/lib/firstDayOfWeek"
 import { datetime } from "@/lib/formatters"
 
+import { clockParts } from "./patternAnchor"
+
 export type OccupancyShift = {
 	id?: string
 	employee_id?: string
@@ -91,16 +93,6 @@ export function occupiedDayKeys(events: OccupancyEvent[], days: Date[]): Set<str
 
 export function weekHasShifts(week: Date[], occupiedDays: Set<string>): boolean {
 	return week.some(day => occupiedDays.has(datetime.dateUrl(day)))
-}
-
-function clockParts(value: Date | string | undefined): { hour: number, minute: number } {
-	if(typeof value === "string") {
-		const match = /^(\d{1,2}):(\d{2})/.exec(value.trim())
-		if(match) return { hour: Number(match[1]), minute: Number(match[2]) }
-	}
-
-	const parsed = dayjs(value)
-	return { hour: parsed.hour(), minute: parsed.minute() }
 }
 
 function overnightEntry(entry: OccupancyTemplateEntry): boolean {

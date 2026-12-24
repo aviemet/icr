@@ -1,5 +1,7 @@
 module Evv
   class ClockIn
+    include PayrollGuard
+
     Result = Data.define(:success?, :clock_entry, :error)
 
     def self.call(shift:, employee:, latitude: nil, longitude: nil, accuracy_m: nil, timestamp: nil, source: "gps", note: nil)
@@ -28,7 +30,7 @@ module Evv
 
     def call
       return failure("Shift is not assigned to this employee.") unless @shift.employee_id == @employee.id
-      return failure("Pay period is finalized and locked.") if finalized_period?
+      return failure("Pay period is finalized and locked.") if finalized_period?(@shift)
       return failure("Shift already has a clock entry.") if @shift.clock_entry.present?
       return failure("You already have an active clocked-in shift.") if active_clock_for_employee?
 
@@ -59,10 +61,6 @@ module Evv
     end
 
     private
-
-    def finalized_period?
-      @shift.timesheet&.pay_period&.finalized? == true
-    end
 
     def active_clock_for_employee?
       ClockEntry.open_clock.exists?(employee_id: @employee.id)

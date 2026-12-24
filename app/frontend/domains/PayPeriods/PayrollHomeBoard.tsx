@@ -7,6 +7,7 @@ import {
 	Group,
 	Link,
 	Section,
+	Text,
 	Title,
 } from "@/components"
 import {
@@ -87,9 +88,7 @@ export function PayrollHomeBoard({
 							<Box className={ classes.identity }>
 								<Title order={ 2 }>{ t("views.pay_periods.index.title") }</Title>
 								<Group gap="sm" wrap="wrap" align="center">
-									<Link as="button" href={ reviewHref }>
-										{ periodRange }
-									</Link>
+									<Text fw={ 500 }>{ periodRange }</Text>
 									<Badge variant="light" size="sm">
 										{ periodLifecycleLabel(runStatus, t) }
 									</Badge>

@@ -22,16 +22,7 @@ module Reports
       end
 
       def self.filters
-        {
-          "date_range" => { label: "Dates", type: :date_range, default: :previous_month },
-          "client_id" => { label: "Client", type: :client },
-          "employee_id" => { label: "Employee", type: :employee },
-          "service_type_id" => {
-            label: "Service type",
-            type: :select,
-            options: -> { ServiceType.ordered.pluck(:id, :name) },
-          },
-        }
+        SHIFT_FILTERS
       end
 
       def self.columns
@@ -70,16 +61,8 @@ module Reports
       end
 
       def self.records(user, filters)
-        shifts = visible_shifts(user, filters)
-
-        date_range = filters.fetch("date_range")
-        rules = Payroll::ServiceTypeRules.for_range(*ShiftOccurrenceWindow.bounds(date_range))
-        occurrences = ShiftOccurrenceWindow.call(date_range, shifts:).select do |occurrence|
-          next false if filters["service_type_id"] && occurrence.service_type_id.to_s != filters["service_type_id"]
-
-          true
-        end
-        occurrences.map { |occurrence| Row.new(occurrence, rules) }
+        rules = service_type_rules(filters)
+        visible_occurrences(user, filters).map { |occurrence| Row.new(occurrence, rules) }
       end
     end
   end
