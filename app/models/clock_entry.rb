@@ -35,6 +35,7 @@
 #
 #  index_clock_entries_on_employee_id                    (employee_id)
 #  index_clock_entries_on_employee_id_and_clocked_in_at  (employee_id,clocked_in_at)
+#  index_clock_entries_on_open_employee_id               (employee_id) UNIQUE WHERE ((status)::text = 'clocked_in'::text)
 #  index_clock_entries_on_shift_id                       (shift_id) UNIQUE
 #  index_clock_entries_on_status                         (status)
 #
@@ -45,8 +46,9 @@
 #
 class ClockEntry < ApplicationRecord
   SOURCES = %w(gps offline_sync manual).freeze
-  GEOFENCE_STATUSES = %w(in_range out_of_range unavailable).freeze
+  GEOFENCE_STATUSES = %w(in_range out_of_range low_accuracy no_address unavailable).freeze
   STATUSES = %w(clocked_in completed needs_review verified).freeze
+  LATE_REPORT_TOLERANCE = 5.minutes
 
   resourcify
 
@@ -65,6 +67,12 @@ class ClockEntry < ApplicationRecord
   scope :needs_review, -> { where(status: "needs_review") }
   scope :open_clock, -> { where(status: "clocked_in") }
   scope :review_queue, -> { where(status: %w(needs_review clocked_in)).order(clocked_in_at: :desc) }
+
+  # Entries whose paid interval overlaps the range, the SQL form of effective_starts_at/effective_ends_at.
+  scope :paid_between, ->(range_start, range_end) {
+    where("COALESCE(clock_entries.reconciled_starts_at, clock_entries.clocked_in_at) < ?", range_end)
+      .where("COALESCE(clock_entries.reconciled_ends_at, clock_entries.clocked_out_at) > ?", range_start)
+  }
 
   def effective_starts_at
     reconciled_starts_at || clocked_in_at
@@ -95,7 +103,68 @@ class ClockEntry < ApplicationRecord
       (clock_out_geofence_status.present? && clock_out_geofence_status != "in_range")
   end
 
+  # Times typed in after a visit nobody clocked, so there is no device evidence behind them.
+  def manual?
+    clock_in_source == "manual"
+  end
+
+  def duration_variance_minutes
+    return 0 if start_variance_minutes.nil? || end_variance_minutes.nil?
+
+    minutes_between(clocked_in_at, clocked_out_at) - minutes_between(scheduled_starts_at, scheduled_ends_at)
+  end
+
+  # The one rule for what keeps a punch from verifying itself.
+  def review_reasons
+    reasons = manual? ? ["manual_entry"] : evidence_reasons
+    reasons << "start_variance" if beyond_threshold?(start_variance_minutes)
+    reasons << "end_variance" if beyond_threshold?(end_variance_minutes)
+    reasons << "duration_variance" if beyond_threshold?(duration_variance_minutes)
+    reasons
+  end
+
   private
+
+  def evidence_reasons
+    reasons = []
+    reasons << "clock_in_location" if clock_in_geofence_status != "in_range"
+    reasons << "clock_out_location" if clocked_out_at.present? && clock_out_geofence_status != "in_range"
+    reasons << "offline" if [clock_in_source, clock_out_source].compact.any? { |source| source != "gps" }
+    reasons << "late_report" if reported_late?
+    reasons
+  end
+
+  def scheduled_starts_at
+    shift&.calendar_event&.starts_at
+  end
+
+  def scheduled_ends_at
+    shift&.calendar_event&.ends_at
+  end
+
+  def start_variance_minutes
+    minutes_between(scheduled_starts_at, clocked_in_at)
+  end
+
+  def end_variance_minutes
+    minutes_between(scheduled_ends_at, clocked_out_at)
+  end
+
+  def minutes_between(from, to)
+    return if from.blank? || to.blank?
+
+    ((to - from) / 60.0).round
+  end
+
+  def beyond_threshold?(minutes)
+    minutes.to_i.abs > Setting.evv_variance_threshold_minutes.to_i
+  end
+
+  def reported_late?
+    [[clocked_in_at, clock_in_recorded_at], [clocked_out_at, clock_out_recorded_at]].any? do |claimed, recorded|
+      claimed.present? && recorded.present? && (recorded - claimed).abs > LATE_REPORT_TOLERANCE
+    end
+  end
 
   def clocked_out_after_clocked_in
     return if clocked_in_at.blank? || clocked_out_at.blank?

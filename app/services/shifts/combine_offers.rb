@@ -14,6 +14,7 @@ module Shifts
 
     PRELOADS = [
       :occurrence_approvals,
+      :clock_entry,
       { employee: :person, timesheet: :pay_period, calendar_event: :clients },
     ].freeze
 
@@ -33,6 +34,7 @@ module Shifts
       return false unless abutting?(earlier, later)
       return false unless same_assignment?(earlier, later)
       return false unless unapproved?(earlier) && unapproved?(later)
+      return false if earlier.clock_entry.present? || later.clock_entry.present?
       return false if finalized_period?(earlier) || finalized_period?(later)
 
       true

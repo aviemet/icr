@@ -10,7 +10,33 @@ en:
       geofence:
         in_range: In Range
         out_of_range: Out of Range
+        low_accuracy: GPS Too Imprecise
+        no_address: Client Address Not Located
         unavailable: No GPS
+      reasons:
+        clock_in_location: Clock-in location not confirmed
+        clock_out_location: Clock-out location not confirmed
+        offline: Recorded offline
+        manual_entry: Times entered by hand
+        late_report: Reported after the fact
+        start_variance: Started off schedule
+        end_variance: Ended off schedule
+        duration_variance: Length differs from schedule
+      missed:
+        service: "Service: %{name}"
+        scheduled: "Scheduled: %{times}"
+        actual_start: Actual Start
+        actual_end: Actual End
+        reason: Reason
+        note: Optional Note
+        add_times: Add Times
+        cancel: Cancel
+        submit: Send for Review
+        save: Save and Verify
+        employee_title: Missed Visits
+        employee_description: These shifts ended without a clock-in. Enter the times you worked and a reviewer will confirm them.
+        review_title: Missing Punches
+        review_description: These visits ended without a clock record and are paid as scheduled. Enter the actual times. If a visit did not happen, delete or reassign its shift on the client's schedule.
       no_client: No Client
       scheduled_actual: "Scheduled: %{scheduled} | Actual: %{actual}"
       clock:
@@ -33,6 +59,13 @@ en:
         clocked_in_at: "Clocked in at %{time} (%{geofence})"
         optional_note: Optional Note
         optional_note_placeholder: Add context if GPS is unavailable or the schedule changed
+        clock_in_saved: Clock-in saved on this device
+        clock_out_saved: Clock-out saved on this device
+        opens_at: "Clock-in opens at %{time}"
+        rejected_title: Punches That Could Not Be Saved
+        rejected_clock_in: "Clock-in at %{time}"
+        rejected_clock_out: "Clock-out at %{time}"
+        dismiss: Dismiss
         clock_in: Clock In
         clock_out: Clock Out
         today: Today's Shifts
@@ -48,14 +81,19 @@ en:
         geo_unavailable: Location is currently unavailable. You can still clock in with a note.
       review:
         title: EVV Review Queue
-        description: Review open clock entries, geofence exceptions, and schedule variances before payroll.
+        description: Review missing punches, open clock entries, geofence exceptions, and schedule variances before payroll.
         empty: No clock entries currently need review.
         employee: Employee
         clock_in_geofence: "In: %{status}"
         clock_out_geofence: "Out: %{status}"
         variance: "(%{minutes} min)"
+        reason: "Reason: %{reason}"
         employee_note: "Employee Note: %{note}"
         reconciled_start: Reconciled Start
         reconciled_end: Reconciled End
         revision_reason: Revision Reason
-        verify: Verify Entry
+        approve: Approve as Recorded
+        adjust: Adjust Times
+        save_adjustment: Save and Verify
+        cancel: Cancel
+        needs_end: This shift was never clocked out. Adjust the times to add an end.

@@ -45,6 +45,9 @@ en:
   payroll:
     shift_exceptions:
       overlap: Overlaps with shift on %{time}
+      clock_missing: No clock record, paid as scheduled
+      clock_open: Never clocked out, paid as scheduled
+      clock_needs_review: Clock times need EVV review
   pundit:
     not_authorized: You are not authorized to access this page.
   role: Role

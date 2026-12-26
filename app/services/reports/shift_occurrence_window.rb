@@ -5,6 +5,7 @@ module Reports
     PRELOADS = [
       :service_type,
       :shift_notes,
+      :clock_entry,
       { employee: :person },
       { calendar_event: [:recurring_patterns, :event_exceptions, { clients: [:person, :regional_center, { current_manager: :person }] }] },
     ].freeze
@@ -23,12 +24,10 @@ module Reports
     end
 
     def call
-      event_ids = Calendar::Event.for_schedule_range(@range_start, @range_end).select(:id)
-      rows = @shifts.where(calendar_event_id: event_ids).includes(*PRELOADS).flat_map { |shift|
-        shift.calendar_event.occurrences_in(@range_start, @range_end).map { |occurrence|
-          Payroll::ShiftOccurrence.new(shift, occurrence)
-        }
-      }
+      rows = @shifts
+        .where(id: Shift.paid_between(@range_start, @range_end).select(:id))
+        .includes(*PRELOADS)
+        .flat_map { |shift| shift.occurrences_between(@range_start, @range_end) }
       rows = rows.select { |row| row.starts_at < @range_end && row.ends_at > @range_start }
         .sort_by { |row| [row.starts_at, row.id.to_s] }
       Payroll::ShiftOccurrence.preload_approvals!(rows)

@@ -20,7 +20,7 @@ module Payroll
       private
 
       def intervals_from(shifts, range_start, range_end)
-        rows = shifts.flat_map { |shift| occurrences_for(shift, range_start, range_end) }
+        rows = shifts.flat_map { |shift| shift.occurrences_between(range_start, range_end) }
           .sort_by { |row| [row.starts_at, row.id.to_s] }
         Payroll::ShiftOccurrence.preload_approvals!(rows)
         Payroll::ShiftOccurrence.preload_overrides!(rows)
@@ -29,7 +29,8 @@ module Payroll
 
       def candidate_shifts(range_start, range_end, employee_ids)
         Shift
-          .where(employee_id: employee_ids, calendar_event_id: event_ids_for(range_start, range_end))
+          .paid_between(range_start, range_end)
+          .where(employee_id: employee_ids)
           .includes(
             :service_type,
             :time_off_request,
@@ -41,7 +42,7 @@ module Payroll
       def client_shifts(range_start, range_end, client_ids)
         shift_ids = Shift
           .assigned
-          .where(calendar_event_id: event_ids_for(range_start, range_end))
+          .where(id: Shift.paid_between(range_start, range_end).select(:id))
           .joins(calendar_event: :event_participants)
           .where(event_participants: { participant_type: "Client", participant_id: client_ids })
           .distinct
@@ -57,18 +58,6 @@ module Payroll
           )
       end
 
-      def event_ids_for(range_start, range_end)
-        Calendar::Event.for_schedule_range(range_start, range_end).select(:id)
-      end
-
-      def occurrences_for(shift, range_start, range_end)
-        return [] if shift.calendar_event.blank?
-
-        shift.calendar_event.occurrences_in(range_start, range_end).map do |occurrence|
-          Payroll::ShiftOccurrence.new(shift, occurrence)
-        end
-      end
-
       def work_intervals_for(row, range_start, range_end)
         slug = row.service_type&.slug
         leave_kind = TimeOff::LeaveKind.from_slug(slug)
@@ -77,16 +66,12 @@ module Payroll
         if request&.hours_per_day.present?
           leave_day_intervals(row, request, leave_kind, range_start, range_end)
         else
-          clock_entry = row.clock_entry
-          interval_starts_at = clock_entry&.complete_interval? ? clock_entry.effective_starts_at : row.starts_at
-          interval_ends_at = clock_entry&.complete_interval? ? clock_entry.effective_ends_at : row.ends_at
-
           [
             WorkInterval.new(
               id: row.id,
               employee_id: row.employee_id,
-              starts_at: interval_starts_at,
-              ends_at: interval_ends_at,
+              starts_at: row.starts_at,
+              ends_at: row.ends_at,
               service_type: row.service_type,
               ihss: row.ihss,
               ihss_hours: row.ihss_hours,

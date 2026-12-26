@@ -70,7 +70,11 @@ module Payroll
     end
 
     def exception_counts
-      @exception_counts ||= ShiftExceptions.counts_by_employee(assigned_shifts, employee_ids)
+      @exception_counts ||= ShiftExceptions.counts_by_employee(occurrences, employee_ids)
+    end
+
+    def clock_issue_counts
+      @clock_issue_counts ||= Evv::ClockRequirement.counts(occurrences)
     end
 
     def live_summary

@@ -29,6 +29,14 @@ Rails.application.configure do
       mar_monitor_doses: {
         cron: "*/5 * * * *",
         class: "Mar::MonitorDosesJob"
+      },
+      evv_remind_missing_clock_ins: {
+        cron: "*/5 * * * *",
+        class: "Evv::RemindMissingClockInsJob"
+      },
+      evv_remind_missing_clock_outs: {
+        cron: "*/15 * * * *",
+        class: "Evv::RemindMissingClockOutsJob"
       }
     }
   }

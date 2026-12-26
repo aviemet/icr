@@ -1,7 +1,14 @@
-const CACHE_NAME = "icr-pwa-v1"
+// Gives the Clock page an offline fallback. Signed-in pages hold client data, so
+// only the two static fallback files are ever cached.
+const CACHE_NAME = "icr-clock-offline-v2"
+const OFFLINE_PAGE = "/clock-offline.html"
 
-self.addEventListener("install", () => {
-  self.skipWaiting()
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll([OFFLINE_PAGE, "/clock-offline.js"]))
+      .then(() => self.skipWaiting())
+  )
 })
 
 self.addEventListener("activate", (event) => {
@@ -13,8 +20,10 @@ self.addEventListener("activate", (event) => {
 })
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return
-  event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
-  )
+  const { pathname } = new URL(event.request.url)
+  if (event.request.mode === "navigate" && pathname === "/clock") {
+    event.respondWith(fetch(event.request).catch(() => caches.match(OFFLINE_PAGE)))
+  } else if (pathname === "/clock-offline.js") {
+    event.respondWith(fetch(event.request).catch(() => caches.match(event.request)))
+  }
 })

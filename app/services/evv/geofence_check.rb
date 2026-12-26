@@ -3,22 +3,10 @@ module Evv
     EARTH_RADIUS_METERS = 6_371_000.0
     RADIANS_PER_DEGREE = Math::PI / 180.0
 
-    Result = Data.define(:status, :distance_m) do
-      def in_range?
-        status == "in_range"
-      end
+    Result = Data.define(:status, :distance_m)
 
-      def out_of_range?
-        status == "out_of_range"
-      end
-
-      def unavailable?
-        status == "unavailable"
-      end
-    end
-
-    def self.call(shift:, latitude:, longitude:, radius_meters: Setting.evv_geofence_radius_meters)
-      new(shift: shift, latitude: latitude, longitude: longitude, radius_meters: radius_meters).call
+    def self.call(shift:, latitude:, longitude:, accuracy_m: nil, radius_meters: Setting.evv_geofence_radius_meters)
+      new(shift: shift, latitude: latitude, longitude: longitude, accuracy_m: accuracy_m, radius_meters: radius_meters).call
     end
 
     def self.haversine_distance_meters(lat1, lng1, lat2, lng2)
@@ -33,10 +21,11 @@ module Evv
       (EARTH_RADIUS_METERS * c).round(2)
     end
 
-    def initialize(shift:, latitude:, longitude:, radius_meters:)
+    def initialize(shift:, latitude:, longitude:, accuracy_m:, radius_meters:)
       @shift = shift
       @latitude = latitude
       @longitude = longitude
+      @accuracy_m = accuracy_m.to_f
       @radius_meters = radius_meters.to_f
     end
 
@@ -44,17 +33,23 @@ module Evv
       return Result.new(status: "unavailable", distance_m: nil) if @latitude.blank? || @longitude.blank?
 
       target_addresses = geocoded_client_addresses
-      return Result.new(status: "unavailable", distance_m: nil) if target_addresses.empty?
+      return Result.new(status: "no_address", distance_m: nil) if target_addresses.empty?
 
       nearest_distance = target_addresses.map do |address|
         self.class.haversine_distance_meters(@latitude, @longitude, address.latitude, address.longitude)
       end.min
 
-      status = nearest_distance <= @radius_meters ? "in_range" : "out_of_range"
-      Result.new(status: status, distance_m: nearest_distance)
+      Result.new(status: status_for(nearest_distance), distance_m: nearest_distance)
     end
 
     private
+
+    # A fix whose error circle is wider than the geofence cannot place the employee on either side.
+    def status_for(distance)
+      return "low_accuracy" if @accuracy_m > @radius_meters
+
+      distance <= @radius_meters ? "in_range" : "out_of_range"
+    end
 
     def geocoded_client_addresses
       clients = @shift.calendar_event&.clients || []

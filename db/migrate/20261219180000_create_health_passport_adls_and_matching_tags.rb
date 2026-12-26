@@ -1,12 +1,5 @@
-class CreateClientHealthPassports < ActiveRecord::Migration[8.1]
+class CreateHealthPassportAdlsAndMatchingTags < ActiveRecord::Migration[8.1]
   def change
-    rename_table :client_life_details, :client_health_passports
-
-    change_table :client_health_passports, bulk: true do |t|
-      t.text :distress_signs
-      t.date :reviewed_on
-    end
-
     create_table :client_health_passport_adls, id: :uuid do |t|
       t.references :health_passport, null: false, type: :uuid,
         foreign_key: { to_table: :client_health_passports, on_delete: :cascade }

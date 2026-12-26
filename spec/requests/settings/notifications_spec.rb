@@ -16,17 +16,19 @@ RSpec.describe "Settings::Notifications", type: :request do
 
       expect_inertia.to render_component "Settings/Notifications"
       keys = inertia.props[:rules].pluck(:key)
-      expect(keys).to eq(Notifications::Catalog.entries.reject { |entry| entry.group == "medication" }.map(&:key))
+      expect(keys).to eq(Notifications::Catalog.entries.reject { |entry| entry.group == "medication" }.map(&:key) - Notifications::Catalog::CLOCK_KEYS)
     end
 
-    it "includes medication rules when medication administration is enabled" do
+    it "includes medication and clock rules when their features are enabled" do
       Flipper.enable(:medication_administration)
+      Flipper.enable(:evv_clock)
 
       get settings_notifications_url
 
       expect(inertia.props[:rules].pluck(:key)).to eq(Notifications::Catalog.rule_keys)
     ensure
       Flipper.disable(:medication_administration)
+      Flipper.disable(:evv_clock)
     end
 
     it "ships each rule's recipient rows with their own channels" do

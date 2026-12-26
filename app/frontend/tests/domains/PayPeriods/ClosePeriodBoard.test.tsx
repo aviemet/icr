@@ -89,6 +89,7 @@ describe("ClosePeriodBoard", () => {
 					payPeriodSlug="2024-03-16"
 					periodDates={ ["2024-03-16T00:00:00-07:00", "2024-03-31T23:59:59-07:00"] }
 					canFinalize
+					clockIssueCounts={ { missing: 2, open: 0, needs_review: 1 } }
 					readinessChecklist={ [
 						{ key: "period_ended", passed: true },
 						{ key: "all_approved", passed: true },
@@ -104,6 +105,7 @@ describe("ClosePeriodBoard", () => {
 			</MantineProvider>,
 		)
 
+		expect(screen.getByText("views.pay_periods.close.clock_title")).toBeInTheDocument()
 		const commit = screen.getByRole("button", { name: "views.pay_periods.close.commit" })
 		expect(commit).toBeEnabled()
 		await user.click(commit)

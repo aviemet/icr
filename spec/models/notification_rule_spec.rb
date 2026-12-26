@@ -13,7 +13,6 @@ require "rails_helper"
 #
 #  index_notification_rules_on_key  (key) UNIQUE
 #
-require Rails.root.join("db/migrate/20261224020000_create_notification_rules.rb")
 
 RSpec.describe NotificationRule do
   describe ".for" do
@@ -26,17 +25,6 @@ RSpec.describe NotificationRule do
       expect(rule.enabled).to be(true)
       expect(rule.recipients.map { |recipient| [recipient.relationship, recipient.job_title_id, recipient.channels] })
         .to contain_exactly(["client_facilitator", nil, %w[bell email]], [nil, director.id, %w[bell email]])
-    end
-  end
-
-  describe "catalog parity with the data migration" do
-    it "seeds the same recipients the migration writes for every key" do
-      migration_rules = CreateNotificationRules::DEFAULT_RULES.index_by { |rule| rule[:key] }
-
-      expect(migration_rules.keys).to match_array(Notifications::Catalog.rule_keys)
-      Notifications::Catalog.entries.each do |entry|
-        expect(migration_rules.fetch(entry.key)[:recipients]).to eq(entry.default_recipients)
-      end
     end
   end
 

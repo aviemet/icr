@@ -46,6 +46,12 @@ export interface CloseSummary {
 	ihss_hours: number
 }
 
+export interface ClockIssueCounts {
+	missing: number
+	open: number
+	needs_review: number
+}
+
 export interface ClosePeriodBoardProps {
 	payPeriodSlug: string
 	periodDates: [string, string]
@@ -53,6 +59,7 @@ export interface ClosePeriodBoardProps {
 	finalizeBlockedReason?: FinalizeBlockedReason
 	readinessChecklist: ReadinessGate[]
 	summary: CloseSummary
+	clockIssueCounts?: ClockIssueCounts
 }
 
 function gateLabel(key: string, translate: (key: string) => string) {
@@ -72,10 +79,12 @@ export function ClosePeriodBoard({
 	canFinalize,
 	readinessChecklist,
 	summary,
+	clockIssueCounts,
 }: ClosePeriodBoardProps) {
 	const { t } = useTranslation()
 	const [processing, setProcessing] = useState(false)
 	const periodRange = periodRangeLabel(periodDates)
+	const hasClockIssues = clockIssueCounts !== undefined && Object.values(clockIssueCounts).some(count => count > 0)
 	const formatHours = (count: number) => t("views.timesheets.index.summary_hours", {
 		count: formatter.number.decimal(count, 2),
 	})
@@ -144,6 +153,28 @@ export function ClosePeriodBoard({
 									)) }
 								</Box>
 							</Box>
+
+							{ hasClockIssues && (
+								<Box className={ classes.panelSection }>
+									<span className={ classes.sectionTitle }>
+										{ t("views.pay_periods.close.clock_title") }
+									</span>
+									<SummaryReadoutRow
+										label={ t("views.pay_periods.close.clock_missing") }
+										value={ clockIssueCounts.missing }
+									/>
+									<SummaryReadoutRow
+										label={ t("views.pay_periods.close.clock_open") }
+										value={ clockIssueCounts.open }
+									/>
+									<SummaryReadoutRow
+										label={ t("views.pay_periods.close.clock_needs_review") }
+										value={ clockIssueCounts.needs_review }
+									/>
+									<p className={ classes.proseText }>{ t("views.pay_periods.close.clock_note") }</p>
+									<Link href={ Routes.evvReview({ period: payPeriodSlug }) }>{ t("views.pay_periods.close.clock_review_link") }</Link>
+								</Box>
+							) }
 
 							<Box className={ classes.panelSection }>
 								<Box className={ classes.actions }>

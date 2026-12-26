@@ -38,6 +38,10 @@ class ClockEntriesController < ApplicationController
       today_shifts: today_shifts.map { |shift| serialize_shift(shift) },
       active_entry: active_entry ? ClockEntrySerializer.one(active_entry) : nil,
       flagged_entries: ClockEntrySerializer.many(flagged_entries),
+      missed_visits: Shifts::MissedVisitSerializer.many(
+        employee.present? ? Evv::MissingPunches.call(Shift.where(employee_id: employee.id)) : [],
+      ),
+      revision_reasons: Setting.evv_revision_reasons,
       geofence_radius_meters: Setting.evv_geofence_radius_meters,
     }
   end
@@ -66,9 +70,14 @@ class ClockEntriesController < ApplicationController
     end
   end
 
-  # @route PATCH /clock/entries/:id/clock_out (clock_out_clock_entry)
+  # Keyed by shift so a device that clocked in offline can queue its clock-out too.
+  # @route PATCH /clock/shifts/:shift_id/clock_out (clock_out_shift)
   def clock_out
-    entry = ClockEntry.find(params.expect(:id))
+    entry = ClockEntry.find_by(shift_id: params.expect(:shift_id))
+    if entry.nil?
+      authorize ClockEntry, :create?
+      return render json: { error: t("evv.errors.not_clocked_in") }, status: :unprocessable_content
+    end
     authorize entry, :clock_out?
 
     employee = current_user.person&.employee || entry.employee
@@ -87,6 +96,26 @@ class ClockEntriesController < ApplicationController
       render json: { clock_entry: ClockEntrySerializer.one(result.clock_entry) }, status: :ok
     else
       render json: { error: result.error }, status: :unprocessable_content
+    end
+  end
+
+  # @route POST /clock/shifts/:shift_id/missed_visit (missed_visit_shift)
+  def missed_visit
+    shift = Shift.find(params.expect(:shift_id))
+    authorize ClockEntry.new(shift_id: shift.id, employee_id: shift.employee_id), :report_missed?
+
+    result = Evv::RecordMissedVisit.call(
+      shift: shift,
+      starts_at: params[:starts_at],
+      ends_at: params[:ends_at],
+      revision_reason_code: params[:revision_reason_code],
+      note: params[:note],
+    )
+
+    if result.success?
+      redirect_to clock_path, notice: t("evv.missed_visit_submitted")
+    else
+      redirect_to clock_path, alert: result.error
     end
   end
 
@@ -113,6 +142,7 @@ class ClockEntriesController < ApplicationController
     {
       id: shift.id,
       starts_at: shift.calendar_event&.starts_at,
+      clock_in_opens_at: shift.starts_at - Setting.evv_early_clock_in_minutes.to_i.minutes,
       ends_at: shift.calendar_event&.ends_at,
       service_type_name: shift.service_type&.name,
       client_names: (shift.calendar_event&.clients || []).map { |client| client.person&.name }.compact,

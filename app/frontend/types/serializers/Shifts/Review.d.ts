@@ -10,6 +10,8 @@ declare global {
       client_id?: string
       client_name: string
       client_slug: string
+      clock_entry_id?: string
+      clock_missing?: boolean
       created_at?: Date
       employee_id?: string
       employee_name: string
@@ -23,6 +25,8 @@ declare global {
       last_editor?: ShiftsLastEditor
       mileage?: string | number
       occurrence_starts_at?: Date
+      scheduled_ends_at?: Date
+      scheduled_starts_at?: Date
       service_type: ServiceType
       service_type_id: string
       shift_id: string

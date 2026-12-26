@@ -29,6 +29,7 @@ declare global {
       employee_note?: string
       reconciled_ends_at?: Date
       reconciled_starts_at?: Date
+      review_reasons: string[]
       revision_reason_code?: string
       scheduled_ends_at: unknown
       scheduled_starts_at: unknown

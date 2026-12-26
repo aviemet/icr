@@ -32,6 +32,8 @@
 class Contact::Address < ApplicationRecord
   self.table_name = "addresses"
 
+  STREET_ADDRESS_FIELDS = %w(address address_2 city region postal).freeze
+
   include PgSearchable
   pg_search_config(
     against: [:name, :address, :address_2, :city, :region, :postal, :notes, :country],
@@ -43,6 +45,7 @@ class Contact::Address < ApplicationRecord
 
   enum :country, ISO3166::Country.codes
 
+  before_update :clear_stale_coordinates, if: :street_address_changing?
   before_destroy :nullify_primary_address
 
   belongs_to :contact
@@ -63,11 +66,22 @@ class Contact::Address < ApplicationRecord
 
   private
 
-  def should_geocode?
-    return false if Rails.env.test?
-    return false if saved_change_to_latitude? || saved_change_to_longitude?
+  def street_address_changing?
+    changed.intersect?(STREET_ADDRESS_FIELDS)
+  end
 
-    saved_changes.keys.intersect?(%w(address address_2 city region postal))
+  # Coordinates describe the previous address unless they were set in the same save.
+  def clear_stale_coordinates
+    return if will_save_change_to_latitude? || will_save_change_to_longitude?
+
+    assign_attributes(latitude: nil, longitude: nil, geocoded_at: nil)
+  end
+
+  def should_geocode?
+    return false if coordinates?
+    return false unless saved_changes.keys.intersect?(STREET_ADDRESS_FIELDS)
+
+    Evv::GeocodeAddressJob.applies_to?(self)
   end
 
   def enqueue_geocoding

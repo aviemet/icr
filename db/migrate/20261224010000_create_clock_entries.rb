@@ -1,11 +1,5 @@
-class CreateClockEntriesAndAddressCoordinates < ActiveRecord::Migration[8.1]
+class CreateClockEntries < ActiveRecord::Migration[8.1]
   def change
-    change_table :addresses, bulk: true do |t|
-      t.decimal :latitude, precision: 10, scale: 7
-      t.decimal :longitude, precision: 10, scale: 7
-      t.datetime :geocoded_at
-    end
-
     create_table :clock_entries, id: :uuid do |t|
       t.references :shift, type: :uuid, null: false, foreign_key: true, index: { unique: true }
       t.references :employee, type: :uuid, null: false, foreign_key: true
@@ -41,5 +35,10 @@ class CreateClockEntriesAndAddressCoordinates < ActiveRecord::Migration[8.1]
 
     add_index :clock_entries, :status
     add_index :clock_entries, [:employee_id, :clocked_in_at]
+    add_index :clock_entries,
+      :employee_id,
+      unique: true,
+      where: "status = 'clocked_in'",
+      name: "index_clock_entries_on_open_employee_id"
   end
 end

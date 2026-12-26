@@ -222,11 +222,7 @@ class PayPeriod < ApplicationRecord
   end
 
   def self.shifts_overlapping_period(pay_period)
-    event_ids = Calendar::Event
-      .for_schedule_range(pay_period.starts_at, pay_period.ends_at)
-      .select(:id)
-
-    Shift.where(calendar_event_id: event_ids)
+    Shift.paid_between(pay_period.starts_at, pay_period.ends_at)
   end
 
   def assigned_shifts
@@ -239,7 +235,7 @@ class PayPeriod < ApplicationRecord
 
   def shift_occurrences(shifts)
     shift_list = Array(shifts)
-    ActiveRecord::Associations::Preloader.new(records: shift_list, associations: [:service_type, :shift_notes]).call
+    ActiveRecord::Associations::Preloader.new(records: shift_list, associations: [:service_type, :shift_notes, :clock_entry, { calendar_event: :clients }]).call
     rows = shift_list.flat_map { |shift| shift.occurrences_in(self) }
       .sort_by { |row| [row.starts_at, row.id.to_s] }
     Payroll::ShiftOccurrence.preload_approvals!(rows)

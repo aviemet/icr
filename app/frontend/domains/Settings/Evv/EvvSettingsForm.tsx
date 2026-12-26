@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { Grid } from "@/components"
 import { Form } from "@/components/Form"
-import { NumberInput } from "@/components/Inputs"
+import { NumberInput, TagsInput } from "@/components/Inputs"
 import { SettingsPageHeader } from "@/domains/Settings/SettingsPageHeader"
 import { SettingsSaveButton } from "@/domains/Settings/SettingsSaveButton"
 import { FormBand, FormBandStack } from "@/features"
@@ -24,6 +24,7 @@ export function EvvSettingsForm({ settings }: EvvSettingsFormProps) {
 					evv_geofence_radius_meters: settings.evv_geofence_radius_meters,
 					evv_early_clock_in_minutes: settings.evv_early_clock_in_minutes,
 					evv_variance_threshold_minutes: settings.evv_variance_threshold_minutes,
+					evv_revision_reasons: settings.evv_revision_reasons,
 				},
 			} }
 		>
@@ -61,6 +62,20 @@ export function EvvSettingsForm({ settings }: EvvSettingsFormProps) {
 								label={ t("views.settings.payroll.evv.variance_threshold") }
 								min={ 0 }
 								max={ 240 }
+							/>
+						</Grid.Col>
+					</Grid>
+				</FormBand>
+				<FormBand
+					title={ t("views.settings.payroll.evv.reasons_title") }
+					description={ t("views.settings.payroll.evv.reasons_description") }
+				>
+					<Grid>
+						<Grid.Col span={ 12 }>
+							<TagsInput
+								name="settings.evv_revision_reasons"
+								label={ t("views.settings.payroll.evv.reasons") }
+								placeholder={ t("views.settings.payroll.evv.reasons_placeholder") }
 							/>
 						</Grid.Col>
 					</Grid>

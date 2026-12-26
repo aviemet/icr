@@ -14,5 +14,7 @@ class CreateCalendarEvents < ActiveRecord::Migration[8.0]
 
       t.timestamps
     end
+
+    add_index :calendar_events, [:starts_at, :ends_at]
   end
 end

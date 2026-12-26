@@ -35,7 +35,7 @@ RSpec.describe "/clock" do
 
     entry = shift.reload.clock_entry
     travel_to(20.minutes.from_now)
-    patch clock_out_clock_entry_url(entry), as: :json
+    patch clock_out_shift_url(entry.shift_id), as: :json
 
     expect(response).to have_http_status(:ok)
     expect(entry.reload.clocked_out_at - entry.clocked_in_at).to eq(20.minutes)
@@ -46,14 +46,14 @@ RSpec.describe "/clock" do
     entry = shift.reload.clock_entry
     travel_to(4.hours.from_now)
 
-    patch clock_out_clock_entry_url(entry), as: :json
+    patch clock_out_shift_url(entry.shift_id), as: :json
     expect(response).to have_http_status(:unauthorized)
     expect(response.parsed_body["error"]).to eq(I18n.t("devise.failure.timeout"))
     expect(entry.reload).to be_clocked_in
 
     punched_at = 1.hour.ago
     sign_in User.find_by!(person: employee.person)
-    patch clock_out_clock_entry_url(entry), params: { timestamp: punched_at.iso8601 }, as: :json
+    patch clock_out_shift_url(entry.shift_id), params: { timestamp: punched_at.iso8601 }, as: :json
     expect(response).to have_http_status(:ok)
     expect(entry.reload.clocked_out_at).to eq(punched_at)
   end
@@ -73,10 +73,61 @@ RSpec.describe "/clock" do
       shift: shift_for(owner, starts_at: Time.current, ends_at: 2.hours.from_now), employee: owner,
     ).clock_entry
 
-    patch clock_out_clock_entry_url(entry), as: :json
+    patch clock_out_shift_url(entry.shift_id), as: :json
     patch note_clock_entry_url(entry), params: { employee_note: "Changed" }, as: :json
 
     expect(entry.reload).to be_clocked_in
     expect(entry.employee_note).to be_nil
+  end
+
+  it "accepts a queued clock-in and clock-out keyed by shift, once each" do
+    shift = shift_for(employee, starts_at: 5.hours.ago, ends_at: 1.hour.ago)
+    clock_in = { shift_id: shift.id, timestamp: 5.hours.ago.iso8601(3), source: "offline_sync" }
+    clock_out = { timestamp: 1.hour.ago.iso8601(3), source: "offline_sync" }
+
+    2.times do
+      post clock_entries_url, params: clock_in, as: :json
+      expect(response).to have_http_status(:created)
+    end
+    2.times do
+      patch clock_out_shift_url(shift.id), params: clock_out, as: :json
+      expect(response).to have_http_status(:ok)
+    end
+
+    entry = shift.reload.clock_entry
+    expect([entry.clocked_in_at, entry.clocked_out_at]).to eq([5.hours.ago, 1.hour.ago])
+    expect(entry).to be_needs_review
+  end
+
+  it "answers a clock-out without a clock-in with the clock rule" do
+    patch clock_out_shift_url(shift.id), as: :json
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.parsed_body["error"]).to eq(I18n.t("evv.errors.not_clocked_in"))
+  end
+
+  describe "a missed visit" do
+    let(:missed) { shift_for(employee, starts_at: 1.day.ago, ends_at: 20.hours.ago) }
+    let(:times) { { starts_at: 1.day.ago.iso8601, ends_at: 20.hours.ago.iso8601, revision_reason_code: "Forgot to clock in" } }
+
+    it "is listed until the employee sends times for review" do
+      missed
+      get clock_url
+      expect(inertia.props.deep_symbolize_keys.fetch(:missed_visits).pluck(:id)).to eq([missed.id])
+
+      post missed_visit_shift_url(missed), params: times
+      expect(missed.reload.clock_entry).to be_needs_review
+
+      get clock_url
+      expect(inertia.props[:missed_visits]).to be_empty
+    end
+
+    it "refuses times for another employee's shift" do
+      other = shift_for(create(:employee, :employed), starts_at: 1.day.ago, ends_at: 20.hours.ago)
+
+      post missed_visit_shift_url(other), params: times
+
+      expect(other.reload.clock_entry).to be_nil
+    end
   end
 end

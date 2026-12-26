@@ -217,6 +217,12 @@ en:
         ihss: IHSS
         checklist_title: Before you can close
         gate_period_ended: Pay period has ended
+        clock_title: Clock Records
+        clock_missing: No Clock Record
+        clock_open: Never Clocked Out
+        clock_needs_review: Awaiting EVV Review
+        clock_note: Shifts without a finished clock record are paid as scheduled.
+        clock_review_link: Open EVV Review
         gate_all_approved: Every timesheet is approved
         gate_passed: Met
         gate_failed: Needed

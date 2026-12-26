@@ -306,6 +306,39 @@
     },
     "ends_at": "Ends At",
     "evv": {
+      "clock_in_missing": {
+        "own_body": "Your shift started at %{time}. Clock in now, or open the Clock page to send a punch saved on your device.",
+        "own_title": "No clock-in received",
+        "team_body": "The shift started at %{time}. Check that the visit is covered.",
+        "team_title": "No clock-in received from %{employee}"
+      },
+      "clock_out_missing": {
+        "own_body": "Your shift ended at %{time}. Clock out now, and add a note if you finished earlier.",
+        "own_title": "You are still clocked in",
+        "team_body": "The shift ended at %{time}.",
+        "team_title": "%{employee} has not clocked out"
+      },
+      "errors": {
+        "already_active": "You already have an active clocked-in shift.",
+        "already_clocked": "Shift already has a clock entry.",
+        "end_before_start": "The end time must be after the start time.",
+        "future_time": "The punch time is in the future. Check the clock on this device.",
+        "future_visit": "Visit times must be in the past.",
+        "incomplete_interval": "Cannot verify a clock entry without both start and end times.",
+        "invalid_time": "The punch time could not be read.",
+        "not_assigned": "Shift is not assigned to this employee.",
+        "not_clocked_in": "Shift is not currently clocked in.",
+        "not_missing": "This shift does not need clock times. It may still be running, or it may have changed.",
+        "not_owner": "Clock entry does not belong to this employee.",
+        "outside_shift": "The times do not overlap the scheduled shift. Check the date.",
+        "period_finalized": "Pay period is finalized and locked.",
+        "reason_required": "A revision reason is required when entering or adjusting clock times.",
+        "shift_ended": "This shift has ended. Enter your times under Missed Visits on the Clock page.",
+        "times_required": "Enter both a start and an end time.",
+        "too_early": "Clock-in for this shift opens at %{time}."
+      },
+      "missed_visit_recorded": "Visit times saved and verified.",
+      "missed_visit_submitted": "Times sent for review.",
       "reconciled": "Clock entry reconciled."
     },
     "flash": {
@@ -677,6 +710,9 @@
     },
     "payroll": {
       "shift_exceptions": {
+        "clock_missing": "No clock record, paid as scheduled",
+        "clock_needs_review": "Clock times need EVV review",
+        "clock_open": "Never clocked out, paid as scheduled",
         "overlap": "Overlaps with shift on %{time}"
       }
     },
@@ -753,6 +789,8 @@
         "assignee_not_allowed": "Choose an attendant, backup, facilitator, or director for this client.",
         "assignee_required": "Choose an employee or a natural support person for this shift.",
         "clients_not_in_household": "A shift can include several clients only when they are members of the same household.",
+        "clocked_delete": "This shift has a clock record and cannot be deleted. Correct its times in EVV Review.",
+        "clocked_reassign": "This shift has a clock record. Schedule a new shift for the other employee.",
         "one_assignee": "Choose either an employee or a natural support person.",
         "over_approved_time_off": "%{employee} has approved time off from %{start_time} to %{end_time} on %{date}.",
         "overlap_more": {
@@ -2614,10 +2652,13 @@
           "actual": "Actual: %{start} - %{end} (%{status})",
           "clients": "Clients: %{names}",
           "clock_in": "Clock In",
+          "clock_in_saved": "Clock-in saved on this device",
           "clock_out": "Clock Out",
+          "clock_out_saved": "Clock-out saved on this device",
           "clocked_in_at": "Clocked in at %{time} (%{geofence})",
           "currently_clocked_in": "Currently Clocked In",
           "discrepancies": "Discrepancies Needing Explanation",
+          "dismiss": "Dismiss",
           "explanation": "Explanation",
           "geo_denied": "Location permission was denied. You can still clock in with a note.",
           "geo_timeout": "Location request timed out. You can still clock in with a note.",
@@ -2628,10 +2669,14 @@
           "note_failed": "Unable to save note.",
           "note_saved": "Explanation saved.",
           "open_clock": "Clock",
+          "opens_at": "Clock-in opens at %{time}",
           "optional_note": "Optional Note",
           "optional_note_placeholder": "Add context if GPS is unavailable or the schedule changed",
           "pending_sync": "%{count} Pending Offline Sync",
           "punch_failed": "Unable to save clock punch.",
+          "rejected_clock_in": "Clock-in at %{time}",
+          "rejected_clock_out": "Clock-out at %{time}",
+          "rejected_title": "Punches That Could Not Be Saved",
           "save_explanation": "Save Explanation",
           "saved_offline": "Saved offline. It will sync when the connection returns.",
           "session_expired": "Your session ended. Sign in and try again.",
@@ -2645,23 +2690,56 @@
         },
         "geofence": {
           "in_range": "In Range",
+          "low_accuracy": "GPS Too Imprecise",
+          "no_address": "Client Address Not Located",
           "out_of_range": "Out of Range",
           "unavailable": "No GPS"
         },
+        "missed": {
+          "actual_end": "Actual End",
+          "actual_start": "Actual Start",
+          "add_times": "Add Times",
+          "cancel": "Cancel",
+          "employee_description": "These shifts ended without a clock-in. Enter the times you worked and a reviewer will confirm them.",
+          "employee_title": "Missed Visits",
+          "note": "Optional Note",
+          "reason": "Reason",
+          "review_description": "These visits ended without a clock record and are paid as scheduled. Enter the actual times. If a visit did not happen, delete or reassign its shift on the client's schedule.",
+          "review_title": "Missing Punches",
+          "save": "Save and Verify",
+          "scheduled": "Scheduled: %{times}",
+          "service": "Service: %{name}",
+          "submit": "Send for Review"
+        },
         "no_client": "No Client",
+        "reasons": {
+          "clock_in_location": "Clock-in location not confirmed",
+          "clock_out_location": "Clock-out location not confirmed",
+          "duration_variance": "Length differs from schedule",
+          "end_variance": "Ended off schedule",
+          "late_report": "Reported after the fact",
+          "manual_entry": "Times entered by hand",
+          "offline": "Recorded offline",
+          "start_variance": "Started off schedule"
+        },
         "review": {
+          "adjust": "Adjust Times",
+          "approve": "Approve as Recorded",
+          "cancel": "Cancel",
           "clock_in_geofence": "In: %{status}",
           "clock_out_geofence": "Out: %{status}",
-          "description": "Review open clock entries, geofence exceptions, and schedule variances before payroll.",
+          "description": "Review missing punches, open clock entries, geofence exceptions, and schedule variances before payroll.",
           "employee": "Employee",
           "employee_note": "Employee Note: %{note}",
           "empty": "No clock entries currently need review.",
+          "needs_end": "This shift was never clocked out. Adjust the times to add an end.",
+          "reason": "Reason: %{reason}",
           "reconciled_end": "Reconciled End",
           "reconciled_start": "Reconciled Start",
           "revision_reason": "Revision Reason",
+          "save_adjustment": "Save and Verify",
           "title": "EVV Review Queue",
-          "variance": "(%{minutes} min)",
-          "verify": "Verify Entry"
+          "variance": "(%{minutes} min)"
         },
         "scheduled_actual": "Scheduled: %{scheduled} | Actual: %{actual}",
         "statuses": {
@@ -3586,6 +3664,12 @@
           "approved": "Approved",
           "cancel": "Back to Period",
           "checklist_title": "Before you can close",
+          "clock_missing": "No Clock Record",
+          "clock_needs_review": "Awaiting EVV Review",
+          "clock_note": "Shifts without a finished clock record are paid as scheduled.",
+          "clock_open": "Never Clocked Out",
+          "clock_review_link": "Open EVV Review",
+          "clock_title": "Clock Records",
           "commit": "Close Period",
           "company": "Company",
           "double_time": "Double time",
@@ -4282,7 +4366,7 @@
               "title": "Payroll"
             },
             "scheduling": {
-              "description": "Shifts saved with a short drive gap or added overtime.",
+              "description": "Schedule alerts and shifts still clocked in after they end.",
               "title": "Scheduling"
             }
           },
@@ -4300,6 +4384,14 @@
           "relationships_group": "Relationships",
           "remove_recipient": "Remove %{recipient}",
           "rules": {
+            "clock_in_missing": {
+              "description": "A client shift has started with no clock-in. The employee is told after 15 minutes and everyone else after 30.",
+              "label": "Missing Clock-In"
+            },
+            "clock_out_missing": {
+              "description": "A shift is still clocked in 30 minutes after it was scheduled to end.",
+              "label": "Missing Clock-Out"
+            },
             "mar_discrepancy": {
               "description": "A controlled-substance count does not match the expected quantity.",
               "label": "Count Discrepancy"
@@ -4350,6 +4442,10 @@
             "description": "Configure GPS geofence radius, clock-in windows, and schedule variance thresholds.",
             "early_clock_in": "Early Clock-In Window (Minutes)",
             "geofence_radius": "Geofence Radius (Meters)",
+            "reasons": "Reasons",
+            "reasons_description": "Supervisors choose one of these when they adjust clock times.",
+            "reasons_placeholder": "Type a reason and press Enter",
+            "reasons_title": "Revision reasons",
             "title": "Clock and EVV",
             "variance_threshold": "Variance Review Threshold (Minutes)"
           },
@@ -4740,6 +4836,7 @@
         },
         "employee_review": {
           "actions": "Actions",
+          "add_clock_times": "Add Clock Times",
           "add_shift": "Add shift",
           "add_shift_submit": "Add shift",
           "agency_hours": "Agency Hours",
@@ -4753,6 +4850,7 @@
           "clear_selection": "Clear selection",
           "client": "Client",
           "client_calendar": "Client calendar",
+          "clock_record": "Clock Record",
           "company_hours": "Company Hours",
           "date": "Date",
           "delete_selected": "Delete selected",
@@ -4794,6 +4892,7 @@
           "regular_hours": "Regular Hours",
           "request_changes": "Request Changes",
           "save_times": "Save times",
+          "scheduled_times": "Scheduled: %{times}",
           "select_all": "Select all shifts",
           "select_shift": "Select shift",
           "selected_count": "%{count} selected",

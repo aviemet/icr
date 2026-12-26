@@ -4,8 +4,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { http, HttpResponse } from "msw"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { ClockBoard } from "@/domains/Clock/ClockBoard"
-import { OfflinePunch } from "@/domains/Clock/offlineQueue"
+import { ClockBoard, ClockBoardProps } from "@/domains/Clock/ClockBoard"
+import { OfflinePunch, PunchDelivery } from "@/domains/Clock/offlineQueue"
 import { i18n } from "@/lib/i18n"
 import { theme } from "@/lib/theme"
 
@@ -15,16 +15,26 @@ let queue: OfflinePunch[] = []
 
 vi.mock("@/domains/Clock/offlineQueue", () => ({
 	enqueuePunch: vi.fn((punch: OfflinePunch) => {
-		queue.push(punch)
+		queue = [...queue.filter(item => item.id !== punch.id), punch]
 		return Promise.resolve()
 	}),
-	listPendingPunches: vi.fn(() => Promise.resolve([...queue])),
-	flushPendingPunches: vi.fn(async (submitter: (punch: OfflinePunch) => Promise<boolean>) => {
-		const pending = [...queue]
-		for(const punch of pending) {
-			if(await submitter(punch)) queue = queue.filter(item => item.id !== punch.id)
+	removePunch: vi.fn((id: string) => {
+		queue = queue.filter(item => item.id !== id)
+		return Promise.resolve()
+	}),
+	saveOfflineShifts: vi.fn(() => Promise.resolve()),
+	listPunches: vi.fn(() => Promise.resolve([...queue])),
+	flushPendingPunches: vi.fn(async (_userId: string, submitter: (punch: OfflinePunch) => Promise<PunchDelivery>) => {
+		let synced = 0
+		for(const punch of [...queue]) {
+			const delivery = await submitter(punch)
+			if(delivery.status === "undelivered") return { synced, sessionExpired: delivery.sessionExpired }
+			if(delivery.status === "saved") {
+				queue = queue.filter(item => item.id !== punch.id)
+				synced += 1
+			}
 		}
-		return { synced: pending.length - queue.length, remaining: queue.length }
+		return { synced, sessionExpired: false }
 	}),
 }))
 
@@ -40,10 +50,13 @@ vi.mock("@/features", () => ({
 	),
 }))
 
+const hoursFromNow = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString()
+
 const shift = {
 	id: "shift-1",
-	starts_at: "2026-11-20T17:00:00.000Z",
-	ends_at: "2026-11-20T21:00:00.000Z",
+	starts_at: hoursFromNow(-1),
+	ends_at: hoursFromNow(3),
+	clock_in_opens_at: hoursFromNow(-1.25),
 	service_type_name: "Regular",
 	client_names: ["Maria Santos"],
 	clock_entry: null,
@@ -59,10 +72,27 @@ const queuedPunch: OfflinePunch = {
 	accuracyMeters: null,
 }
 
-function renderBoard() {
+const missedVisit = {
+	id: "shift-1",
+	starts_at: hoursFromNow(-28),
+	ends_at: hoursFromNow(-24),
+	service_type_name: "Regular",
+	employee_name: "Sam Lee",
+	client_names: ["Maria Santos"],
+}
+
+function renderBoard({ todayShifts = [shift], missedVisits = [] }: Partial<Pick<ClockBoardProps, "todayShifts" | "missedVisits">> = {}) {
 	render(
 		<MantineProvider theme={ theme }>
-			<ClockBoard todayShifts={ [shift] } activeEntry={ null } flaggedEntries={ [] } geofenceRadiusMeters={ 150 } />
+			<ClockBoard
+				userId="user-1"
+				todayShifts={ todayShifts }
+				activeEntry={ null }
+				flaggedEntries={ [] }
+				missedVisits={ missedVisits }
+				revisionReasons={ ["Forgot to clock in"] }
+				geofenceRadiusMeters={ 150 }
+			/>
 		</MantineProvider>,
 	)
 }
@@ -119,9 +149,48 @@ describe("ClockBoard punches", () => {
 		expect(queue).toEqual([queuedPunch])
 
 		cleanup()
-		answerWith(() => HttpResponse.json({ clock_entry: { id: "entry-1" } }, { status: 201 }))
+		let sentSource: unknown = null
+		server.use(http.post(/\/clock\/entries$/, async ({ request }) => {
+			const body: unknown = await request.json()
+			if(typeof body === "object" && body !== null && "source" in body) sentSource = body.source
+			return HttpResponse.json({ clock_entry: { id: "entry-1" } }, { status: 201 })
+		}))
 		renderBoard()
 		await waitFor(() => expect(queue).toEqual([]))
+		expect(sentSource).toBe("offline_sync")
 		expect(router.reload).toHaveBeenCalled()
+	})
+
+	it("offers clock-out for a clock-in that is still on this device, and queues it by shift", async () => {
+		server.use(
+			http.post(/\/clock\/entries$/, () => HttpResponse.error()),
+			http.patch(/\/clock\/shifts\/shift-1\/clock_out$/, () => HttpResponse.error()),
+		)
+		renderBoard()
+		clockIn()
+
+		fireEvent.click(await screen.findByRole("button", { name: i18n.t("views.evv.clock.clock_out") }))
+
+		await waitFor(() => expect(queue.map(punch => [punch.action, punch.shiftId, punch.userId])).toEqual([
+			["clock_in", "shift-1", "user-1"],
+			["clock_out", "shift-1", "user-1"],
+		]))
+		await waitFor(() => expect(screen.queryByRole("button", { name: i18n.t("views.evv.clock.clock_out") })).toBeNull())
+		expect(screen.queryByRole("button", { name: i18n.t("views.evv.clock.clock_in") })).toBeNull()
+	})
+
+	it("offers times instead of clock-in once a shift has ended", async () => {
+		renderBoard({ todayShifts: [{ ...shift, ends_at: hoursFromNow(-0.5) }], missedVisits: [missedVisit] })
+
+		expect(await screen.findByRole("button", { name: i18n.t("views.evv.missed.add_times") })).toBeInTheDocument()
+		expect(screen.queryByRole("button", { name: i18n.t("views.evv.clock.clock_in") })).toBeNull()
+	})
+
+	it("holds the missed visit back while this device still has its punch", async () => {
+		queue = [queuedPunch]
+		answerWith(() => HttpResponse.error())
+		renderBoard({ missedVisits: [missedVisit] })
+
+		await waitFor(() => expect(screen.queryByRole("button", { name: i18n.t("views.evv.missed.add_times") })).toBeNull())
 	})
 })

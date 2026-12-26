@@ -69,6 +69,7 @@ WITHOUT_MODEL = %w[
   Shifts::ClientSerializer
   Shifts::EmployeeSerializer
   Shifts::LastEditorSerializer
+  Shifts::MissedVisitSerializer
   Shifts::ReviewSerializer
   SpotlightSerializer
 ].freeze

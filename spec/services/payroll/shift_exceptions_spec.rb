@@ -51,5 +51,44 @@ RSpec.describe Payroll::ShiftExceptions do
       expect(result[:exception_count]).to eq(0)
       expect(result[:reasons_by_shift_id]).to eq({})
     end
+
+    it "reports clock problems on finished client visits" do
+      Flipper.enable(:evv_clock)
+      client = create(:client)
+      base = 3.days.ago.at_noon
+      missing, open, review, verified, upcoming = [0, 1, 2, 3, 10].map do |hours|
+        starts_at = hours == 10 ? 1.day.from_now : base + (hours * 2).hours
+        create_shift_event(employee: employee, client: client, starts_at: starts_at, ends_at: starts_at + 1.hour).shift
+      end
+      { open => "clocked_in", review => "needs_review", verified => "verified" }.each do |shift, status|
+        ClockEntry.create!(
+          shift: shift, employee: employee, status: status, clocked_in_at: shift.starts_at,
+          clocked_out_at: (shift.ends_at unless status == "clocked_in"),
+        )
+      end
+      shifts = [missing, open, review, verified, upcoming].map(&:reload)
+
+      result = described_class.call(shifts)
+
+      expect(result[:reasons_by_shift_id]).to eq(
+        missing.id => [I18n.t("payroll.shift_exceptions.clock_missing")],
+        open.id => [I18n.t("payroll.shift_exceptions.clock_open")],
+        review.id => [I18n.t("payroll.shift_exceptions.clock_needs_review")],
+      )
+      expect(result[:exception_count]).to eq(3)
+      expect(Evv::ClockRequirement.counts(shifts)).to eq(missing: 1, open: 1, needs_review: 1)
+    end
+
+    it "asks for clock records only while the feature is on, and never for team shifts" do
+      client = create(:client)
+      visit = create_shift_event(employee: employee, client: client, starts_at: 5.hours.ago, ends_at: 4.hours.ago).shift
+      meeting = create_shift_event(employee: employee, starts_at: 3.hours.ago, ends_at: 2.hours.ago).shift
+
+      expect(Evv::ClockRequirement.issue_for(visit)).to be_nil
+
+      Flipper.enable(:evv_clock)
+      expect(Evv::ClockRequirement.issue_for(visit)).to eq(:missing)
+      expect(Evv::ClockRequirement.issue_for(meeting)).to be_nil
+    end
   end
 end

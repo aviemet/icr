@@ -1,6 +1,6 @@
 class CreatePgSearchDocuments < ActiveRecord::Migration[8.0]
   def up
-    execute "create extension pg_trgm;"
+    enable_extension "pg_trgm"
     enable_extension "unaccent"
 
     say_with_time("Creating table for pg_search multisearch") do

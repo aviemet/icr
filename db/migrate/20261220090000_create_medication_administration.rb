@@ -1,31 +1,5 @@
 class CreateMedicationAdministration < ActiveRecord::Migration[8.1]
   def change
-    create_table :pharmacies, id: :uuid do |t|
-      t.string :name, null: false
-      t.string :phone
-      t.string :fax
-      t.text :address
-      t.text :notes
-      t.timestamps
-    end
-    add_index :pharmacies, :name
-
-    change_table :prescriptions, bulk: true do |t|
-      t.integer :administration_mode, null: false, default: 0
-      t.integer :controlled_schedule
-      t.boolean :track_inventory, null: false, default: false
-      t.text :prn_indication
-      t.integer :prn_min_interval_minutes
-      t.integer :prn_max_doses_per_day
-      t.integer :prn_follow_up_minutes
-      t.text :instructions
-      t.text :rx_number
-      t.references :pharmacy, type: :uuid, foreign_key: true
-      t.datetime :discontinued_at
-      t.text :discontinued_reason
-      t.references :replaces, type: :uuid, foreign_key: { to_table: :prescriptions }
-    end
-
     create_table :mar_schedules, id: :uuid do |t|
       t.references :prescription, type: :uuid, null: false, foreign_key: true
       t.string :times_of_day, array: true, null: false, default: []

@@ -3,6 +3,9 @@ en:
   views:
     timesheets:
       employee_review:
+        scheduled_times: "Scheduled: %{times}"
+        clock_record: Clock Record
+        add_clock_times: Add Clock Times
         actions: Actions
         add_shift: Add shift
         add_shift_submit: Add shift

@@ -30,18 +30,22 @@ module Evv
     end
 
     def call
-      return failure("Clock entry does not belong to this employee.") unless @clock_entry.employee_id == @employee.id
-      return failure("Shift is not currently clocked in.") unless @clock_entry.clocked_in?
-      return failure("Pay period is finalized and locked.") if finalized_period?(@clock_entry.shift)
+      return failure(:not_owner) unless @clock_entry.employee_id == @employee.id
 
       recorded_at = Time.current
-      clocked_out_at = @timestamp.present? ? Time.zone.parse(@timestamp.to_s) : recorded_at
-      geofence = GeofenceCheck.call(shift: @clock_entry.shift, latitude: @latitude, longitude: @longitude)
-      variance = compute_variance_minutes(clocked_out_at)
-      flagged = needs_review?(geofence: geofence, variance: variance)
+      punch = PunchTime.call(@timestamp, recorded_at: recorded_at)
+      return failure(punch.error) if punch.error
+      return Result.new(success?: true, clock_entry: @clock_entry, error: nil) if resent?(punch.time)
+
+      return failure(:not_clocked_in) unless @clock_entry.clocked_in?
+      return failure(:period_finalized) if finalized_period?(@clock_entry.shift)
+
+      geofence = GeofenceCheck.call(
+        shift: @clock_entry.shift, latitude: @latitude, longitude: @longitude, accuracy_m: @accuracy_m,
+      )
 
       @clock_entry.assign_attributes(
-        clocked_out_at: clocked_out_at,
+        clocked_out_at: punch.time,
         clock_out_recorded_at: recorded_at,
         clock_out_lat: @latitude,
         clock_out_lng: @longitude,
@@ -49,8 +53,11 @@ module Evv
         clock_out_distance_m: geofence.distance_m,
         clock_out_source: @source,
         clock_out_geofence_status: geofence.status,
-        variance_minutes: variance,
         employee_note: merged_note,
+      )
+      flagged = @clock_entry.review_reasons.any?
+      @clock_entry.assign_attributes(
+        variance_minutes: @clock_entry.duration_variance_minutes,
         status: flagged ? "needs_review" : "verified",
         verified_at: flagged ? nil : recorded_at,
       )
@@ -59,27 +66,15 @@ module Evv
         invalidate_payroll!(@clock_entry.shift)
         Result.new(success?: true, clock_entry: @clock_entry, error: nil)
       else
-        failure(@clock_entry.errors.full_messages.to_sentence)
+        Result.new(success?: false, clock_entry: @clock_entry, error: @clock_entry.errors.full_messages.to_sentence)
       end
     end
 
     private
 
-    def compute_variance_minutes(clocked_out_at)
-      event = @clock_entry.shift.calendar_event
-      return 0 if event.blank? || event.starts_at.blank? || event.ends_at.blank?
-
-      scheduled_minutes = ((event.ends_at - event.starts_at) / 60.0).round
-      actual_minutes = ((clocked_out_at - @clock_entry.clocked_in_at) / 60.0).round
-      actual_minutes - scheduled_minutes
-    end
-
-    def needs_review?(geofence:, variance:)
-      return true if @clock_entry.clock_in_geofence_status != "in_range"
-      return true unless geofence.in_range?
-      return true if @clock_entry.clock_in_source != "gps" || @source != "gps"
-
-      variance.abs > Setting.evv_variance_threshold_minutes.to_i
+    # A device that never heard the answer sends the same punch again.
+    def resent?(time)
+      @timestamp.present? && @clock_entry.clocked_out_at == time
     end
 
     def merged_note
@@ -89,8 +84,8 @@ module Evv
       "#{@clock_entry.employee_note}\n#{@note}"
     end
 
-    def failure(message)
-      Result.new(success?: false, clock_entry: @clock_entry, error: message)
+    def failure(key)
+      Result.new(success?: false, clock_entry: @clock_entry, error: I18n.t("evv.errors.#{key}"))
     end
   end
 end

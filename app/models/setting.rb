@@ -364,7 +364,7 @@ class Setting < RailsSettings::Base
       presence: true,
       numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 240 },
     }
-  field :evv_revision_reasons, type: :array, default: DEFAULT_SETTINGS[:evv_revision_reasons]
+  field :evv_revision_reasons, type: :array, default: DEFAULT_SETTINGS[:evv_revision_reasons], validates: { presence: true }
 
   def self.ihss_period_mode?
     ihss_assignment_mode == IHSS_ASSIGNMENT_MODES[:period]

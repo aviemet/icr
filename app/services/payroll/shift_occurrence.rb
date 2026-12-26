@@ -73,24 +73,37 @@ module Payroll
       __getobj__.id
     end
 
+    # Paid times: the clocked interval once it is complete, otherwise the schedule.
     def starts_at
-      return @occurrence.starts_at if @window.blank?
+      return full_starts_at if @window.blank?
 
-      [@occurrence.starts_at, @window.starts_at].max
+      [full_starts_at, @window.starts_at].max
     end
 
     def ends_at
-      return @occurrence.ends_at if @window.blank?
+      return full_ends_at if @window.blank?
 
-      [@occurrence.ends_at, @window.ends_at].min
+      [full_ends_at, @window.ends_at].min
     end
 
     def full_starts_at
-      @occurrence.starts_at
+      clocked? ? clock_entry.effective_starts_at : scheduled_starts_at
     end
 
     def full_ends_at
+      clocked? ? clock_entry.effective_ends_at : scheduled_ends_at
+    end
+
+    def scheduled_starts_at
+      @occurrence.starts_at
+    end
+
+    def scheduled_ends_at
       @occurrence.ends_at
+    end
+
+    def clocked?
+      clock_entry&.complete_interval? == true
     end
 
     def start_time

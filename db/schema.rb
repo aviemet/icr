@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_030000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -74,13 +74,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_030000) do
     t.integer "country"
     t.string "postal"
     t.text "notes"
+    t.decimal "latitude", precision: 10, scale: 7
+    t.decimal "longitude", precision: 10, scale: 7
+    t.datetime "geocoded_at"
     t.uuid "category_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "contact_id"
-    t.decimal "latitude", precision: 10, scale: 7
-    t.decimal "longitude", precision: 10, scale: 7
-    t.datetime "geocoded_at"
     t.index ["category_id"], name: "index_addresses_on_category_id"
     t.index ["contact_id"], name: "index_addresses_on_contact_id"
   end
@@ -312,10 +312,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_030000) do
     t.text "behavior_supports"
     t.text "routines"
     t.text "risk_flags"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
     t.text "distress_signs"
     t.date "reviewed_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["client_id"], name: "index_client_health_passports_on_client_id", unique: true
   end
 
@@ -536,6 +536,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_030000) do
     t.datetime "updated_at", null: false
     t.index ["employee_id", "clocked_in_at"], name: "index_clock_entries_on_employee_id_and_clocked_in_at"
     t.index ["employee_id"], name: "index_clock_entries_on_employee_id"
+    t.index ["employee_id"], name: "index_clock_entries_on_open_employee_id", unique: true, where: "((status)::text = 'clocked_in'::text)"
     t.index ["shift_id"], name: "index_clock_entries_on_shift_id", unique: true
     t.index ["status"], name: "index_clock_entries_on_status"
   end
@@ -1608,8 +1609,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_030000) do
     t.uuid "doctor_id", null: false
     t.uuid "dosage_id", null: false
     t.decimal "units_per_dose", default: "1.0", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
     t.integer "administration_mode", default: 0, null: false
     t.integer "controlled_schedule"
     t.boolean "track_inventory", default: false, null: false
@@ -1623,6 +1622,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_030000) do
     t.datetime "discontinued_at"
     t.text "discontinued_reason"
     t.uuid "replaces_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["client_id"], name: "index_prescriptions_on_client_id"
     t.index ["doctor_id"], name: "index_prescriptions_on_doctor_id"
     t.index ["dosage_id"], name: "index_prescriptions_on_dosage_id"
@@ -1775,15 +1776,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_030000) do
 
   create_table "shift_notes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "shift_id", null: false
+    t.uuid "client_id"
     t.text "body"
+    t.text "client_response"
+    t.boolean "concern_reported", default: false, null: false
+    t.text "follow_up_notes"
     t.string "status", default: "draft", null: false
     t.datetime "submitted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "client_id"
-    t.text "client_response"
-    t.boolean "concern_reported", default: false, null: false
-    t.text "follow_up_notes"
     t.index ["client_id"], name: "index_shift_notes_on_client_id"
     t.index ["shift_id", "client_id"], name: "index_shift_notes_on_shift_id_and_client_id", unique: true
     t.index ["shift_id"], name: "index_shift_notes_on_shift_id"
@@ -1873,13 +1874,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_030000) do
     t.uuid "employee_id"
     t.uuid "calendar_event_id", null: false
     t.uuid "timesheet_id"
+    t.uuid "service_type_id", null: false
+    t.uuid "support_contact_id"
     t.date "facilitator_approved_at"
     t.boolean "ihss", default: false, null: false
     t.decimal "mileage", precision: 8, scale: 2
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "support_contact_id"
-    t.uuid "service_type_id", null: false
     t.index ["calendar_event_id"], name: "index_shifts_on_calendar_event_id", unique: true
     t.index ["employee_id"], name: "index_shifts_on_employee_id"
     t.index ["service_type_id"], name: "index_shifts_on_service_type_id"

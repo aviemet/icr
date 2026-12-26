@@ -74,6 +74,7 @@ class Calendar::Event < ApplicationRecord
 
   before_validation :sanitize_all_day_times
   before_validation :set_shift_category_when_shift_present
+  before_destroy :prevent_destroy_when_clocked, prepend: true
   before_destroy :prevent_destroy_when_pay_period_finalized, prepend: true
   after_commit :invalidate_shift_approvals_on_time_change, on: :update
 
@@ -250,6 +251,13 @@ class Calendar::Event < ApplicationRecord
     return unless mutation_locked?(lock_at)
 
     errors.add(:base, I18n.t("pay_periods.finalized_locked"))
+    throw :abort
+  end
+
+  def prevent_destroy_when_clocked
+    return if shift&.clock_entry.blank?
+
+    errors.add(:base, I18n.t("shifts.errors.clocked_delete"))
     throw :abort
   end
 

@@ -20,7 +20,7 @@ module Payroll
 
     def call
       {
-        exception_count: overlapping_shift_ids.size,
+        exception_count: (overlapping_shift_ids | clock_issues.keys).size,
         reasons_by_shift_id: reasons_by_shift_id,
       }
     end
@@ -42,6 +42,13 @@ module Payroll
         end
 
         ids
+      end
+    end
+
+    def clock_issues
+      @clock_issues ||= shifts.each_with_object({}) do |shift, issues|
+        issue = Evv::ClockRequirement.issue_for(shift)
+        issues[shift.id] = issue if issue
       end
     end
 
@@ -73,6 +80,9 @@ module Payroll
             time: other.start_time && "#{Formatters.sir_datetime_date(other.start_time)} #{Formatters.sir_time(other.start_time)}",
           )
         end
+      end
+      clock_issues.each do |shift_id, issue|
+        result[shift_id.to_s] << I18n.t("payroll.shift_exceptions.clock_#{issue}")
       end
       result.to_h
     end

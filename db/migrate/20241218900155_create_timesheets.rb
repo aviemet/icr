@@ -12,10 +12,12 @@ class CreateTimesheets < ActiveRecord::Migration[8.0]
 
       t.date :approved_at
 
-      t.belongs_to :pay_period, null: false, foreign_key: true, type: :uuid
+      t.belongs_to :pay_period, null: false, foreign_key: true, type: :uuid, index: false
       t.belongs_to :employee, null: false, foreign_key: true, type: :uuid
 
       t.timestamps
     end
+
+    add_index :timesheets, [:pay_period_id, :employee_id], unique: true
   end
 end

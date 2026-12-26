@@ -28,6 +28,10 @@ class ClockEntryPolicy < ApplicationPolicy
     own_entry?
   end
 
+  def report_missed?
+    own_entry?
+  end
+
   def review?
     return false if user.blank?
 
@@ -36,28 +40,49 @@ class ClockEntryPolicy < ApplicationPolicy
 
   def reconcile?
     return true if admin?
+    return false if own_entry?
 
     supervisor_for_entry?
   end
 
   class Scope < ApplicationPolicy::Scope
     def resolve
-      return scope.all if user&.has_role?(:admin)
-
-      employee = user&.person&.employee
+      return scope.all if admin? || job_title_allows?(:index, Timesheet)
       return scope.none if employee.blank?
 
-      managed_client_ids = ClientsManager.where(manager_id: employee.id).pluck(:client_id)
-      if managed_client_ids.any?
-        managed_shift_ids = Shift
-          .joins(calendar_event: :event_participants)
-          .where(event_participants: { participant_type: "Client", participant_id: managed_client_ids })
-          .select(:id)
+      scope.where(employee_id: employee.id).or(scope.where(shift_id: managed_shift_ids))
+    end
 
-        scope.where(employee_id: employee.id).or(scope.where(shift_id: managed_shift_ids))
-      else
-        scope.where(employee_id: employee.id)
-      end
+    private
+
+    def managed_shift_ids
+      Shift
+        .joins(calendar_event: :event_participants)
+        .where(event_participants: {
+          participant_type: "Client",
+          participant_id: ClientsManager.current.where(manager_id: employee.id).select(:client_id),
+        })
+        .select(:id)
+    end
+  end
+
+  # Entries the user may reconcile, the same set as reconcile?.
+  class ReviewScope < Scope
+    def resolve
+      return super if admin? || employee.blank?
+
+      super.where.not(employee_id: employee.id)
+    end
+  end
+
+  # Shifts a reviewer may enter missed times for, the same people as ReviewScope.
+  class MissingShiftScope < Scope
+    def resolve
+      return scope.all if admin?
+      return scope.none if employee.blank?
+
+      visible = job_title_allows?(:index, Timesheet) ? scope.all : scope.where(id: managed_shift_ids)
+      visible.where.not(employee_id: employee.id)
     end
   end
 
@@ -78,17 +103,17 @@ class ClockEntryPolicy < ApplicationPolicy
   def supervisor?
     return false unless employee_user?
 
-    ClientsManager.exists?(manager_id: current_employee.id) || job_title_allows?(:index, Timesheet)
+    job_title_allows?(:index, Timesheet) || managed_clients.exists?
   end
 
   def supervisor_for_entry?
     return false unless employee_user?
     return true if job_title_allows?(:index, Timesheet)
 
-    managed_client_ids = ClientsManager.where(manager_id: current_employee.id).pluck(:client_id)
-    return false if managed_client_ids.empty?
+    managed_clients.exists?(client_id: record.shift.calendar_event&.clients&.map(&:id))
+  end
 
-    shift_client_ids = record.shift.calendar_event&.clients&.pluck(:id) || []
-    managed_client_ids.intersect?(shift_client_ids)
+  def managed_clients
+    ClientsManager.current.where(manager_id: current_employee.id)
   end
 end

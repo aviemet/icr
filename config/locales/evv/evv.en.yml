@@ -1,3 +1,33 @@
 en:
   evv:
     reconciled: "Clock entry reconciled."
+    missed_visit_submitted: "Times sent for review."
+    missed_visit_recorded: "Visit times saved and verified."
+    clock_in_missing:
+      own_title: "No clock-in received"
+      own_body: "Your shift started at %{time}. Clock in now, or open the Clock page to send a punch saved on your device."
+      team_title: "No clock-in received from %{employee}"
+      team_body: "The shift started at %{time}. Check that the visit is covered."
+    clock_out_missing:
+      own_title: "You are still clocked in"
+      own_body: "Your shift ended at %{time}. Clock out now, and add a note if you finished earlier."
+      team_title: "%{employee} has not clocked out"
+      team_body: "The shift ended at %{time}."
+    errors:
+      not_assigned: "Shift is not assigned to this employee."
+      not_owner: "Clock entry does not belong to this employee."
+      period_finalized: "Pay period is finalized and locked."
+      already_clocked: "Shift already has a clock entry."
+      already_active: "You already have an active clocked-in shift."
+      not_clocked_in: "Shift is not currently clocked in."
+      invalid_time: "The punch time could not be read."
+      future_time: "The punch time is in the future. Check the clock on this device."
+      too_early: "Clock-in for this shift opens at %{time}."
+      shift_ended: "This shift has ended. Enter your times under Missed Visits on the Clock page."
+      reason_required: "A revision reason is required when entering or adjusting clock times."
+      not_missing: "This shift does not need clock times. It may still be running, or it may have changed."
+      times_required: "Enter both a start and an end time."
+      future_visit: "Visit times must be in the past."
+      end_before_start: "The end time must be after the start time."
+      outside_shift: "The times do not overlap the scheduled shift. Check the date."
+      incomplete_interval: "Cannot verify a clock entry without both start and end times."

@@ -75,6 +75,26 @@ module Notifications
         locked_bell: false,
       ),
       Entry.new(
+        key: "clock_in_missing",
+        group: "scheduling",
+        relationships: %w[acting_employee client_facilitator on_call admins],
+        default_recipients: [
+          { relationship: "acting_employee", channels: %w[bell email] },
+          { relationship: "client_facilitator", channels: %w[bell] },
+        ],
+        locked_bell: false,
+      ),
+      Entry.new(
+        key: "clock_out_missing",
+        group: "scheduling",
+        relationships: %w[acting_employee client_facilitator on_call admins],
+        default_recipients: [
+          { relationship: "acting_employee", channels: %w[bell email] },
+          { relationship: "client_facilitator", channels: %w[bell] },
+        ],
+        locked_bell: false,
+      ),
+      Entry.new(
         key: "on_call_log_entry",
         group: "on_call",
         relationships: %w[client_facilitator on_call admins],
@@ -93,6 +113,8 @@ module Notifications
       ),
     ].index_by(&:key).freeze
 
+    CLOCK_KEYS = %w[clock_in_missing clock_out_missing].freeze
+
     def self.rule_keys
       ENTRIES.keys
     end
@@ -107,7 +129,13 @@ module Notifications
 
     def self.visible_keys(user)
       medication_enabled = Flipper.enabled?(:medication_administration, user)
-      entries.filter_map { |entry| entry.key if medication_enabled || entry.group != "medication" }
+      clock_enabled = Flipper.enabled?(:evv_clock, user)
+      entries.filter_map do |entry|
+        next if entry.group == "medication" && !medication_enabled
+        next if CLOCK_KEYS.include?(entry.key) && !clock_enabled
+
+        entry.key
+      end
     end
   end
 end

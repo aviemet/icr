@@ -50,10 +50,18 @@ RSpec.describe Evv::GeofenceCheck do
     expect(result.distance_m).to be_nil
   end
 
-  it "returns unavailable when the client has no geocoded address" do
+  it "says when the client address has no coordinates" do
     result = described_class.call(shift: shift, latitude: 37.8044, longitude: -122.2712, radius_meters: 200)
 
-    expect(result.status).to eq("unavailable")
+    expect(result.status).to eq("no_address")
     expect(result.distance_m).to be_nil
+  end
+
+  it "makes no in-range claim from a fix less precise than the geofence" do
+    attach_address(latitude: 37.8044, longitude: -122.2712)
+    fix = { shift: shift, latitude: 37.8046, longitude: -122.2712, radius_meters: 200 }
+
+    expect(described_class.call(**fix, accuracy_m: 200).status).to eq("in_range")
+    expect(described_class.call(**fix, accuracy_m: 1500).status).to eq("low_accuracy")
   end
 end

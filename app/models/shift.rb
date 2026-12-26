@@ -68,13 +68,14 @@ class Shift < ApplicationRecord
     inverse_of: :shift
 
   has_one :clock_entry,
-    dependent: :destroy,
+    dependent: :restrict_with_error,
     inverse_of: :shift
 
   validates :calendar_event_id, uniqueness: true
   validate :assignee_present
   validate :no_overlapping_shifts_for_employee
   validate :event_must_not_recur
+  validate :clocked_shift_keeps_employee, on: :update
 
   before_validation :normalize_blank_employee_id
   before_validation :normalize_blank_support_contact_id
@@ -103,6 +104,11 @@ class Shift < ApplicationRecord
   scope :assigned, -> { where.not(employee_id: nil) }
   scope :future, -> {
     joins(:calendar_event).where(calendar_events: { starts_at: Time.current.. })
+  }
+  # Shifts scheduled in the range plus shifts whose clocked time reaches into it.
+  scope :paid_between, ->(range_start, range_end) {
+    where(calendar_event_id: Calendar::Event.for_schedule_range(range_start, range_end).select(:id))
+      .or(where(id: ClockEntry.paid_between(range_start, range_end).select(:shift_id)))
   }
   scope :includes_associated, -> { includes(:calendar_event, :timesheet, :service_type) }
   scope :with_occurrence_approval, -> {
@@ -148,11 +154,22 @@ class Shift < ApplicationRecord
   end
 
   def occurrences_in(pay_period)
+    occurrences_between(
+      pay_period.starts_at,
+      pay_period.ends_at,
+      window: Payroll::Hours::PeriodWindow.for(pay_period),
+    )
+  end
+
+  # A clocked shift lands where it was worked, which can differ from where it was scheduled.
+  def occurrences_between(range_start, range_end, window: nil)
     return [] if calendar_event.blank?
 
-    window = Payroll::Hours::PeriodWindow.for(pay_period)
+    clocked = clock_entry&.complete_interval?
+    return [] if clocked && (clock_entry.effective_starts_at >= range_end || clock_entry.effective_ends_at <= range_start)
 
-    calendar_event.occurrences_in(pay_period.starts_at, pay_period.ends_at).map do |occurrence|
+    expand_from, expand_to = clocked ? [calendar_event.starts_at, calendar_event.ends_at] : [range_start, range_end]
+    calendar_event.occurrences_in(expand_from, expand_to).map do |occurrence|
       Payroll::ShiftOccurrence.new(self, occurrence, window: window)
     end
   end
@@ -167,6 +184,9 @@ class Shift < ApplicationRecord
 
   def invalidate_period_calculations!
     PayPeriod.invalidate_calculations_between!(start_time, end_time)
+    return unless clock_entry&.complete_interval?
+
+    PayPeriod.invalidate_calculations_between!(clock_entry.effective_starts_at, clock_entry.effective_ends_at)
   end
 
   def invalidate_approvals!
@@ -207,6 +227,12 @@ class Shift < ApplicationRecord
     return if message.blank?
 
     errors.add(:base, message)
+  end
+
+  def clocked_shift_keeps_employee
+    return unless employee_id_changed? && clock_entry.present?
+
+    errors.add(:base, I18n.t("shifts.errors.clocked_reassign"))
   end
 
   def event_must_not_recur

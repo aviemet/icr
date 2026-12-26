@@ -18,7 +18,7 @@ en:
             description: Dose reminders, escalations, counts, and supply warnings.
           scheduling:
             title: Scheduling
-            description: Shifts saved with a short drive gap or added overtime.
+            description: Schedule alerts and shifts still clocked in after they end.
           on_call:
             title: On-Call
             description: Calls logged by the on-call contact.
@@ -61,6 +61,12 @@ en:
           scheduling_alert:
             label: Schedule Gap and Overtime Alerts
             description: A shift is saved with a gap or overtime explanation.
+          clock_in_missing:
+            label: Missing Clock-In
+            description: A client shift has started with no clock-in. The employee is told after 15 minutes and everyone else after 30.
+          clock_out_missing:
+            label: Missing Clock-Out
+            description: A shift is still clocked in 30 minutes after it was scheduled to end.
           on_call_log_entry:
             label: On-Call Log Entry
             description: An on-call log entry is saved for a client.

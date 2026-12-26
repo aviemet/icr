@@ -35,6 +35,7 @@
 #
 #  index_clock_entries_on_employee_id                    (employee_id)
 #  index_clock_entries_on_employee_id_and_clocked_in_at  (employee_id,clocked_in_at)
+#  index_clock_entries_on_open_employee_id               (employee_id) UNIQUE WHERE ((status)::text = 'clocked_in'::text)
 #  index_clock_entries_on_shift_id                       (shift_id) UNIQUE
 #  index_clock_entries_on_status                         (status)
 #
@@ -72,6 +73,10 @@ class ClockEntrySerializer < ApplicationSerializer
     :reconciled_ends_at,
     :verified_at,
   )
+
+  attribute :review_reasons, type: "string[]" do
+    @object.review_reasons
+  end
 
   attribute :effective_starts_at do
     @object.effective_starts_at

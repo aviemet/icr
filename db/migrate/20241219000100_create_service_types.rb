@@ -25,8 +25,5 @@ class CreateServiceTypes < ActiveRecord::Migration[8.1]
     add_index :service_types, :name, unique: true
     add_index :service_types, :active
     add_index :service_types, :position
-
-    add_reference :shifts, :service_type, null: false, type: :uuid, foreign_key: true # rubocop:disable Rails/NotNullColumn
-    add_foreign_key :shift_template_entries, :service_types
   end
 end

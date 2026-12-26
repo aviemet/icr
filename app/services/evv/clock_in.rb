@@ -29,14 +29,22 @@ module Evv
     end
 
     def call
-      return failure("Shift is not assigned to this employee.") unless @shift.employee_id == @employee.id
-      return failure("Pay period is finalized and locked.") if finalized_period?(@shift)
-      return failure("Shift already has a clock entry.") if @shift.clock_entry.present?
-      return failure("You already have an active clocked-in shift.") if active_clock_for_employee?
+      return failure(:not_assigned) unless @shift.employee_id == @employee.id
 
       recorded_at = Time.current
-      clocked_in_at = @timestamp.present? ? Time.zone.parse(@timestamp.to_s) : recorded_at
-      geofence = GeofenceCheck.call(shift: @shift, latitude: @latitude, longitude: @longitude)
+      punch = PunchTime.call(@timestamp, recorded_at: recorded_at)
+      return failure(punch.error) if punch.error
+      return Result.new(success?: true, clock_entry: @shift.clock_entry, error: nil) if resent?(punch.time)
+
+      return failure(:period_finalized) if finalized_period?(@shift)
+      return failure(:already_clocked) if @shift.clock_entry.present?
+      return failure(:already_active) if active_clock_for_employee?
+
+      clocked_in_at = punch.time
+      return failure(:too_early, time: Formatters.sir_time(opens_at)) if clocked_in_at < opens_at
+      return failure(:shift_ended) if clocked_in_at > @shift.ends_at
+
+      geofence = GeofenceCheck.call(shift: @shift, latitude: @latitude, longitude: @longitude, accuracy_m: @accuracy_m)
 
       entry = ClockEntry.new(
         shift: @shift,
@@ -53,11 +61,12 @@ module Evv
         status: "clocked_in",
       )
 
-      if entry.save
-        Result.new(success?: true, clock_entry: entry, error: nil)
-      else
-        failure(entry.errors.full_messages.to_sentence)
-      end
+      return invalid(entry) unless ClockEntry.transaction(requires_new: true) { entry.save }
+
+      Result.new(success?: true, clock_entry: entry, error: nil)
+    rescue ActiveRecord::RecordNotUnique
+      # Two punches raced past the checks above; the unique indexes kept the first.
+      failure(ClockEntry.exists?(shift_id: @shift.id) ? :already_clocked : :already_active)
     end
 
     private
@@ -66,8 +75,21 @@ module Evv
       ClockEntry.open_clock.exists?(employee_id: @employee.id)
     end
 
-    def failure(message)
-      Result.new(success?: false, clock_entry: nil, error: message)
+    # A device that never heard the answer sends the same punch again.
+    def resent?(time)
+      @timestamp.present? && @shift.clock_entry&.clocked_in_at == time
+    end
+
+    def opens_at
+      @shift.starts_at - Setting.evv_early_clock_in_minutes.to_i.minutes
+    end
+
+    def invalid(entry)
+      Result.new(success?: false, clock_entry: nil, error: entry.errors.full_messages.to_sentence)
+    end
+
+    def failure(key, **)
+      Result.new(success?: false, clock_entry: nil, error: I18n.t("evv.errors.#{key}", **))
     end
   end
 end

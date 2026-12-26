@@ -1,7 +1,8 @@
 import { Routes } from "@/lib"
-import { i18n } from "@/lib/i18n"
 
-import { OfflinePunch } from "./offlineQueue"
+import { OfflinePunch, PunchDelivery } from "./offlineQueue"
+
+export type GeofenceStatus = "in_range" | "out_of_range" | "low_accuracy" | "no_address" | "unavailable"
 
 export interface ClockEntryRecord {
 	id: string
@@ -15,7 +16,7 @@ export interface ClockEntryRecord {
 	clock_in_accuracy_m: string | null
 	clock_in_distance_m: string | null
 	clock_in_source: string
-	clock_in_geofence_status: "in_range" | "out_of_range" | "unavailable"
+	clock_in_geofence_status: GeofenceStatus
 	clocked_out_at: string | null
 	clock_out_recorded_at: string | null
 	clock_out_lat: string | null
@@ -23,8 +24,9 @@ export interface ClockEntryRecord {
 	clock_out_accuracy_m: string | null
 	clock_out_distance_m: string | null
 	clock_out_source: string | null
-	clock_out_geofence_status: "in_range" | "out_of_range" | "unavailable" | null
+	clock_out_geofence_status: GeofenceStatus | null
 	variance_minutes: number | null
+	review_reasons: string[]
 	employee_note: string | null
 	revision_reason_code: string | null
 	reconciled_starts_at: string | null
@@ -42,9 +44,20 @@ export interface ClockShiftRecord {
 	id: string
 	starts_at: string | null
 	ends_at: string | null
+	clock_in_opens_at: string
 	service_type_name: string | null
 	client_names: string[]
 	clock_entry: ClockEntryRecord | null
+}
+
+/** A finished visit nobody clocked. */
+export interface MissedVisitRecord {
+	id: string
+	starts_at: string
+	ends_at: string
+	service_type_name: string | null
+	employee_name: string | null
+	client_names: string[]
 }
 
 function csrfToken(): string {
@@ -56,10 +69,7 @@ function csrfToken(): string {
  * `undelivered` means the server never confirmed the write, so the caller must
  * keep the punch. `rejected` is a final answer from the clock rules.
  */
-export type ClockWriteResult =
-	| { status: "saved" }
-	| { status: "rejected", error: string }
-	| { status: "undelivered", sessionExpired: boolean }
+export type ClockWriteResult = PunchDelivery
 
 async function readClockWrite(response: Response): Promise<ClockWriteResult> {
 	// An ended session answers 401, or a redirect that fetch follows to a 200 page.
@@ -76,11 +86,12 @@ async function readClockWrite(response: Response): Promise<ClockWriteResult> {
 	return { status: "undelivered", sessionExpired: false }
 }
 
-export async function postClockPunch(punch: OfflinePunch): Promise<ClockWriteResult> {
+export type PunchSource = "gps" | "offline_sync"
+
+/** The caller states the source: a punch sent from the queue is `offline_sync` even though the device is online again. */
+export async function postClockPunch(punch: OfflinePunch, source: PunchSource): Promise<ClockWriteResult> {
 	const isClockIn = punch.action === "clock_in"
-	const clockOutUrl = punch.clockEntryId ? Routes.clockOutClockEntry(punch.clockEntryId) : null
-	const url = isClockIn ? Routes.clockEntries() : clockOutUrl
-	if(!url) return { status: "rejected", error: i18n.t("views.evv.clock.punch_failed") }
+	const url = isClockIn ? Routes.clockEntries() : Routes.clockOutShift(punch.shiftId)
 	const method = isClockIn ? "POST" : "PATCH"
 
 	const response = await fetch(url, {
@@ -96,7 +107,7 @@ export async function postClockPunch(punch: OfflinePunch): Promise<ClockWriteRes
 			longitude: punch.longitude,
 			accuracy_m: punch.accuracyMeters,
 			timestamp: punch.timestamp,
-			source: navigator.onLine ? "gps" : "offline_sync",
+			source,
 			note: punch.note,
 		}),
 	})

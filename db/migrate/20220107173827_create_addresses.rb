@@ -9,6 +9,9 @@ class CreateAddresses < ActiveRecord::Migration[8.0]
       t.integer :country
       t.string :postal
       t.text :notes
+      t.decimal :latitude, precision: 10, scale: 7
+      t.decimal :longitude, precision: 10, scale: 7
+      t.datetime :geocoded_at
 
       t.belongs_to :category, null: false, foreign_key: true, type: :uuid
 

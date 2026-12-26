@@ -128,3 +128,7 @@ en:
           geofence_radius: Geofence Radius (Meters)
           early_clock_in: Early Clock-In Window (Minutes)
           variance_threshold: Variance Review Threshold (Minutes)
+          reasons_title: Revision reasons
+          reasons_description: Supervisors choose one of these when they adjust clock times.
+          reasons: Reasons
+          reasons_placeholder: Type a reason and press Enter

@@ -430,11 +430,13 @@ Rails.application.routes.draw do
 
   get "clock", to: "clock_entries#index", as: :clock
   post "clock/entries", to: "clock_entries#create", as: :clock_entries
-  patch "clock/entries/:id/clock_out", to: "clock_entries#clock_out", as: :clock_out_clock_entry
+  patch "clock/shifts/:shift_id/clock_out", to: "clock_entries#clock_out", as: :clock_out_shift
+  post "clock/shifts/:shift_id/missed_visit", to: "clock_entries#missed_visit", as: :missed_visit_shift
   patch "clock/entries/:id/note", to: "clock_entries#update_note", as: :note_clock_entry
 
   get "evv", to: "evv/review#index", as: :evv_review
   patch "evv/:id/reconcile", to: "evv/review#reconcile", as: :reconcile_evv_entry
+  post "evv/shifts/:shift_id/entry", to: "evv/review#create", as: :evv_shift_entry
 
   resources :doctors, param: :slug
 

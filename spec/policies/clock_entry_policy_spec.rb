@@ -35,4 +35,29 @@ RSpec.describe ClockEntryPolicy do
     expect(described_class.new(admin, ClockEntry).review?).to be(true)
     expect(described_class.new(nil, ClockEntry).review?).to be(false)
   end
+
+  it "shows directors every entry except their own in the review queue" do
+    director_user, director = mar_staff(title: "Attendant")
+    director.job_title.add_role(:index, Timesheet)
+    others = ClockEntry.create!(shift: create(:shift), employee: create(:employee), clocked_in_at: 2.hours.ago)
+    own = ClockEntry.create!(shift: create(:shift, employee: director), employee: director, clocked_in_at: 2.hours.ago)
+    user = User.find(director_user.id)
+
+    expect(described_class::ReviewScope.new(user, ClockEntry).resolve).to contain_exactly(others)
+    expect(described_class.new(user, others).reconcile?).to be(true)
+    expect(described_class.new(user, own).reconcile?).to be(false)
+  end
+
+  it "drops access when the facilitator's caseload assignment has ended" do
+    facilitator = create(:employee)
+    client = create(:client)
+    ClientsManager.create!(client: client, manager: facilitator, starts_at: 1.year.ago, ends_at: 1.day.ago)
+    shift = create(:shift, employee: create(:employee), calendar_event: create(:calendar_event, clients: [client]))
+    entry = ClockEntry.create!(shift: shift, employee: shift.employee, clocked_in_at: 2.hours.ago)
+    user = create(:user, person: facilitator.person)
+
+    expect(described_class::Scope.new(user, ClockEntry).resolve).to be_empty
+    expect(described_class.new(user, entry).reconcile?).to be(false)
+    expect(described_class.new(user, ClockEntry).review?).to be(false)
+  end
 end

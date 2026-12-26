@@ -222,10 +222,7 @@ module Payroll
       return @exception_counts if @exception_counts
       return {} if employee_ids.empty?
 
-      shifts = PayPeriod.shifts_overlapping_period(@pay_period)
-        .where(employee_id: employee_ids)
-        .includes(:calendar_event)
-      ShiftExceptions.counts_by_employee(shifts, employee_ids)
+      ShiftExceptions.counts_by_employee(occurrences, employee_ids)
     end
 
     def workflow_status(period_end, approved_count, total_count)

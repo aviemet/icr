@@ -9,10 +9,5 @@ class CreateClientSupportContacts < ActiveRecord::Migration[8.0]
       t.text :notes
       t.timestamps
     end
-
-    add_reference :shifts, :support_contact, type: :uuid, null: true, foreign_key: { to_table: :client_support_contacts }
-    add_check_constraint :shifts,
-      "employee_id IS NOT NULL OR support_contact_id IS NOT NULL",
-      name: "shifts_require_assignee"
   end
 end

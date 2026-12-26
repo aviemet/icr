@@ -43,6 +43,31 @@ class Shifts::ReviewSerializer < ShiftSerializer
     @object.full_ends_at
   end
 
+  type :string, optional: true
+  def clock_entry_id
+    return unless @object.respond_to?(:clock_entry)
+
+    @object.clock_entry&.id
+  end
+
+  attribute :clock_missing, type: :boolean, optional: true do
+    Evv::ClockRequirement.issue_for(@object) == :missing
+  end
+
+  type "Date", optional: true
+  def scheduled_starts_at
+    return unless @object.respond_to?(:scheduled_starts_at)
+
+    @object.scheduled_starts_at
+  end
+
+  type "Date", optional: true
+  def scheduled_ends_at
+    return unless @object.respond_to?(:scheduled_ends_at)
+
+    @object.scheduled_ends_at
+  end
+
   type "Date", optional: true
   def occurrence_starts_at
     return unless @object.respond_to?(:occurrence_starts_at)

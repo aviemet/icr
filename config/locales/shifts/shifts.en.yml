@@ -21,6 +21,8 @@ en:
       assignee_required: Choose an employee or a natural support person for this shift.
       assignee_not_allowed: Choose an attendant, backup, facilitator, or director for this client.
       support_contact_not_on_client: Choose a natural support person for this client.
+      clocked_reassign: This shift has a clock record. Schedule a new shift for the other employee.
+      clocked_delete: This shift has a clock record and cannot be deleted. Correct its times in EVV Review.
       overlap_with_clients: "%{employee} is already scheduled with %{clients} from %{start_time} to %{end_time} on %{date}."
       overlap_without_client: "%{employee} is already scheduled for %{event_name} from %{start_time} to %{end_time} on %{date}."
       over_approved_time_off: "%{employee} has approved time off from %{start_time} to %{end_time} on %{date}."

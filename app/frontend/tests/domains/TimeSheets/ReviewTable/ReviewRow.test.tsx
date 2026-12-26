@@ -40,6 +40,11 @@ vi.mock("@inertiajs/react", async importOriginal => ({
 	},
 }))
 
+vi.mock("@/lib/hooks", async importOriginal => ({
+	...(await importOriginal<typeof import("@/lib/hooks")>()),
+	usePermissions: () => ({ can: () => true }),
+}))
+
 vi.mock("@/queries/calendarEvents/mutations", () => ({
 	useUpdateCalendarEvent: () => ({
 		mutateAsync: vi.fn(),
@@ -104,6 +109,7 @@ function renderRow(
 	shift: Schema.ShiftsReview,
 	onIhssToggle: (delta: { ihss: boolean }) => void = () => {},
 	ihssRemaining = 40,
+	canEditTimes = false,
 ) {
 	return render(
 		<MantineProvider theme={ theme }>
@@ -113,7 +119,7 @@ function renderRow(
 						shift={ shift }
 						shiftExceptionReasons={ {} }
 						shiftOtHours={ {} }
-						canEditTimes={ false }
+						canEditTimes={ canEditTimes }
 						onDelete={ () => {} }
 						deleting={ false }
 						employeeSlug="carlton-ortiz"
@@ -246,6 +252,54 @@ describe("ReviewRow IHSS column", () => {
 		await user.click(screen.getByRole("button", { name: "Edit times" }))
 
 		expect(visibleTimeInputs(container, "start_time")).toSatisfy(allEnabled)
+	})
+
+	it("sends a clocked shift to its clock record instead of editing the schedule", () => {
+		render(
+			<MantineProvider theme={ theme }>
+				<Table>
+					<Table.Body>
+						<ReviewRow
+							shift={ reviewShift({
+								clock_entry_id: "entry-1",
+								scheduled_starts_at: new Date("2024-03-18T14:00:00Z"),
+								scheduled_ends_at: new Date("2024-03-18T17:00:00Z"),
+							}) }
+							shiftExceptionReasons={ {} }
+							shiftOtHours={ {} }
+							canEditTimes
+							onDelete={ () => {} }
+							deleting={ false }
+							employeeSlug="carlton-ortiz"
+							payPeriodId="period-1"
+							reloadHref="/reload"
+							showClientColumn={ false }
+							canFacilitatorApprove={ false }
+							showIhss={ false }
+							canEditIhss={ false }
+							canEditShiftType={ false }
+						/>
+					</Table.Body>
+				</Table>
+			</MantineProvider>,
+		)
+
+		expect(screen.getByRole("link", { name: "views.timesheets.employee_review.clock_record" }))
+			.toHaveAttribute("href", "/evv?entry=entry-1")
+		expect(screen.queryByRole("button", { name: "Edit times" })).toBeNull()
+		expect(screen.queryByRole("button", { name: "views.timesheets.employee_review.delete_shift" })).toBeNull()
+	})
+
+	it("links a finished shift with no clock record to its missing punch until the period is locked", () => {
+		const shift = reviewShift({ clock_missing: true })
+		renderRow(shift)
+		expect(screen.queryByRole("link", { name: "views.timesheets.employee_review.add_clock_times" })).toBeNull()
+
+		cleanup()
+		renderRow(shift, () => {}, 40, true)
+
+		expect(screen.getByRole("link", { name: "views.timesheets.employee_review.add_clock_times" }))
+			.toHaveAttribute("href", "/evv?shift=shift-1")
 	})
 
 	it("posts mileage with occurrence_starts_at on blur", async () => {

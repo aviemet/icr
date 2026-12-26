@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Page } from "@/components"
 import {
 	ClosePeriodBoard,
+	type ClockIssueCounts,
 	type CloseSummary,
 	type ReadinessGate,
 } from "@/domains/PayPeriods/ClosePeriodBoard"
@@ -16,6 +17,7 @@ interface PayPeriodsCloseProps {
 	finalize_blocked_reason?: FinalizeBlockedReason
 	readiness_checklist: ReadinessGate[]
 	summary: CloseSummary
+	clock_issue_counts: ClockIssueCounts
 }
 
 export default function PayPeriodsClose({
@@ -25,6 +27,7 @@ export default function PayPeriodsClose({
 	finalize_blocked_reason = null,
 	readiness_checklist,
 	summary,
+	clock_issue_counts,
 }: PayPeriodsCloseProps) {
 	const { t } = useTranslation()
 	const periodRange = periodRangeLabel(period_dates)
@@ -45,6 +48,7 @@ export default function PayPeriodsClose({
 				finalizeBlockedReason={ finalize_blocked_reason }
 				readinessChecklist={ readiness_checklist }
 				summary={ summary }
+				clockIssueCounts={ clock_issue_counts }
 			/>
 		</Page>
 	)

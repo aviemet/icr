@@ -16,6 +16,8 @@ import { formatter, Routes } from "@/lib"
 import { hoursBetween, parseTimeString } from "@/lib/dates"
 import { useUpdateCalendarEvent } from "@/queries/calendarEvents/mutations"
 
+import { AddClockTimesLink } from "./AddClockTimesLink"
+import { ClockRecordLine } from "./ClockRecordLine"
 import { MileageCell } from "./MileageCell"
 import { type ReviewRowFormData } from "./ReviewRowFormFields"
 import { ReviewRowTimes } from "./ReviewRowTimes"
@@ -73,6 +75,8 @@ export function ReviewRow({
 	onIhssToggle,
 }: ReviewRowProps) {
 	const { t } = useTranslation()
+	// Clocked time is what payroll pays, so it is corrected in EVV Review instead of on the schedule.
+	const isClocked = Boolean(shift.clock_entry_id)
 
 	const startDate = useMemo(() => new Date(String(shift.starts_at)), [shift.starts_at])
 	const endDate = useMemo(() => new Date(String(shift.ends_at)), [shift.ends_at])
@@ -249,7 +253,7 @@ export function ReviewRow({
 			<Table.Cell>
 				<Group gap={ 8 } wrap="nowrap" align="center">
 					<ReviewRowTimes
-						canEdit={ canEditTimes }
+						canEdit={ canEditTimes && !isClocked }
 						startsAt={ displayStart }
 						endsAt={ displayEnd }
 						initialData={ initialData }
@@ -263,6 +267,14 @@ export function ReviewRow({
 						<LastEditorAvatar editor={ shift.last_editor } />
 					) }
 				</Group>
+				{ shift.clock_missing && canEditTimes && <AddClockTimesLink shiftId={ shift.shift_id } /> }
+				{ shift.clock_entry_id && shift.scheduled_starts_at && shift.scheduled_ends_at && (
+					<ClockRecordLine
+						clockEntryId={ shift.clock_entry_id }
+						scheduledStartsAt={ shift.scheduled_starts_at }
+						scheduledEndsAt={ shift.scheduled_ends_at }
+					/>
+				) }
 			</Table.Cell>
 
 			<Table.Cell>
@@ -389,7 +401,7 @@ export function ReviewRow({
 							<CalendarIcon size={ 14 } />
 						</ActionIcon>
 					</Tooltip>
-					{ canEditTimes && (
+					{ canEditTimes && !isClocked && (
 						<Tooltip label={ deleteShiftLabel } withArrow>
 							<ActionIcon
 								color="red"

@@ -331,6 +331,7 @@ class PayPeriodsController < ApplicationController
       can_finalize: -> { eligibility[:can_finalize] },
       finalize_blocked_reason: -> { eligibility[:finalize_blocked_reason] },
       readiness_checklist: -> { eligibility[:readiness_checklist] },
+      clock_issue_counts: -> { context.clock_issue_counts },
       summary: -> {
         summary.slice(
           :total_count,
